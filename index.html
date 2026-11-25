@@ -75,7 +75,7 @@ function rebuildInteriorColliders(){
  interiorRoom.updateMatrixWorld(true);interiorColliders=[];
  interiorRoom.traverse(o=>{if(!o.isMesh)return;const b=new THREE.Box3().setFromObject(o);if(b.max.y<.25||b.min.y>1.9)return;if(b.max.x-b.min.x<.12||b.max.z-b.min.z<.12)return;interiorColliders.push({minX:b.min.x,maxX:b.max.x,minZ:b.min.z,maxZ:b.max.z})});
 }
-function interiorBlocked(x,z){const r=.48;for(const b of interiorColliders){const px=THREE.MathUtils.clamp(x,b.minX,b.maxX),pz=THREE.MathUtils.clamp(z,b.minZ,b.maxZ),dx=x-px,dz=z-pz;if(dx*dx+dz*dz<r*r)return true}return false;
+function interiorBlocked(x,z){const r=.68;for(const b of interiorColliders){if(x>b.minX-r&&x<b.maxX+r&&z>b.minZ-r&&z<b.maxZ+r)return true}return false;
 }
 window.enterBuilding=(type,name)=>{activeBuilding={type,name};buildInterior(type,name);city.visible=false;interiorRoom.visible=true;inRoom=true;avatar.position.set(0,0,4.3);yaw=0;close();say('Entered '+name+' · Use the ACTION button near the doorway to leave.')};
 window.exitBuilding=()=>{if(!inRoom)return;inRoom=false;interiorRoom.visible=false;city.visible=true;avatar.position.set(0,0,14);yaw=0;close();say('Back on Rhythm Boulevard.')};
