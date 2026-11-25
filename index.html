@@ -171,11 +171,9 @@ let gameStarted=false;
 const finishBoot=()=>{if(gameStarted)return;const ok=startGame();gameStarted=!!ok;};
 function showBootError(error){
  const m=document.getElementById('bootMessage');
- if(m)m.innerHTML='The 3D engine could not be downloaded. Your producer profile can still be created and saved. Check your connection, then retry. <br><small style="color:#d8b98b">'+String(error&&error.message||error||'Network loading failed')+'</small><br><button id="retryGame" style="pointer-events:auto">RETRY WORLD</button> <button id="createOfflineCharacter" style="pointer-events:auto">CREATE CHARACTER</button>';
+ if(m)m.innerHTML='The 3D world could not start. Your stock producer is ready, but the game engine needs to load first. Check your connection, then retry. <br><small style="color:#d8b98b">'+String(error&&error.message||error||'Network loading failed')+'</small><br><button id="retryGame" style="pointer-events:auto">RETRY WORLD</button>';
  const retry=document.getElementById('retryGame');
  if(retry)retry.onclick=()=>{retry.disabled=true;retry.textContent='LOADING…';loadThree().catch(showBootError).finally(()=>{if(retry.isConnected){retry.disabled=false;retry.textContent='RETRY WORLD';}});};
- const create=document.getElementById('createOfflineCharacter');
- if(create)create.onclick=()=>offlineCharacterMenu();
 }
 function offlineCharacterMenu(){
  let saved={};try{saved=JSON.parse(localStorage.getItem('flippingsoundz_save_v2')||'{}')}catch(e){}
@@ -251,7 +249,7 @@ function startTestWorld(){
  document.querySelectorAll('[data-m]').forEach(b=>{let k=b.dataset.m;b.onpointerdown=e=>{e.preventDefault();keys[k]=true};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>keys[k]=false});
  canvas.addEventListener('pointerdown',e=>{canvas.dataset.drag='1';canvas.dataset.x=e.clientX;canvas.dataset.y=e.clientY});canvas.addEventListener('pointerup',()=>canvas.dataset.drag='');canvas.addEventListener('pointermove',e=>{if(canvas.dataset.drag){let dx=e.clientX-(+canvas.dataset.x||e.clientX);let dy=e.clientY-(+canvas.dataset.y||e.clientY);yaw+=dx*.002;canvas.dataset.x=e.clientX;canvas.dataset.y=e.clientY}});
  function frame(t){let dt=Math.min((t-last)/1000||0,.05);last=t;if(overlay.style.display!=='block'){let f=(keys.w||keys.arrowup||keys.forward?1:0)-(keys.s||keys.arrowdown||keys.back?1:0),s=(keys.a||keys.arrowleft||keys.left?1:0)-(keys.d||keys.arrowright||keys.right?1:0);let len=Math.hypot(f,s)||1;px=clamp(px+(s/len)*dt*18,-53,53);pz=clamp(pz+(f/len)*dt*18,-43,43)}draw();requestAnimationFrame(frame)}
- addEventListener('resize',resize);resize();updateStats();document.getElementById('bootStatus').remove();offlineCharacterMenu();requestAnimationFrame(frame);
+ addEventListener('resize',resize);resize();updateStats();document.getElementById('bootStatus').remove();requestAnimationFrame(frame);
 }
 
 // Start the original 3D world. Never silently switch to the 2D test build.
