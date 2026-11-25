@@ -564,7 +564,7 @@ Replace it with:
 - MIDI notes play and light up the matching key. Note-off is silent. MIDI is ignored when the Jam Section is closed.
 - "🎹 MIDI connected: <name>" is shown. Reopening the Jam Section doesn't add a second keyboard.
 - No errors. Screenshots checked on desktop (the whole keyboard fits) and on a phone (swipe sideways; it starts at C4).
-- ⏳ **Being tested now by gitDlaZy with a real Studiologic SL Studio MIDI keyboard.**
+- ✅ **Confirmed with real hardware:** gitDlaZy played a Studiologic SL Studio MIDI keyboard in Edge on the real-piano branch, and MIDI works.
 
 **What it does:**
 - The Jam Section shows a real piano keyboard with **3 octaves (C3–C6)**, with white and black keys.
