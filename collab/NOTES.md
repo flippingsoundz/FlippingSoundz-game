@@ -52,11 +52,11 @@
 | 8 | Right-click opens the browser menu on PC | 🟢 Done (`1c2fa5c`) |
 | 9 | NEW: Jump (spacebar / JUMP button) | 🟢 Done (`8df9d56`) |
 | 10 | Help text behind arrow buttons on sideways phones | 🟢 Done (`895fdd2`) |
-| 11 | Phone buttons around the camera pad | 🟡 Open |
-| 12 | Inside buildings, walls block the camera | 🟡 Open |
-| 13 | Mission rings show up inside buildings | 🟡 Open |
+| 11 | Phone buttons around the camera pad | 🟢 Done (`afde7eb`) |
+| 12 | Inside buildings, walls block the camera | 🟢 Done (`b428a23`) |
+| 13 | Mission rings show up inside buildings | 🟢 Done (`5b03d0c`) |
 
-**Last checked:** `sprint/world-gameplay-graphics` commit `8df9d56` (25 Nov 2026). #1 to #10 are done, thanks! **#11 to #13 are new.** All their "find this code" texts appear exactly once in `8df9d56`, and they were tested together in a browser.
+**Last checked:** `sprint/world-gameplay-graphics` commit `5b03d0c` (25 Nov 2026). All 13 suggestions are done, thanks! No open suggestions right now.
 
 ---
 
@@ -278,7 +278,7 @@ Replace it with:
 ---
 
 ### #11: Arrange the phone buttons around the camera pad
-**Status:** 🟡 Open · **Type:** Layout improvement, requested by gitDlaZy
+**Status:** 🟢 Done in `afde7eb` · **Type:** Layout improvement, requested by gitDlaZy
 **Tested:** ✅ in a browser with screenshots on 3 phone sizes: sideways 844×390, upright 390×844 and small upright 360×740. Nothing overlaps, and the JUMP button still works on all three. No errors. Not tested on a real phone.
 
 **What it does:** JUMP and ACTION are no longer stacked in a column. They become round buttons in an arc around the DRAG TO LOOK pad, like the buttons on a game controller. Sideways: JUMP to the left of the pad, ACTION to the upper left. Upright (narrow screens): JUMP above the pad, ACTION diagonally, so they stay clear of the arrow buttons.
@@ -308,7 +308,7 @@ Replace it with:
 ---
 
 ### #12: Inside buildings, walls block the camera
-**Status:** 🟡 Open · **Severity:** High (inside, the screen is often almost completely black)
+**Status:** 🟢 Done in `b428a23` · **Severity:** High (inside, the screen is often almost completely black)
 **Tested:** ✅ in a browser with screenshots inside Bedroom Studio. With the camera behind the back wall, the screen went from all black to the room and character fully visible. Same from the side wall. No errors.
 
 **Problem:** The camera follows 8 steps behind the character, but the rooms are smaller, so the camera often ends up outside the room and a wall blocks the view.
@@ -348,7 +348,7 @@ camera.lookAt(avatar.position.x,1.2,avatar.position.z);if(inRoom)for(const w of 
 ---
 
 ### #13: Mission markers (glowing rings) show up inside buildings
-**Status:** 🟡 Open · **Severity:** Medium
+**Status:** 🟢 Done in `5b03d0c` · **Severity:** Medium
 **Tested:** ✅ in a browser with screenshots: the ring that was floating inside Bedroom Studio is gone, and the markers still show outside in the city. No errors.
 
 **Problem:** The mission markers belong to the whole scene instead of the city, so they don't hide when you go inside like everything else outside does.
