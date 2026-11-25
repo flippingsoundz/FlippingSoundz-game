@@ -58,12 +58,15 @@
 | 14 | Better drum sounds + real samples unlocked by the Soul sample pack orb | 🟢 Done (`656170b`) |
 | 15 | NEW: Record & save progressions in Jam Section | ⏸ On hold (Jam Section changed in both feature branches) |
 | 16 | Recreate the Beat finishes instantly | 🟢 Done on `feature/recreate-beat-challenge` (`8cecd8b`), not in the sprint branch yet |
-| 17 | 🚨 `feature/recreate-beat-challenge` doesn't start (syntax error) | 🟡 Open, URGENT |
-| 18 | NEW: 3-octave piano + MIDI keyboard support in Jam Section | 🟡 Open (works on every branch) |
+| 17 | 🚨 `feature/recreate-beat-challenge` doesn't start (syntax error) | 🟢 Done (`8f242ee`) |
+| 18 | NEW: 3-octave piano + MIDI keyboard support in Jam Section | 🟡 Open (works on every branch, confirmed with a real MIDI keyboard) |
+| 19 | NPC drum loop ignores your own beat → add PLAY MY BEAT | 🟡 Open (`feature/recreate-beat-challenge`) |
 
 **Last checked (25 Nov 2026):** `sprint/world-gameplay-graphics` at `656170b`, `feature/recreate-beat-challenge` at `abb784d`, and `feature/npc-jam-drum-partner` at `ae12cd8`. **#17 is urgent.** Please also read "Two feature branches overlap" below.
 
-> ### ⚠️ Two feature branches overlap
+> ### ⚠️ Feature branches overlap
+> Update: there's now also `feature/street-trunk-traders`, which is built on top of `feature/npc-jam-drum-partner`. So there are really two lines of work: **(A)** `feature/recreate-beat-challenge` and **(B)** `feature/npc-jam-drum-partner` → `feature/street-trunk-traders`.
+>
 > `feature/recreate-beat-challenge` and `feature/npc-jam-drum-partner` both started from `656170b`, and both added **NPC drum loops in different ways** (`npcBeatPatterns` vs `npcJamPatterns`). Both also changed the **Jam Section** and `interact()`. The helper tried combining them in a local test copy, and Git reports a **conflict in `index.html`** (2 places).
 > **Suggestion:** first apply #17 so both branches run. Then decide which NPC drum system to keep, and bring the other branch's unique parts over by hand (real piano + Recreate challenge from one, dancing and roaming NPCs from the other). Test the combined version before it goes into the sprint branch.
 > **What the helper tested on each branch:**
@@ -536,7 +539,7 @@ const recreateStages=new Set(),recreateDefs={1:{name:'DRUMS',rows:[['KICK',[0,4,
 ---
 
 ### #17: 🚨 `feature/recreate-beat-challenge` doesn't start at all (syntax error)
-**Status:** 🟡 Open, URGENT · **Severity:** Critical (blank game, nothing works)
+**Status:** 🟢 Done in `8f242ee` · **Severity:** Critical (blank game, nothing works)
 **Branch:** `feature/recreate-beat-challenge`, commit `abb784d` ("Give street producers interactive drum loops"). The 3 commits before it are fine.
 **Tested:** ✅ in a browser:
 - Before the fix: "SyntaxError: Unexpected token ';'" and the game never starts.
@@ -592,6 +595,42 @@ function interact(){if(panel)return;
 1. Open the Jam Section: a 3-octave keyboard appears. Click keys, including black keys and the C3/C6 ends.
 2. On a phone, tap keys and swipe the keyboard sideways.
 3. Plug in a MIDI keyboard (Chrome or Edge), open the Jam Section and click **Allow** when the browser asks about MIDI. It shows "🎹 MIDI connected: …", and the keys you play sound and light up on screen.
+
+---
+
+### #19: NPCs (like DJ Nova) always play their stock loop, never your own beat
+**Status:** 🟡 Open · **Severity:** Medium · **Reported by gitDlaZy** · **Branch:** `feature/recreate-beat-challenge` (checked at `8f242ee`)
+**Tested:** ✅ in a browser. The test built its own beat (kick only on steps 1 and 9, 140 BPM, saved), walked up to Nova and pressed E:
+- **Before the fix:** Nova's window has only "▶ START DRUM LOOP", and it played "CLUB GROOVE · 118 BPM" with kicks, hats and snares (27 sounds). The player's beat was ignored.
+- **After the fix:** Nova's window shows "▶ PLAY MY BEAT / ▶ THEIR DRUM LOOP / PLAY PIANO WITH THEM / MAKE A BEAT". PLAY MY BEAT gives "YOUR BEAT loop started · 140 BPM" with **only the kick** (the player's exact pattern). THEIR DRUM LOOP still plays CLUB GROOVE.
+- With an empty beat, PLAY MY BEAT says "Your beat is empty · build one in MAKE A BEAT first".
+- No errors.
+
+**Problem:** You make a beat in MAKE A BEAT, it gets saved, but when you start the NPC's drum loop it always plays one of the 4 fixed NPC patterns, so your beat is never played back.
+**Fix:** the NPC window gets two buttons. **▶ PLAY MY BEAT** plays the beat currently in MAKE A BEAT (your newest version, at your BPM). **▶ THEIR DRUM LOOP** plays the NPC's own groove like before. While a loop plays, the window shows ■ STOP DRUM LOOP.
+
+In `index.html` on `feature/recreate-beat-challenge`, 2 changes. **Apply both together:**
+
+Change 1. Find this code:
+```
+window.toggleNpcBeat=index=>{if(npcBeatState?.index===index){window.stopNpcBeat();return}window.stopNpcBeat();if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const p=npcBeatPatterns[index%npcBeatPatterns.length],state={index,step:0,timer:null};
+```
+Replace it with:
+```
+window.toggleNpcBeat=(index,mine)=>{if(npcBeatState?.index===index){window.stopNpcBeat();return}window.stopNpcBeat();if(mine&&!seqTracks.some(t=>t.steps.length)){say('Your beat is empty · build one in MAKE A BEAT first');return}if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const p=mine?{name:'YOUR BEAT',bpm:seqBpm,tracks:Object.fromEntries(seqTracks.map(t=>[t.name,[...t.steps]]))}:npcBeatPatterns[index%npcBeatPatterns.length],state={index,step:0,timer:null};
+```
+
+Change 2. Find this code:
+```
+<button onclick="window.toggleNpcBeat(${ni})">${active?'STOP DRUM LOOP':'▶ START DRUM LOOP'}</button>
+```
+Replace it with:
+```
+${active?`<button onclick="window.toggleNpcBeat(${ni})">■ STOP DRUM LOOP</button>`:`<button onclick="window.toggleNpcBeat(${ni},true)">▶ PLAY MY BEAT</button><button onclick="window.toggleNpcBeat(${ni})">▶ THEIR DRUM LOOP</button>`}
+```
+
+**How to test:** MAKE A BEAT → build any beat → SAVE BEAT → close. Walk to Nova (or any producer), press E/ACTION → ▶ PLAY MY BEAT: you hear **your** beat. ■ STOP, then ▶ THEIR DRUM LOOP: you hear their groove.
+**Note:** the `feature/npc-jam-drum-partner` / `feature/street-trunk-traders` branches have a different NPC drum system (`npcJamPatterns`) without this button, so this fix is only for `feature/recreate-beat-challenge`. When the branches are combined, keep the "PLAY MY BEAT" idea in whichever system survives.
 
 ---
 
