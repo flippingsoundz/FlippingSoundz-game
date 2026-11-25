@@ -55,7 +55,7 @@
 | 11 | Phone buttons around the camera pad | 🟢 Done (`afde7eb`) |
 | 12 | Inside buildings, walls block the camera | 🟢 Done (`b428a23`) |
 | 13 | Mission rings show up inside buildings | 🟢 Done (`5b03d0c`) |
-| 14 | Drum sounds don't match their names → real CC0 drum samples | 🟡 Open |
+| 14 | Better drum sounds + real samples unlocked by the Soul sample pack orb | 🟡 Open |
 | 15 | NEW: Record & save progressions in Jam Section | 🟡 Open |
 | 16 | Recreate the Beat finishes instantly | 🟡 Open (needs #14 first) |
 
@@ -371,25 +371,32 @@ g.position.set(m[3],.2,m[4]);city.add(g);
 
 ---
 
-### #14: Drum sounds don't sound like their names → use real drum samples
-**Status:** 🟡 Open · **Severity:** Medium (Flip the Kit, Drum Hero, Recreate the Beat)
-**Tested:** ✅ in a browser:
-- With internet, all 10 sample files downloaded (HTTP 200), and KICK, SNARE, HAT and CLAP play the real recordings (lengths match the files).
-- With the sample site blocked, the game falls back to built-in drum sounds (KICK = deep sine dropping 150→45 Hz, SNARE = tone + noise, HAT = bright noise, CLAP = 4 noise bursts).
-- Jam Section and Recreate the Beat tests still pass. No errors.
-- ⚠️ **Not listened to by a person yet.** Please listen and say what you think.
+### #14: Better drum sounds + real drum samples unlocked by the "Soul sample pack" orb
+**Status:** 🟡 Open · **Severity:** Medium (Flip the Kit, Drum Hero, Recreate the Beat) · **Unlock idea by gitDlaZy**
+**Tested:** ✅ in a browser, playing it through:
+- **At the start:** Flip the Kit shows "🔒 Sound kit: basic · find the glowing Soul sample pack…", the kick uses the built-in sound, and **nothing is downloaded**.
+- **After collecting a different orb** (Rare drum machine): still basic, still nothing downloaded.
+- **After collecting the Soul sample pack orb:** the message "SAMPLE PACK UNLOCKED · Your drums now use real 808/909 samples!" appears, all 10 sample files download (HTTP 200), Flip the Kit shows "🔓 Sound kit: real 808/909 drum samples", and the kick plays the real sample.
+- **If the sample site is blocked:** the built-in sounds keep playing.
+- Jam Section and Recreate the Beat tests still pass. No errors. Screenshots checked.
+- ⚠️ **Not listened to by a person yet.**
 
 **Problem:** Every drum was the same simple beep at a different pitch. CLAP was just a slightly higher beep than KICK.
 
-**Fix:** real recorded drum-machine samples (808/909 style).
+**Fix, in two levels:**
+1. **Basic kit (from the start):** a built-in drum synth that sounds like the names. KICK = deep thump dropping 150→45 Hz, SNARE = tone + crack of noise, HAT = short bright hiss, CLAP = 4 quick noise bursts, plus rim, perc, crash, tom, shaker, 808, chops and bass.
+2. **Real sample pack (unlockable):** collecting the existing **"Soul sample pack"** orb unlocks real recorded 808/909-style drums. It's a reward for exploring the city. Like all progress during the prototype, the unlock resets when the page is reloaded.
+
+**About the samples:**
 - **Where they come from:** the [Stargate sample pack](https://github.com/stargatedaw/stargate-sample-pack), kit `x0xproc1` (plus shaker and cowbell from `x0xproc2`).
 - **License: CC0 (public domain).** Anyone may use them for anything, including commercial games, and no credit is required. I checked the repo's LICENSE file myself. A comment in the code still names the source.
-- **How they're loaded:** from jsDelivr (the same service that already loads the 3D engine), pinned to one exact version of the pack so they can never change unexpectedly. About 1 MB in total. Loading starts on the player's first click or key press, so the game's startup isn't slowed down. Nothing has to be added to the repo.
+- **How they're loaded:** from jsDelivr (the same service that already loads the 3D engine), pinned to one exact version of the pack. About 1 MB, downloaded **only when the orb is collected**. Nothing has to be added to the repo.
 - **Volumes are balanced per sound** (the files are all equally loud, which would make hats and crash too loud).
-- **If the samples can't load** (offline, or the site is down), a built-in drum synth takes over automatically, so it never goes silent. Sounds without a sample (808, chops, bass) use the synth too.
-- **Used by:** the step sequencer, tapping a square, Drum Hero, and Recreate the Beat (#16).
+- **If they can't load**, the basic kit keeps playing, so it never goes silent.
 
-In `index.html`, 4 changes. **Apply all 4 together:**
+**Used by:** the step sequencer, tapping a square, Drum Hero, and Recreate the Beat (#16).
+
+In `index.html`, 7 changes. **Apply all 7 together:**
 
 Change 1. Find this code:
 ```
@@ -398,8 +405,8 @@ const seqTracks=[
 Replace it with:
 ```
 // Drum samples: Stargate sample pack (CC0 public domain, no credit required) https://github.com/stargatedaw/stargate-sample-pack
-const SAMPLE_BASE='https://cdn.jsdelivr.net/gh/stargatedaw/stargate-sample-pack@dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/';const SAMPLE_FILES={'KICK':['kicks/x0xproc1-kick.wav',1],'SNARE':['snares/x0xproc1-snare.wav',.8],'HAT':['hihats/x0xproc1-hatclsd.wav',.45],'CLOSED HAT':['hihats/x0xproc1-hatclsd.wav',.45],'OPEN HAT':['hihats/x0xproc1-hatopen.wav',.4],'CLAP':['claps/x0xproc1-clap.wav',.7],'RIM':['percussion/x0xproc1-rimshot.wav',.5],'CRASH':['cymbals/x0xproc1-crash.wav',.35],'TOM':['toms/x0xproc1-midtom.wav',.7],'SHAKER':['percussion/x0xproc2-maracas.wav',.5],'PERC':['percussion/x0xproc2-cowbell.wav',.45]};const samples={};function loadSamples(){if(loadSamples.started)return;loadSamples.started=true;if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();const files={};for(const [n,[f]] of Object.entries(SAMPLE_FILES))(files[f]=files[f]||fetch(SAMPLE_BASE+f).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>audio.decodeAudioData(b))).then(buf=>samples[n]=buf).catch(()=>{})}addEventListener('pointerdown',loadSamples,{once:true});addEventListener('keydown',loadSamples,{once:true});
-function drum(name,vol=.7){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();loadSamples();if(samples[name]){const src=audio.createBufferSource(),g=audio.createGain();src.buffer=samples[name];g.gain.value=vol*SAMPLE_FILES[name][1];src.connect(g);g.connect(audio.destination);src.start();return}const t=audio.currentTime,out=audio.createGain();out.gain.value=vol;out.connect(audio.destination);const env=(node,peak,dur,start=t)=>{const g=audio.createGain();g.gain.setValueAtTime(peak,start);g.gain.exponentialRampToValueAtTime(.001,start+dur);node.connect(g);g.connect(out)};const osc=(type,f1,f2,dur,peak)=>{const o=audio.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);env(o,peak,dur);o.start(t);o.stop(t+dur+.02)};const nz=(ftype,freq,dur,peak,start=t,q=1)=>{if(!drum.buf){drum.buf=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);const d=drum.buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const src=audio.createBufferSource();src.buffer=drum.buf;const f=audio.createBiquadFilter();f.type=ftype;f.frequency.value=freq;f.Q.value=q;src.connect(f);env(f,peak,dur,start);src.start(start);src.stop(start+dur+.02)};switch(name){case'KICK':osc('sine',150,45,.35,.9);break;case'SNARE':osc('triangle',220,140,.12,.35);nz('highpass',1500,.18,.45);break;case'HAT':case'CLOSED HAT':nz('highpass',8000,.05,.3);break;case'OPEN HAT':nz('highpass',7000,.35,.25);break;case'CLAP':[0,.012,.024].forEach(d=>nz('bandpass',1200,.03,.5,t+d,2));nz('bandpass',1200,.2,.35,t+.036,2);break;case'RIM':osc('square',1700,0,.03,.15);nz('bandpass',3000,.02,.2,t,4);break;case'PERC':osc('sine',600,400,.12,.4);break;case'CRASH':nz('highpass',4000,1.2,.3);break;case'TOM':osc('sine',200,90,.3,.6);break;case'SHAKER':nz('bandpass',6000,.08,.25,t,1.5);break;case'808':osc('sine',60,38,.9,.8);break;case'CHOP 1':osc('sawtooth',330,0,.25,.15);break;case'CHOP 2':osc('sawtooth',392,0,.25,.15);break;case'CHOP 3':osc('sawtooth',494,0,.25,.15);break;case'BASS':osc('sawtooth',55,0,.4,.25);break;default:osc('triangle',300,0,.1,.2)}}
+const SAMPLE_BASE='https://cdn.jsdelivr.net/gh/stargatedaw/stargate-sample-pack@dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/';const SAMPLE_FILES={'KICK':['kicks/x0xproc1-kick.wav',1],'SNARE':['snares/x0xproc1-snare.wav',.8],'HAT':['hihats/x0xproc1-hatclsd.wav',.45],'CLOSED HAT':['hihats/x0xproc1-hatclsd.wav',.45],'OPEN HAT':['hihats/x0xproc1-hatopen.wav',.4],'CLAP':['claps/x0xproc1-clap.wav',.7],'RIM':['percussion/x0xproc1-rimshot.wav',.5],'CRASH':['cymbals/x0xproc1-crash.wav',.35],'TOM':['toms/x0xproc1-midtom.wav',.7],'SHAKER':['percussion/x0xproc2-maracas.wav',.5],'PERC':['percussion/x0xproc2-cowbell.wav',.45]};const samples={};function loadSamples(){if(loadSamples.started)return;loadSamples.started=true;if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();const files={};for(const [n,[f]] of Object.entries(SAMPLE_FILES))(files[f]=files[f]||fetch(SAMPLE_BASE+f).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>audio.decodeAudioData(b))).then(buf=>samples[n]=buf).catch(()=>{})}let samplesUnlocked=false;window.unlockSamplePack=()=>{if(samplesUnlocked)return;samplesUnlocked=true;loadSamples()};
+function drum(name,vol=.7){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();if(samplesUnlocked&&samples[name]){const src=audio.createBufferSource(),g=audio.createGain();src.buffer=samples[name];g.gain.value=vol*SAMPLE_FILES[name][1];src.connect(g);g.connect(audio.destination);src.start();return}const t=audio.currentTime,out=audio.createGain();out.gain.value=vol;out.connect(audio.destination);const env=(node,peak,dur,start=t)=>{const g=audio.createGain();g.gain.setValueAtTime(peak,start);g.gain.exponentialRampToValueAtTime(.001,start+dur);node.connect(g);g.connect(out)};const osc=(type,f1,f2,dur,peak)=>{const o=audio.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);env(o,peak,dur);o.start(t);o.stop(t+dur+.02)};const nz=(ftype,freq,dur,peak,start=t,q=1)=>{if(!drum.buf){drum.buf=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);const d=drum.buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const src=audio.createBufferSource();src.buffer=drum.buf;const f=audio.createBiquadFilter();f.type=ftype;f.frequency.value=freq;f.Q.value=q;src.connect(f);env(f,peak,dur,start);src.start(start);src.stop(start+dur+.02)};switch(name){case'KICK':osc('sine',150,45,.35,.9);break;case'SNARE':osc('triangle',220,140,.12,.35);nz('highpass',1500,.18,.45);break;case'HAT':case'CLOSED HAT':nz('highpass',8000,.05,.3);break;case'OPEN HAT':nz('highpass',7000,.35,.25);break;case'CLAP':[0,.012,.024].forEach(d=>nz('bandpass',1200,.03,.5,t+d,2));nz('bandpass',1200,.2,.35,t+.036,2);break;case'RIM':osc('square',1700,0,.03,.15);nz('bandpass',3000,.02,.2,t,4);break;case'PERC':osc('sine',600,400,.12,.4);break;case'CRASH':nz('highpass',4000,1.2,.3);break;case'TOM':osc('sine',200,90,.3,.6);break;case'SHAKER':nz('bandpass',6000,.08,.25,t,1.5);break;case'808':osc('sine',60,38,.9,.8);break;case'CHOP 1':osc('sawtooth',330,0,.25,.15);break;case'CHOP 2':osc('sawtooth',392,0,.25,.15);break;case'CHOP 3':osc('sawtooth',494,0,.25,.15);break;case'BASS':osc('sawtooth',55,0,.4,.25);break;default:osc('triangle',300,0,.1,.2)}}
 const seqTracks=[
 ```
 
@@ -430,7 +437,37 @@ Replace it with:
 drum(['KICK','SNARE','HAT','CLAP'][i]);
 ```
 
-**How to test:** MENU → FLIP THE KIT → ▶ PLAY LOOP: you hear a real kick, snare, hi-hat and clap. Tapping a square plays its sound. Drum Hero pads sound real too. Optional: with the internet off, the drums still play (the simpler built-in sounds).
+Change 5. Find this code:
+```
+if(type==='pickup'){best.visible=false;
+```
+Replace it with:
+```
+if(type==='pickup'){best.visible=false;if(best.userData.label==='Soul sample pack')window.unlockSamplePack();
+```
+
+Change 6. Find this code:
+```
+else say('Collected '+best.userData.label);return}
+```
+Replace it with:
+```
+else say(best.userData.label==='Soul sample pack'?'SAMPLE PACK UNLOCKED · Your drums now use real 808/909 samples!':'Collected '+best.userData.label);return}
+```
+
+Change 7. Find this code:
+```
+<p>Build your own 16-step beat. Tap the squares to switch each drum hit on or off.</p>
+```
+Replace it with:
+```
+<p>Build your own 16-step beat. Tap the squares to switch each drum hit on or off.</p><p class="seqHint">'+(samplesUnlocked?'🔓 Sound kit: real 808/909 drum samples':'🔒 Sound kit: basic · find the glowing <b>Soul sample pack</b> in the city to unlock real drum samples')+'</p>
+```
+
+**How to test:**
+1. MENU → FLIP THE KIT: it says 🔒 basic. ▶ PLAY LOOP: the kick thumps, the snare cracks, the hats hiss.
+2. Close it, find the glowing **Soul sample pack** orb on the street and collect it: "SAMPLE PACK UNLOCKED".
+3. FLIP THE KIT again: 🔓 real samples, and the beat now uses real drum-machine sounds.
 
 ---
 
@@ -491,5 +528,6 @@ const recreateStages=new Set(),recreateDefs={1:{name:'DRUMS',rows:[['KICK',[0,4,
 
 ## 4. Notes for the owner (no fix yet)
 - **Benches and trash cans in front of doors:** after #7, some street furniture stands right in front of doors (for example Bedroom Studio and Producer Hangout). You may want to move it a bit to the side.
+- **Lampposts can block the camera outside:** when the camera is right behind a lamppost, it covers the middle of the screen (seen in a test screenshot). It could get the same see-through treatment as the walls in #12. No fix written yet. Ask if you want one.
 - **Left/right controls and walking through buildings** are fixed on your branch `phase1/building-collision`, which isn't in the sprint branch yet.
 - **The screen stays empty** if the 3D engine fails to download, with no error message. The older branch `fix/restore-eddy2-and-reliable-three-loader` has a more reliable loader.
