@@ -136,6 +136,82 @@ function buildInterior(type,name){
   box(interiorRoom,0,1.65,-3.25,1.3,.55,.12,M.dark);
   for(let x of [-6.5,6.5]){box(interiorRoom,x,1.4,1,.8,2,.8,M.dark);box(interiorRoom,x,2.5,1,.9,.1,.9,glow)}
  }
+
+ // Venue-specific fit-out: shops feel like crate-digging destinations,
+ // while studios are equipped production rooms rather than generic halls.
+ const isShop=type==='record';
+ const isStudio=['studio','gear','hangout'].includes(type);
+ if(isShop){
+  // Browsing crates and wall-mounted sleeve displays.
+  for(let x of [-6.7,-3.8,3.8,6.7]){
+   box(interiorRoom,x,.48,.35,1.25,.82,1.55,M.wood);
+   for(let z of [-.22,.02,.26]){const sleeve=box(interiorRoom,x,.98,z,1.05,.055,.035,mat(0x9b6842));sleeve.rotation.z=(z*2);}
+   box(interiorRoom,x,.92,.35,1.3,.08,1.6,M.gold);
+  }
+  // Listening corner: turntables, headphones and record sleeves.
+  box(interiorRoom,-5,.82,3.25,2.5,.18,1.35,M.dark);
+  box(interiorRoom,-5,1.02,3.25,.9,.12,.9,M.metal);
+  cyl(interiorRoom,-5,1.12,3.25,.34,.34,.055,M.dark);
+  cyl(interiorRoom,-5,1.16,3.25,.055,.055,.035,M.gold);
+  for(let x of [-6.5,-3.5]){box(interiorRoom,x,1.55,2.7,.55,1.15,.45,M.wood);box(interiorRoom,x,2.25,2.7,.62,.08,.5,glow)}
+  box(interiorRoom,5,.55,3.15,2.3,.55,1.15,M.wood);
+  for(let x of [4.25,5,5.75]){const disc=cyl(interiorRoom,x,.92,3.15,.28,.28,.045,mat(0x242a2d,.32,.35));disc.rotation.x=Math.PI/2;cyl(interiorRoom,x,.95,3.15,.045,.045,.05,M.gold)}
+  for(let x of [-7,7]){box(interiorRoom,x,3.05,-5.8,1.15,1.55,.12,M.dark);box(interiorRoom,x,3.05,-5.7,.85,1.15,.04,glow)}
+  const shopGlow=new THREE.PointLight(0xffb65e,.75,12);shopGlow.position.set(0,2.8,2.5);interiorRoom.add(shopGlow);
+ }
+ if(isStudio){
+  // Main production desk with mixer, monitors and near-field speakers.
+  box(interiorRoom,0,.78,-2.55,6.8,.22,1.65,M.wood);
+  box(interiorRoom,0,.96,-2.55,6.35,.12,1.42,M.dark);
+  for(let x of [-2.65,2.65]){
+   box(interiorRoom,x,1.75,-3.05,.72,1.55,.72,M.dark);
+   box(interiorRoom,x,1.8,-2.66,.48,.95,.08,M.glass);
+   cyl(interiorRoom,x,1.2,-2.62,.22,.22,.08,M.gold);
+  }
+  // Mixer channels and illuminated controls.
+  box(interiorRoom,0,1.12,-2.5,2.05,.12,1.05,M.metal);
+  for(let x=-.82;x<=.82;x+=.27){
+   for(let z of [-2.82,-2.52,-2.22]){cyl(interiorRoom,x,1.22,z,.055,.055,.07,glow);box(interiorRoom,x,1.3,z,.035,.18,.035,M.gold)}
+  }
+  // Screen, MIDI keyboard and pad controller.
+  box(interiorRoom,0,2.05,-3.15,1.5,.92,.12,M.dark);
+  box(interiorRoom,0,2.05,-3.07,1.28,.7,.035,glow);
+  box(interiorRoom,0,1.13,-1.65,2.6,.12,.55,M.dark);
+  for(let k=0;k<18;k++)box(interiorRoom,-1.18+k*.14,1.22,-1.65,.105,.08,.43,k%7===0?M.gold:M.cream);
+  box(interiorRoom,3.6,.78,-1.5,1.5,.18,1.1,M.dark);
+  for(let x=3.15;x<=4.05;x+=.3)for(let z of [-1.85,-1.55,-1.25])box(interiorRoom,x,.91,z,.18,.08,.18,glow);
+  // Acoustic treatment along the side walls.
+  for(let x of [-8.7,8.7])for(let z of [-4,-1,2,5])box(interiorRoom,x,2.8,z,.08,1.7,1.15,mat(0x39464b));
+  // Mic stand and a small performance corner.
+  cyl(interiorRoom,-4,.9,2.5,.045,.045,1.8,M.metal);
+  cyl(interiorRoom,-4,1.85,2.5,.075,.075,.32,M.dark);
+  const micBoom=box(interiorRoom,-3.65,1.78,2.5,.8,.045,.045,M.metal);micBoom.rotation.z=-.2;
+  // Drum kit: kick, snare, toms, hi-hat and cymbals.
+  cyl(interiorRoom,3.9,.72,3.4,.62,.62,.42,M.dark);
+  cyl(interiorRoom,3.9,.72,3.18,.48,.48,.05,M.gold);
+  for(let [x,z,r] of [[3.05,2.8,.28],[4.65,2.8,.28],[3.25,3.9,.23]]){
+   cyl(interiorRoom,x,1.05,z,r,r,.28,M.cream);cyl(interiorRoom,x,1.21,z,r*.9,r*.9,.035,M.dark);
+  }
+  for(let [x,z] of [[2.75,2.35],[5,2.35],[4.9,3.8]]){
+   cyl(interiorRoom,x,1.72,z,.48,.48,.045,M.gold);
+   cyl(interiorRoom,x,1.77,z,.34,.34,.025,M.cream);
+   cyl(interiorRoom,x,.95,z,.035,.035,1.5,M.metal);
+  }
+  const studioGlow=new THREE.PointLight(accent,.9,14);studioGlow.position.set(0,3.4,1.2);interiorRoom.add(studioGlow);
+ }
+ // District-specific visual signatures.
+ if(name.includes('Pressing')||name.includes('Needle')||name.includes('Vinyl')||name.includes('Records')){
+  for(let x of [-7,7]){cyl(interiorRoom,x,3.6,-6.35,.38,.38,.08,M.gold);cyl(interiorRoom,x,3.65,-6.35,.12,.12,.09,M.dark)}
+ }
+ if(name.includes('Sample')||name.includes('Greenhouse')){
+  for(let x of [-7,7]){box(interiorRoom,x,.35,4,1.15,.7,1.1,M.wood);for(let k=0;k<4;k++)add(interiorRoom,new THREE.IcosahedronGeometry(.24,1),M.leaf,x-.35+k*.23,.9,4+(k%2)*.18)}
+ }
+ if(name.includes('Cipher')||name.includes('Battle')||name.includes('Bassline')){
+  box(interiorRoom,0,.22,3.7,7,.12,3.1,M.dark);
+  for(let x of [-2.8,0,2.8])box(interiorRoom,x,1.2,3.7,.12,2.2,.12,glow);
+  for(let x of [-3,3]){box(interiorRoom,x,2.1,-5.6,1.2,1.1,.12,M.dark);box(interiorRoom,x,2.1,-5.5,.9,.8,.04,glow)}
+ }
+
  const lamp=new THREE.PointLight(accent,1.1,22);lamp.position.set(0,4,0);interiorRoom.add(lamp);
  const fill=new THREE.PointLight(0x8abbd0,.55,18);fill.position.set(-5,3,4);interiorRoom.add(fill);
  rebuildInteriorColliders();
