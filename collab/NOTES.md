@@ -560,13 +560,14 @@ Replace it with:
 ---
 
 ### #18: NEW FEATURE: 3-octave piano keyboard in the Jam Section + MIDI keyboard support
-**Status:** 🟡 Open · **Type:** New feature, requested by gitDlaZy · **Works on every branch** (sprint, `feature/recreate-beat-challenge`, `feature/npc-jam-drum-partner`)
+**Status:** 🟡 Open · **Type:** New feature, requested by gitDlaZy · **Works on every branch** (sprint, `feature/recreate-beat-challenge`, `feature/npc-jam-drum-partner`, `feature/street-trunk-traders`)
 **Tested:** ✅ in a browser, on all 3 branches, with clicks and a **simulated** MIDI keyboard:
 - 37 keys (22 white, 15 black, C3–C6). The old 8-key row is hidden.
 - Every key plays the right pitch: C3 131 Hz, C#4 277 Hz, C6 1047 Hz, B♭4 466 Hz. On the real-piano branch the recorded piano is pitch-shifted correctly.
 - MIDI notes play and light up the matching key. Note-off is silent. MIDI is ignored when the Jam Section is closed.
 - "🎹 MIDI connected: <name>" is shown. Reopening the Jam Section doesn't add a second keyboard.
 - No errors. Screenshots checked on desktop (the whole keyboard fits) and on a phone (swipe sideways; it starts at C4).
+- ✅ **Every piano in the game gets it**, because all of them open the same Jam Section: the menu JAM SECTION, the building JAM SECTION buttons, and "PLAY PIANO WITH THEM" at Milo, Nova, Jax and Rae (tested on `feature/recreate-beat-challenge`), plus the NPC drum-partner jams `jamWithNpc()` on `feature/street-trunk-traders` (`a4d44a2`, all 4 NPCs, with their drum loop playing). Each shows 37 keys + MIDI, and click and MIDI both play.
 - ✅ **Confirmed with real hardware:** gitDlaZy played a Studiologic SL Studio MIDI keyboard in Edge on the real-piano branch, and MIDI works.
 
 **What it does:**
