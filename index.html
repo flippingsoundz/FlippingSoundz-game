@@ -139,18 +139,21 @@ const upperBody=new THREE.Group();upperBody.position.y=0;avatar.add(upperBody);
 cyl(upperBody,0,1.1,0,.32,.38,.95,mat(0x253b43));
 add(upperBody,new THREE.SphereGeometry(.29,20,16),mat(0x9b6c50),0,1.87,0);
 add(upperBody,new THREE.SphereGeometry(.31,18,10,0,Math.PI*2,0,Math.PI/2),mat(0x17191b),0,2.07,0);
-const legPivots=[],footPivots=[],armPivots=[];
+const hipPivot=new THREE.Group();hipPivot.position.y=.78;avatar.add(hipPivot);
+const legPivots=[],kneePivots=[],footPivots=[],armPivots=[];
 for(const side of [-1,1]){
- const legPivot=new THREE.Group();legPivot.position.set(side*.17,.78,0);avatar.add(legPivot);
- cyl(legPivot,0,-.35,0,.14,.17,.72,mat(0x262d35));
- const footPivot=new THREE.Group();footPivot.position.set(0,-.68,.08);legPivot.add(footPivot);
+ const legPivot=new THREE.Group();legPivot.position.set(side*.17,0,0);hipPivot.add(legPivot);
+ cyl(legPivot,0,-.2,0,.14,.16,.4,mat(0x262d35));
+ const kneePivot=new THREE.Group();kneePivot.position.y=-.4;legPivot.add(kneePivot);
+ cyl(kneePivot,0,-.19,0,.12,.14,.38,mat(0x262d35));
+ const footPivot=new THREE.Group();footPivot.position.set(0,-.38,.08);kneePivot.add(footPivot);
  box(footPivot,0,0,.12,.32,.16,.48,mat(0x17191a));
- legPivots.push(legPivot);footPivots.push(footPivot);
+ legPivots.push(legPivot);kneePivots.push(kneePivot);footPivots.push(footPivot);
  const armPivot=new THREE.Group();armPivot.position.set(side*.36,1.38,0);upperBody.add(armPivot);
  const arm=cyl(armPivot,0,-.24,0,.085,.1,.52,mat(0x253b43));arm.rotation.z=side*.12;
  armPivots.push(armPivot);
 }
-avatar.userData={upperBody,legPivots,footPivots,armPivots};avatar.position.set(0,0,10);
+avatar.userData={upperBody,hipPivot,legPivots,kneePivots,footPivots,armPivots};avatar.position.set(0,0,10);
 const missions=[['CRATE HUNTER','Find rare equipment, samples and collectibles.','crate',-2,-4],['RECREATE THE BEAT','Rebuild drums, sample chops and bassline.','recreate',13,12],['DRUM HERO','Hit rhythm patterns and build a crowd combo.','drum',30,3],['FLIP THE KIT','Create an original beat with drums, samples and bass.','kit',-22,10]],markers=[];missions.forEach((m,i)=>{let g=new THREE.Group();g.position.set(m[3],.2,m[4]);city.add(g);let r=add(g,new THREE.TorusGeometry(.8,.08,8,28),mat([0xe5ad58,0x69a7a0,0xd56c55,0x9c82bd][i]),0,.1,0);r.rotation.x=Math.PI/2;add(g,new THREE.CylinderGeometry(.06,.18,2.2,10),new THREE.MeshBasicMaterial({color:r.material.color,transparent:true,opacity:.25}),0,1.2,0);markers.push(g)});
 const pickups=[];function pickup(x,z,label){let g=new THREE.Group();g.position.set(x,.8,z);city.add(g);add(g,new THREE.OctahedronGeometry(.48),mat(0xe3ad58,.35,.3),0,0,0);let l=new THREE.PointLight(0xffb84f,1.2,6);l.position.y=.3;g.add(l);g.userData={label};pickups.push(g)}pickup(-4,7,'Rare drum machine');pickup(16,-3,'Soul sample pack');pickup(38,13,'Vintage cassette');
 let yaw=0,keys={},xp=0,cash=120,finds=0,done=new Set(),inventory=[],panel=false,selectedBuilding=null;const searchedRooms=new Set();const overlay=document.querySelector('#overlay'),content=document.querySelector('#content'),prompt=document.querySelector('#prompt'),toast=document.querySelector('#toast');function say(s){toast.textContent=s;toast.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>toast.style.display='none',2100)}function award(a,b){xp+=a;cash+=b;document.querySelector('#xp').textContent=xp;document.querySelector('#cash').textContent=cash;document.querySelector('#rank').textContent=xp>=500?'Beatmaker':xp>=200?'Junior Beatmaker':'Studio Helper'}function show(s){content.innerHTML=s;overlay.style.display='block';panel=true}function close(){overlay.style.display='none';panel=false}document.querySelector('#close').onclick=close;
@@ -231,21 +234,30 @@ function update(dt){updateNpcMovement(dt);updateNpcBeatReactions();mapElapsed+=d
 let f=(keys.w||keys.arrowup||keys.forward?1:0)-(keys.s||keys.arrowdown||keys.back?1:0),s=(keys.d||keys.arrowright||keys.right?1:0)-(keys.a||keys.arrowleft||keys.left?1:0);const inputLen=Math.hypot(f,s);if(inputLen>1){f/=inputLen;s/=inputLen}const inputX=Math.sin(yaw)*f-Math.cos(yaw)*s,inputZ=Math.cos(yaw)*f+Math.sin(yaw)*s;const accelerating=inputLen>0;const accel=crouch?12:running?17:14,brake=crouch?17:running?13:16;const blend=1-Math.exp(-(accelerating?accel:brake)*dt);playerVelX+=(inputX*topSpeed-playerVelX)*blend;playerVelZ+=(inputZ*topSpeed-playerVelZ)*blend;if(!accelerating&&Math.hypot(playerVelX,playerVelZ)<.035){playerVelX=0;playerVelZ=0}
 let nextX=THREE.MathUtils.clamp(avatar.position.x+playerVelX*dt,inRoom?-7.8:-58,inRoom?7.8:58),nextZ=THREE.MathUtils.clamp(avatar.position.z+playerVelZ*dt,inRoom?-5.8:-49,inRoom?5.8:39);const bodyRadius=.48;if(!inRoom)for(const b of buildings){const bx=b.position.x,bz=b.position.z,halfW=b.userData.width/2+bodyRadius,halfD=b.userData.depth/2+bodyRadius,front=b.userData.front;const doorZone=Math.abs(nextX-bx)<1.35&&(front<0?nextZ>=bz-halfD&&nextZ<=bz-halfD+2.8:nextZ<=bz+halfD&&nextZ>=bz+halfD-2.8);if(!doorZone){if(Math.abs(avatar.position.z-bz)<halfD&&nextX>bx-halfW&&nextX<bx+halfW){nextX=avatar.position.x;playerVelX=0}if(Math.abs(nextX-bx)<halfW&&nextZ>bz-halfD&&nextZ<bz+halfD){nextZ=avatar.position.z;playerVelZ=0}}}if(inRoom){if(interiorBlocked(nextX,avatar.position.z)){nextX=avatar.position.x;playerVelX=0}if(interiorBlocked(nextX,nextZ)){nextZ=avatar.position.z;playerVelZ=0}}avatar.position.x=nextX;avatar.position.z=nextZ;
 const horizontalSpeed=Math.hypot(playerVelX,playerVelZ),gait=THREE.MathUtils.clamp(horizontalSpeed/topSpeed,0,1);
-const body=avatar.userData.upperBody,legs=avatar.userData.legPivots,feet=avatar.userData.footPivots,arms=avatar.userData.armPivots;
+const body=avatar.userData.upperBody,hips=avatar.userData.hipPivot,legs=avatar.userData.legPivots,knees=avatar.userData.kneePivots,feet=avatar.userData.footPivots,arms=avatar.userData.armPivots;
 if(horizontalSpeed>.12){
  const desiredFacing=Math.atan2(playerVelX,playerVelZ);let turnDelta=Math.atan2(Math.sin(desiredFacing-playerFacing),Math.cos(desiredFacing-playerFacing));playerFacing+=turnDelta*(1-Math.exp(-(running?11:14)*dt));avatar.rotation.y=playerFacing;
  movePhase+=dt*(crouch?5.4:running?13.2:8.1)*gait;
- const swing=Math.sin(movePhase)*(crouch?.2:running?.78:.55)*gait;
+ const phase=Math.sin(movePhase),opposite=Math.sin(movePhase+Math.PI),swing=phase*(crouch?.2:running?.72:.52)*gait;
  legs[0].rotation.x=swing;legs[1].rotation.x=-swing;
- feet[0].rotation.x=Math.max(0,-Math.sin(movePhase))*(running?.48:.24)*gait;
- feet[1].rotation.x=Math.max(0,Math.sin(movePhase))*(running?.48:.24)*gait;
- arms[0].rotation.x=-swing*.72;arms[1].rotation.x=swing*.72;
+ // Knee flexion is strongest as each foot swings forward, then relaxes on landing.
+ knees[0].rotation.x=Math.max(0,-phase)*(running?.82:.46)*gait;
+ knees[1].rotation.x=Math.max(0,phase)*(running?.82:.46)*gait;
+ // Toes lift during swing and roll down into the next step.
+ feet[0].rotation.x=Math.max(0,-phase)*(running?.48:.28)*gait-Math.max(0,phase)*.12*gait;
+ feet[1].rotation.x=Math.max(0,phase)*(running?.48:.28)*gait-Math.max(0,-phase)*.12*gait;
+ arms[0].rotation.x=-swing*.78;arms[1].rotation.x=swing*.78;
  arms[0].rotation.z=-.12;arms[1].rotation.z=.12;
- body.position.y=Math.abs(Math.sin(movePhase*2))*(running?.065:.032)*gait;
- body.rotation.x=(running?-.075:-.035)*gait+(playerVelZ*.003);
- body.rotation.z=THREE.MathUtils.clamp(-playerVelX*.012,-.09,.09);
+ const bounce=Math.abs(Math.sin(movePhase*2))*gait;
+ hips.position.y=.78+bounce*(running?.055:.026);
+ hips.rotation.z=Math.sin(movePhase)*.035*gait+THREE.MathUtils.clamp(-playerVelX*.009,-.07,.07);
+ hips.rotation.x=(running?-.035:-.018)*gait;
+ body.position.y=bounce*(running?.045:.022);
+ body.rotation.x=(running?-.085:-.04)*gait+playerVelZ*.002;
+ body.rotation.z=THREE.MathUtils.clamp(-playerVelX*.014,-.1,.1);
 }else{
- for(const p of [...legs,...feet,...arms]){p.rotation.x+=(0-p.rotation.x)*Math.min(1,dt*9);p.rotation.z+=(0-p.rotation.z)*Math.min(1,dt*9)}
+ for(const p of [...legs,...knees,...feet,...arms]){p.rotation.x+=(0-p.rotation.x)*Math.min(1,dt*9);p.rotation.z+=(0-p.rotation.z)*Math.min(1,dt*9)}
+ hips.position.y+=(.78-hips.position.y)*Math.min(1,dt*9);hips.rotation.x+=(0-hips.rotation.x)*Math.min(1,dt*9);hips.rotation.z+=(0-hips.rotation.z)*Math.min(1,dt*9);
  body.position.y+=(0-body.position.y)*Math.min(1,dt*8);body.rotation.x+=(0-body.rotation.x)*Math.min(1,dt*8);body.rotation.z+=(0-body.rotation.z)*Math.min(1,dt*8);
 }
 jumpV-=18*dt;avatar.position.y=Math.max(0,avatar.position.y+jumpV*dt);if(avatar.position.y===0)jumpV=0;
