@@ -157,3 +157,39 @@ This sprint expands the existing 3D prototype without replacing its foundation.
 ## Current development decision — progress persistence
 
 During the early prototype/testing stage, player progress should remain temporary and may reset on refresh. Do not implement local or cloud player saves yet. This keeps testing and resets simple while the world and activities are still changing. Revisit persistence after the core city and music activities are defined, then design proper account-linked saves deliberately. This does **not** apply to source code: all approved code changes must still be committed to GitHub, with production protected by the test-branch workflow.
+
+
+## Remote collaboration and version-synchronisation rules
+
+The owner and remote collaborators may work on FlippingSoundz from different computers using GitHub, Claude Code or other development tools. These rules are mandatory to prevent one person's work from overwriting another's.
+
+### Before every coding session
+1. Open the repository and identify the exact branch and latest commit.
+2. Fetch/pull the latest version from GitHub before editing. Never start from an old downloaded copy or stale browser tab.
+3. Check recent commits and changes made by the other collaborator since the last session.
+4. Confirm which branch is the shared development branch and which files/features are currently being worked on.
+
+### While working
+1. Each person should use their own feature branch for independent work. Do not both edit the same file on the same branch at the same time.
+2. Keep changes focused and commit them to GitHub with a clear message.
+3. Before pushing or updating a file, check that the remote file/branch has not changed since it was fetched. If it has changed, sync and reconcile the changes first; never blindly overwrite the newer version.
+4. Tell the other collaborator which branch, commit and files were changed, and what still needs testing.
+5. Do not use an old local or downloaded file to replace a newer repository version.
+
+### Before starting the next session or making another change
+1. Fetch the latest repository state again.
+2. Review the newest commits from both collaborators.
+3. Integrate work carefully (prefer a reviewed pull request or merge) and resolve conflicts deliberately.
+4. Test the newest combined preview, not an earlier deployment.
+5. Keep `main`/production protected. Only the owner approves merging or promoting changes to production.
+
+### Required handover note
+At the end of each work session, report:
+- Branch name
+- Latest commit SHA (or GitHub commit link)
+- Files changed
+- Features/fixes implemented
+- What was actually tested and on which device/browser
+- Known issues or unfinished work
+
+**Golden rule: always sync from the latest GitHub version before editing, and never overwrite newer work. GitHub is the shared source of truth; chat messages or downloaded copies are not the authoritative latest version.**
