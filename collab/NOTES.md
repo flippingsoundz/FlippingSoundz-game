@@ -59,12 +59,15 @@
 | 15 | NEW: Record & save progressions in Jam Section | ⏸ On hold (Jam Section changed in both feature branches) |
 | 16 | Recreate the Beat finishes instantly | 🟢 Done on `feature/recreate-beat-challenge` (`8cecd8b`), not in the sprint branch yet |
 | 17 | 🚨 `feature/recreate-beat-challenge` doesn't start (syntax error) | 🟢 Done (`8f242ee`) |
-| 18 | NEW: 3-octave piano + MIDI keyboard support in Jam Section | 🟡 Open (works on every branch, confirmed with a real MIDI keyboard) |
-| 19 | NPC drum loop ignores your saved beat → play your last saved beat | 🟡 Open (`feature/recreate-beat-challenge`) |
+| 18 | NEW: 3-octave piano + MIDI keyboard support in Jam Section | 🟢 Done (all branches + `integration/combined-game` `e79b789`) |
+| 19 | NPC drum loop ignores your saved beat → play your last saved beat | 🟢 Done (`228e897`, kept in `integration/combined-game`) |
+| 20 | Combined game lost the real recorded piano | 🟡 Open (`integration/combined-game`) |
 
-**Last checked (25 Nov 2026):** `sprint/world-gameplay-graphics` at `656170b`, `feature/recreate-beat-challenge` at `abb784d`, and `feature/npc-jam-drum-partner` at `ae12cd8`. **#17 is urgent.** Please also read "Two feature branches overlap" below.
+**Last checked: `integration/combined-game` @ `e79b789` (2026-11-25): startup OK, #18 + #19 done, #20 open.
 
-> ### ⚠️ Feature branches overlap
+> ### ✅ Branches combined (was: feature branches overlap)
+> Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
+>
 > Update: there's now also `feature/street-trunk-traders`, which is built on top of `feature/npc-jam-drum-partner`. So there are really two lines of work: **(A)** `feature/recreate-beat-challenge` and **(B)** `feature/npc-jam-drum-partner` → `feature/street-trunk-traders`.
 >
 > `feature/recreate-beat-challenge` and `feature/npc-jam-drum-partner` both started from `656170b`, and both added **NPC drum loops in different ways** (`npcBeatPatterns` vs `npcJamPatterns`). Both also changed the **Jam Section** and `interact()`. The helper tried combining them in a local test copy, and Git reports a **conflict in `index.html`** (2 places).
@@ -560,7 +563,7 @@ Replace it with:
 ---
 
 ### #18: NEW FEATURE: 3-octave piano keyboard in the Jam Section + MIDI keyboard support
-**Status:** 🟡 Open · **Type:** New feature, requested by gitDlaZy · **Works on every branch** (sprint, `feature/recreate-beat-challenge`, `feature/npc-jam-drum-partner`, `feature/street-trunk-traders`)
+**Status:** 🟢 Done (in every branch and in `integration/combined-game`) · **Type:** New feature, requested by gitDlaZy · **Works on every branch** (sprint, `feature/recreate-beat-challenge`, `feature/npc-jam-drum-partner`, `feature/street-trunk-traders`)
 **Tested:** ✅ in a browser, on all 3 branches, with clicks and a **simulated** MIDI keyboard:
 - 37 keys (22 white, 15 black, C3–C6). The old 8-key row is hidden.
 - Every key plays the right pitch: C3 131 Hz, C#4 277 Hz, C6 1047 Hz, B♭4 466 Hz. On the real-piano branch the recorded piano is pitch-shifted correctly.
@@ -600,7 +603,7 @@ function interact(){if(panel)return;
 ---
 
 ### #19: NPC drum loop (DJ Nova etc.) always plays the stock loop instead of your saved beat
-**Status:** 🟡 Open · **Severity:** Medium · **Reported by gitDlaZy** · **Branch:** `feature/recreate-beat-challenge` (checked at `8f242ee`)
+**Status:** 🟢 Done (`228e897`, kept in `integration/combined-game` as \"▶ PLAY MY SAVED BEAT WITH THEM\") · **Severity:** Medium · **Reported by gitDlaZy** · **Branch:** `feature/recreate-beat-challenge` (checked at `8f242ee`)
 **Tested:** ✅ in a browser, walking up to Nova and pressing E → START DRUM LOOP, step by step:
 1. Nothing saved yet → "CLUB GROOVE · 118 BPM" (Nova's own groove, like before).
 2. MAKE A BEAT: kick on steps 1+9, 140 BPM, SAVE → "Beat 1 loop started · 140 BPM", **only the kick** plays.
@@ -621,6 +624,31 @@ const mine=savedBeats[savedBeats.length-1],p=mine?{name:mine.name,bpm:mine.bpm,t
 ```
 **How to test:** MAKE A BEAT → build a beat → SAVE BEAT → close. Walk to Nova, press E/ACTION → START DRUM LOOP: you hear **your** beat. Add more to it, SAVE again, start the loop again: you hear the new version.
 **Note:** the `feature/npc-jam-drum-partner` / `feature/street-trunk-traders` branches use a different NPC drum system (`npcJamPatterns`), so this fix is only for `feature/recreate-beat-challenge`. When the branches are combined, keep "the loop plays your last saved beat" in whichever system survives.
+
+---
+
+### #20: The combined game lost the real recorded piano
+**Status:** 🟡 Open · **Severity:** Medium · **Branch:** `integration/combined-game` (checked at `e79b789`)
+**Tested:** ✅ in a browser on `e79b789` + this fix + the 8 piano files:
+- Before: every Jam key (and MIDI) plays the synth beep.
+- After: the recorded piano plays on all 37 keys (C3 x0.5, C#4 x1.059, C6 x2.0 pitch-shift), from clicks and MIDI. The NPC drum-partner jams still work and still sync the NPC dancing. No errors.
+- Fallback tested: when the piano files can't load, the synth plays like before.
+- Startup test passes.
+
+**Problem:** `feature/recreate-beat-challenge` had the real recorded piano (Meta Piano CC0 samples, commits `ef8666d` + `10fe121`). When the branches were combined, both the sound files (`assets/audio/piano/`) and the code that loads them were left out, so all pianos are back to the synth beep.
+**Fix (2 parts):**
+
+**Part 1 · files:** copy these 9 files unchanged from `feature/recreate-beat-challenge` into `integration/combined-game` (same folder): `assets/audio/piano/MetaPiano_C4.ogg`, `D4`, `E4`, `F4`, `G4`, `A4`, `B4`, `C5` (all `.ogg`) and `assets/audio/piano/README.md` (the CC0 license note).
+
+**Part 2 · code:** in `index.html`, 1 change. It adds the piano loading back, shows the "REAL RECORDED PIANO READY" status in the Jam Section, and keeps the NPC dance sync. Find this code:
+```
++'</div>'+(groove?'<button onclick="window.stopNpcJam();window.jam()">STOP DRUM PARTNER</button>':''))}window.note=i=>{tone([262,294,330,349,392,440,494,523][i],.4,'triangle',.16);npcBeatState.noteUntil=performance.now()+4000;syncNpcBeat()};
+```
+Replace it with:
+```
++'</div><p id="pianoStatus" class="seqHint">LOADING REAL PIANO SAMPLES…</p>'+(groove?'<button onclick="window.stopNpcJam();window.jam()">STOP DRUM PARTNER</button>':''));loadJamPiano()}const jamPianoNotes=['C4','D4','E4','F4','G4','A4','B4','C5'];let jamPianoBuffers=new Map(),jamPianoLoading=null,jamPianoFailed=false;function loadJamPiano(){if(jamPianoLoading||jamPianoFailed)return jamPianoLoading;if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();jamPianoLoading=Promise.all(jamPianoNotes.map(async(n,i)=>{const r=await fetch('/assets/audio/piano/MetaPiano_'+n+'.ogg');if(!r.ok)throw new Error('Piano sample '+n+' failed: '+r.status);return[i,await audio.decodeAudioData(await r.arrayBuffer())]})).then(entries=>{jamPianoBuffers=new Map(entries);const status=document.querySelector('#pianoStatus');if(status)status.textContent='REAL RECORDED PIANO READY';return true}).catch(err=>{jamPianoFailed=true;console.warn('Jam piano samples unavailable; using synth backup.',err);const status=document.querySelector('#pianoStatus');if(status)status.textContent='Sample loading unavailable · piano backup active';return false});return jamPianoLoading}function playJamPiano(i){if(!Number.isInteger(i)||i<0||i>7)return;if(!jamPianoBuffers.has(i)){tone([262,294,330,349,392,440,494,523][i],.4,'triangle',.16);return}if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const src=audio.createBufferSource(),gain=audio.createGain();src.buffer=jamPianoBuffers.get(i);gain.gain.setValueAtTime(.8,audio.currentTime);src.connect(gain);gain.connect(audio.destination);src.start()}window.note=i=>{playJamPiano(i);npcBeatState.noteUntil=performance.now()+4000;syncNpcBeat()};
+```
+**How to test:** open the Jam Section → it says "REAL RECORDED PIANO READY" → keys (and a MIDI keyboard) sound like a real piano on all 3 octaves. Start a jam with an NPC → the piano plays over their drums and they still dance.
 
 ---
 
