@@ -159,6 +159,46 @@ function buildInterior(type,name){
   box(interiorRoom,5,.55,3.15,2.3,.55,1.15,M.wood);
   for(let x of [4.25,5,5.75]){const disc=cyl(interiorRoom,x,.92,3.15,.28,.28,.045,mat(0x242a2d,.32,.35));disc.rotation.x=Math.PI/2;cyl(interiorRoom,x,.95,3.15,.045,.045,.05,M.gold)}
   for(let x of [-7,7]){box(interiorRoom,x,3.05,-5.8,1.15,1.55,.12,M.dark);box(interiorRoom,x,3.05,-5.7,.85,1.15,.04,glow)}
+  // Full-height browsing fixtures: vinyl LPs on the left, compact CD cases on the right.
+  // Each fixture has a timber frame, multiple display shelves and individual album spines/covers.
+  for(const side of [-1,1]){
+   const rackX=side*7.82;
+   box(interiorRoom,rackX,1.65,0,.22,2.85,6.7,M.wood);
+   box(interiorRoom,rackX-side*.13,3.12,0,.12,.12,6.7,M.gold);
+   for(const y of [.48,1.48,2.48]){
+    box(interiorRoom,rackX-side*.22,y,0,.48,.12,6.35,M.dark);
+    box(interiorRoom,rackX-side*.22,y+.09,0,.045,.07,6.25,glow);
+    for(let z=-2.85;z<=2.86;z+=.95)box(interiorRoom,rackX-side*.24,y+.22,z,.46,.34,.045,M.gold);
+   }
+   if(side===-1){
+    // LP sleeves: large square jackets, tightly packed like a proper vinyl wall.
+    for(let level=0;level<3;level++)for(let n=0;n<19;n++){
+     const z=-2.82+n*.31;
+     const cover=box(interiorRoom,rackX-side*.28,.72+level*1,z,.055,.78,.27,mat([0x9b563e,0x486a70,0xb18a4f,0x594d78,0x6d7650,0x9a6c72][(n+level*2)%6]));
+     cover.rotation.x=((n%3)-1)*.035;
+     box(interiorRoom,rackX-side*.24,.72+level*1,z,.025,.68,.018,M.gold);
+    }
+   }else{
+    // CD jewel cases: narrower cases with visible spines and colourful front inserts.
+    for(let level=0;level<3;level++)for(let n=0;n<27;n++){
+     const z=-2.9+n*.215;
+     box(interiorRoom,rackX-side*.28,.68+level*1,z,.055,.43,.18,mat([0x4f8490,0xb07850,0x687b59,0x78618b,0x9a7650,0x52616f][(n+level)%6],.35,.2));
+     box(interiorRoom,rackX-side*.24,.68+level*1,z,.022,.34,.012,M.cream);
+    }
+   }
+  }
+  // Low central browsing island with flip-through LP and CD sections.
+  box(interiorRoom,0,.68,-.1,2.25,.72,3.4,M.wood);
+  box(interiorRoom,0,1.07,-.1,2.35,.08,3.5,M.gold);
+  for(let n=0;n<10;n++){
+   const x=-.92+n*.205;
+   const sleeve=box(interiorRoom,x,1.38,-.78,.16,.62,1.25,mat([0x8f503c,0x4d7372,0xb18a4f,0x66547e,0x647a58][n%5]));
+   sleeve.rotation.z=(n-4.5)*.012;
+  }
+  for(let n=0;n<12;n++){
+   const z=-1.48+n*.24;
+   box(interiorRoom,.72,1.3,z,.42,.42,.19,mat([0x4f8490,0xb07850,0x687b59,0x78618b][n%4]));
+  }
   const shopGlow=new THREE.PointLight(0xffb65e,.75,12);shopGlow.position.set(0,2.8,2.5);interiorRoom.add(shopGlow);
  }
  if(isStudio){
