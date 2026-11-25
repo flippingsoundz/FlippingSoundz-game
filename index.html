@@ -173,7 +173,7 @@ function showBootError(error){
  const m=document.getElementById('bootMessage');
  if(m)m.innerHTML='The 3D engine could not be downloaded. Your producer profile can still be created and saved. Check your connection, then retry. <br><small style="color:#d8b98b">'+String(error&&error.message||error||'Network loading failed')+'</small><br><button id="retryGame" style="pointer-events:auto">RETRY WORLD</button> <button id="createOfflineCharacter" style="pointer-events:auto">CREATE CHARACTER</button>';
  const retry=document.getElementById('retryGame');
- if(retry)retry.onclick=()=>{retry.disabled=true;retry.textContent='LOADING…';loadThree().finally(()=>{if(retry.isConnected){retry.disabled=false;retry.textContent='RETRY WORLD';}});};
+ if(retry)retry.onclick=()=>{retry.disabled=true;retry.textContent='LOADING…';loadThree().catch(showBootError).finally(()=>{if(retry.isConnected){retry.disabled=false;retry.textContent='RETRY WORLD';}});};
  const create=document.getElementById('createOfflineCharacter');
  if(create)create.onclick=()=>offlineCharacterMenu();
 }
@@ -254,6 +254,17 @@ function startTestWorld(){
  addEventListener('resize',resize);resize();updateStats();document.getElementById('bootStatus').remove();offlineCharacterMenu();requestAnimationFrame(frame);
 }
 
-// Start the local Canvas test build directly. No Three.js is loaded.
-startTestWorld();
+// Start the original 3D world. Never silently switch to the 2D test build.
+function loadThree(){
+ if(window.THREE){finishBoot();return gameStarted?Promise.resolve():Promise.reject(new Error('The 3D world could not start.'));}
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
+  script.async=true;
+  script.onload=()=>{finishBoot();if(gameStarted)resolve();else reject(new Error('Three.js loaded, but the 3D world failed to start.'));};
+  script.onerror=()=>reject(new Error('Could not load the 3D engine. Check your internet connection and retry.'));
+  document.head.appendChild(script);
+ });
+}
+loadThree().catch(showBootError);
 </script></body></html>
