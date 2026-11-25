@@ -48,12 +48,15 @@
 | 4 | Dragging to look around on phones | 🟢 Done (owner added a camera pad) |
 | 5 | Building name signs invisible on 5 buildings | 🟢 Done (`1a2f9fb`) |
 | 6 | Beat keeps playing after closing Flip the Kit | 🟢 Done (owner fixed it already) |
-| 7 | All buildings face away from the street | 🟡 Open |
-| 8 | Right-click opens the browser menu on PC | 🟡 Open |
-| 9 | NEW: Jump (spacebar / JUMP button) | 🟡 Open |
-| 10 | Help text behind arrow buttons on sideways phones | 🟡 Open |
+| 7 | All buildings face away from the street | 🟢 Done (`b089e18`) |
+| 8 | Right-click opens the browser menu on PC | 🟢 Done (`1c2fa5c`) |
+| 9 | NEW: Jump (spacebar / JUMP button) | 🟢 Done (`8df9d56`) |
+| 10 | Help text behind arrow buttons on sideways phones | 🟢 Done (`895fdd2`) |
+| 11 | Phone buttons around the camera pad | 🟡 Open |
+| 12 | Inside buildings, walls block the camera | 🟡 Open |
+| 13 | Mission rings show up inside buildings | 🟡 Open |
 
-**Last checked:** `sprint/world-gameplay-graphics` commit `bbd7795` (25 Nov 2026). #1 to #6 are done, thanks! **#7 to #10 are new.** All their "find this code" texts appear exactly once in `bbd7795`, and they were tested together in a browser.
+**Last checked:** `sprint/world-gameplay-graphics` commit `8df9d56` (25 Nov 2026). #1 to #10 are done, thanks! **#11 to #13 are new.** All their "find this code" texts appear exactly once in `8df9d56`, and they were tested together in a browser.
 
 ---
 
@@ -112,7 +115,7 @@ add(g,new THREE.PlaneGeometry(w*.7,.48),sign(n),0,3.2,f*1.23).rotation.y=front<0
 ---
 
 ### #7: All buildings face away from the street
-**Status:** 🟡 Open · **Severity:** High (the whole city looks backwards)
+**Status:** 🟢 Done in `b089e18` · **Severity:** High (the whole city looks backwards)
 **Tested:** ✅ in a browser, with before/after screenshots. Bedroom Studio and Producer Hangout now show their door, windows and name sign to the street. Graffiti moved to the back walls and is readable there. No errors. Collision and entering buildings still work, because they use the door position, which moves along with the front.
 
 **Problem:** Every building's front (door, windows, sign) is on the side away from the street, so from the street you see plain back walls, and you have to walk around the back to enter.
@@ -163,7 +166,7 @@ Replace it with:
 ---
 
 ### #8: Right-clicking opens the browser menu on PC
-**Status:** 🟡 Open · **Severity:** Low
+**Status:** 🟢 Done in `1c2fa5c` · **Severity:** Low
 **Tested:** ✅ in a browser: the right-click menu went from opening to blocked. No errors.
 
 **Problem:** Right-clicking in the game opens the browser's own menu (Back, Reload, Inspect…), which breaks the feeling of playing a game.
@@ -184,7 +187,7 @@ addEventListener('contextmenu',e=>e.preventDefault());addEventListener('keydown'
 ---
 
 ### #9: NEW FEATURE: Jump (spacebar on PC, JUMP button on phones)
-**Status:** 🟡 Open · **Type:** New feature, requested by gitDlaZy
+**Status:** 🟢 Done in `8df9d56` · **Type:** New feature, requested by gitDlaZy
 **Tested:** ✅ in a browser:
 - Spacebar: the character jumps about 1 unit high (roughly half its height) and lands back on the ground.
 - No double-jumping in mid-air, and no jumping while a menu is open.
@@ -254,7 +257,7 @@ Replace it with:
 ---
 
 ### #10: On sideways phones, the help text sits behind the arrow buttons
-**Status:** 🟡 Open · **Severity:** Low
+**Status:** 🟢 Done in `895fdd2` · **Severity:** Low
 **Tested:** ✅ in a browser, emulating a sideways phone: the help text is hidden and nothing overlaps (screenshot).
 
 **Problem:** Small follow-up to #3. The touch controls now show on sideways phones, but the keyboard help text ("WASD / arrows…") is only hidden on narrow screens, so it shows behind the arrow buttons.
@@ -271,6 +274,97 @@ Replace it with:
 ```
 
 **How to test:** On a sideways phone, the help panel is gone and the arrow buttons are clear. On a PC, the help text still shows.
+
+---
+
+### #11: Arrange the phone buttons around the camera pad
+**Status:** 🟡 Open · **Type:** Layout improvement, requested by gitDlaZy
+**Tested:** ✅ in a browser with screenshots on 3 phone sizes: sideways 844×390, upright 390×844 and small upright 360×740. Nothing overlaps, and the JUMP button still works on all three. No errors. Not tested on a real phone.
+
+**What it does:** JUMP and ACTION are no longer stacked in a column. They become round buttons in an arc around the DRAG TO LOOK pad, like the buttons on a game controller. Sideways: JUMP to the left of the pad, ACTION to the upper left. Upright (narrow screens): JUMP above the pad, ACTION diagonally, so they stay clear of the arrow buttons.
+
+In `index.html` (only the style/CSS changes, no game logic). **Apply both together:**
+
+Change 1. Find this code:
+```
+.rightControls{position:absolute;right:14px;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:auto}
+```
+Replace it with:
+```
+.rightControls{position:absolute;right:14px;bottom:18px;width:112px;height:112px;pointer-events:auto}.rightControls .actionBtn{position:absolute;right:79px;bottom:103px}
+```
+
+Change 2. Find this code:
+```
+.jumpBtn{position:absolute;right:140px;bottom:26px;pointer-events:auto}@media(max-width:500px){.jumpBtn{right:29px;bottom:214px}}
+```
+Replace it with:
+```
+.jumpBtn{position:absolute;right:133px;bottom:25px;pointer-events:auto}#mobile .jumpBtn,#mobile .actionBtn{width:64px;min-width:64px;height:64px;padding:0;margin:0;font-size:10px}@media(max-width:500px){.jumpBtn{right:38px;bottom:138px}.rightControls .actionBtn{right:92px;bottom:92px}}
+```
+
+**How to test:** On a phone, hold it sideways and upright: JUMP and ACTION sit around the camera pad and don't overlap anything. Both buttons still work, and the ACTION text (WALK IN / INTERACT / EXIT) still fits.
+
+---
+
+### #12: Inside buildings, walls block the camera
+**Status:** 🟡 Open · **Severity:** High (inside, the screen is often almost completely black)
+**Tested:** ✅ in a browser with screenshots inside Bedroom Studio. With the camera behind the back wall, the screen went from all black to the room and character fully visible. Same from the side wall. No errors.
+
+**Problem:** The camera follows 8 steps behind the character, but the rooms are smaller, so the camera often ends up outside the room and a wall blocks the view.
+**Fix:** any wall that's between the camera and the character smoothly fades to almost see-through, and fades back when it's not in the way.
+
+In `index.html`, 3 changes. **Apply all 3 together:**
+
+Change 1. Find this code:
+```
+let inRoom=false,activeBuilding=null,interiorColliders=[];
+```
+Replace it with:
+```
+let inRoom=false,activeBuilding=null,interiorColliders=[],interiorWalls=[];
+```
+
+Change 2. Find this code:
+```
+box(interiorRoom,0,5.1,0,18,.2,14,mat(0x1b2024));
+```
+Replace it with:
+```
+interiorWalls=interiorRoom.children.filter(o=>o.material===wall);interiorWalls.forEach(o=>{o.material=wall.clone();o.material.transparent=true});box(interiorRoom,0,5.1,0,18,.2,14,mat(0x1b2024));
+```
+
+Change 3. Find this code:
+```
+camera.lookAt(avatar.position.x,1.2,avatar.position.z);
+```
+Replace it with:
+```
+camera.lookAt(avatar.position.x,1.2,avatar.position.z);if(inRoom)for(const w of interiorWalls){const p=w.geometry.parameters,ax=p.width<p.depth,c=ax?w.position.x:w.position.z,cp=ax?camera.position.x:camera.position.z,ap=ax?avatar.position.x:avatar.position.z,o=(cp-c)*(ap-c)<0?.15:1;w.material.opacity+=(o-w.material.opacity)*Math.min(1,dt*8)}
+```
+
+**How to test:** Walk into a building, then walk around and turn the camera: when the camera is behind a wall, that wall fades and you can still see your character. The other walls stay solid.
+
+---
+
+### #13: Mission markers (glowing rings) show up inside buildings
+**Status:** 🟡 Open · **Severity:** Medium
+**Tested:** ✅ in a browser with screenshots: the ring that was floating inside Bedroom Studio is gone, and the markers still show outside in the city. No errors.
+
+**Problem:** The mission markers belong to the whole scene instead of the city, so they don't hide when you go inside like everything else outside does.
+
+In `index.html`:
+
+Change 1. Find this code:
+```
+g.position.set(m[3],.2,m[4]);scene.add(g);
+```
+Replace it with:
+```
+g.position.set(m[3],.2,m[4]);city.add(g);
+```
+
+**How to test:** Walk into Bedroom Studio: no glowing rings inside. Walk outside: the mission rings are still there and still bob up and down.
 
 ---
 
