@@ -55,8 +55,11 @@
 | 11 | Phone buttons around the camera pad | 🟢 Done (`afde7eb`) |
 | 12 | Inside buildings, walls block the camera | 🟢 Done (`b428a23`) |
 | 13 | Mission rings show up inside buildings | 🟢 Done (`5b03d0c`) |
+| 14 | Drum sounds don't match their names | 🟡 Open |
+| 15 | NEW: Record & save progressions in Jam Section | 🟡 Open |
+| 16 | Recreate the Beat finishes instantly | 🟡 Open (needs #14 first) |
 
-**Last checked:** `sprint/world-gameplay-graphics` commit `5b03d0c` (25 Nov 2026). All 13 suggestions are done, thanks! No open suggestions right now.
+**Last checked:** `sprint/world-gameplay-graphics` commit `5b03d0c` (25 Nov 2026). #1 to #13 are done, thanks! **#14 to #16 are new.** All their "find this code" texts appear exactly once in `5b03d0c`, and they were tested together in a browser.
 
 ---
 
@@ -365,6 +368,111 @@ g.position.set(m[3],.2,m[4]);city.add(g);
 ```
 
 **How to test:** Walk into Bedroom Studio: no glowing rings inside. Walk outside: the mission rings are still there and still bob up and down.
+
+---
+
+### #14: Drum sounds don't sound like their names
+**Status:** 🟡 Open · **Severity:** Medium (Flip the Kit and Drum Hero)
+**Tested:** ✅ in a browser. A sound log confirmed each drum is now built differently: KICK = deep sine dropping 150→45 Hz, SNARE = tone 220→140 Hz + filtered noise, CLOSED HAT = short bright noise (8000 Hz high-pass), CLAP = 4 quick noise bursts (1200 Hz band-pass). No errors. ⚠️ **Not listened to by a person yet.** Please listen and say if any sound should change.
+
+**Problem:** Every drum was the same simple beep at a different pitch. CLAP was just a slightly higher beep than KICK.
+**Fix:** a new `drum(name)` sound function builds each drum the way drum machines do (kick, snare, closed/open hat, clap, rim, perc, crash, tom, shaker, 808, chops, bass). The sequencer, the step preview and Drum Hero all use it. The Jam Section piano is unchanged.
+
+In `index.html`, 4 changes. **Apply all 4 together:**
+
+Change 1. Find this code:
+```
+const seqTracks=[
+```
+Replace it with:
+```
+function drum(name,vol=.7){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const t=audio.currentTime,out=audio.createGain();out.gain.value=vol;out.connect(audio.destination);const env=(node,peak,dur,start=t)=>{const g=audio.createGain();g.gain.setValueAtTime(peak,start);g.gain.exponentialRampToValueAtTime(.001,start+dur);node.connect(g);g.connect(out)};const osc=(type,f1,f2,dur,peak)=>{const o=audio.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);env(o,peak,dur);o.start(t);o.stop(t+dur+.02)};const nz=(ftype,freq,dur,peak,start=t,q=1)=>{if(!drum.buf){drum.buf=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);const d=drum.buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const src=audio.createBufferSource();src.buffer=drum.buf;const f=audio.createBiquadFilter();f.type=ftype;f.frequency.value=freq;f.Q.value=q;src.connect(f);env(f,peak,dur,start);src.start(start);src.stop(start+dur+.02)};switch(name){case'KICK':osc('sine',150,45,.35,.9);break;case'SNARE':osc('triangle',220,140,.12,.35);nz('highpass',1500,.18,.45);break;case'HAT':case'CLOSED HAT':nz('highpass',8000,.05,.3);break;case'OPEN HAT':nz('highpass',7000,.35,.25);break;case'CLAP':[0,.012,.024].forEach(d=>nz('bandpass',1200,.03,.5,t+d,2));nz('bandpass',1200,.2,.35,t+.036,2);break;case'RIM':osc('square',1700,0,.03,.15);nz('bandpass',3000,.02,.2,t,4);break;case'PERC':osc('sine',600,400,.12,.4);break;case'CRASH':nz('highpass',4000,1.2,.3);break;case'TOM':osc('sine',200,90,.3,.6);break;case'SHAKER':nz('bandpass',6000,.08,.25,t,1.5);break;case'808':osc('sine',60,38,.9,.8);break;case'CHOP 1':osc('sawtooth',330,0,.25,.15);break;case'CHOP 2':osc('sawtooth',392,0,.25,.15);break;case'CHOP 3':osc('sawtooth',494,0,.25,.15);break;case'BASS':osc('sawtooth',55,0,.4,.25);break;default:osc('triangle',300,0,.1,.2)}}
+const seqTracks=[
+```
+
+Change 2. Find this code:
+```
+seqTracks.forEach(t=>{if(t.steps.includes(seqStep))tone(t.freq,.11,t.type,t.vol)});
+```
+Replace it with:
+```
+seqTracks.forEach(t=>{if(t.steps.includes(seqStep))drum(t.name)});
+```
+
+Change 3. Find this code:
+```
+button.classList.toggle('on',a.includes(step))};
+```
+Replace it with:
+```
+button.classList.toggle('on',a.includes(step));if(a.includes(step))drum(seqTracks[track].name)};
+```
+
+Change 4. Find this code:
+```
+tone([75,190,5500,350][i],.12,i===2?'square':'triangle',.15);
+```
+Replace it with:
+```
+drum(['KICK','SNARE','HAT','CLAP'][i]);
+```
+
+**How to test:** MENU → FLIP THE KIT → ▶ PLAY LOOP: the kick thumps, the snare cracks, the hats hiss and the clap sounds like a clap. Tapping a square plays its sound. Drum Hero pads sound the same way.
+
+---
+
+### #15: NEW FEATURE: Record and save progressions in the Jam Section
+**Status:** 🟡 Open · **Type:** New feature, requested by gitDlaZy
+**Tested:** ✅ in a browser:
+- Recorded 3 notes with the keyboard keys: "Recorded 3 notes".
+- ▶ PLAY played back 3 notes.
+- Saving twice gave 2 saved progressions, each playing back its 3 notes.
+- XP is only awarded for the first save (no free-XP farming).
+- No errors. Screenshot checked.
+
+**What it does:** The Jam Section gets ● REC, ▶ PLAY, ■ STOP and SAVE PROGRESSION. The timing of your notes is recorded, so playback sounds like you played it. Saved progressions appear as buttons to play again. Following the owner's no-permanent-saves rule, they're kept only until the game is closed. The keys light up while playing.
+
+In `index.html`, 1 change (it replaces the Jam Section code):
+
+Change 1. Find this code:
+```
+function openJam(){show('<h2>JAM SECTION</h2><p>Play melodies with the virtual keyboard. Keyboard keys A S D F G H J K also work.</p><div class="keys">'+['C','D','E','F','G','A','B','C5'].map((x,i)=>`<button class="key" onclick="window.note(${i})">${x}</button>`).join('')+'</div>')}window.note=i=>tone([262,294,330,349,392,440,494,523][i],.4,'triangle',.16);
+```
+Replace it with:
+```
+let jamRec=null,jamTake=[],jamTimers=[];const savedJams=[];const jamStatus=t=>{const e=document.querySelector('#jamStatus');if(e)e.textContent=t};function openJam(){show('<h2>JAM SECTION</h2><p>Play melodies with the virtual keyboard. Keyboard keys A S D F G H J K also work. Press ● REC, play your progression, then ■ STOP. Listen back with ▶ PLAY and keep it with SAVE.</p><div class="keys">'+['C','D','E','F','G','A','B','C5'].map((x,i)=>`<button class="key" data-note="${i}" onclick="window.note(${i})">${x}</button>`).join('')+'</div><div class="seqActions"><button id="jamRecBtn" onclick="window.jamRecord()">● REC</button><button onclick="window.jamPlay()">▶ PLAY</button><button onclick="window.jamStop()">■ STOP</button><button onclick="window.jamSave()">SAVE PROGRESSION</button></div><p id="jamStatus">Nothing recorded yet.</p><div id="jamList"></div>');renderJams()}window.note=i=>{tone([262,294,330,349,392,440,494,523][i],.4,'triangle',.16);const k=document.querySelector('#content .key[data-note="'+i+'"]');if(k){k.style.background='#e8b66e';setTimeout(()=>k.style.background='',150)}if(jamRec!==null)jamTake.push([i,performance.now()-jamRec])};window.jamRecord=()=>{window.jamStop();jamTake=[];jamRec=performance.now();const b=document.querySelector('#jamRecBtn');if(b)b.textContent='● RECORDING…';jamStatus('Recording… play your notes, then press ■ STOP.')};window.jamStop=()=>{jamTimers.forEach(clearTimeout);jamTimers=[];if(jamRec!==null){jamRec=null;if(jamTake.length){const t0=jamTake[0][1];jamTake=jamTake.map(([i,t])=>[i,t-t0])}jamStatus(jamTake.length?'Recorded '+jamTake.length+' notes. Press ▶ PLAY to hear it.':'Nothing recorded.')}const b=document.querySelector('#jamRecBtn');if(b)b.textContent='● REC'};window.jamPlay=(take=jamTake)=>{window.jamStop();if(!take.length){jamStatus('Nothing recorded yet. Press ● REC first.');return}take.forEach(([i,t])=>jamTimers.push(setTimeout(()=>{if(document.querySelector('#jamRecBtn'))window.note(i)},t)))};window.jamSave=()=>{window.jamStop();if(!jamTake.length){jamStatus('Record something first.');return}savedJams.push({name:'Progression '+(savedJams.length+1),notes:jamTake.slice()});if(savedJams.length===1)award(20,5);jamStatus('Saved as Progression '+savedJams.length+' (kept until you close the game).');renderJams()};window.jamPlaySaved=i=>window.jamPlay(savedJams[i].notes);function renderJams(){const l=document.querySelector('#jamList');if(l)l.innerHTML=savedJams.length?'<p>Saved progressions:</p>'+savedJams.map((p,i)=>`<button onclick="window.jamPlaySaved(${i})">▶ ${p.name} · ${p.notes.length} notes</button>`).join(''):''}
+```
+
+**How to test:** MENU → JAM SECTION → ● REC, play a few notes (click or A S D F…), ■ STOP, ▶ PLAY: you hear the same melody with the same timing. SAVE PROGRESSION → a "▶ Progression 1" button appears and plays it.
+
+---
+
+### #16: Recreate the Beat finishes as soon as you press a stage
+**Status:** 🟡 Open · **Severity:** High (the mission has no gameplay)
+**Tested:** ✅ in a browser:
+- LISTEN plays the target.
+- A wrong attempt said "1 of 9 hits right · 1 wrong hit" and did **not** complete the stage.
+- The right pattern gave "Perfect! DRUMS recreated · 1/3".
+- Opening a finished stage again said "That stage is already complete".
+- After all 3 stages: "RECREATE THE BEAT completed!".
+- No errors. Screenshots checked.
+
+**Problem:** Pressing DRUMS, SAMPLE CHOPS or BASSLINE immediately counted that stage as finished.
+**Fix:** each stage opens a small 8-step grid (3 rows). ▶ LISTEN plays the target pattern, you copy it by tapping squares, ▶ PLAY MINE plays yours, and CHECK compares them. The stage only completes when it matches exactly; otherwise you're told how many hits are right. XP is the same as before (per stage, plus the mission bonus).
+
+In `index.html`, 1 change (it replaces the stage code):
+
+Change 1. Find this code:
+```
+const recreateStages=new Set();window.stage=n=>{if(recreateStages.has(n)){say('That stage is already complete.');return}recreateStages.add(n);let e=document.querySelector('#result');if(e)e.textContent='Stage '+n+' completed · '+recreateStages.size+'/3 stages finished.';award(25,8);if(recreateStages.size===3){done.add(1);award(70,25);say('RECREATE THE BEAT completed!')}};
+```
+Replace it with:
+```
+const recreateStages=new Set(),recreateDefs={1:{name:'DRUMS',rows:[['KICK',[0,4,5]],['SNARE',[2,6]],['HAT',[0,2,4,6]]]},2:{name:'SAMPLE CHOPS',rows:[['CHOP 1',[0,4]],['CHOP 2',[2,3]],['CHOP 3',[6]]]},3:{name:'BASSLINE',rows:[['BASS C',[0,3]],['BASS E♭',[4]],['BASS G',[6]]]}};let recreateGrid=[],recreateN=1,recreateTimer=null;function recreateSound(name){const f={'BASS C':65.4,'BASS E♭':77.8,'BASS G':98}[name];if(f)tone(f,.32,'sawtooth',.22);else drum(name)}window.stage=n=>{if(recreateStages.has(n)){say('That stage is already complete.');return}recreateN=n;const d=recreateDefs[n];recreateGrid=d.rows.map(()=>[]);show('<h2>RECREATE THE BEAT · '+d.name+'</h2><p>Press LISTEN to hear the target pattern. Copy it by tapping the squares, then press CHECK.</p><div class="seqWrap"><div class="seqGrid" style="min-width:0;grid-template-columns:82px repeat(8,minmax(26px,1fr))"><div></div>'+Array.from({length:8},(_,i)=>'<div class="seqNum">'+(i+1)+'</div>').join('')+d.rows.map((r,ri)=>'<div class="seqLabel">'+r[0]+'</div>'+Array.from({length:8},(_,st)=>'<button class="seqStep" data-step="'+st+'" onclick="window.recreateToggle('+ri+','+st+',this)"></button>').join('')).join('')+'</div></div><div class="seqActions"><button onclick="window.recreatePlay(true)">▶ LISTEN</button><button onclick="window.recreatePlay(false)">▶ PLAY MINE</button><button onclick="window.recreateCheck()">CHECK</button><button onclick="window.startMission(1)">◀ BACK</button></div><p id="recreateResult">Copy the target pattern exactly.</p>')};window.recreateToggle=(r,st,b)=>{const a=recreateGrid[r],k=a.indexOf(st);if(k<0){a.push(st);b.classList.add('on');recreateSound(recreateDefs[recreateN].rows[r][0])}else{a.splice(k,1);b.classList.remove('on')}};window.recreatePlay=target=>{clearTimeout(recreateTimer);const d=recreateDefs[recreateN];let st=0;const clear=()=>document.querySelectorAll('.seqStep.playing').forEach(b=>b.classList.remove('playing'));const tick=()=>{clear();if(!document.querySelector('#recreateResult')||st>=8)return;document.querySelectorAll('.seqStep[data-step="'+st+'"]').forEach(b=>b.classList.add('playing'));d.rows.forEach((r,ri)=>{if((target?r[1]:recreateGrid[ri]).includes(st))recreateSound(r[0])});st++;recreateTimer=setTimeout(tick,260)};tick()};window.recreateCheck=()=>{const d=recreateDefs[recreateN],e=document.querySelector('#recreateResult');let right=0,total=0,wrong=0;d.rows.forEach((r,ri)=>{total+=r[1].length;recreateGrid[ri].forEach(st=>r[1].includes(st)?right++:wrong++)});if(right===total&&!wrong){recreateStages.add(recreateN);award(25,8);if(e)e.textContent='Perfect! '+d.name+' recreated · '+recreateStages.size+'/3 stages finished.';say(d.name+' stage complete!');if(recreateStages.size===3){done.add(1);award(70,25);say('RECREATE THE BEAT completed!')}}else if(e)e.textContent=right+' of '+total+' hits right'+(wrong?' · '+wrong+' wrong hit'+(wrong>1?'s':''):'')+'. Listen again and adjust.'};
+```
+
+**Uses `drum()` from #14, so apply #14 first.**
+**How to test:** MISSIONS → RECREATE THE BEAT → START → DRUMS → ▶ LISTEN, then copy the pattern and press CHECK. A wrong pattern doesn't complete; the right one does. Do all 3 stages to finish the mission.
 
 ---
 
