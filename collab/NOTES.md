@@ -48,8 +48,12 @@
 | 4 | Dragging to look around on phones | 🟢 Done (owner added a camera pad) |
 | 5 | Building name signs invisible on 5 buildings | 🟢 Done (`1a2f9fb`) |
 | 6 | Beat keeps playing after closing Flip the Kit | 🟢 Done (owner fixed it already) |
+| 7 | All buildings face away from the street | 🟡 Open |
+| 8 | Right-click opens the browser menu on PC | 🟡 Open |
+| 9 | NEW: Jump (spacebar / JUMP button) | 🟡 Open |
+| 10 | Help text behind arrow buttons on sideways phones | 🟡 Open |
 
-**Last checked:** `sprint/world-gameplay-graphics` commit `1a2f9fb` (25 Nov 2026). All suggestions so far are applied. Thanks! Retested in a browser after applying: no walking beeps, Jam keys work, touch controls show on a sideways phone, no errors.
+**Last checked:** `sprint/world-gameplay-graphics` commit `bbd7795` (25 Nov 2026). #1 to #6 are done, thanks! **#7 to #10 are new.** All their "find this code" texts appear exactly once in `bbd7795`, and they were tested together in a browser.
 
 ---
 
@@ -107,7 +111,170 @@ add(g,new THREE.PlaneGeometry(w*.7,.48),sign(n),0,3.2,f*1.23).rotation.y=front<0
 
 ---
 
+### #7: All buildings face away from the street
+**Status:** 🟡 Open · **Severity:** High (the whole city looks backwards)
+**Tested:** ✅ in a browser, with before/after screenshots. Bedroom Studio and Producer Hangout now show their door, windows and name sign to the street. Graffiti moved to the back walls and is readable there. No errors. Collision and entering buildings still work, because they use the door position, which moves along with the front.
+
+**Problem:** Every building's front (door, windows, sign) is on the side away from the street, so from the street you see plain back walls, and you have to walk around the back to enter.
+**Why it happens:** in `building()`, `front*d/2` puts the front on the wrong side.
+**Note:** the graffiti is on the street-facing walls. Once those become the fronts, the graffiti would cover the signs, so this fix also moves it to the back walls (back-alley graffiti). **Apply all 4 changes together.**
+
+In `index.html`:
+
+Change 1. Find this code:
+```
+let f=front*d/2;
+```
+Replace it with:
+```
+let f=-front*d/2;
+```
+
+Change 2. Find this code:
+```
+.rotation.y=front<0?Math.PI:0;
+```
+Replace it with:
+```
+.rotation.y=f<0?Math.PI:0;
+```
+
+Change 3. Find this code:
+```
+function graffiti(x,y,z,t,c){
+```
+Replace it with:
+```
+function graffiti(x,y,z,t,c,r=0){
+```
+
+Change 4. Find this code:
+```
+,x,y,z)}graffiti(-11,3.8,-14,'FLIP IT','#e6a45b');graffiti(21,3.5,-14,'SOUNDZ','#d66c4e');graffiti(-12,3.5,15,'BOOM BAP','#d8bd8d');
+```
+Replace it with:
+```
+,x,y,z).rotation.y=r}graffiti(-11,3.8,-25.1,'FLIP IT','#e6a45b',Math.PI);graffiti(21,3.5,-25.1,'SOUNDZ','#d66c4e',Math.PI);graffiti(-12,3.5,26.6,'BOOM BAP','#d8bd8d');
+```
+
+**How to test:** Stand on the main street and look at Bedroom Studio, Corner Records, Producer Hangout etc.: you see doors, windows and readable name signs. Walk to a door: INTERACT still appears and entering works. Walk behind Bedroom Studio: "FLIP IT" graffiti is on the back wall.
+**Side effects to check:** some benches and trash cans now stand in front of doors (see notes). Basement Studio and Backstreet Storage (the two side buildings) now face a different direction too. Check that you like how they look.
+
+---
+
+### #8: Right-clicking opens the browser menu on PC
+**Status:** 🟡 Open · **Severity:** Low
+**Tested:** ✅ in a browser: the right-click menu went from opening to blocked. No errors.
+
+**Problem:** Right-clicking in the game opens the browser's own menu (Back, Reload, Inspect…), which breaks the feeling of playing a game.
+
+In `index.html`:
+
+Change 1. Find this code:
+```
+addEventListener('keydown',e=>{
+```
+Replace it with:
+```
+addEventListener('contextmenu',e=>e.preventDefault());addEventListener('keydown',e=>{
+```
+
+**How to test:** Right-click anywhere in the game: no menu appears. Everything else works as before.
+
+---
+
+### #9: NEW FEATURE: Jump (spacebar on PC, JUMP button on phones)
+**Status:** 🟡 Open · **Type:** New feature, requested by gitDlaZy
+**Tested:** ✅ in a browser:
+- Spacebar: the character jumps about 1 unit high (roughly half its height) and lands back on the ground.
+- No double-jumping in mid-air, and no jumping while a menu is open.
+- JUMP button on an emulated phone, both sideways (844×390) and upright (390×844): it works and doesn't overlap other buttons (checked with screenshots). No errors.
+- Not tested on a real phone.
+
+**What it does:** Spacebar (PC) or the round JUMP button (phone) makes the character jump. On a sideways phone the button sits next to the camera pad; on an upright phone it sits above ACTION. The help text now mentions SPACE.
+
+In `index.html`, 6 small changes. **Apply all 6 together:**
+
+Change 1. Find this code:
+```
+<div class="rightControls"><button id="actionBtn" class="actionBtn">ACTION</button>
+```
+Replace it with:
+```
+<button id="jumpBtn" class="actionBtn jumpBtn">JUMP</button><div class="rightControls"><button id="actionBtn" class="actionBtn">ACTION</button>
+```
+
+Change 2. Find this code:
+```
+const actionBtn=document.querySelector('#actionBtn');
+```
+Replace it with:
+```
+let jumpV=0;window.jump=()=>{if(!panel&&avatar.position.y<=0)jumpV=6.5};document.querySelector('#jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();window.jump()});const actionBtn=document.querySelector('#actionBtn');
+```
+
+Change 3. Find this code:
+```
+if(e.key==='Escape')close();
+```
+Replace it with:
+```
+if(e.key==='Escape')close();if(e.key===' '&&!panel){e.preventDefault();if(!e.repeat)window.jump()}
+```
+
+Change 4. Find this code:
+```
+avatar.position.x=nextX;avatar.position.z=nextZ;
+```
+Replace it with:
+```
+avatar.position.x=nextX;avatar.position.z=nextZ;jumpV-=18*dt;avatar.position.y=Math.max(0,avatar.position.y+jumpV*dt);if(avatar.position.y===0)jumpV=0;
+```
+
+Change 5. Find this code:
+```
+E — interact · ESC — close
+```
+Replace it with:
+```
+E — interact · SPACE — jump · ESC — close
+```
+
+Change 6. Find this code:
+```
+.actionBtn{min-width:82px;
+```
+Replace it with:
+```
+.jumpBtn{position:absolute;right:140px;bottom:26px;pointer-events:auto}@media(max-width:500px){.jumpBtn{right:29px;bottom:214px}}.actionBtn{min-width:82px;
+```
+
+**How to test:** On PC, press space: the character jumps and lands. Holding space doesn't keep jumping. With a menu open, space does nothing. On a phone, tap JUMP in both orientations.
+
+---
+
+### #10: On sideways phones, the help text sits behind the arrow buttons
+**Status:** 🟡 Open · **Severity:** Low
+**Tested:** ✅ in a browser, emulating a sideways phone: the help text is hidden and nothing overlaps (screenshot).
+
+**Problem:** Small follow-up to #3. The touch controls now show on sideways phones, but the keyboard help text ("WASD / arrows…") is only hidden on narrow screens, so it shows behind the arrow buttons.
+
+In `index.html`:
+
+Change 1. Find this code:
+```
+@media(pointer:coarse){#mobile{display:block}}
+```
+Replace it with:
+```
+@media(pointer:coarse){#mobile{display:block}#help{display:none}}
+```
+
+**How to test:** On a sideways phone, the help panel is gone and the arrow buttons are clear. On a PC, the help text still shows.
+
+---
+
 ## 4. Notes for the owner (no fix yet)
-- **Doors and signs face away from the main street** on all buildings, so you have to walk around the back to enter. Is that intended?
+- **Benches and trash cans in front of doors:** after #7, some street furniture stands right in front of doors (for example Bedroom Studio and Producer Hangout). You may want to move it a bit to the side.
 - **Left/right controls and walking through buildings** are fixed on your branch `phase1/building-collision`, which isn't in the sprint branch yet.
 - **The screen stays empty** if the 3D engine fails to download, with no error message. The older branch `fix/restore-eddy2-and-reliable-three-loader` has a more reliable loader.
