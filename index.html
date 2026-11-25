@@ -63,7 +63,7 @@ function updateNpcBeatReactions(){
   const body=n.children[0],head=n.children[1],leftArm=n.children[3],rightArm=n.children[4];
   const wave=Math.sin(phase+(n.userData.beatOffset||0));
   const dancing=reaction==='dance',nodding=reaction==='nod';
-  if(body){body.position.y+=(1+(dancing?Math.abs(wave)*.16:0)-body.position.y)*.22;body.rotation.z+=(dancing?wave*.08:0-body.rotation.z)*.2}
+  if(body){body.position.y+=(1+(dancing?Math.abs(wave)*.16:0)-body.position.y)*.22;body.rotation.z+=((dancing?wave*.08:0)-body.rotation.z)*.2}
   if(head){head.rotation.z+=((nodding?wave*.16:dancing?wave*.1:0)-head.rotation.z)*.24}
   if(leftArm)leftArm.rotation.z+=((dancing?wave*.48:0)-leftArm.rotation.z)*.2;
   if(rightArm)rightArm.rotation.z+=((dancing?-wave*.48:0)-rightArm.rotation.z)*.2;
