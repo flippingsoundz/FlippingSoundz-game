@@ -59,6 +59,7 @@
 | 15 | NEW: Record & save progressions in Jam Section | ⏸ On hold (Jam Section changed in both feature branches) |
 | 16 | Recreate the Beat finishes instantly | 🟢 Done on `feature/recreate-beat-challenge` (`8cecd8b`), not in the sprint branch yet |
 | 17 | 🚨 `feature/recreate-beat-challenge` doesn't start (syntax error) | 🟡 Open, URGENT |
+| 18 | NEW: 3-octave piano + MIDI keyboard support in Jam Section | 🟡 Open (works on every branch) |
 
 **Last checked (25 Nov 2026):** `sprint/world-gameplay-graphics` at `656170b`, `feature/recreate-beat-challenge` at `abb784d`, and `feature/npc-jam-drum-partner` at `ae12cd8`. **#17 is urgent.** Please also read "Two feature branches overlap" below.
 
@@ -552,6 +553,45 @@ Replace it with:
 'CLAP':[14]}}];let npcBeatState=null;
 ```
 **How to test:** Open the preview of `feature/recreate-beat-challenge`: the city loads again. Talk to a street producer and start their drum loop.
+
+---
+
+### #18: NEW FEATURE: 3-octave piano keyboard in the Jam Section + MIDI keyboard support
+**Status:** 🟡 Open · **Type:** New feature, requested by gitDlaZy · **Works on every branch** (sprint, `feature/recreate-beat-challenge`, `feature/npc-jam-drum-partner`)
+**Tested:** ✅ in a browser, on all 3 branches, with clicks and a **simulated** MIDI keyboard:
+- 37 keys (22 white, 15 black, C3–C6). The old 8-key row is hidden.
+- Every key plays the right pitch: C3 131 Hz, C#4 277 Hz, C6 1047 Hz, B♭4 466 Hz. On the real-piano branch the recorded piano is pitch-shifted correctly.
+- MIDI notes play and light up the matching key. Note-off is silent. MIDI is ignored when the Jam Section is closed.
+- "🎹 MIDI connected: <name>" is shown. Reopening the Jam Section doesn't add a second keyboard.
+- No errors. Screenshots checked on desktop (the whole keyboard fits) and on a phone (swipe sideways; it starts at C4).
+- ⏳ **Being tested now by gitDlaZy with a real Studiologic SL Studio MIDI keyboard.**
+
+**What it does:**
+- The Jam Section shows a real piano keyboard with **3 octaves (C3–C6)**, with white and black keys.
+- **Play it by clicking (PC), tapping (phone) or with a MIDI keyboard.** MIDI uses the browser's built-in Web MIDI, which works in Chrome and Edge. The browser asks once for permission. If MIDI isn't supported, the keyboard says so and still works by click/tap.
+- **C4–C5 white keys use the game's existing `window.note()`**, so they sound exactly like before (the real piano on the piano branch, NPC beat sync on the NPC branch). All other keys, including black keys and the other octaves, play at their exact pitch: a pitch-shifted real piano sample when the piano samples are loaded, otherwise the same synth sound.
+- MIDI velocity (how hard you hit a key) affects the volume of those other keys.
+- The A S D F G H J K computer keys still work.
+
+**Why it's built this way (for ChatGPT):** this is **one self-contained block of plain JavaScript**, with no new files and no libraries. It adds its own small CSS. It doesn't edit `openJam()`; it automatically upgrades the Jam Section's 8-key row when the Jam Section opens. That's why it works on every branch, and it will survive merging the two feature branches.
+
+**Where to apply:** on whichever branch you keep after combining the feature branches (or on the sprint branch). On `feature/recreate-beat-challenge`, apply #17 first, otherwise that branch doesn't start at all.
+
+In `index.html`, 1 change. Find this code:
+```
+function interact(){if(panel)return;
+```
+Replace it with:
+```
+// Jam Section piano: 3-octave on-screen keyboard (C3–C6, mouse / touch) + MIDI controller support (Web MIDI).
+// It upgrades the Jam Section's 8-key row automatically, so it works however openJam() is written.
+const PIANO_LO=48,PIANO_HI=84,pianoWhiteIdx={60:0,62:1,64:2,65:3,67:4,69:5,71:6,72:7};let midiReady=false;function playPianoNote(n,vel=100){const v=Math.max(.15,vel/127);if(n in pianoWhiteIdx)window.note(pianoWhiteIdx[n]);else{if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();if(typeof jamPianoBuffers!=='undefined'&&jamPianoBuffers.size===8){const base=[60,62,64,65,67,69,71,72];let k=0;base.forEach((b,i)=>{if(Math.abs(n-b)<Math.abs(n-base[k]))k=i});const src=audio.createBufferSource(),g=audio.createGain();src.buffer=jamPianoBuffers.get(k);src.playbackRate.value=Math.pow(2,(n-base[k])/12);g.gain.value=.9*v;src.connect(g);g.connect(audio.destination);src.start()}else tone(440*Math.pow(2,(n-69)/12),.5,'triangle',.16*v)}const key=document.querySelector('#content .pianoKey[data-midi="'+n+'"]');if(key){key.classList.add('down');clearTimeout(key.t);key.t=setTimeout(()=>key.classList.remove('down'),180)}}function buildPiano(){const keys=document.querySelector('#content .keys');if(!keys||document.querySelector('#content .pianoWrap'))return;if(!document.querySelector('#pianoCss')){const st=document.createElement('style');st.id='pianoCss';st.textContent='.pianoWrap{overflow-x:auto;padding:4px 0 8px;--wk:32px;--bk:21px}.pianoKeys{position:relative;display:flex;height:130px;width:calc(var(--n)*var(--wk));touch-action:pan-x;user-select:none;-webkit-user-select:none}.pianoKey{margin:0;padding:0;min-width:0;box-shadow:none;border-radius:0 0 6px 6px;cursor:pointer}.pianoKey.white{flex:none;width:var(--wk);height:100%;background:#f2f0ea;color:#666;border:1px solid #8a8a8a;font-size:9px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}.pianoKey.black{position:absolute;top:0;width:var(--bk);height:62%;background:#17191b;border:1px solid #000;z-index:2}.pianoKey.white.down,.pianoKey.black.down{background:#e8b66e}.pianoHint{font-size:11px;color:#aab8b8;margin:2px 0 6px}';document.head.appendChild(st)}let w='',b='',x=0;for(let n=PIANO_LO;n<=PIANO_HI;n++){if([1,3,6,8,10].includes(n%12))b+='<button class="pianoKey black" data-midi="'+n+'" style="left:calc('+x+' * var(--wk) - var(--bk) / 2)" aria-label="note '+n+'"></button>';else{w+='<button class="pianoKey white" data-midi="'+n+'" aria-label="note '+n+'">'+(n%12===0?'C'+(n/12-1):'')+'</button>';x++}}const wrap=document.createElement('div');wrap.className='pianoWrap';wrap.innerHTML='<div class="pianoKeys" style="--n:'+x+'">'+w+b+'</div>';const hint=document.createElement('p');hint.className='pianoHint';hint.id='midiStatus';hint.textContent=navigator.requestMIDIAccess?'🎹 Click or tap the keys · or play your MIDI keyboard':'Click or tap the keys · MIDI keyboards are not supported in this browser (use Chrome or Edge)';keys.style.display='none';keys.after(wrap,hint);wrap.querySelector('.pianoKeys').addEventListener('pointerdown',e=>{const k=e.target.closest('.pianoKey');if(!k)return;e.preventDefault();playPianoNote(+k.dataset.midi)});const c4=wrap.querySelector('[data-midi="60"]');wrap.scrollLeft=Math.max(0,c4.offsetLeft-40);initMidi()}function initMidi(){if(midiReady||!navigator.requestMIDIAccess)return;midiReady=true;navigator.requestMIDIAccess().then(acc=>{const status=()=>{const names=[...acc.inputs.values()].filter(i=>i.state==='connected').map(i=>i.name),e=document.querySelector('#midiStatus');if(e)e.textContent=names.length?'🎹 MIDI connected: '+names.join(', '):'🎹 Click or tap the keys · no MIDI keyboard found (plug one in)';return names};const hook=()=>acc.inputs.forEach(inp=>{inp.onmidimessage=ev=>{const[st,n,vel]=ev.data;if((st&240)===144&&vel>0&&panel&&document.querySelector('#content .pianoWrap'))playPianoNote(n,vel)}});hook();const names=status();if(names.length)say('🎹 MIDI connected: '+names.join(', '));acc.onstatechange=e=>{hook();status();if(e.port.type==='input'&&e.port.state==='connected')say('🎹 MIDI connected: '+e.port.name)};new MutationObserver(status).observe(content,{childList:true})}).catch(()=>{midiReady=false;const e=document.querySelector('#midiStatus');if(e)e.textContent='MIDI blocked · allow MIDI access in your browser to play with your keyboard'})}new MutationObserver(buildPiano).observe(content,{childList:true});
+function interact(){if(panel)return;
+```
+**How to test:**
+1. Open the Jam Section: a 3-octave keyboard appears. Click keys, including black keys and the C3/C6 ends.
+2. On a phone, tap keys and swipe the keyboard sideways.
+3. Plug in a MIDI keyboard (Chrome or Edge), open the Jam Section and click **Allow** when the browser asks about MIDI. It shows "🎹 MIDI connected: …", and the keys you play sound and light up on screen.
 
 ---
 
