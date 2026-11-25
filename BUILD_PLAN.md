@@ -114,3 +114,7 @@ Work in this order:
 - Keep changes small, reversible and mobile-first.
 - Respect music copyright, licensing, privacy and security.
 - The order of work is stability first, city second, music activities third, then progression, competition and monetisation.
+
+## Current development decision — progress persistence
+
+During the early prototype/testing stage, player progress should remain temporary and may reset on refresh. Do not implement local or cloud player saves yet. This keeps testing and resets simple while the world and activities are still changing. Revisit persistence after the core city and music activities are defined, then design proper account-linked saves deliberately. This does **not** apply to source code: all approved code changes must still be committed to GitHub, with production protected by the test-branch workflow.
