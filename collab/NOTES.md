@@ -42,19 +42,19 @@
 
 | # | What | Status |
 |---|---|---|
-| 1 | Walking with A/S/D plays piano notes; Jam keyboard keys don't work | 🟡 Open |
+| 1 | Walking with A/S/D plays piano notes; Jam keyboard keys don't work | 🟢 Done (`67c335e`) |
 | 2 | No interact button on phones | 🟢 Done (owner fixed it already) |
-| 3 | Touch controls hidden on sideways phones and tablets | 🟡 Open |
+| 3 | Touch controls hidden on sideways phones and tablets | 🟢 Done (`f0ded58`) |
 | 4 | Dragging to look around on phones | 🟢 Done (owner added a camera pad) |
-| 5 | Building name signs invisible on 5 buildings | 🟡 Open |
+| 5 | Building name signs invisible on 5 buildings | 🟢 Done (`1a2f9fb`) |
 | 6 | Beat keeps playing after closing Flip the Kit | 🟢 Done (owner fixed it already) |
 
-The open suggestions are based on `index.html` on `sprint/world-gameplay-graphics`, commit `aaf1769`.
+**Last checked:** `sprint/world-gameplay-graphics` commit `1a2f9fb` (25 Nov 2026). All suggestions so far are applied. Thanks! Retested in a browser after applying: no walking beeps, Jam keys work, touch controls show on a sideways phone, no errors.
 
 ---
 
 ### #1: Walking plays piano notes, and Jam keyboard keys don't work
-**Status:** 🟡 Open · **Severity:** High
+**Status:** 🟢 Done in `67c335e` · **Severity:** High
 **Tested:** ✅ in a browser (headless Edge): walking sounds went from 4 to 0, and Jam key notes from 0 to 2. No errors.
 
 **Problem:** The keys A S D F G H J K play notes when the Jam Section is *closed*, so walking with A/S/D beeps (repeating while held). When the Jam Section is *open*, they do nothing.
@@ -72,7 +72,7 @@ if(n>=0&&!e.repeat&&panel&&document.querySelector('#content .key'))window.note(n
 ---
 
 ### #3: Touch controls hidden on sideways phones and tablets
-**Status:** 🟡 Open · **Severity:** Medium
+**Status:** 🟢 Done in `f0ded58` · **Severity:** Medium
 **Tested:** ✅ in a browser emulating a sideways phone (844×390, touch): controls went from hidden to shown. No errors. Not tested on a real phone.
 
 **Problem:** The touch controls only show on screens narrower than 650px. Sideways phones and tablets are wider, so you can't move.
@@ -90,7 +90,7 @@ Replace it with:
 ---
 
 ### #5: Building name signs invisible on 5 buildings
-**Status:** 🟡 Open · **Severity:** Medium (looks)
+**Status:** 🟢 Done in `1a2f9fb` · **Severity:** Medium (looks)
 **Tested:** ⚠️ partly. The game starts with no errors, but the sign wasn't seen in a screenshot yet.
 
 **Problem:** The name sign is one-sided and faces into the wall on Bedroom Studio, Corner Records, Beat Supplies, Apartment Block and Backstreet Storage.
