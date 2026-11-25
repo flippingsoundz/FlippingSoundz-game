@@ -102,6 +102,45 @@ Work in this order:
 5. Fix one high-priority issue at a time on a separate test branch.
 6. Verify the preview before promoting any change to production.
 
+
+## Major development sprint — World, gameplay and graphics
+
+Working branch: `sprint/world-gameplay-graphics`
+
+This sprint expands the existing 3D prototype without replacing its foundation.
+
+### A. World improvements
+- Reliable building collision and clear interaction zones.
+- Real enter/exit flow for key music locations, with distinct interiors.
+- Improve the boulevard, sidewalks, road markings, street furniture and navigation landmarks.
+- Give each existing location a clear identity and useful activity.
+- Improve NPC placement, presentation and interaction feedback.
+- Add sensible world boundaries and prevent getting trapped.
+
+### B. Gameplay improvements
+- Turn the existing mission board into a coherent activity loop.
+- Make Crate Hunter collection objectives trackable and completable.
+- Make Recreate the Beat stages meaningful, with clear completion conditions.
+- Improve Drum Hero timing, scoring and feedback rather than awarding progress for arbitrary taps.
+- Upgrade Flip the Kit and Jam Section with more satisfying controls and feedback.
+- Add location-specific activities and clear player feedback.
+- Keep progression temporary during prototype testing: no permanent player save system yet.
+
+### C. Graphics and presentation
+- Upgrade lighting, shadows, tone mapping, fog and material quality.
+- Improve building facades, windows, signs, street surfaces and environmental props.
+- Add restrained neon/music identity, ambient details and visual effects.
+- Improve player/NPC presentation and animation where feasible.
+- Polish HUD, prompts, menus and mobile layout to match the premium futuristic music-world direction.
+- Maintain a mobile performance budget; use scalable effects and avoid heavy assets that make the game unreliable.
+
+### Delivery rules
+- Implement in small, reviewable batches on this sprint branch.
+- Preserve `gameddy.html` and Git history.
+- Do not promote to production until the owner tests and approves the preview.
+- Distinguish code changes from features verified in actual gameplay.
+- Do not add permanent player saves during this prototype sprint.
+
 ## Working rules
 
 - `index.html` is the production entry point.
