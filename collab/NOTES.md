@@ -55,7 +55,7 @@
 | 11 | Phone buttons around the camera pad | 🟢 Done (`afde7eb`) |
 | 12 | Inside buildings, walls block the camera | 🟢 Done (`b428a23`) |
 | 13 | Mission rings show up inside buildings | 🟢 Done (`5b03d0c`) |
-| 14 | Drum sounds don't match their names | 🟡 Open |
+| 14 | Drum sounds don't match their names → real CC0 drum samples | 🟡 Open |
 | 15 | NEW: Record & save progressions in Jam Section | 🟡 Open |
 | 16 | Recreate the Beat finishes instantly | 🟡 Open (needs #14 first) |
 
@@ -371,12 +371,23 @@ g.position.set(m[3],.2,m[4]);city.add(g);
 
 ---
 
-### #14: Drum sounds don't sound like their names
-**Status:** 🟡 Open · **Severity:** Medium (Flip the Kit and Drum Hero)
-**Tested:** ✅ in a browser. A sound log confirmed each drum is now built differently: KICK = deep sine dropping 150→45 Hz, SNARE = tone 220→140 Hz + filtered noise, CLOSED HAT = short bright noise (8000 Hz high-pass), CLAP = 4 quick noise bursts (1200 Hz band-pass). No errors. ⚠️ **Not listened to by a person yet.** Please listen and say if any sound should change.
+### #14: Drum sounds don't sound like their names → use real drum samples
+**Status:** 🟡 Open · **Severity:** Medium (Flip the Kit, Drum Hero, Recreate the Beat)
+**Tested:** ✅ in a browser:
+- With internet, all 10 sample files downloaded (HTTP 200), and KICK, SNARE, HAT and CLAP play the real recordings (lengths match the files).
+- With the sample site blocked, the game falls back to built-in drum sounds (KICK = deep sine dropping 150→45 Hz, SNARE = tone + noise, HAT = bright noise, CLAP = 4 noise bursts).
+- Jam Section and Recreate the Beat tests still pass. No errors.
+- ⚠️ **Not listened to by a person yet.** Please listen and say what you think.
 
 **Problem:** Every drum was the same simple beep at a different pitch. CLAP was just a slightly higher beep than KICK.
-**Fix:** a new `drum(name)` sound function builds each drum the way drum machines do (kick, snare, closed/open hat, clap, rim, perc, crash, tom, shaker, 808, chops, bass). The sequencer, the step preview and Drum Hero all use it. The Jam Section piano is unchanged.
+
+**Fix:** real recorded drum-machine samples (808/909 style).
+- **Where they come from:** the [Stargate sample pack](https://github.com/stargatedaw/stargate-sample-pack), kit `x0xproc1` (plus shaker and cowbell from `x0xproc2`).
+- **License: CC0 (public domain).** Anyone may use them for anything, including commercial games, and no credit is required. I checked the repo's LICENSE file myself. A comment in the code still names the source.
+- **How they're loaded:** from jsDelivr (the same service that already loads the 3D engine), pinned to one exact version of the pack so they can never change unexpectedly. About 1 MB in total. Loading starts on the player's first click or key press, so the game's startup isn't slowed down. Nothing has to be added to the repo.
+- **Volumes are balanced per sound** (the files are all equally loud, which would make hats and crash too loud).
+- **If the samples can't load** (offline, or the site is down), a built-in drum synth takes over automatically, so it never goes silent. Sounds without a sample (808, chops, bass) use the synth too.
+- **Used by:** the step sequencer, tapping a square, Drum Hero, and Recreate the Beat (#16).
 
 In `index.html`, 4 changes. **Apply all 4 together:**
 
@@ -386,7 +397,9 @@ const seqTracks=[
 ```
 Replace it with:
 ```
-function drum(name,vol=.7){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const t=audio.currentTime,out=audio.createGain();out.gain.value=vol;out.connect(audio.destination);const env=(node,peak,dur,start=t)=>{const g=audio.createGain();g.gain.setValueAtTime(peak,start);g.gain.exponentialRampToValueAtTime(.001,start+dur);node.connect(g);g.connect(out)};const osc=(type,f1,f2,dur,peak)=>{const o=audio.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);env(o,peak,dur);o.start(t);o.stop(t+dur+.02)};const nz=(ftype,freq,dur,peak,start=t,q=1)=>{if(!drum.buf){drum.buf=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);const d=drum.buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const src=audio.createBufferSource();src.buffer=drum.buf;const f=audio.createBiquadFilter();f.type=ftype;f.frequency.value=freq;f.Q.value=q;src.connect(f);env(f,peak,dur,start);src.start(start);src.stop(start+dur+.02)};switch(name){case'KICK':osc('sine',150,45,.35,.9);break;case'SNARE':osc('triangle',220,140,.12,.35);nz('highpass',1500,.18,.45);break;case'HAT':case'CLOSED HAT':nz('highpass',8000,.05,.3);break;case'OPEN HAT':nz('highpass',7000,.35,.25);break;case'CLAP':[0,.012,.024].forEach(d=>nz('bandpass',1200,.03,.5,t+d,2));nz('bandpass',1200,.2,.35,t+.036,2);break;case'RIM':osc('square',1700,0,.03,.15);nz('bandpass',3000,.02,.2,t,4);break;case'PERC':osc('sine',600,400,.12,.4);break;case'CRASH':nz('highpass',4000,1.2,.3);break;case'TOM':osc('sine',200,90,.3,.6);break;case'SHAKER':nz('bandpass',6000,.08,.25,t,1.5);break;case'808':osc('sine',60,38,.9,.8);break;case'CHOP 1':osc('sawtooth',330,0,.25,.15);break;case'CHOP 2':osc('sawtooth',392,0,.25,.15);break;case'CHOP 3':osc('sawtooth',494,0,.25,.15);break;case'BASS':osc('sawtooth',55,0,.4,.25);break;default:osc('triangle',300,0,.1,.2)}}
+// Drum samples: Stargate sample pack (CC0 public domain, no credit required) https://github.com/stargatedaw/stargate-sample-pack
+const SAMPLE_BASE='https://cdn.jsdelivr.net/gh/stargatedaw/stargate-sample-pack@dbfd6ec52d4ed53b60bdbea5fc6adf295127c027/stargate-sample-pack/fugue-state-audio/drums/';const SAMPLE_FILES={'KICK':['kicks/x0xproc1-kick.wav',1],'SNARE':['snares/x0xproc1-snare.wav',.8],'HAT':['hihats/x0xproc1-hatclsd.wav',.45],'CLOSED HAT':['hihats/x0xproc1-hatclsd.wav',.45],'OPEN HAT':['hihats/x0xproc1-hatopen.wav',.4],'CLAP':['claps/x0xproc1-clap.wav',.7],'RIM':['percussion/x0xproc1-rimshot.wav',.5],'CRASH':['cymbals/x0xproc1-crash.wav',.35],'TOM':['toms/x0xproc1-midtom.wav',.7],'SHAKER':['percussion/x0xproc2-maracas.wav',.5],'PERC':['percussion/x0xproc2-cowbell.wav',.45]};const samples={};function loadSamples(){if(loadSamples.started)return;loadSamples.started=true;if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();const files={};for(const [n,[f]] of Object.entries(SAMPLE_FILES))(files[f]=files[f]||fetch(SAMPLE_BASE+f).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>audio.decodeAudioData(b))).then(buf=>samples[n]=buf).catch(()=>{})}addEventListener('pointerdown',loadSamples,{once:true});addEventListener('keydown',loadSamples,{once:true});
+function drum(name,vol=.7){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();loadSamples();if(samples[name]){const src=audio.createBufferSource(),g=audio.createGain();src.buffer=samples[name];g.gain.value=vol*SAMPLE_FILES[name][1];src.connect(g);g.connect(audio.destination);src.start();return}const t=audio.currentTime,out=audio.createGain();out.gain.value=vol;out.connect(audio.destination);const env=(node,peak,dur,start=t)=>{const g=audio.createGain();g.gain.setValueAtTime(peak,start);g.gain.exponentialRampToValueAtTime(.001,start+dur);node.connect(g);g.connect(out)};const osc=(type,f1,f2,dur,peak)=>{const o=audio.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);env(o,peak,dur);o.start(t);o.stop(t+dur+.02)};const nz=(ftype,freq,dur,peak,start=t,q=1)=>{if(!drum.buf){drum.buf=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);const d=drum.buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const src=audio.createBufferSource();src.buffer=drum.buf;const f=audio.createBiquadFilter();f.type=ftype;f.frequency.value=freq;f.Q.value=q;src.connect(f);env(f,peak,dur,start);src.start(start);src.stop(start+dur+.02)};switch(name){case'KICK':osc('sine',150,45,.35,.9);break;case'SNARE':osc('triangle',220,140,.12,.35);nz('highpass',1500,.18,.45);break;case'HAT':case'CLOSED HAT':nz('highpass',8000,.05,.3);break;case'OPEN HAT':nz('highpass',7000,.35,.25);break;case'CLAP':[0,.012,.024].forEach(d=>nz('bandpass',1200,.03,.5,t+d,2));nz('bandpass',1200,.2,.35,t+.036,2);break;case'RIM':osc('square',1700,0,.03,.15);nz('bandpass',3000,.02,.2,t,4);break;case'PERC':osc('sine',600,400,.12,.4);break;case'CRASH':nz('highpass',4000,1.2,.3);break;case'TOM':osc('sine',200,90,.3,.6);break;case'SHAKER':nz('bandpass',6000,.08,.25,t,1.5);break;case'808':osc('sine',60,38,.9,.8);break;case'CHOP 1':osc('sawtooth',330,0,.25,.15);break;case'CHOP 2':osc('sawtooth',392,0,.25,.15);break;case'CHOP 3':osc('sawtooth',494,0,.25,.15);break;case'BASS':osc('sawtooth',55,0,.4,.25);break;default:osc('triangle',300,0,.1,.2)}}
 const seqTracks=[
 ```
 
@@ -417,7 +430,7 @@ Replace it with:
 drum(['KICK','SNARE','HAT','CLAP'][i]);
 ```
 
-**How to test:** MENU → FLIP THE KIT → ▶ PLAY LOOP: the kick thumps, the snare cracks, the hats hiss and the clap sounds like a clap. Tapping a square plays its sound. Drum Hero pads sound the same way.
+**How to test:** MENU → FLIP THE KIT → ▶ PLAY LOOP: you hear a real kick, snare, hi-hat and clap. Tapping a square plays its sound. Drum Hero pads sound real too. Optional: with the internet off, the drums still play (the simpler built-in sounds).
 
 ---
 
