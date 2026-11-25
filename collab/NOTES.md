@@ -55,11 +55,19 @@
 | 11 | Phone buttons around the camera pad | 🟢 Done (`afde7eb`) |
 | 12 | Inside buildings, walls block the camera | 🟢 Done (`b428a23`) |
 | 13 | Mission rings show up inside buildings | 🟢 Done (`5b03d0c`) |
-| 14 | Better drum sounds + real samples unlocked by the Soul sample pack orb | 🟡 Open |
-| 15 | NEW: Record & save progressions in Jam Section | 🟡 Open |
-| 16 | Recreate the Beat finishes instantly | 🟡 Open (needs #14 first) |
+| 14 | Better drum sounds + real samples unlocked by the Soul sample pack orb | 🟢 Done (`656170b`) |
+| 15 | NEW: Record & save progressions in Jam Section | ⏸ On hold (Jam Section changed in both feature branches) |
+| 16 | Recreate the Beat finishes instantly | 🟢 Done on `feature/recreate-beat-challenge` (`8cecd8b`), not in the sprint branch yet |
+| 17 | 🚨 `feature/recreate-beat-challenge` doesn't start (syntax error) | 🟡 Open, URGENT |
 
-**Last checked:** `sprint/world-gameplay-graphics` commit `5b03d0c` (25 Nov 2026). #1 to #13 are done, thanks! **#14 to #16 are new.** All their "find this code" texts appear exactly once in `5b03d0c`, and they were tested together in a browser.
+**Last checked (25 Nov 2026):** `sprint/world-gameplay-graphics` at `656170b`, `feature/recreate-beat-challenge` at `abb784d`, and `feature/npc-jam-drum-partner` at `ae12cd8`. **#17 is urgent.** Please also read "Two feature branches overlap" below.
+
+> ### ⚠️ Two feature branches overlap
+> `feature/recreate-beat-challenge` and `feature/npc-jam-drum-partner` both started from `656170b`, and both added **NPC drum loops in different ways** (`npcBeatPatterns` vs `npcJamPatterns`). Both also changed the **Jam Section** and `interact()`. The helper tried combining them in a local test copy, and Git reports a **conflict in `index.html`** (2 places).
+> **Suggestion:** first apply #17 so both branches run. Then decide which NPC drum system to keep, and bring the other branch's unique parts over by hand (real piano + Recreate challenge from one, dancing and roaming NPCs from the other). Test the combined version before it goes into the sprint branch.
+> **What the helper tested on each branch:**
+> - `feature/npc-jam-drum-partner`: starts fine, no errors.
+> - `feature/recreate-beat-challenge`: doesn't start (#17). With #17 applied locally, it starts and the Recreate challenge works completely. The real piano files are served correctly.
 
 ---
 
@@ -372,7 +380,7 @@ g.position.set(m[3],.2,m[4]);city.add(g);
 ---
 
 ### #14: Better drum sounds + real drum samples unlocked by the "Soul sample pack" orb
-**Status:** 🟡 Open · **Severity:** Medium (Flip the Kit, Drum Hero, Recreate the Beat) · **Unlock idea by gitDlaZy**
+**Status:** 🟢 Done in `656170b` · **Severity:** Medium (Flip the Kit, Drum Hero, Recreate the Beat) · **Unlock idea by gitDlaZy**
 **Tested:** ✅ in a browser, playing it through:
 - **At the start:** Flip the Kit shows "🔒 Sound kit: basic · find the glowing Soul sample pack…", the kick uses the built-in sound, and **nothing is downloaded**.
 - **After collecting a different orb** (Rare drum machine): still basic, still nothing downloaded.
@@ -472,7 +480,7 @@ Replace it with:
 ---
 
 ### #15: NEW FEATURE: Record and save progressions in the Jam Section
-**Status:** 🟡 Open · **Type:** New feature, requested by gitDlaZy
+**Status:** ⏸ On hold. Both new feature branches changed the Jam Section (real piano, NPC drum partner), so the find text below no longer matches them. **Don't apply this yet.** The helper will rewrite it once the branches are combined. · **Type:** New feature, requested by gitDlaZy
 **Tested:** ✅ in a browser:
 - Recorded 3 notes with the keyboard keys: "Recorded 3 notes".
 - ▶ PLAY played back 3 notes.
@@ -498,7 +506,7 @@ let jamRec=null,jamTake=[],jamTimers=[];const savedJams=[];const jamStatus=t=>{c
 ---
 
 ### #16: Recreate the Beat finishes as soon as you press a stage
-**Status:** 🟡 Open · **Severity:** High (the mission has no gameplay)
+**Status:** 🟢 Done in `8cecd8b` on `feature/recreate-beat-challenge` · **Severity:** High (the mission has no gameplay)
 **Tested:** ✅ in a browser:
 - LISTEN plays the target.
 - A wrong attempt said "1 of 9 hits right · 1 wrong hit" and did **not** complete the stage.
@@ -523,6 +531,27 @@ const recreateStages=new Set(),recreateDefs={1:{name:'DRUMS',rows:[['KICK',[0,4,
 
 **Uses `drum()` from #14, so apply #14 first.**
 **How to test:** MISSIONS → RECREATE THE BEAT → START → DRUMS → ▶ LISTEN, then copy the pattern and press CHECK. A wrong pattern doesn't complete; the right one does. Do all 3 stages to finish the mission.
+
+---
+
+### #17: 🚨 `feature/recreate-beat-challenge` doesn't start at all (syntax error)
+**Status:** 🟡 Open, URGENT · **Severity:** Critical (blank game, nothing works)
+**Branch:** `feature/recreate-beat-challenge`, commit `abb784d` ("Give street producers interactive drum loops"). The 3 commits before it are fine.
+**Tested:** ✅ in a browser:
+- Before the fix: "SyntaxError: Unexpected token ';'" and the game never starts.
+- With the fix applied to a local copy: the game starts, Recreate the Beat works completely, and there are no game errors.
+
+**Problem:** the list `npcBeatPatterns` ends with one `}` too many: `…'CLAP':[14]}}]};`. That single extra character stops the whole script.
+
+In `index.html` on `feature/recreate-beat-challenge`, find this code:
+```
+'CLAP':[14]}}]};let npcBeatState=null;
+```
+Replace it with:
+```
+'CLAP':[14]}}];let npcBeatState=null;
+```
+**How to test:** Open the preview of `feature/recreate-beat-challenge`: the city loads again. Talk to a street producer and start their drum loop.
 
 ---
 
