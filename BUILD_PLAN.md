@@ -1,76 +1,116 @@
-# FlippingSoundz — Build Plan
+# FlippingSoundz — Master Development Plan
 
-## Product direction
+## Product vision
 
-FlippingSoundz is a combined music platform and interactive 3D music world.
+FlippingSoundz is a 3D music world where people explore music spaces, discover artists and tracks, create and play with music, and eventually compete and connect with a community.
 
-**Non-negotiable experience direction:** the city remains a real-time 3D, third-person experience. Do not replace it with a 2D top-down world. The 2D Canvas test world is not the product experience and must never be launched as an automatic fallback.
+**Experience direction:** a real-time 3D third-person world with the camera behind the player. Build a manageable, playable city first and expand it over time. Keep the experience mobile-first, premium, music-inspired and easy to navigate.
 
-**Current delivery scope:** build the core platform first. Do not add or expand XP, levels, missions, leaderboards, achievements, rewards, or other progression systems until that phase is explicitly approved. Existing prototype elements are preserved for now; they are not the current development priority.
+## Current project baseline
 
-## Current baseline
-
-- Repository: `flippingsoundz/FlippingSoundz-game`
-- Production: https://flippingsoundz-game.vercel.app
+- GitHub repository: `flippingsoundz/FlippingSoundz-game`
+- Production URL: https://flippingsoundz-game.vercel.app
 - Main entry point: `index.html`
-- The HTML currently contains both the original Three.js 3D city and a separate 2D Canvas test implementation.
-- The 2D implementation was being started directly at the bottom of the file. That bypassed the 3D startup path.
-- The startup was changed to load the pinned Three.js r160 browser build and call the original 3D startup function. If the engine cannot load, the app now shows a retry/error state instead of switching to 2D.
-- The 3D correction is deployed. Deployment readiness is confirmed; real-device gameplay still needs confirmation.
+- Selected foundation: `gameddy.html` (the 3D city version with buildings and locations).
+- The selected Gameddy source is also retained as `gameddy.html` backup.
+- Production `index.html` was set to the exact Gameddy source in commit `201cee09697c82c214fde72418ca3db909612ee6`.
+- Vercel production deployment for that commit reached READY. This confirms deployment, not complete gameplay testing.
+- Earlier versions remain available in Git history. Do not delete backups or history as part of routine development.
 
-## Build phases
+## Roadmap and milestones
 
-### Phase 0 — Stabilise the 3D prototype
+### Phase 1 — Stabilise the 3D foundation (start here)
 
-1. Confirm the 3D world starts on desktop and mobile.
-2. Confirm third-person camera, character movement, touch controls, interactions, and character customisation.
-3. Confirm the world behaves when the network is slow or the 3D dependency fails to load.
-4. Keep a known-good Git commit before each meaningful change.
-5. Never silently fall back to the 2D test world.
+Goal: make the existing game reliably playable before expanding it.
 
-**Exit condition:** the same 3D experience reliably starts on supported phones and desktop browsers.
+1. Verify startup and 3D rendering on desktop and mobile.
+2. Verify player movement, camera follow/look, and mobile touch controls.
+3. Verify city layout, building access, interiors, and interactions.
+4. Check for console/runtime errors, failed dependencies, and loading failures.
+5. Check resize/orientation handling and performance on mobile.
+6. Verify what progress is saved, where it is saved, and whether it survives reloads.
+7. Fix the highest-impact issues in small, isolated changes.
 
-### Phase 1 — Technical foundation
+**Exit condition:** the core world consistently loads and can be explored on supported desktop and mobile browsers.
 
-1. Keep the 3D engine version pinned and make its loading reliable; move away from depending on a single external CDN when the project structure allows.
-2. Split the current single-file prototype into maintainable HTML, CSS, and JavaScript modules without changing gameplay or visuals.
-3. Separate world rendering, player controls, interaction logic, menus, and local save data.
-4. Add clear startup diagnostics and safe error handling.
-5. Test responsive layout, performance, and touch input on mobile.
-6. Keep Git history and Vercel deployments easy to roll back.
+### Phase 2 — Make the city worth exploring
 
-**Exit condition:** the existing 3D prototype is easier to maintain and can be changed without destabilising the whole game.
+Goal: turn the prototype environment into a coherent, readable music neighbourhood.
 
-### Phase 2 — Core FlippingSoundz platform (no gamification expansion)
+1. Polish the central boulevard, roads, sidewalks, lighting and navigation landmarks.
+2. Improve existing buildings and interiors before adding many new locations.
+3. Make entrances, exits and interaction points clear.
+4. Add useful NPC presence and environmental details where performance allows.
+5. Improve collision and boundaries so the player cannot walk through important buildings or objects.
+6. Keep the city compact and performant; expand only when the existing area feels complete.
 
-1. Establish the main navigation and home/dashboard experience.
-2. Build the music discovery and browsing experience.
-3. Build artist, track, and release detail views.
-4. Build a personal library and playlist creation/management.
-5. Build user profiles and basic community identity.
-6. Connect the 3D city to useful music destinations such as record shops, studios, and listening spaces.
+**Exit condition:** players can understand where they are, find places, enter key buildings and move around without getting stuck.
 
-**Exit condition:** users can discover music, explore artists and tracks, organise music, and navigate the FlippingSoundz experience without relying on progression mechanics.
+### Phase 3 — Make music activities meaningful
 
-### Phase 3 — Music and account integrations
+Goal: give every important location a useful purpose.
 
-1. Select music catalogue, preview, and playback providers based on availability, licensing, cost, and product fit.
-2. Define user accounts and secure cloud persistence.
-3. Define playlist and library data structures.
-4. Add privacy controls and account settings.
-5. Confirm rights and permitted playback behaviour before exposing full tracks.
+1. Define the core activity for each existing location (studio, record shop, supplies, hangout, club).
+2. Improve beat-making interactions and controls.
+3. Add music discovery/listening experiences using legitimate catalogue, preview and playback sources.
+4. Make activity feedback clear and consistent.
+5. Design activities so they can later connect to progression without requiring it now.
 
-**Exit condition:** music and user data work reliably with clear licensing and privacy boundaries.
+**Exit condition:** users can complete a small set of satisfying music-focused activities in the world.
 
-### Phase 4 — Gamification (later, separately approved)
+### Phase 4 — Add progression and gamification
 
-Only after the core platform is stable: XP, levels, missions, leaderboards, achievements, competitions, and rewards.
+Only after Phases 1–3 are stable:
+
+1. Balanced XP and level progression.
+2. Daily, weekly and special missions.
+3. Achievements, badges, titles and unlockables.
+4. Anti-cheat and fair progression rules.
+5. Rewards tied to genuine participation, not repetitive artificial activity.
+
+**Exit condition:** progression supports the experience without undermining fairness or fun.
+
+### Phase 5 — Competition and community
+
+1. Player accounts and profiles.
+2. Friends and community identity.
+3. Head-to-head music challenges and DJ battles.
+4. Leaderboards, tournaments and seasonal events.
+5. Reporting, moderation, privacy and anti-abuse controls.
+
+**Exit condition:** users can safely participate and compete with other real players.
+
+### Phase 6 — Launch, operations and monetisation
+
+1. Test onboarding and accessibility with real users.
+2. Add analytics and crash/performance monitoring with appropriate privacy controls.
+3. Confirm music licensing and content rights for every integration.
+4. Introduce optional Free, Premium and VIP offerings.
+5. Explore sponsored missions, brand partnerships and special events.
+6. Keep competition fair: paid membership must not buy ranking advantages.
+
+**Exit condition:** a reliable, supportable product with a sustainable business model.
+
+## First build sprint — Phase 1
+
+Work in this order:
+
+1. Establish a clean baseline and preserve the selected source.
+2. Run a focused code review of startup, controls, camera, interactions, resize and persistence.
+3. Test the live game on at least one desktop browser and one mobile browser.
+4. Record bugs with steps to reproduce and severity.
+5. Fix one high-priority issue at a time on a separate test branch.
+6. Verify the preview before promoting any change to production.
 
 ## Working rules
 
-- Preserve the current 3D look and third-person camera direction.
-- Make small, isolated changes and verify each deployment.
-- Do not claim a feature is tested or production-ready unless it has actually been tested.
-- Do not add placeholder music playback that implies licensed tracks are available.
-- Keep the project mobile-first and performance-conscious.
-- Treat the original working baseline and each verified milestone as rollback points.
+- `index.html` is the production entry point.
+- `gameddy.html` remains an untouched backup of the selected starting version unless the owner explicitly approves changing it.
+- Keep Git history; never delete previous versions to make the repository look tidy.
+- Make changes on a test branch first, then preview and verify before production.
+- Do not replace the 3D world with a 2D fallback.
+- Do not claim a feature is tested or production-ready unless it has actually been tested in a browser/device.
+- Do not assume prototype elements are complete or reliable just because they exist in the code.
+- Keep changes small, reversible and mobile-first.
+- Respect music copyright, licensing, privacy and security.
+- The order of work is stability first, city second, music activities third, then progression, competition and monetisation.
