@@ -63,7 +63,7 @@
 | 19 | NPC drum loop ignores your saved beat → play your last saved beat | 🟢 Done (`228e897`, kept in `integration/combined-game`) |
 | 20 | Combined game lost the real recorded piano | 🟡 Open (`integration/combined-game`) |
 
-**Last checked: `integration/combined-game` @ `e79b789` (2026-11-25): startup OK, #18 + #19 done, #20 open.
+**Last checked:** `integration/combined-game` @ `e79b789` (2026-11-25): startup OK, #18 + #19 done, #20 open.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
