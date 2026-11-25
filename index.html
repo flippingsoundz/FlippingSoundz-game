@@ -254,6 +254,23 @@ function startTestWorld(){
  addEventListener('resize',resize);resize();updateStats();document.getElementById('bootStatus').remove();offlineCharacterMenu();requestAnimationFrame(frame);
 }
 
+// Startup diagnostics: surface JavaScript startup failures instead of leaving a permanent loader.
+function showStartupFailure(error){
+ const message=String(error&&error.message||error||'Unknown startup error');
+ let boot=document.getElementById('bootStatus');
+ if(!boot){
+  boot=document.createElement('div');
+  boot.id='bootStatus';
+  boot.style.cssText='position:fixed;z-index:20;inset:0;display:grid;place-content:center;text-align:center;background:#08090aee;color:#f5f1e9;font:16px Arial;padding:24px';
+  boot.innerHTML='<div style="background:#17191bee;border:1px solid #c59655;border-radius:12px;padding:18px 22px;max-width:340px"><b style="color:#e8b66e;letter-spacing:2px">FLIPPINGSOUNDZ</b><p id="bootMessage"></p></div>';
+  document.body.appendChild(boot);
+ }
+ const msg=document.getElementById('bootMessage');
+ if(msg)msg.textContent='Startup error: '+message;
+ console.error('FlippingSoundz startup failure:',error);
+}
+window.addEventListener('error',event=>showStartupFailure(event.error||event.message));
+window.addEventListener('unhandledrejection',event=>showStartupFailure(event.reason));
 // Start the local Canvas test build directly. No Three.js is loaded.
-startTestWorld();
+try{startTestWorld();}catch(error){showStartupFailure(error);}
 </script></body></html>
