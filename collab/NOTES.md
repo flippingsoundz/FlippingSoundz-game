@@ -60,7 +60,7 @@
 | 16 | Recreate the Beat finishes instantly | 🟢 Done on `feature/recreate-beat-challenge` (`8cecd8b`), not in the sprint branch yet |
 | 17 | 🚨 `feature/recreate-beat-challenge` doesn't start (syntax error) | 🟢 Done (`8f242ee`) |
 | 18 | NEW: 3-octave piano + MIDI keyboard support in Jam Section | 🟡 Open (works on every branch, confirmed with a real MIDI keyboard) |
-| 19 | NPC drum loop ignores your own beat → add PLAY MY BEAT | 🟡 Open (`feature/recreate-beat-challenge`) |
+| 19 | NPC drum loop ignores your saved beat → play your last saved beat | 🟡 Open (`feature/recreate-beat-challenge`) |
 
 **Last checked (25 Nov 2026):** `sprint/world-gameplay-graphics` at `656170b`, `feature/recreate-beat-challenge` at `abb784d`, and `feature/npc-jam-drum-partner` at `ae12cd8`. **#17 is urgent.** Please also read "Two feature branches overlap" below.
 
@@ -598,39 +598,28 @@ function interact(){if(panel)return;
 
 ---
 
-### #19: NPCs (like DJ Nova) always play their stock loop, never your own beat
+### #19: NPC drum loop (DJ Nova etc.) always plays the stock loop instead of your saved beat
 **Status:** 🟡 Open · **Severity:** Medium · **Reported by gitDlaZy** · **Branch:** `feature/recreate-beat-challenge` (checked at `8f242ee`)
-**Tested:** ✅ in a browser. The test built its own beat (kick only on steps 1 and 9, 140 BPM, saved), walked up to Nova and pressed E:
-- **Before the fix:** Nova's window has only "▶ START DRUM LOOP", and it played "CLUB GROOVE · 118 BPM" with kicks, hats and snares (27 sounds). The player's beat was ignored.
-- **After the fix:** Nova's window shows "▶ PLAY MY BEAT / ▶ THEIR DRUM LOOP / PLAY PIANO WITH THEM / MAKE A BEAT". PLAY MY BEAT gives "YOUR BEAT loop started · 140 BPM" with **only the kick** (the player's exact pattern). THEIR DRUM LOOP still plays CLUB GROOVE.
-- With an empty beat, PLAY MY BEAT says "Your beat is empty · build one in MAKE A BEAT first".
+**Tested:** ✅ in a browser, walking up to Nova and pressing E → START DRUM LOOP, step by step:
+1. Nothing saved yet → "CLUB GROOVE · 118 BPM" (Nova's own groove, like before).
+2. MAKE A BEAT: kick on steps 1+9, 140 BPM, SAVE → "Beat 1 loop started · 140 BPM", **only the kick** plays.
+3. Reopen MAKE A BEAT → the kick pattern is still there, so you keep building on it. Added hi-hats but did NOT save → still plays Beat 1 (only saved beats count).
+4. SAVE again → "Beat 2 loop started · 140 BPM", kick + hats play.
 - No errors.
 
-**Problem:** You make a beat in MAKE A BEAT, it gets saved, but when you start the NPC's drum loop it always plays one of the 4 fixed NPC patterns, so your beat is never played back.
-**Fix:** the NPC window gets two buttons. **▶ PLAY MY BEAT** plays the beat currently in MAKE A BEAT (your newest version, at your BPM). **▶ THEIR DRUM LOOP** plays the NPC's own groove like before. While a loop plays, the window shows ■ STOP DRUM LOOP.
+**Problem:** the whole point is to build up your beat: make it in MAKE A BEAT, save it, then play it as the loop with the NPCs. But START DRUM LOOP always played one of the 4 fixed NPC patterns, so your saved beat was never played back.
+**Fix:** START DRUM LOOP plays **your most recently saved beat** (its pattern and BPM). Only if you haven't saved a beat yet does it play the NPC's own groove. Same button, nothing else changes.
 
-In `index.html` on `feature/recreate-beat-challenge`, 2 changes. **Apply both together:**
-
-Change 1. Find this code:
+In `index.html` on `feature/recreate-beat-challenge`, 1 change. Find this code:
 ```
-window.toggleNpcBeat=index=>{if(npcBeatState?.index===index){window.stopNpcBeat();return}window.stopNpcBeat();if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const p=npcBeatPatterns[index%npcBeatPatterns.length],state={index,step:0,timer:null};
+const p=npcBeatPatterns[index%npcBeatPatterns.length],state={index,step:0,timer:null};
 ```
 Replace it with:
 ```
-window.toggleNpcBeat=(index,mine)=>{if(npcBeatState?.index===index){window.stopNpcBeat();return}window.stopNpcBeat();if(mine&&!seqTracks.some(t=>t.steps.length)){say('Your beat is empty · build one in MAKE A BEAT first');return}if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const p=mine?{name:'YOUR BEAT',bpm:seqBpm,tracks:Object.fromEntries(seqTracks.map(t=>[t.name,[...t.steps]]))}:npcBeatPatterns[index%npcBeatPatterns.length],state={index,step:0,timer:null};
+const mine=savedBeats[savedBeats.length-1],p=mine?{name:mine.name,bpm:mine.bpm,tracks:Object.fromEntries(mine.tracks.map(t=>[t.name,t.steps]))}:npcBeatPatterns[index%npcBeatPatterns.length],state={index,step:0,timer:null};
 ```
-
-Change 2. Find this code:
-```
-<button onclick="window.toggleNpcBeat(${ni})">${active?'STOP DRUM LOOP':'▶ START DRUM LOOP'}</button>
-```
-Replace it with:
-```
-${active?`<button onclick="window.toggleNpcBeat(${ni})">■ STOP DRUM LOOP</button>`:`<button onclick="window.toggleNpcBeat(${ni},true)">▶ PLAY MY BEAT</button><button onclick="window.toggleNpcBeat(${ni})">▶ THEIR DRUM LOOP</button>`}
-```
-
-**How to test:** MAKE A BEAT → build any beat → SAVE BEAT → close. Walk to Nova (or any producer), press E/ACTION → ▶ PLAY MY BEAT: you hear **your** beat. ■ STOP, then ▶ THEIR DRUM LOOP: you hear their groove.
-**Note:** the `feature/npc-jam-drum-partner` / `feature/street-trunk-traders` branches have a different NPC drum system (`npcJamPatterns`) without this button, so this fix is only for `feature/recreate-beat-challenge`. When the branches are combined, keep the "PLAY MY BEAT" idea in whichever system survives.
+**How to test:** MAKE A BEAT → build a beat → SAVE BEAT → close. Walk to Nova, press E/ACTION → START DRUM LOOP: you hear **your** beat. Add more to it, SAVE again, start the loop again: you hear the new version.
+**Note:** the `feature/npc-jam-drum-partner` / `feature/street-trunk-traders` branches use a different NPC drum system (`npcJamPatterns`), so this fix is only for `feature/recreate-beat-challenge`. When the branches are combined, keep "the loop plays your last saved beat" in whichever system survives.
 
 ---
 
