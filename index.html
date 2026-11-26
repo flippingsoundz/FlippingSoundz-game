@@ -20,6 +20,23 @@ const skyCanvas=document.createElement('canvas');skyCanvas.width=2;skyCanvas.hei
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,220);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#world').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5e8ef,0x514033,1.65));let sun=new THREE.DirectionalLight(0xffd7a8,2.7);sun.position.set(-35,45,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;scene.add(sun);scene.add(new THREE.AmbientLight(0x9ab7c9,.22));
 const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),M={road:mat(0x292d31,.98),walk:mat(0x8e8274,.92),dark:mat(0x171c20,.72,.18),glass:new THREE.MeshStandardMaterial({color:0x31515b,roughness:.18,metalness:.28,emissive:0x10252c,emissiveIntensity:.28}),gold:new THREE.MeshStandardMaterial({color:0xc59655,roughness:.32,metalness:.48,emissive:0x4b2c10,emissiveIntensity:.16}),wood:mat(0x65412e),green:mat(0x43564a),cream:mat(0xc9b99d),metal:mat(0x45494a,.28,.72),leaf:mat(0x43563d),line:mat(0xe4c58b,.8),neon:new THREE.MeshStandardMaterial({color:0x6de4d0,emissive:0x23bda8,emissiveIntensity:1.25,roughness:.3})};
+function surfaceTexture(kind){
+ const c=document.createElement('canvas');c.width=512;c.height=512;const q=c.getContext('2d');
+ const isRoad=kind==='road',isWalk=kind==='walk',isWood=kind==='wood',isRubber=kind==='rubber';
+ q.fillStyle=isRoad?'#303438':isWalk?'#8c8174':isWood?'#604735':isRubber?'#252c31':'#45413c';q.fillRect(0,0,512,512);
+ const img=q.getImageData(0,0,512,512),d=img.data;
+ for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*(isRoad?28:isWalk?20:16);d[i]=Math.max(0,Math.min(255,d[i]+n));d[i+1]=Math.max(0,Math.min(255,d[i+1]+n));d[i+2]=Math.max(0,Math.min(255,d[i+2]+n))}
+ q.putImageData(img,0,0);
+ if(isWalk){q.strokeStyle='rgba(37,34,31,.32)';q.lineWidth=3;for(let x=0;x<=512;x+=64){q.beginPath();q.moveTo(x,0);q.lineTo(x,512);q.stroke()}for(let y=0;y<=512;y+=64){q.beginPath();q.moveTo(0,y);q.lineTo(512,y);q.stroke()}}
+ if(isWood){q.strokeStyle='rgba(25,16,10,.35)';q.lineWidth=3;for(let y=0;y<512;y+=42){q.beginPath();q.moveTo(0,y);q.lineTo(512,y);q.stroke();for(let x=0;x<512;x+=128){q.beginPath();q.moveTo(x,y);q.lineTo(x,y+42);q.stroke()}}}
+ if(isRubber){q.strokeStyle='rgba(125,145,150,.12)';q.lineWidth=2;for(let x=0;x<512;x+=48){q.beginPath();q.moveTo(x,0);q.lineTo(x,512);q.stroke()}for(let y=0;y<512;y+=48){q.beginPath();q.moveTo(0,y);q.lineTo(512,y);q.stroke()}}
+ if(isRoad){q.strokeStyle='rgba(10,12,13,.22)';q.lineWidth=2;q.beginPath();q.moveTo(70,180);q.lineTo(94,194);q.lineTo(87,221);q.lineTo(112,240);q.stroke();q.beginPath();q.moveTo(360,80);q.lineTo(340,102);q.lineTo(352,130);q.stroke()}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;
+}
+const roadTexture=surfaceTexture('road'),walkTexture=surfaceTexture('walk');
+M.road.map=roadTexture;M.road.roughness=1;M.road.needsUpdate=true;
+M.walk.map=walkTexture;M.walk.roughness=.98;M.walk.needsUpdate=true;
+
 function add(p,g,m,x,y,z){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}function box(p,x,y,z,w,h,d,m){return add(p,new THREE.BoxGeometry(w,h,d),m,x,y,z)}function cyl(p,x,y,z,a,b,h,m){return add(p,new THREE.CylinderGeometry(a,b,h,12),m,x,y,z)}
 box(city,0,-.1,0,230,.2,200,M.road);for(let z of [-10,10])box(city,0,0,z,230,.12,5,M.walk);for(let x of [-25,25])box(city,x,0,0,3,.14,200,M.walk);for(let x=-108;x<=108;x+=8){box(city,x,.018,0,3,.025,.16,M.line);}for(let x of [-25,25])for(let z=-7;z<=7;z+=1.8)box(city,x,.025,z,.75,.03,1.05,M.line);for(let z of [-12.8,12.8])box(city,0,.03,z,230,.08,.22,M.gold);for(let x of [-104,-88,-72,-56,-40,-24,-8,8,24,40,56,72,88,104]){box(city,x,.035,-8.9,.12,.035,1.3,M.gold);box(city,x,.035,8.9,.12,.035,1.3,M.gold);}
 for(let x=-108;x<108;x+=8)box(city,x,.08,0,3,.02,.13,mat(0xd3c5a8));
@@ -64,7 +81,39 @@ for(let x=-55;x<=55;x+=11){cyl(city,x,.35,-11.8,.09,.09,.7,M.gold);cyl(city,x,.3
 
 function tree(x,z){cyl(city,x,1.35,z,.2,.3,2.7,mat(0x594333));const crown=mat(0x43563d,.92);add(city,new THREE.IcosahedronGeometry(1.25,1),crown,x,3,z);add(city,new THREE.IcosahedronGeometry(.92,1),mat(0x536b49,.94),x-.62,3.25,z+.08);add(city,new THREE.IcosahedronGeometry(.98,1),mat(0x344b3a,.96),x+.58,3.05,z-.12);add(city,new THREE.IcosahedronGeometry(.72,1),mat(0x61764b,.96),x,3.78,z+.12);cyl(city,x,.16,z,.72,.78,.28,M.dark)}for(let x of [-48,-30,-2,30,48]){tree(x,-2);tree(x,17)}
 function car(x,z,c){let g=new THREE.Group();g.position.set(x,0,z);city.add(g);box(g,0,.6,0,4,.7,1.8,mat(c,.4,.2));box(g,-.1,1.15,0,2.2,.7,1.5,M.glass);for(let a of [-1.3,1.3])for(let b of [-.95,.95]){let w=cyl(g,a,.4,b,.38,.38,.2,M.dark);w.rotation.z=Math.PI/2}box(g,0,.99,1.02,1.55,.09,.42,mat(0x25282a));box(g,0,.62,1.02,1.42,.12,.34,M.wood);for(let a of [-.48,0,.48])box(g,a,.84,1.02,.08,.38,.08,M.gold);return g}const dealerCars=[car(-5,-1,0x742b24),car(13,2,0x263c49),car(34,-3,0x8a754f)];
-const npcs=[];function npc(x,z,c,name='Local Producer'){let g=new THREE.Group();g.position.set(x,0,z);city.add(g);g.userData={name,homeX:x,homeZ:z,targetX:x,targetZ:z,walkTimer:0,walkPhase:Math.random()*6.28,walking:false};cyl(g,0,1,0,.28,.34,.9,mat(c));add(g,new THREE.SphereGeometry(.25,16,12),mat(0x95664e),0,1.65,0);add(g,new THREE.SphereGeometry(.26,14,8,0,Math.PI*2,0,Math.PI/2),mat(0x242323),0,1.8,0);for(let a of [-.14,.14])cyl(g,a,.28,0,.11,.13,.55,mat(0x292d33));for(let a of [-1,1]){let arm=cyl(g,a*.34,1.12,0,.075,.09,.58,mat(c));arm.rotation.z=a*-.22}npcs.push(g)}npc(-2,3,0x526b63,'Milo · Beatmaker');npc(17,9,0x873e32,'Nova · DJ');npc(-24,8,0x9a8057,'Jax · Crate Digger');npc(30,12,0x4a596c,'Rae · Sound Engineer');
+const npcs=[];function npc(x,z,c,name='Local Producer'){
+ const g=new THREE.Group();g.position.set(x,0,z);city.add(g);
+ g.userData={name,homeX:x,homeZ:z,targetX:x,targetZ:z,walkTimer:0,walkPhase:Math.random()*6.28,walking:false};
+ const skin=mat([0x95664e,0x7b513d,0xb98261,0x684735][npcs.length%4],.82),hair=mat([0x242323,0x17191b,0x3b2923,0x282d36][npcs.length%4],.88),top=mat(c,.78),pants=mat([0x252b32,0x30323b,0x39404a][npcs.length%3],.9),shoe=mat(0x171b20,.52,.12);
+ // Keep the first seven child slots stable for existing walk and beat animations.
+ const torso=add(g,new THREE.CapsuleGeometry(.22,.48,5,10),top,0,1.12,0);
+ const head=add(g,new THREE.SphereGeometry(.235,24,18),skin,0,1.79,0);
+ const hairCap=add(g,new THREE.SphereGeometry(.247,20,12,0,Math.PI*2,0,Math.PI/2),hair,0,1.91,0);
+ for(const side of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(side*.125,.76,0);g.add(leg);
+  add(leg,new THREE.CapsuleGeometry(.095,.27,4,8),pants,0,-.2,0);
+  add(leg,new THREE.BoxGeometry(.22,.13,.36),shoe,0,-.44,.09);
+ }
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.27,1.42,0);g.add(arm);
+  const sleeve=add(arm,new THREE.CapsuleGeometry(.075,.31,4,8),top,0,-.19,0);sleeve.rotation.z=side*-.13;
+  add(arm,new THREE.SphereGeometry(.075,12,10),skin,0,-.405,.01);
+ }
+ const eyeMat=new THREE.MeshStandardMaterial({color:0x17191b,roughness:.4});
+ for(const side of [-1,1]){add(g,new THREE.SphereGeometry(.025,10,8),eyeMat,side*.082,1.81,.215);add(g,new THREE.SphereGeometry(.052,10,8),skin,side*.244,1.77,0)}
+ add(g,new THREE.SphereGeometry(.035,10,8),skin,0,1.735,.235);
+ const mouth=box(g,0,1.685,.225,.075,.012,.012,mat(0x56352f));
+ const neck=cyl(g,0,1.55,0,.09,.1,.18,skin);
+ const chain=add(g,new THREE.TorusGeometry(.17,.014,6,24),mat(0xc69b55,.3,.7),0,1.48,.012);chain.rotation.x=Math.PI/2;
+ const shirtMark=box(g,0,1.19,.218,.12,.13,.018,mat(0xe0b66f,.55,.25));
+ const belt=box(g,0,.79,.01,.29,.055,.23,mat(0x17191d,.48,.25));
+ const hairSide=add(g,new THREE.SphereGeometry(.1,12,10),hair,-.19,1.82,.005);
+ const hairBack=add(g,new THREE.SphereGeometry(.16,14,10),hair,0,1.76,-.13);
+ const cap=add(g,new THREE.SphereGeometry(.255,18,10,0,Math.PI*2,0,Math.PI/2),mat(npcs.length%2?0x283b43:0x3c3030),0,1.96,0);
+ cap.visible=npcs.length%3===1;
+ const capBrim=box(g,0,1.91,.19,.36,.035,.19,cap.material);capBrim.visible=cap.visible;
+ npcs.push(g);return g;
+}npc(-2,3,0x526b63,'Milo · Beatmaker');npc(17,9,0x873e32,'Nova · DJ');npc(-24,8,0x9a8057,'Jax · Crate Digger');npc(30,12,0x4a596c,'Rae · Sound Engineer');
 const streetTraders=[{name:'Big Mike · Vinyl Dealer',x:-8,z:1,stock:[['Classic Boom Bap Vinyl',25,'Collectible record'],['Rare Soul Sample Pack',45,'Unlocks a special sample pack'],['Vintage Cassette',15,'Collectible cassette']]},{name:'Tee · Sound Dealer',x:10,z:4,stock:[['808 Drum Kit',40,'Drum sound upgrade'],['Percussion Materials',20,'Production material'],['Studio Cable Bundle',15,'Studio material']]},{name:'Kicks · Street Trader',x:31,z:-1,stock:[['Spray Can Set',20,'Graffiti materials'],['Custom Patch',30,'Streetwear collectible'],['Mystery Crate',50,'A surprise collectible']]}];
 streetTraders.forEach((t,i)=>{npc(t.x,t.z,[0xd19a54,0x5a9a91,0x9b668e][i],t.name);const n=npcs[npcs.length-1];n.userData.trader=t;n.userData.walking=false;
  // Open boot display: raised hinged lid, lined cargo bed and mixed merchandise.
@@ -116,10 +165,28 @@ const interiorRoom=new THREE.Group();scene.add(interiorRoom);interiorRoom.visibl
 function buildInterior(type,name){
  interiorRoom.clear();storeDigSpots=[];storeClerkPos=null;studioHost=null;
  const wall=mat(type==='record'?0x332a27:type==='gear'?0x27353a:0x252b31,.9),floor=mat(0x34302d,.92),accent=type==='record'?0xd69a54:type==='gear'?0x67c4bc:0xd36b51;
+ const floorTexture=surfaceTexture(type==='record'?'wood':type==='studio'?'rubber':'walk');floor.map=floorTexture;floor.bumpMap=floorTexture;floor.bumpScale=.035;floor.needsUpdate=true;floorTexture.repeat.set(5,4);
  box(interiorRoom,0,-.16,0,18,.3,14,floor);
  box(interiorRoom,0,2.5,-7,18,5,.25,wall);box(interiorRoom,-9,2.5,0,.25,5,14,wall);box(interiorRoom,9,2.5,0,.25,5,14,wall);
  box(interiorRoom,-6,2.5,7,.25,5,.25,wall);box(interiorRoom,6,2.5,7,.25,5,.25,wall);box(interiorRoom,0,4.9,7,12,.2,.25,wall);
  interiorWalls=interiorRoom.children.filter(o=>o.material===wall);interiorWalls.forEach(o=>{o.material=wall.clone();o.material.transparent=true});box(interiorRoom,0,5.1,0,18,.2,14,mat(0x1b2024));
+
+ // Room finish pass: skirting, wall panels, ceiling rails, textured rugs and practical fixtures.
+ const skirting=mat(0x171d21,.55,.35),panelMat=mat(type==='record'?0x4a352d:0x303b40,.8,.12);
+ for(const z of [-6.78]){box(interiorRoom,0,.22,z,17.5,.34,.09,skirting);for(let x=-7.4;x<=7.4;x+=1.85)box(interiorRoom,x,1.35,z,1.55,1.75,.08,panelMat)}
+ for(const x of [-8.78,8.78])box(interiorRoom,x,.22,0,.08,.34,13.5,skirting);
+ box(interiorRoom,0,4.78,0,17.5,.07,.12,M.dark);box(interiorRoom,0,4.78,-6.3,17.5,.07,.12,M.gold);
+ const rug=box(interiorRoom,0,.012,3.1,6.2,.025,2.5,mat(type==='studio'?0x263a3c:type==='record'?0x49332b:0x34383a,.98));rug.receiveShadow=true;
+ for(const x of [-5.5,-1.85,1.85,5.5]){
+  box(interiorRoom,x,4.72,-.5,1.05,.09,.48,M.dark);
+  const diffuser=box(interiorRoom,x,4.65,-.5,.82,.025,.31,new THREE.MeshBasicMaterial({color:type==='record'?0xffc77d:0x8ee8db}));
+  diffuser.material.toneMapped=false;
+  cyl(interiorRoom,x,4.8,-.5,.035,.035,.24,M.metal);
+ }
+ for(const side of [-1,1])for(let z of [-4.8,-1.8,1.2,4.2]){
+  box(interiorRoom,side*8.82,2.7,z,.06,1.5,1.7,panelMat);
+  box(interiorRoom,side*8.77,2.7,z,.025,1.22,1.38,M.dark);
+ }
  const glow=new THREE.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.85,roughness:.35});
  box(interiorRoom,0,3.9,-6.78,7,.08,.08,glow);
  const signMat=sign(name);add(interiorRoom,new THREE.PlaneGeometry(6,.9),signMat,0,4.45,-6.82);
@@ -309,21 +376,30 @@ const avatar=new THREE.Group();scene.add(avatar);
 const upperBody=new THREE.Group();upperBody.position.y=0;avatar.add(upperBody);
 const characterStyle={skin:0x9b6c50,hair:0x17191b,shirt:0x253b43,pants:0x262d35,shoes:0x17191a};
 const characterParts={};
-characterParts.torso=cyl(upperBody,0,1.1,0,.32,.38,.95,mat(characterStyle.shirt));
-characterParts.head=add(upperBody,new THREE.SphereGeometry(.29,20,16),mat(characterStyle.skin),0,1.87,0);
-characterParts.hair=add(upperBody,new THREE.SphereGeometry(.31,18,10,0,Math.PI*2,0,Math.PI/2),mat(characterStyle.hair),0,2.07,0);
+characterParts.torso=add(upperBody,new THREE.CapsuleGeometry(.27,.48,6,12),mat(characterStyle.shirt),0,1.17,0);
+characterParts.head=add(upperBody,new THREE.SphereGeometry(.29,24,18),mat(characterStyle.skin),0,1.88,0);
+characterParts.hair=add(upperBody,new THREE.SphereGeometry(.305,22,14,0,Math.PI*2,0,Math.PI/2),mat(characterStyle.hair),0,2.075,0);
+const faceMat=mat(0x17191b,.42),skinDetail=mat(characterStyle.skin,.85);
+for(const side of [-1,1]){add(upperBody,new THREE.SphereGeometry(.031,12,10),faceMat,side*.095,1.9,.265);add(upperBody,new THREE.SphereGeometry(.065,12,10),skinDetail,side*.285,1.86,0)}
+add(upperBody,new THREE.SphereGeometry(.045,12,10),skinDetail,0,1.82,.29);
+box(upperBody,0,1.765,.275,.09,.014,.012,mat(0x56352f));
+cyl(upperBody,0,1.59,0,.095,.1,.18,skinDetail);
+const playerChain=add(upperBody,new THREE.TorusGeometry(.2,.014,6,28),mat(0xc69b55,.3,.72),0,1.48,.015);playerChain.rotation.x=Math.PI/2;
+const hoodiePocket=box(upperBody,0,.94,.255,.3,.19,.025,mat(0x1a252b,.85));
+const hoodieSeam=box(upperBody,0,1.34,.268,.34,.025,.018,mat(0x8b9a98,.75));
+const hairLock=add(upperBody,new THREE.SphereGeometry(.12,12,10),mat(characterStyle.hair),-.2,1.97,.02);
 const hipPivot=new THREE.Group();hipPivot.position.y=.78;avatar.add(hipPivot);
 const legPivots=[],kneePivots=[],footPivots=[],armPivots=[],legParts=[],armParts=[];
 for(const side of [-1,1]){
  const legPivot=new THREE.Group();legPivot.position.set(side*.17,0,0);hipPivot.add(legPivot);
- legParts.push(cyl(legPivot,0,-.2,0,.14,.16,.4,mat(characterStyle.pants)));
+ legParts.push(add(legPivot,new THREE.CapsuleGeometry(.13,.26,5,10),mat(characterStyle.pants),0,-.2,0));
  const kneePivot=new THREE.Group();kneePivot.position.y=-.4;legPivot.add(kneePivot);
- legParts.push(cyl(kneePivot,0,-.19,0,.12,.14,.38,mat(characterStyle.pants)));
+ legParts.push(add(kneePivot,new THREE.CapsuleGeometry(.115,.22,5,10),mat(characterStyle.pants),0,-.19,0));
  const footPivot=new THREE.Group();footPivot.position.set(0,-.38,.08);kneePivot.add(footPivot);
  characterParts.shoes=characterParts.shoes||[];characterParts.shoes.push(box(footPivot,0,0,.12,.32,.16,.48,mat(characterStyle.shoes)));
  legPivots.push(legPivot);kneePivots.push(kneePivot);footPivots.push(footPivot);
  const armPivot=new THREE.Group();armPivot.position.set(side*.36,1.38,0);upperBody.add(armPivot);
- const arm=cyl(armPivot,0,-.24,0,.085,.1,.52,mat(characterStyle.shirt));arm.rotation.z=side*.12;
+ const arm=add(armPivot,new THREE.CapsuleGeometry(.085,.32,5,10),mat(characterStyle.shirt),0,-.24,0);arm.rotation.z=side*.12;add(armPivot,new THREE.SphereGeometry(.09,12,10),mat(characterStyle.skin),0,-.49,.015);
  armParts.push(arm);armPivots.push(armPivot);
 }
 avatar.userData={upperBody,hipPivot,legPivots,kneePivots,footPivots,armPivots};avatar.position.set(0,0,10);
