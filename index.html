@@ -34,7 +34,7 @@ box(g,0,doorH,f*d/2,doorW+.14,.16,.2,M.gold);box(g,0,h+.15,0,w+.3,.3,d+.3,M.dark
 const trimMat=new THREE.MeshStandardMaterial({color:0x26383d,roughness:.36,metalness:.55});
 box(g,0,h+.32,0,w+.55,.12,d+.55,M.gold);box(g,0,doorH+.2,f*(d/2+.48),doorW+1.1,.16,.72,trimMat);box(g,0,doorH+.3,f*(d/2+.5),doorW+.7,.055,.58,M.neon);
 for(const side of [-1,1]){box(g,side*(w/2-.42),h*.55,f*(d/2+.075),.1,h*.72,.09,M.gold);box(g,side*(doorW/2+.24),1.55,f*(d/2+.2),.08,2.2,.1,M.neon)}
-const entranceGlow=new THREE.PointLight(0x56d8c5,.38,8);entranceGlow.position.set(0,3.1,f*(d/2+1.1));g.add(entranceGlow);
+
 g.userData={name:n,type,front:f,width:w,depth:d,door:new THREE.Vector3(x,0,z+f*(d/2+.35))};buildings.push(g)}
 building('Bedroom Studio',-11,-20,12,10,9,0x80513d,'studio');building('Corner Records',5,-20,11,10,7,0x70503e,'record');building('Beat Supplies',21,-20,10,10,8,0x596357,'gear');building('Apartment Block',-31,-20,11,12,14,0x887665,'apartment');building('Basement Studio',-37,3,12,12,7,0x5d5148,'studio',1);building('Producer Hangout',-12,21,13,11,8,0x785343,'hangout',1);building('Vinyl & Tapes',7,21,11,11,7,0x876343,'record',1);building('Garage Studio',27,21,12,11,6,0x68665d,'studio',1);building('Backstreet Storage',43,3,12,12,8,0x66584d,'storage');
 // Three new connected districts extend the original city without replacing its core.
