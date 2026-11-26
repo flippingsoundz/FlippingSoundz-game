@@ -193,3 +193,13 @@ At the end of each work session, report:
 - Known issues or unfinished work
 
 **Golden rule: always sync from the latest GitHub version before editing, and never overwrite newer work. GitHub is the shared source of truth; chat messages or downloaded copies are not the authoritative latest version.**
+
+
+## Character wardrobe system (implemented prototype)
+
+- Added a player-attached 3D wardrobe accessible from CHARACTER CUSTOMIZER via OPEN CHARACTER WARDROBE.
+- Current options: Classic Cut, Fresh Fade, Curl Crown, Street Locs; Signature Hoodie, Varsity Jacket, Gold Rush Tour Jacket; Block Cap, Crate Digger Bucket Hat; Classic Sneakers, Neon High-Tops; Studio Headphones; Gold Chain and Ice Chain.
+- Cosmetics update the player avatar immediately and the selected wardrobe is included in the local player save/load snapshot.
+- Progression gates use XP plus completed mission count. Rare Gold Rush Tour Jacket requires 350 XP and 2 completed missions; other accessories have lower unlock thresholds.
+- Unlocks are earned through gameplay, not purchased. This is a prototype wardrobe catalogue; additional mesh polish, preview poses, more clothing variants and full visual QA remain future work.
+- Latest implementation commits: `616b394398c53dc387b0caf376c8ce45c8ec2c93` and `ed1306fcd45d7341a27df01305429396e980e337` on `feature/natural-walk-animation`.
