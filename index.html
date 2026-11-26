@@ -33,7 +33,7 @@ function surfaceTexture(kind){
  if(isRoad){q.strokeStyle='rgba(10,12,13,.22)';q.lineWidth=2;q.beginPath();q.moveTo(70,180);q.lineTo(94,194);q.lineTo(87,221);q.lineTo(112,240);q.stroke();q.beginPath();q.moveTo(360,80);q.lineTo(340,102);q.lineTo(352,130);q.stroke()}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;
 }
-const roadTexture=surfaceTexture('road'),walkTexture=surfaceTexture('walk');
+const roadTexture=surfaceTexture('road'),walkTexture=surfaceTexture('walk');roadTexture.repeat.set(82,68);walkTexture.repeat.set(36,4);
 M.road.map=roadTexture;M.road.roughness=1;M.road.needsUpdate=true;
 M.walk.map=walkTexture;M.walk.roughness=.98;M.walk.needsUpdate=true;
 
