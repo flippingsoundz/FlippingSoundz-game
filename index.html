@@ -33,7 +33,30 @@
 #toast{min-width:min(340px,calc(100vw - 28px));max-width:min(440px,calc(100vw - 28px));padding:13px 18px;background:rgba(9,17,21,.78);border:1px solid #75d8c4aa;border-radius:12px;backdrop-filter:blur(16px);box-shadow:0 10px 34px #0009,0 0 20px #5ddbc433;text-align:center;font-size:13px;font-weight:800;line-height:1.45;white-space:pre-line}
 .graffitiPreview{margin:10px 0;padding:8px;border:1px solid #61cbb5aa;border-radius:10px;background:linear-gradient(145deg,#172327,#0c1215)}.graffitiPreview canvas{display:block;width:100%;height:auto;border-radius:6px}.graffitiPreview small{display:block;color:#9fc7bf;margin-top:6px}
 .fusionStage{position:relative;overflow:hidden;min-height:220px;display:grid;place-items:center;margin:12px 0;border:1px solid #68d6c4;border-radius:14px;background:radial-gradient(circle,#203a3a,#0b1115 70%)}.fusionCore{width:92px;height:92px;border:3px solid #e8bd70;border-radius:50%;box-shadow:0 0 22px #e8bd70,0 0 65px #62d9c5,inset 0 0 24px #62d9c5;animation:fsFusion 1.25s ease-in-out infinite}.fusionStage:before,.fusionStage:after{content:'';position:absolute;width:180px;height:180px;border:2px dashed #69d7c5;border-radius:50%;animation:fsOrbit 2.1s linear infinite}.fusionStage:after{width:135px;height:135px;border-color:#e8bd70;animation-direction:reverse;animation-duration:1.5s}.fusionLabel{position:absolute;bottom:16px;left:8px;right:8px;text-align:center;font-size:12px;letter-spacing:2px;color:#f1d29c;font-weight:900;z-index:2}@keyframes fsFusion{0%,100%{transform:scale(.78);filter:hue-rotate(0)}50%{transform:scale(1.18);filter:hue-rotate(55deg)}}@keyframes fsOrbit{to{transform:rotate(360deg)}}
-.rarity-common{color:#c5cecf}.rarity-uncommon{color:#73d8a5}.rarity-rare{color:#67baff}.rarity-epic{color:#bf8aff}.rarity-legendary{color:#ffc66e}.rarity-mythic{color:#ff83c9}</style><style>#gameClock{font-size:9px;font-weight:900;letter-spacing:1px;color:#f0c47c;text-shadow:0 1px 5px #000}#miniMapWrap{position:fixed;z-index:3;right:12px;top:78px;width:184px;height:auto;padding:8px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#0b1115e8;border:1px solid #72d8c477;box-shadow:0 8px 26px #0009,0 0 18px #55d9c533;backdrop-filter:blur(8px)}#miniMapHead{width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 4px}#miniMapTitle{position:static;text-align:left;font-size:8px;letter-spacing:1.5px;color:#e8b66e;font-weight:900;text-shadow:0 1px 5px #000;margin:0;z-index:1;pointer-events:none}#miniMap{display:block;width:148px;height:148px;border-radius:50%;background:#182126}#moveMode{position:static;text-align:center;font-size:8px;color:#9ee9d9;letter-spacing:1px;text-shadow:0 1px 5px #000;margin:0;pointer-events:none}#crowdHud{position:static;transform:none;width:100%;padding:5px 5px 2px;border:0;border-top:1px solid #69d5c455;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;pointer-events:none}#crowdHud .crowdTop{display:flex;justify-content:space-between;gap:5px;font-size:8px;font-weight:900;letter-spacing:.8px;color:#e8c28a}#crowdTrack{height:7px;margin-top:5px;border-radius:9px;background:#273337;overflow:hidden}#crowdFill{height:100%;width:0;background:linear-gradient(90deg,#49bcae,#e8bd70);box-shadow:0 0 12px #69d5c4;transition:width .35s}#crowdMood{font-size:8px;color:#a8c6c0;margin-top:4px;line-height:1.25}@media(max-width:650px){#miniMapWrap{top:70px;right:8px;width:136px;padding:5px;gap:3px}#miniMap{width:104px;height:104px}#miniMapTitle{font-size:7px;letter-spacing:1px}#gameClock{font-size:8px}#crowdHud{padding:4px 3px 1px}#crowdHud .crowdTop{font-size:7px}#crowdMood{font-size:7px}}</style></head><body><div id="world"></div>
+.rarity-common{color:#c5cecf}.rarity-uncommon{color:#73d8a5}.rarity-rare{color:#67baff}.rarity-epic{color:#bf8aff}.rarity-legendary{color:#ffc66e}.rarity-mythic{color:#ff83c9}
+/* FLIPPINGSOUNDZ_DRUM_HERO_V1 */
+.dh-shell{background:linear-gradient(145deg,#10191e,#080d11);border:1px solid #4fcab477;border-radius:14px;padding:12px;margin:10px 0}
+.dh-stage{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#070c10;border:1px solid #4fcab444;border-radius:12px;min-height:270px;scrollbar-color:#4fcab4 #10171b}
+.dh-lane{position:relative;flex:0 0 66px;height:246px;overflow:hidden;border-radius:8px;background:linear-gradient(180deg,#1b2b31,#0c1318);border:1px solid var(--dh-col);box-shadow:inset 0 0 16px #0008}
+.dh-lane strong{display:block;text-align:center;font-size:9px;letter-spacing:.3px;color:var(--dh-col);padding:7px 1px 3px;white-space:nowrap}
+.dh-hit{position:absolute;bottom:22px;left:2px;right:2px;height:5px;border-radius:4px;background:var(--dh-col);box-shadow:0 0 12px var(--dh-col)}
+.dh-note{position:absolute;left:13%;width:74%;height:17px;border-radius:6px;background:var(--dh-col);box-shadow:0 0 14px var(--dh-col);animation:dhTravel var(--dh-travel,1450ms) linear forwards}
+.dh-note.hit{animation:none;top:calc(100% - 33px);opacity:.28}
+.dh-note.missed{animation:none;top:calc(100% - 23px);opacity:.12}
+@keyframes dhTravel{from{transform:translateY(0)}to{transform:translateY(205px)}}
+.dh-padrow{display:flex;gap:5px;overflow-x:auto;margin:8px 0;padding-bottom:3px}
+.dh-padrow button{flex:1 0 62px;min-height:49px;margin:0;padding:5px 2px;border:1px solid var(--dh-col);background:#17242a;color:#fff;font-size:10px}
+.dh-padrow button:active{background:var(--dh-col);color:#071014}
+.dh-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.dh-stat{background:#172329;border:1px solid #ffffff17;border-radius:8px;padding:8px 4px;text-align:center}
+.dh-stat b{display:block;color:#f1c77d;font-size:17px}.dh-stat small{font-size:8px;color:#aabbb9;letter-spacing:.5px}
+.dh-mission{background:linear-gradient(145deg,#1b292e,#10171b);border:1px solid #5b9e9666;border-radius:11px;padding:10px}
+.dh-mission h4{margin:4px 0;font-size:13px}.dh-mission p{font-size:11px;color:#c5d2d0;margin:5px 0}
+.dh-locked{opacity:.52}.dh-pill{display:inline-block;border:1px solid #62cdb488;color:#80dece;padding:3px 6px;border-radius:20px;font-size:9px;margin:2px}
+.dh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.dh-bar{height:6px;background:#26383c;border-radius:8px;overflow:hidden}.dh-bar i{display:block;height:100%;background:#66d5c3}
+
+</style><style>#gameClock{font-size:9px;font-weight:900;letter-spacing:1px;color:#f0c47c;text-shadow:0 1px 5px #000}#miniMapWrap{position:fixed;z-index:3;right:12px;top:78px;width:184px;height:auto;padding:8px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#0b1115e8;border:1px solid #72d8c477;box-shadow:0 8px 26px #0009,0 0 18px #55d9c533;backdrop-filter:blur(8px)}#miniMapHead{width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 4px}#miniMapTitle{position:static;text-align:left;font-size:8px;letter-spacing:1.5px;color:#e8b66e;font-weight:900;text-shadow:0 1px 5px #000;margin:0;z-index:1;pointer-events:none}#miniMap{display:block;width:148px;height:148px;border-radius:50%;background:#182126}#moveMode{position:static;text-align:center;font-size:8px;color:#9ee9d9;letter-spacing:1px;text-shadow:0 1px 5px #000;margin:0;pointer-events:none}#crowdHud{position:static;transform:none;width:100%;padding:5px 5px 2px;border:0;border-top:1px solid #69d5c455;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;pointer-events:none}#crowdHud .crowdTop{display:flex;justify-content:space-between;gap:5px;font-size:8px;font-weight:900;letter-spacing:.8px;color:#e8c28a}#crowdTrack{height:7px;margin-top:5px;border-radius:9px;background:#273337;overflow:hidden}#crowdFill{height:100%;width:0;background:linear-gradient(90deg,#49bcae,#e8bd70);box-shadow:0 0 12px #69d5c4;transition:width .35s}#crowdMood{font-size:8px;color:#a8c6c0;margin-top:4px;line-height:1.25}@media(max-width:650px){#miniMapWrap{top:70px;right:8px;width:136px;padding:5px;gap:3px}#miniMap{width:104px;height:104px}#miniMapTitle{font-size:7px;letter-spacing:1px}#gameClock{font-size:8px}#crowdHud{padding:4px 3px 1px}#crowdHud .crowdTop{font-size:7px}#crowdMood{font-size:7px}}</style></head><body><div id="world"></div>
 <div id="brand" class="panel">FLIPPINGSOUNDZ<small>JUST FLIP IT.</small></div><div id="miniMapWrap"><div id="miniMapHead"><div id="miniMapTitle">CITY RADAR</div><div id="gameClock">16:00</div></div><canvas id="miniMap" width="296" height="296" aria-label="Top-down city minimap"></canvas><div id="moveMode">WALK</div><div id="crowdHud"><div class="crowdTop"><span>STREET FANBASE</span><span><b id="fanCount">0</b> FANS</span></div><div id="crowdTrack"><div id="crowdFill"></div></div><div id="crowdMood">Start a beat to attract a crowd</div></div></div>
 <div id="stats" class="panel"><b id="district">RHYTHM BOULEVARD</b><br><span id="rank">Studio Helper</span><br>XP <b id="xp">0</b> · Cash $<b id="cash">120</b><br>Finds <b id="finds">0</b></div>
 
@@ -680,7 +703,7 @@ function careerBoard(){
  const bestCard=best?'<div class="card"><h3>'+best.name+'</h3><p>'+best.bpm+' BPM · '+hits(best)+' programmed hits</p><small>PERSONAL BEST · MOST DETAILED SAVED BEAT</small></div>':'<p class="seqHint">Save your first beat in a studio to establish your personal best.</p>';
  const collectibles='<div class="cards">'+Object.entries(categories).map(([k,v])=>'<div class="card"><b>'+v+'</b><p>'+k.toUpperCase()+'</p></div>').join('')+'</div>';
  const rewards=completed.filter(m=>m.item).map(m=>'<div class="card"><b>✓ '+m.item+'</b><p>Unlocked from '+m.title+'</p></div>').join('')||'<p class="seqHint">Career rewards will appear here as you complete mentor missions.</p>';
- show('<h2>CAREER HQ · YOUR STORY</h2><p class="seqHint">FROM UNKNOWN BEATMAKER TO A NAME THE WHOLE SCENE KNOWS.</p><div class="card"><div class="careerTag">CURRENT CAREER RANK</div><h2>'+rank.name+'</h2><p>'+xp+' XP '+(next?' / '+next.min+' XP':' · MAX RANK')+'</p><div style="height:12px;background:#273337;border-radius:12px;overflow:hidden"><div style="height:100%;width:'+progress+'%;background:linear-gradient(90deg,#49bcae,#e8bd70);box-shadow:0 0 14px #69d5c4"></div></div><p><b>'+progress+'%</b> to '+(next?next.name:'career legend')+' · '+(next?(next.min-xp)+' XP remaining':'You reached the top')+'</p><p>REPUTATION <b>'+careerRep+' REP</b> · MISSIONS <b>'+careerDone.size+'/'+careerMissions.length+'</b></p></div>'+stats+'<h3>TIMING & RHYTHM MISSIONS</h3><div class="cards"><div class="card"><b>TUNE THE SOUND</b><p>Gold marker on Rhythm Boulevard near the centre of the map (X −2, Z −4). Match the target tempo.</p><button onclick="window.startMission(0)">OPEN TEMPO MISSION</button></div><div class="card"><b>DRUM TIMING CHALLENGE</b><p>Four falling-note lanes. Hit notes in time using the displayed keys or touch controls.</p><button onclick="window.startCareerMission(\'rhythm_hero\')">PLAY DRUM TIMING</button></div><div class="card"><b>MELODY TIMING CHALLENGE</b><p>Play falling notes accurately to build your melody score.</p><button onclick="window.startCareerMission(\'keyboard_mentor\')">PLAY MELODY TIMING</button></div></div><h3>ACTIVE MISSIONS</h3>'+missionCards(active)+'<h3>AVAILABLE MISSIONS</h3>'+missionCards(available.slice(0,6))+'<h3>LOCKED MISSIONS</h3>'+missionCards(locked.slice(0,6))+'<h3>UPCOMING CHAPTERS</h3><div class="cards">'+chapters+'</div><h3>PRODUCTION ACHIEVEMENTS</h3><div class="cards">'+achievementCards+'</div><h3>COLLECTIBLES BY CATEGORY</h3>'+collectibles+'<h3>UNLOCKED CAREER REWARDS</h3><div class="cards">'+rewards+'</div><h3>PERSONAL BEST BEAT</h3>'+bestCard+'<h3>COMPETITION HISTORY</h3><p class="seqHint">Official results will appear here once competition events are connected to the career record. No verified results have been logged yet.</p><h3>CAREER MENTORS</h3><div class="careerMissionGrid">'+mentors+'</div><h3>COMPLETED MISSIONS · '+completed.length+'</h3>'+missionCards(completed)+'<button onclick="window.classicBoard()">CLASSIC CITY CHALLENGES</button>');
+ show('<h2>CAREER HQ · YOUR STORY</h2><div class="dh-shell"><b>🥁 DRUM HERO</b><p>25 rhythm missions · 5 campaign stages · 9 special challenge modes.</p><button onclick="window.openDrumHero()">ENTER DRUM HERO</button></div><p class="seqHint">FROM UNKNOWN BEATMAKER TO A NAME THE WHOLE SCENE KNOWS.</p><div class="card"><div class="careerTag">CURRENT CAREER RANK</div><h2>'+rank.name+'</h2><p>'+xp+' XP '+(next?' / '+next.min+' XP':' · MAX RANK')+'</p><div style="height:12px;background:#273337;border-radius:12px;overflow:hidden"><div style="height:100%;width:'+progress+'%;background:linear-gradient(90deg,#49bcae,#e8bd70);box-shadow:0 0 14px #69d5c4"></div></div><p><b>'+progress+'%</b> to '+(next?next.name:'career legend')+' · '+(next?(next.min-xp)+' XP remaining':'You reached the top')+'</p><p>REPUTATION <b>'+careerRep+' REP</b> · MISSIONS <b>'+careerDone.size+'/'+careerMissions.length+'</b></p></div>'+stats+'<h3>TIMING & RHYTHM MISSIONS</h3><div class="cards"><div class="card"><b>TUNE THE SOUND</b><p>Gold marker on Rhythm Boulevard near the centre of the map (X −2, Z −4). Match the target tempo.</p><button onclick="window.startMission(0)">OPEN TEMPO MISSION</button></div><div class="card"><b>DRUM TIMING CHALLENGE</b><p>Four falling-note lanes. Hit notes in time using the displayed keys or touch controls.</p><button onclick="window.startCareerMission(\'rhythm_hero\')">PLAY DRUM TIMING</button></div><div class="card"><b>MELODY TIMING CHALLENGE</b><p>Play falling notes accurately to build your melody score.</p><button onclick="window.startCareerMission(\'keyboard_mentor\')">PLAY MELODY TIMING</button></div></div><h3>ACTIVE MISSIONS</h3>'+missionCards(active)+'<h3>AVAILABLE MISSIONS</h3>'+missionCards(available.slice(0,6))+'<h3>LOCKED MISSIONS</h3>'+missionCards(locked.slice(0,6))+'<h3>UPCOMING CHAPTERS</h3><div class="cards">'+chapters+'</div><h3>PRODUCTION ACHIEVEMENTS</h3><div class="cards">'+achievementCards+'</div><h3>COLLECTIBLES BY CATEGORY</h3>'+collectibles+'<h3>UNLOCKED CAREER REWARDS</h3><div class="cards">'+rewards+'</div><h3>PERSONAL BEST BEAT</h3>'+bestCard+'<h3>COMPETITION HISTORY</h3><p class="seqHint">Official results will appear here once competition events are connected to the career record. No verified results have been logged yet.</p><h3>CAREER MENTORS</h3><div class="careerMissionGrid">'+mentors+'</div><h3>COMPLETED MISSIONS · '+completed.length+'</h3>'+missionCards(completed)+'<button onclick="window.classicBoard()">CLASSIC CITY CHALLENGES</button>');
 }
 function careerLaunch(id){
  const m=careerMissionById(id);if(!m)return;
@@ -1179,4 +1202,210 @@ requestAnimationFrame(loop);addEventListener('resize',()=>{camera.aspect=innerWi
 showStartup('Loading the 3D city…');
 loadThree();
 })();
+
+/* FLIPPINGSOUNDZ_DRUM_HERO_V1 */
+const drumHeroLanes=[
+ {name:'KICK',key:'Q',sound:'KICK',color:'#f0b65f'},
+ {name:'SNARE',key:'W',sound:'SNARE',color:'#e87969'},
+ {name:'CLOSED HAT',key:'E',sound:'CLOSED HAT',color:'#68d0bd'},
+ {name:'OPEN HAT',key:'R',sound:'OPEN HAT',color:'#8cb8f2'},
+ {name:'PERC',key:'T',sound:'PERC',color:'#bd91e8'},
+ {name:'CLAP',key:'Y',sound:'CLAP',color:'#f08fbd'},
+ {name:'RIM',key:'U',sound:'RIM',color:'#d6d66e'},
+ {name:'TOM',key:'I',sound:'TOM',color:'#e49b65'}
+];
+const drumHeroStages=[
+ {name:'FIRST BEAT',missions:[
+  ['Welcome to Drum Hero','Learn the lanes, timing windows and drum pads.','Beginner',4,84,70,'Finish the tutorial with at least 70% accuracy.'],
+  ['Kick It','Lock the kick drum to a steady pulse.','Beginner',4,92,76,'Hit the kick notes accurately and keep a combo of 5.'],
+  ['Backbeat','Keep kick and snare working together.','Beginner',4,96,78,'Hold the backbeat with 75% accuracy.'],
+  ['Keep the Time','Stay consistent through a longer pattern.','Beginner',4,100,80,'Finish without losing the groove.'],
+  ['First Full Pattern','Bring kick, snare, hats and percussion together.','Beginner',5,104,82,'Complete the first full drum pattern.']
+ ]},
+ {name:'FIND YOUR GROOVE',missions:[
+  ['Hi-Hat Control','Build a steady closed-hat pattern.','Beginner',4,108,82,'Keep the hats precise while holding the pocket.'],
+  ['Open It Up','Switch between closed and open hats.','Intermediate',4,110,84,'Control the open-hat accents.'],
+  ['Percussion Session','Add percussion around the main beat.','Intermediate',5,112,84,'Land the percussion accents.'],
+  ['Stay in the Pocket','Hold a syncopated groove without rushing.','Intermediate',5,116,86,'Maintain your combo through syncopation.'],
+  ['Groove Challenge','Perform a complete multi-lane groove.','Intermediate',5,118,88,'Finish with at least a B grade.']
+ ]},
+ {name:'MPC MASTERY',missions:[
+  ['Pad Control','Learn to move between five drum pads.','Intermediate',5,120,86,'Hit the correct pad for each note.'],
+  ['Pattern Switch','Change between two different drum patterns.','Intermediate',5,122,86,'Adapt when the groove changes.'],
+  ['The Fill','Play toms, rims and percussion fills.','Advanced',8,124,88,'Land the fill accents accurately.'],
+  ['Offbeat','Master offbeat hats, claps and syncopation.','Advanced',6,126,88,'Keep the offbeat groove tight.'],
+  ['Build the Groove','Combine all learned sounds into one performance.','Advanced',8,128,90,'Complete the full MPC performance.']
+ ]},
+ {name:'RHYTHM CHALLENGES',missions:[
+  ['Speed Control','Keep accuracy as the tempo rises.','Advanced',6,136,88,'Finish the faster pattern with a B grade.'],
+  ['Broken Rhythm','Handle unexpected rests and displaced accents.','Advanced',8,132,88,'Recover from the broken pattern.'],
+  ['No Mistakes','Perform a clean take with no missed notes.','Expert',6,124,96,'Achieve at least 96% accuracy.'],
+  ['Drum Duel','Face a demanding opponent pattern.','Expert',8,142,90,'Outscore the rival performance.'],
+  ['Final Groove','Prove your control across the full kit.','Expert',8,146,92,'Complete the challenge with an A grade.']
+ ]},
+ {name:'DRUM HERO CHAMPIONSHIP',missions:[
+  ['Basic Groove','Championship warm-up: clean fundamentals.','Expert',5,126,92,'Earn an A grade.'],
+  ['Advanced Groove','A full-kit performance with advanced accents.','Expert',8,144,92,'Earn an A grade on the full kit.'],
+  ['Speed Challenge','Push your speed and precision to the limit.','Expert',8,156,90,'Complete the high-tempo run.'],
+  ['Pattern Memory','Memorise and perform a complex drum phrase.','Expert',8,138,92,'Recall the full pattern accurately.'],
+  ['Final Performance','The Drum Hero Championship final.','Master',8,150,95,'Deliver a championship performance.']
+ ]}
+];
+const drumHeroModes=[
+ ['pattern-memory','Pattern Memory','Hear the phrase, remember it, then perform it.'],
+ ['rhythm-copy','Rhythm Copy','Listen to a reference groove and copy the same lane sequence.'],
+ ['speed-challenge','Speed Challenge','The note stream accelerates as you progress.'],
+ ['perfect-timing','Perfect Timing','Tight timing windows. Great and Good windows are reduced.'],
+ ['drum-fill','Drum Fill Challenge','Play toms, rims, claps and percussion fills.'],
+ ['random-groove','Random Groove','A fresh shuffled groove every run.'],
+ ['beatbox-to-drums','Beatbox to Drums','Hear a beatbox phrase and translate it onto the drum kit.'],
+ ['mystery-pattern','Mystery Pattern','Lane labels are hidden during the performance.'],
+ ['one-take','One-Take Challenge','One attempt. No retry. Make it count.']
+];
+let drumHeroState=null;
+let drumHeroRecords={};
+let drumHeroMidi=null;
+try{drumHeroRecords=JSON.parse(localStorage.getItem('flippingsoundz_drum_hero_v1')||'{}')||{}}catch(e){drumHeroRecords={}}
+function saveDrumHero(){try{localStorage.setItem('flippingsoundz_drum_hero_v1',JSON.stringify(drumHeroRecords))}catch(e){}}
+function drumHeroAll(){return drumHeroStages.flatMap((s,si)=>s.missions.map((m,mi)=>({id:'dh_'+(si+1)+'_'+(mi+1),stage:si,number:mi,name:m[0],desc:m[1],difficulty:m[2],lanes:m[3],bpm:m[4],pass:m[5],objective:m[6],reward:65+si*28+mi*12,coins:12+si*7+mi*3})))}
+const drumHeroMissions=drumHeroAll();
+function drumHeroRecord(id){return drumHeroRecords[id]||null}
+function drumHeroUnlocked(m){if(m.stage===0&&m.number===0)return true;const prev=drumHeroMissions.find(x=>x.stage===m.stage&&x.number===m.number-1);if(prev)return !!drumHeroRecord(prev.id)?.cleared;if(m.stage>0){const last=drumHeroMissions.find(x=>x.stage===m.stage-1&&x.number===4);return !!drumHeroRecord(last?.id)?.cleared}return false}
+function drumHeroProgress(){const done=drumHeroMissions.filter(m=>drumHeroRecord(m.id)?.cleared).length;return {done,total:drumHeroMissions.length}}
+function openDrumHero(){
+ const p=drumHeroProgress(),best=Object.values(drumHeroRecords).reduce((a,r)=>Math.max(a,r?.bestScore||0),0);
+ const stages=drumHeroStages.map((stage,si)=>{const ms=drumHeroMissions.filter(m=>m.stage===si),cleared=ms.filter(m=>drumHeroRecord(m.id)?.cleared).length;return '<div class="dh-shell"><div class="careerTag">STAGE '+(si+1)+' · '+cleared+'/5 CLEARED</div><h3>'+stage.name+'</h3><div class="dh-bar"><i style="width:'+(cleared*20)+'%"></i></div><div class="dh-grid">'+ms.map(m=>{const r=drumHeroRecord(m.id),unlocked=drumHeroUnlocked(m);return '<div class="dh-mission '+(!unlocked?'dh-locked':'')+'"><span class="dh-pill">'+m.difficulty+'</span><span class="dh-pill">'+m.bpm+' BPM</span><h4>'+(r?.cleared?'✓ ':'')+m.name+'</h4><p>'+m.desc+'</p><p><b>Objective:</b> '+m.objective+'</p><small>Reward: '+m.reward+' XP · '+m.coins+' coins</small><p><small>'+(r?'BEST '+r.bestScore+' · '+r.bestGrade+' · '+r.bestAccuracy+'%':unlocked?'READY TO PLAY':'LOCKED · Complete the previous mission')+'</small></p><button '+(!unlocked?'disabled':'')+' onclick="window.startDrumHeroMission(\''+m.id+'\')">'+(r?.cleared?'REPLAY MISSION':unlocked?'START MISSION':'LOCKED')+'</button></div>'}).join('')+'</div></div>'}).join('');
+ const modes='<div class="dh-grid">'+drumHeroModes.map(m=>'<div class="dh-mission"><h4>'+m[1]+'</h4><p>'+m[2]+'</p><button onclick="window.startDrumHeroMode(\''+m[0]+'\')">PLAY MODE</button></div>').join('')+'</div>';
+ show('<h2>🥁 DRUM HERO</h2><p>Hit every note in time. Build combos, sharpen your timing and rise through five stages to become a Drum Hero Champion.</p><div class="dh-stats"><div class="dh-stat"><b>'+p.done+'/25</b><small>MISSIONS</small></div><div class="dh-stat"><b>'+best+'</b><small>TOP SCORE</small></div><div class="dh-stat"><b>8</b><small>DRUM LANES</small></div><div class="dh-stat"><b>9</b><small>CHALLENGE MODES</small></div></div><div class="dh-shell"><b>CONTROLS</b><p>Keyboard: Q W E R T Y U I · Touch: tap the matching pads · Controller: D-pad or face buttons · Optional MIDI: drum notes 36–43.</p><button onclick="window.enableDrumHeroMIDI()">CONNECT MIDI CONTROLLER</button><small id="dhMidiStatus">MIDI is optional and requires browser permission.</small></div><h3>CAMPAIGN</h3>'+stages+'<h3>SPECIAL CHALLENGE MODES</h3>'+modes+'<button onclick="window.board()">BACK TO CAREER HQ</button>');
+}
+window.openDrumHero=openDrumHero;
+function dhPattern(m,mode){
+ const n=mode==='random-groove'?32:mode==='speed-challenge'?36:mode==='drum-fill'?28:mode==='pattern-memory'?24:mode==='rhythm-copy'?24:mode==='perfect-timing'?24:mode==='beatbox-to-drums'?24:mode==='mystery-pattern'?28:mode==='one-take'?28:(18+m.stage*3+m.number*2);
+ let lanes=m.lanes||5,arr=[];
+ const templates=[[0,2,1,2,0,2,3,2],[0,2,1,2,4,2,1,3],[0,5,2,1,3,2,4,6],[0,2,1,5,4,3,6,2],[0,7,1,6,2,5,4,3]];
+ let seed=(m.stage*29+m.number*13+n*7+mode.length*3)|0;
+ const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<n;i++){
+  let lane;
+  if(mode==='random-groove')lane=Math.floor(rnd()*lanes);
+  else if(mode==='drum-fill')lane=i%4===0?7:i%3===0?6:i%2===0?5:4;
+  else if(mode==='speed-challenge')lane=i%8===0?0:(i%4===2?1:Math.floor(rnd()*Math.min(lanes,5)));
+  else if(mode==='pattern-memory'||mode==='rhythm-copy')lane=templates[(m.number+1)%templates.length][i%8]%lanes;
+  else if(mode==='beatbox-to-drums')lane=[0,2,1,2,4,2,1,3][i%8]%lanes;
+  else if(mode==='mystery-pattern')lane=templates[(m.number+2)%templates.length][i%8]%lanes;
+  else lane=templates[(m.stage+m.number)%templates.length][i%8]%lanes;
+  if(i>8&&rnd()>.78)lane=Math.floor(rnd()*lanes);
+  arr.push(lane);
+ }
+ return arr;
+}
+function dhRender(m,mode,pattern,bpm){
+ const laneCount=m.lanes||5,hidden=mode==='mystery-pattern',labels=drumHeroLanes.slice(0,laneCount);
+ const stage='<div class="dh-stage" id="dhStage">'+labels.map((l,i)=>'<div class="dh-lane" id="dhLane'+i+'" style="--dh-col:'+l.color+'"><strong>'+(hidden?'???':l.name)+'</strong><div class="dh-hit"></div></div>').join('')+'</div>';
+ const pads='<div class="dh-padrow">'+labels.map((l,i)=>'<button style="--dh-col:'+l.color+'" onclick="window.hitDrumHeroLane('+i+')">'+(hidden?'PAD '+(i+1):l.name)+'<br><small>'+l.key+'</small></button>').join('')+'</div>';
+ show('<h2>🥁 '+m.name.toUpperCase()+'</h2><p>'+m.desc+' · '+bpm+' BPM</p><p id="dhObjective">'+(m.objective||'Hit the notes in time.')+'</p>'+stage+pads+'<div class="dh-stats"><div class="dh-stat"><b id="dhScore">0</b><small>SCORE</small></div><div class="dh-stat"><b id="dhCombo">0×</b><small>COMBO</small></div><div class="dh-stat"><b id="dhAccuracy">100%</b><small>ACCURACY</small></div><div class="dh-stat"><b id="dhGrade">—</b><small>GRADE</small></div></div><div class="dh-shell"><b id="dhJudgement">GET READY</b><p id="dhBreakdown">Perfect 0 · Great 0 · Good 0 · Miss 0</p><p id="dhStatus">Listen for the count-in. Notes move towards the hit line.</p></div><button onclick="window.openDrumHero()">EXIT DRUM HERO</button>');
+}
+function dhPlaySound(lane,vol=.62){const name=drumHeroLanes[lane]?.sound||'PERC';drum(name,vol)}
+function dhJudgementText(s){return 'Perfect '+s.perfect+' · Great '+s.great+' · Good '+s.good+' · Miss '+s.miss}
+function dhUpdate(){
+ const s=drumHeroState;if(!s)return;
+ const accuracy=s.total?Math.round((s.perfect+s.great+s.good)/s.total*100):100;
+ const score=document.querySelector('#dhScore'),combo=document.querySelector('#dhCombo'),acc=document.querySelector('#dhAccuracy'),grade=document.querySelector('#dhGrade'),bd=document.querySelector('#dhBreakdown');
+ if(score)score.textContent=s.score.toLocaleString();if(combo)combo.textContent=s.combo+'×';if(acc)acc.textContent=accuracy+'%';if(grade)grade.textContent=dhGrade(accuracy);if(bd)bd.textContent=dhJudgementText(s);
+}
+function dhGrade(a){return a>=98?'S':a>=92?'A':a>=84?'B':a>=70?'C':'D'}
+function dhFinish(){
+ const s=drumHeroState;if(!s||s.finished||s.resolved<s.total)return;s.finished=true;
+ const accuracy=Math.round((s.perfect+s.great+s.good)/s.total*100),grade=dhGrade(accuracy),passed=accuracy>=s.pass;
+ const status=document.querySelector('#dhStatus'),judge=document.querySelector('#dhJudgement');
+ if(judge)judge.textContent=passed?'PERFORMANCE COMPLETE':'PERFORMANCE FAILED';
+ if(status)status.textContent='Grade '+grade+' · '+accuracy+'% accuracy · '+s.score.toLocaleString()+' points · Max combo '+s.maxCombo+(passed?' · '+s.reward+' XP + '+s.coins+' coins':' · Try again to improve your result');
+ dhUpdate();
+ if(s.mission){
+  const old=drumHeroRecord(s.mission.id)||{},isBest=s.score>(old.bestScore||0);
+  drumHeroRecords[s.mission.id]={cleared:!!(old.cleared||passed),bestScore:Math.max(old.bestScore||0,s.score),bestGrade:isBest?grade:(old.bestGrade||grade),bestAccuracy:Math.max(old.bestAccuracy||0,accuracy),attempts:(old.attempts||0)+1};
+  saveDrumHero();
+  if(passed&&!old.cleared){award(s.reward,s.coins);careerProgress('rhythm_complete');say('DRUM HERO UNLOCKED · '+s.mission.name+' · +'+s.reward+' XP');}
+  else if(passed)say('DRUM HERO CLEAR · PERSONAL BEST '+(isBest?'UPDATED':'RETAINED'));
+  else say('DRUM HERO · '+accuracy+'% · '+grade+' GRADE');
+ }else{
+  const key='mode_'+s.mode,old=drumHeroRecords[key]||{};drumHeroRecords[key]={bestScore:Math.max(old.bestScore||0,s.score),bestGrade:s.score>(old.bestScore||0)?grade:(old.bestGrade||grade),bestAccuracy:Math.max(old.bestAccuracy||0,accuracy),attempts:(old.attempts||0)+1};saveDrumHero();
+  if(passed){award(35,8);say('CHALLENGE COMPLETE · '+s.modeName+' · +35 XP');}
+ }
+ const actions=document.querySelector('#dhStatus');
+ if(actions&&!document.querySelector('#dhResultsActions'))actions.insertAdjacentHTML('afterend','<div id="dhResultsActions"><button onclick="window.retryDrumHero()">RETRY</button><button onclick="window.openDrumHero()">CAMPAIGN / MODES</button></div>');
+ window.savePlayer?.();
+}
+function dhStart(m,mode='campaign',modeName='Campaign'){
+ const pattern=dhPattern(m,mode),bpm=m.bpm||112,travel=1480,stepMs=Math.max(210,60000/bpm/2);
+ dhRender(m,mode,pattern,bpm);
+ const s={mission:mode==='campaign'?m:null,mode,modeName,pattern,total:pattern.length,notes:[],resolved:0,score:0,combo:0,maxCombo:0,perfect:0,great:0,good:0,miss:0,extraMiss:0,finished:false,bpm,travel,stepMs,pass:m.pass||70,reward:m.reward||35,coins:m.coins||8,oneTake:mode==='one-take',perfectOnly:mode==='perfect-timing'};
+ drumHeroState=s;
+ const launch=()=>{
+  if(drumHeroState!==s||!document.querySelector('#dhStage'))return;
+  const start=performance.now();
+  pattern.forEach((lane,i)=>{
+   const speedMode=mode==='speed-challenge',delay=i*stepMs*(speedMode?Math.max(.45,1-i*.012):1);
+   setTimeout(()=>{
+    if(drumHeroState!==s||s.finished||!document.querySelector('#dhStage'))return;
+    const el=document.createElement('div');el.className='dh-note';el.style.setProperty('--dh-col',drumHeroLanes[lane].color);el.style.setProperty('--dh-travel',travel+'ms');
+    const laneEl=document.querySelector('#dhLane'+lane);if(!laneEl)return;laneEl.appendChild(el);
+    const note={lane,el,hitAt:performance.now()+travel,hit:false,missed:false};s.notes.push(note);
+    setTimeout(()=>{if(drumHeroState!==s||s.finished||note.hit||note.missed)return;note.missed=true;note.el.classList.add('missed');s.resolved++;s.miss++;s.combo=0;dhUpdate();dhFinish()},travel+175);
+   },delay);
+  });
+  const status=document.querySelector('#dhStatus');if(status)status.textContent='PLAY! · Follow the notes to the hit line.';
+ };
+ if(mode==='pattern-memory'||mode==='rhythm-copy'||mode==='beatbox-to-drums'){
+  const status=document.querySelector('#dhStatus');if(status)status.textContent=mode==='pattern-memory'?'MEMORISE THIS PATTERN · Listen carefully…':mode==='rhythm-copy'?'REFERENCE GROOVE · Listen, then copy…':'BEATBOX PHRASE · Listen, then translate it to the kit…';
+  let i=0;const preview=()=>{if(drumHeroState!==s||s.finished)return;if(i>=pattern.length){const st=document.querySelector('#dhStatus');if(st)st.textContent='YOUR TURN · Recreate the phrase!';setTimeout(launch,550);return}dhPlaySound(pattern[i],.42);i++;setTimeout(preview,Math.max(180,stepMs))};setTimeout(preview,700);
+ }else setTimeout(launch,650);
+}
+window.startDrumHeroMission=id=>{
+ const m=drumHeroMissions.find(x=>x.id===id);if(!m)return;
+ if(!drumHeroUnlocked(m)){say('LOCKED · Complete the previous Drum Hero mission first.');return}
+ if(drumHeroRecord(id)?.cleared&&drumHeroRecord(id).bestScore>0)say('REPLAY · Beat your personal best!');
+ dhStart(m,'campaign','Campaign');
+};
+window.startDrumHeroMode=id=>{
+ const m=drumHeroModes.find(x=>x[0]===id);if(!m)return;
+ const config={name:m[1],desc:m[2],lanes:id==='drum-fill'?8:id==='random-groove'||id==='mystery-pattern'?8:6,bpm:id==='speed-challenge'?128:id==='perfect-timing'?112:118,pass:id==='perfect-timing'?90:72,reward:35,coins:8,stage:2,number:2};
+ dhStart(config,id,m[1]);
+};
+window.hitDrumHeroLane=lane=>{
+ const s=drumHeroState;if(!s||s.finished||!document.querySelector('#dhStage'))return;
+ if(lane<0||lane>7)return;
+ const now=performance.now(),candidate=s.notes.filter(n=>n.lane===lane&&!n.hit&&!n.missed).sort((a,b)=>Math.abs(a.hitAt-now)-Math.abs(b.hitAt-now))[0];
+ if(!candidate){s.extraMiss++;s.combo=0;const j=document.querySelector('#dhJudgement');if(j)j.textContent='MISS · WRONG PAD';dhUpdate();return}
+ const diff=Math.abs(candidate.hitAt-now),windows=s.perfectOnly?[30,65,110]:[48,95,165];
+ if(diff>windows[2]){if(now>candidate.hitAt){candidate.missed=true;candidate.el.classList.add('missed');s.resolved++;s.miss++;s.combo=0;dhUpdate();dhFinish()}else{const j=document.querySelector('#dhJudgement');if(j)j.textContent='TOO EARLY';}return}
+ candidate.hit=true;candidate.el.classList.add('hit');s.resolved++;
+ let result,base;
+ if(diff<=windows[0]){result='PERFECT';base=100;s.perfect++}
+ else if(diff<=windows[1]){result='GREAT';base=80;s.great++}
+ else{result='GOOD';base=50;s.good++}
+ s.combo++;s.maxCombo=Math.max(s.maxCombo,s.combo);
+ const mult=s.combo>=30?3:s.combo>=20?2.5:s.combo>=10?2: s.combo>=5?1.5:1;
+ s.score+=Math.round(base*mult);dhPlaySound(lane,.55);
+ const j=document.querySelector('#dhJudgement');if(j)j.textContent=result+' · '+(mult>1?'×'+mult.toFixed(1):'×1');
+ dhUpdate();dhFinish();
+};
+window.retryDrumHero=()=>{const s=drumHeroState;if(!s)return;if(s.oneTake&&s.finished){say('ONE-TAKE · This run is over. Start a fresh challenge from the modes menu.');window.openDrumHero();return}if(s.mission)window.startDrumHeroMission(s.mission.id);else window.startDrumHeroMode(s.mode)};
+window.enableDrumHeroMIDI=async()=>{
+ const el=document.querySelector('#dhMidiStatus');if(!navigator.requestMIDIAccess){if(el)el.textContent='This browser does not support Web MIDI.';return}
+ try{drumHeroMidi=await navigator.requestMIDIAccess();for(const input of drumHeroMidi.inputs.values())input.onmidimessage=e=>{const [status,note,velocity]=e.data;if((status&0xf0)===0x90&&velocity>0&&note>=36&&note<=43)window.hitDrumHeroLane(note-36)};if(el)el.textContent='MIDI CONNECTED · Notes 36–43 mapped to Kick through Tom.'}
+ catch(e){if(el)el.textContent='MIDI permission was not granted.'}
+};
+let dhPadState={};
+function dhPollController(){
+ if(!drumHeroState||drumHeroState.finished)return;
+ const pads=navigator.getGamepads?.()||[],gp=[...pads].find(Boolean);if(!gp)return;
+ const mapping=[0,1,2,3,4,5,6,7];
+ mapping.forEach((b,i)=>{const pressed=!!gp.buttons[b]?.pressed;if(pressed&&!dhPadState[i])window.hitDrumHeroLane(i);dhPadState[i]=pressed});
+}
+function dhGamepadLoop(){dhPollController();if(drumHeroState&&!drumHeroState.finished)requestAnimationFrame(dhGamepadLoop)}
+addEventListener('keydown',e=>{if(!drumHeroState||drumHeroState.finished||!document.querySelector('#dhStage'))return;const lane=drumHeroLanes.findIndex(l=>l.key.toLowerCase()===e.key.toLowerCase());if(lane>=0&&!e.repeat){e.preventDefault();window.hitDrumHeroLane(lane)}});
+const dhOriginalStartMission=window.startCareerMission;
+window.startCareerMission=id=>{if(id==='rhythm_hero'){openDrumHero();return}return dhOriginalStartMission(id)};
+
 </script></body></html>
