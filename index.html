@@ -645,7 +645,7 @@ function fusionCategory(name){
  if(/graffiti|mural|street art|tag design|spray design/.test(n))return'graffiti';
  if(/drum kit|drumkit|808 kit|909 kit|drum machine|beat kit/.test(n))return'drumkit';
  if(/sample pack|sound pack|breaks|soul chops|vocal pack|sample library|unreleased pack/.test(n))return'samplepack';
- if(/\bcd\b|compact disc/.test(n))return'cd';
+ if(/\bcds?\b|compact discs?/.test(n))return'cd';
  if(/cassette|mixtape|tape/.test(n))return'cassette';
  if(/vinyl|45|record|lp\b/.test(n))return'vinyl';
  if(/sampler|keyboard|synth|mpc|turntable|headphones|monitor|studio gear/.test(n))return'equipment';
@@ -665,7 +665,7 @@ function fusionPlan(a,b){
  const cross={
   'cassette::vinyl':{name:'Analog Archive Box',category:'archive',bonus:1},
   'cd::vinyl':{name:'Double-Format Collector Edition',category:'archive',bonus:1},
-  'drumkit::samplepack':{name:'Hybrid Beatmaker Kit',category:'producer-kit',bonus:1}
+  'drumkit::samplepack':{name:'Hybrid Beatmaker Kit',category:'producer-kit',bonus:1,requiresMission:'sample_surgeon'}
  };
  if(ca!==cb)return cross[pair]||null;
  const names={vinyl:'Collector Press Vinyl',cd:'Remastered Collector CD',cassette:'Limited-Run Mixtape',graffiti:'Signature Graffiti Blueprint',drumkit:'Custom Producer Drum Kit',samplepack:'Exclusive Sample Vault',equipment:'Studio Upgrade Module'};
@@ -682,6 +682,7 @@ function renderFusionPreview(){
  const old=document.querySelector('#fusionPreview');if(!old)return;
  if(enhanceSelection.length!==2){old.innerHTML='<p class="seqHint">Select two collectibles to check their recipe and preview the result.</p>';return;}
  const indexes=[...enhanceSelection],a=inventory[indexes[0]],b=inventory[indexes[1]],plan=fusionPlan(a,b),result=plan?fusionResult(a,b):null;
+ if(plan?.requiresMission&&!careerDone.has(plan.requiresMission)){old.innerHTML='<p style="color:#f2c77c"><b>ADVANCED RECIPE LOCKED</b><br>Complete the Sample Surgeon mentor mission at the studio to unlock this specialist fusion recipe.</p>';return;}
  if(!result){old.innerHTML='<p style="color:#ffad9e"><b>INCOMPATIBLE COMBINATION</b><br>These categories do not have a fusion recipe. Your items are safe; try two matching categories or a special recipe.</p>';return;}
  const valuable=[a,b].some(x=>['Epic','Legendary','Mythic'].includes(fusionRarity(x)));
  pendingFusion={indexes,names:[a,b],result};
