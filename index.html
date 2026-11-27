@@ -1309,7 +1309,7 @@ function dhPlaySound(lane,vol=.62){const name=drumHeroLanes[lane]?.sound||'PERC'
 function dhJudgementText(s){return 'Perfect '+s.perfect+' · Great '+s.great+' · Good '+s.good+' · Miss '+s.miss}
 function dhUpdate(){
  const s=drumHeroState;if(!s)return;
- const accuracy=s.total?Math.round((s.perfect+s.great+s.good)/s.total*100):100;
+ const accuracy=s.total?Math.max(0,Math.round((s.perfect+s.great+s.good-s.extraMiss)/s.total*100)):100;
  const score=document.querySelector('#dhScore'),combo=document.querySelector('#dhCombo'),acc=document.querySelector('#dhAccuracy'),grade=document.querySelector('#dhGrade'),bd=document.querySelector('#dhBreakdown');
  if(score)score.textContent=s.score.toLocaleString();if(combo)combo.textContent=s.combo+'×';if(acc)acc.textContent=accuracy+'%';if(grade)grade.textContent=dhGrade(accuracy);if(bd)bd.textContent=dhJudgementText(s);
 }
@@ -1325,7 +1325,7 @@ function dhFinish(){
   const old=drumHeroRecord(s.mission.id)||{},isBest=s.score>(old.bestScore||0);
   drumHeroRecords[s.mission.id]={cleared:!!(old.cleared||passed),bestScore:Math.max(old.bestScore||0,s.score),bestGrade:isBest?grade:(old.bestGrade||grade),bestAccuracy:Math.max(old.bestAccuracy||0,accuracy),attempts:(old.attempts||0)+1};
   saveDrumHero();
-  if(passed&&!old.cleared){award(s.reward,s.coins);careerProgress('rhythm_complete');say('DRUM HERO UNLOCKED · '+s.mission.name+' · +'+s.reward+' XP');}
+  if(passed&&!old.cleared){award(s.reward,s.coins);say('DRUM HERO UNLOCKED · '+s.mission.name+' · +'+s.reward+' XP');}
   else if(passed)say('DRUM HERO CLEAR · PERSONAL BEST '+(isBest?'UPDATED':'RETAINED'));
   else say('DRUM HERO · '+accuracy+'% · '+grade+' GRADE');
  }else{
@@ -1340,7 +1340,7 @@ function dhStart(m,mode='campaign',modeName='Campaign'){
  const pattern=dhPattern(m,mode),bpm=m.bpm||112,travel=1480,stepMs=Math.max(210,60000/bpm/2);
  dhRender(m,mode,pattern,bpm);
  const s={mission:mode==='campaign'?m:null,mode,modeName,pattern,total:pattern.length,notes:[],resolved:0,score:0,combo:0,maxCombo:0,perfect:0,great:0,good:0,miss:0,extraMiss:0,finished:false,bpm,travel,stepMs,pass:m.pass||70,reward:m.reward||35,coins:m.coins||8,oneTake:mode==='one-take',perfectOnly:mode==='perfect-timing'};
- drumHeroState=s;
+ drumHeroState=s;requestAnimationFrame(dhGamepadLoop);
  const launch=()=>{
   if(drumHeroState!==s||!document.querySelector('#dhStage'))return;
   const start=performance.now();
@@ -1369,14 +1369,14 @@ window.startDrumHeroMission=id=>{
 };
 window.startDrumHeroMode=id=>{
  const m=drumHeroModes.find(x=>x[0]===id);if(!m)return;
- const config={name:m[1],desc:m[2],lanes:id==='drum-fill'?8:id==='random-groove'||id==='mystery-pattern'?8:6,bpm:id==='speed-challenge'?128:id==='perfect-timing'?112:118,pass:id==='perfect-timing'?90:72,reward:35,coins:8,stage:2,number:2};
+ const config={name:m[1],desc:m[2],lanes:id==='drum-fill'?8:id==='random-groove'||id==='mystery-pattern'?8:6,bpm:id==='speed-challenge'?128:id==='perfect-timing'?112:118,pass:id==='perfect-timing'?90:id==='one-take'?100:72,reward:35,coins:8,stage:2,number:2};
  dhStart(config,id,m[1]);
 };
 window.hitDrumHeroLane=lane=>{
  const s=drumHeroState;if(!s||s.finished||!document.querySelector('#dhStage'))return;
  if(lane<0||lane>7)return;
  const now=performance.now(),candidate=s.notes.filter(n=>n.lane===lane&&!n.hit&&!n.missed).sort((a,b)=>Math.abs(a.hitAt-now)-Math.abs(b.hitAt-now))[0];
- if(!candidate){s.extraMiss++;s.combo=0;const j=document.querySelector('#dhJudgement');if(j)j.textContent='MISS · WRONG PAD';dhUpdate();return}
+ if(!candidate){s.extraMiss++;s.miss++;s.combo=0;const j=document.querySelector('#dhJudgement');if(j)j.textContent='MISS · WRONG PAD';dhUpdate();return}
  const diff=Math.abs(candidate.hitAt-now),windows=s.perfectOnly?[30,65,110]:[48,95,165];
  if(diff>windows[2]){if(now>candidate.hitAt){candidate.missed=true;candidate.el.classList.add('missed');s.resolved++;s.miss++;s.combo=0;dhUpdate();dhFinish()}else{const j=document.querySelector('#dhJudgement');if(j)j.textContent='TOO EARLY';}return}
  candidate.hit=true;candidate.el.classList.add('hit');s.resolved++;
