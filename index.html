@@ -638,20 +638,20 @@ let recreateSaved={};
 try{recreateSaved=JSON.parse(localStorage.getItem(recreateProgressKey)||'{}')||{}}catch(e){recreateSaved={}}
 const recreateStages=new Set(Array.isArray(recreateSaved.cleared)?recreateSaved.cleared:[]);
 const recreateDefs={
- 1:{name:'BOOM BAP FOUNDATION',style:'CLASSIC EAST-COAST BOOM BAP',tempo:88,feel:'Straight pocket · solid kick · backbeat snare',rows:[
+ 1:{name:'BOOM BAP FOUNDATION',style:'CLASSIC EAST-COAST BOOM BAP',tempo:88,feel:'Solid kick · classic backbeat snare · steady hats',rows:[
   ['KICK',[0,6,10]],['SNARE',[4,12]],['CLOSED HAT',[0,2,4,6,8,10,12,14]]
  ]},
- 2:{name:'TRAP POCKET',style:'MODERN TRAP',tempo:140,feel:'Half-time snare · rolling hats · open-hat accents',rows:[
-  ['KICK',[0,7,10]],['SNARE',[8]],['CLOSED HAT',[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]],['OPEN HAT',[6,14]]
+ 2:{name:'DUSTY SWING',style:'SWUNG BOOM BAP',tempo:90,feel:'Laid-back swing · extra kick pickup · loose hi-hat accents',rows:[
+  ['KICK',[0,7,10,14]],['SNARE',[4,12]],['CLOSED HAT',[0,2,3,4,6,8,10,11,12,14]]
  ]},
- 3:{name:'FUNK SYNCOPATION',style:'FUNK / JAZZ BREAK',tempo:104,feel:'Offbeat kicks · swung accents · busy percussion',rows:[
-  ['KICK',[0,5,8,11]],['SNARE',[4,12]],['CLOSED HAT',[0,2,4,6,8,10,12,14]],['CLAP',[4,12]],['PERC',[3,7,11,15]]
+ 3:{name:'CHOPPED BREAK',style:'SAMPLED BOOM BAP BREAK',tempo:92,feel:'Chopped break feel · syncopated kick · snare ghost hit',rows:[
+  ['KICK',[0,3,8,11]],['SNARE',[4,12,15]],['CLOSED HAT',[0,2,4,5,8,10,12,13]]
  ]},
- 4:{name:'GARAGE SHUFFLE',style:'UK GARAGE / 2-STEP',tempo:132,feel:'Skipped kick · shuffled hats · syncopated snare',rows:[
-  ['KICK',[0,6,10]],['SNARE',[4,12]],['CLOSED HAT',[0,3,4,7,8,11,12,15]],['OPEN HAT',[2,10]],['PERC',[7,15]]
+ 4:{name:'LAID-BACK POCKET',style:'DEEP BOOM BAP GROOVE',tempo:86,feel:'Sparse kick pattern · heavy backbeat · relaxed hats',rows:[
+  ['KICK',[0,6,8,14]],['SNARE',[4,12]],['CLOSED HAT',[0,3,4,7,8,11,12,15]]
  ]},
- 5:{name:'THE PRODUCER TEST',style:'BREAKBEAT + FULL KIT',tempo:160,feel:'Fast break · layered percussion · bass accents',rows:[
-  ['KICK',[0,3,8,10]],['SNARE',[4,12,14]],['CLOSED HAT',[0,2,4,6,8,10,12,14]],['OPEN HAT',[7,15]],['PERC',[3,11,13]],['BASS C',[0,6,10]]
+ 5:{name:'THE BOOM BAP TEST',style:'ADVANCED BOOM BAP DRUMS',tempo:94,feel:'Layered kick variations · snare ghost notes · changing hat accents',rows:[
+  ['KICK',[0,3,6,10,14]],['SNARE',[4,11,12,15]],['CLOSED HAT',[0,2,4,6,7,8,10,12,14,15]],['PERC',[3,11]]
  ]}
 };
 let recreateGrid=[],recreateN=1,recreateTimer=null,recreatePlaying=false;
@@ -661,7 +661,7 @@ function recreateSound(name){const f={'BASS C':65.4,'BASS E♭':77.8,'BASS G':98
 window.openRecreateSoundMission=()=>{
  const cleared=recreateStages.size;
  const levels=Object.entries(recreateDefs).map(([id,d])=>{const n=Number(id),unlocked=recreateUnlocked(n),complete=recreateStages.has(n);return '<div class="careerMission '+(!unlocked?'dh-locked':'')+'"><span class="careerTag">LEVEL '+n+' · '+d.style+'</span><h3>'+(complete?'✓ ':'')+d.name+'</h3><p>'+d.feel+'</p><p><b>'+d.tempo+' BPM</b> · 16-step pattern · '+d.rows.length+' sound lanes</p><button '+(!unlocked?'disabled':'')+' onclick="window.stage('+n+')">'+(complete?'REPLAY LEVEL':unlocked?'START LEVEL':'LOCKED · CLEAR LEVEL '+(n-1))+'</button></div>'}).join('');
- show('<h2>🎛️ CREATE THE SOUND</h2><p>Become a beatmaker by learning five different grooves. Listen to each reference, build it on the 16-step sequencer, then play your version and check your timing by ear.</p><div class="dh-stats"><div class="dh-stat"><b>'+cleared+'/5</b><small>LEVELS CLEARED</small></div><div class="dh-stat"><b>16</b><small>STEPS PER BAR</small></div><div class="dh-stat"><b>5</b><small>GROOVE STYLES</small></div><div class="dh-stat"><b>'+(cleared===5?'MASTER':'IN PROGRESS')+'</b><small>PRODUCER STATUS</small></div></div><div class="careerMissionGrid">'+levels+'</div><p id="result">Each level introduces a different rhythm style. Clear a level to unlock the next one.</p><button onclick="window.board()">BACK TO CAREER HQ</button>');
+ show('<h2>🎛️ CREATE THE SOUND</h2><p>Become a beatmaker by mastering five boom bap drum grooves. Listen to each reference, build the kick, snare and hi-hat pattern on the 16-step sequencer, then play your version.</p><div class="dh-stats"><div class="dh-stat"><b>'+cleared+'/5</b><small>LEVELS CLEARED</small></div><div class="dh-stat"><b>16</b><small>STEPS PER BAR</small></div><div class="dh-stat"><b>5</b><small>GROOVE STYLES</small></div><div class="dh-stat"><b>'+(cleared===5?'MASTER':'IN PROGRESS')+'</b><small>PRODUCER STATUS</small></div></div><div class="careerMissionGrid">'+levels+'</div><p id="result">Every level stays boom bap and changes only the drum groove. Clear a level to unlock the next one.</p><button onclick="window.board()">BACK TO CAREER HQ</button>');
 };
 window.stage=n=>{
  if(!recreateDefs[n])return;
@@ -740,7 +740,7 @@ const careerMissions=[
  {id:'street_art_identity',cat:'GRAFFITI',title:'Street Art Identity',desc:'Create your own signature tag and leave a mark on an approved wall.',objective:'Complete a graffiti artwork at a legal art wall.',event:'graffiti_created',target:1,reward:120,item:'Signature Tag Design',action:'explore',requiredRank:'Newcomer',difficulty:'Beginner',startingNpc:'Rae Funk Break',startLocation:'Legal Art Wall'},
  {id:'city_explorer',cat:'WORLD EXPLORATION',title:'Explore the City',desc:'Visit three hidden music locations and learn the city’s underground routes.',objective:'Discover three marked music locations.',optionalObjective:'Find all three locations without using the city radar.',event:'exploration_found',target:3,reward:160,cashReward:35,repReward:15,item:'City Explorer Patch',action:'explore',requiredRank:'Newcomer',difficulty:'Beginner',startingNpc:'Jax Dusty Break',startLocation:'The Neighbourhood'},
  {id:'sound_tuning',cat:'PRODUCTION',title:'Tune the Sound',desc:'Match a reference groove to its target tempo.',objective:'Tune the groove to 92 BPM.',optionalObjective:'Listen to the reference twice before locking the tempo.',event:'tuning_complete',target:1,reward:65,cashReward:25,repReward:8,item:'Tempo Tuner Badge',action:'explore',requiredRank:'Newcomer',difficulty:'Beginner',startingNpc:'Rae Funk Break',startLocation:'Rhythm Boulevard'},
- {id:'sound_recreation',cat:'PRODUCTION',title:'Create the Sound',desc:'Master five different grooves, from boom bap and trap to funk, UK garage and breakbeat.',objective:'Recreate all five 16-step rhythm levels.',optionalObjective:'Complete every groove with at least 95% accuracy.',event:'drum_recreated',target:1,reward:140,cashReward:30,repReward:12,item:'Sound Recreation Badge',action:'explore',requiredRank:'Newcomer',difficulty:'Intermediate',startingNpc:'Milo Boom Bap',startLocation:'Starter Block'}
+ {id:'sound_recreation',cat:'PRODUCTION',title:'Create the Sound',desc:'Master five different boom bap drum grooves, each with a different kick, snare and hi-hat rhythm.',objective:'Recreate all five 16-step rhythm levels.',optionalObjective:'Complete every groove with at least 95% accuracy.',event:'drum_recreated',target:1,reward:140,cashReward:30,repReward:12,item:'Sound Recreation Badge',action:'explore',requiredRank:'Newcomer',difficulty:'Intermediate',startingNpc:'Milo Boom Bap',startLocation:'Starter Block'}
 
 ];
 let careerDone=new Set(),careerCounts={},activeCareerMission='',studioVisits=new Set(),enhanceSelection=[],careerRep=0;
