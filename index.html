@@ -38,9 +38,39 @@
 <div id="prompt" class="panel"></div><div id="toast" class="panel"></div>
 <div id="mobile"><div class="mobMoveMode"><button id="runBtn">RUN</button><button id="crouchBtn">CROUCH</button></div><div class="movePad"><span class="empty"></span><button data-m="forward" aria-label="Move forward">▲</button><span class="empty"></span><button data-m="left" aria-label="Move left">◀</button><button data-m="back" aria-label="Move backward">▼</button><button data-m="right" aria-label="Move right">▶</button></div><button id="jumpBtn" class="actionBtn jumpBtn">JUMP</button><div class="rightControls"><button id="actionBtn" class="actionBtn">ACTION</button><div id="cameraPad" class="cameraPad">DRAG TO<br>LOOK</div></div></div>
 <div id="overlay"><div id="sheet" class="panel"><button id="close" style="float:right">CLOSE ✕</button><div id="content"></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-(()=>{const scene=new THREE.Scene();const city=new THREE.Group();scene.add(city);scene.background=new THREE.Color(0x293842);scene.fog=new THREE.Fog(0x293842,55,150);
+(()=>{
+let gameStarted=false,sourceIndex=0,loadTimer=null;
+const sources=[
+"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+"https://unpkg.com/three@0.160.0/build/three.min.js"
+];
+const world=document.querySelector('#world');
+function showStartup(message,failed=false){
+ let panel=document.querySelector('#startupStatus');
+ if(!panel){panel=document.createElement('div');panel.id='startupStatus';panel.style.cssText='position:fixed;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(145deg,#10191fef,#070b0fee);color:#f5f1e9;text-align:center;font:600 14px/1.6 system-ui,Arial';world.appendChild(panel)}
+ panel.innerHTML=failed?'<div><strong style="color:#f0c17d;font-size:20px">FLIPPINGSOUNDZ COULD NOT START</strong><p>'+message+'</p><button id="retryGameStart" style="padding:12px 20px">TRY AGAIN</button></div>':'<div><strong style="color:#f0c17d;font-size:20px">FLIPPINGSOUNDZ</strong><p>'+message+'</p></div>';
+ if(failed)document.querySelector('#retryGameStart').onclick=()=>{sourceIndex=0;loadThree()};
+}
+function loadThree(){
+ if(gameStarted)return;
+ if(window.THREE){startGame();return}
+ if(sourceIndex>=sources.length){showStartup('The 3D engine could not be downloaded. Check your connection and try again.',true);return}
+ const src=sources[sourceIndex++],script=document.createElement('script');
+ let settled=false;
+ const next=()=>{if(settled)return;settled=true;clearTimeout(loadTimer);script.remove();loadThree()};
+ script.src=src;script.async=true;
+ script.onload=()=>{if(settled)return;settled=true;clearTimeout(loadTimer);if(window.THREE)startGame();else loadThree()};
+ script.onerror=next;
+ loadTimer=setTimeout(next,12000);
+ document.head.appendChild(script);
+}
+function startGame(){
+ if(gameStarted||!window.THREE)return;
+ gameStarted=true;
+ const status=document.querySelector('#startupStatus');if(status)status.remove();
+ try{
+ (()=>{const scene=new THREE.Scene();const city=new THREE.Group();scene.add(city);scene.background=new THREE.Color(0x293842);scene.fog=new THREE.Fog(0x293842,55,150);
 const skyCanvas=document.createElement('canvas');skyCanvas.width=2;skyCanvas.height=256;const skyCtx=skyCanvas.getContext('2d');const skyGrad=skyCtx.createLinearGradient(0,0,0,256);skyGrad.addColorStop(0,'#101c2b');skyGrad.addColorStop(.42,'#354c60');skyGrad.addColorStop(.76,'#9b806f');skyGrad.addColorStop(1,'#d2a078');skyCtx.fillStyle=skyGrad;skyCtx.fillRect(0,0,2,256);const skyTexture=new THREE.CanvasTexture(skyCanvas);skyTexture.colorSpace=THREE.SRGBColorSpace;const skyDome=new THREE.Mesh(new THREE.SphereGeometry(190,32,20),new THREE.MeshBasicMaterial({map:skyTexture,side:THREE.BackSide,depthWrite:false,fog:false}));skyDome.renderOrder=-1000;scene.add(skyDome);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,220);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#world').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5e8ef,0x514033,1.65));let sun=new THREE.DirectionalLight(0xffd7a8,2.7);sun.position.set(-35,45,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;scene.add(sun);scene.add(new THREE.AmbientLight(0x9ab7c9,.22));
@@ -864,5 +894,14 @@ const cameraDistance=running?8.7:8.1,cameraHeight=crouch?4.15:4.8,cameraTarget=n
 let lastTime=performance.now();function loop(t){let dt=Math.min((t-lastTime)/1000,.05);lastTime=t;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}
 const dustGeo=new THREE.BufferGeometry();const dustPositions=new Float32Array(180*3);for(let i=0;i<180;i++){dustPositions[i*3]=(Math.random()-.5)*210;dustPositions[i*3+1]=1+Math.random()*9;dustPositions[i*3+2]=(Math.random()-.5)*175}dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));const cityDust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xe8c49a,size:.095,transparent:true,opacity:.26,depthWrite:false,blending:THREE.AdditiveBlending}));cityDust.frustumCulled=false;scene.add(cityDust);
 requestAnimationFrame(loop);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+ })();
+ }catch(error){
+ gameStarted=false;
+ console.error('FlippingSoundz startup failed:',error);
+ showStartup('The 3D scene encountered a startup error: '+(error&&error.message?error.message:'unknown error'),true);
+ }
+}
+showStartup('Loading the 3D city…');
+loadThree();
 })();
 </script></body></html>
