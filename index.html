@@ -109,10 +109,11 @@ const courtLine=mat(0xf0dfbd,.72);
 for(const z of [courtZ-courtD/2+.55,courtZ+courtD/2-.55])box(city,courtX,.112,z,courtW-1.1,.025,.12,courtLine);
 for(const x of [courtX-courtW/2+.55,courtX+courtW/2-.55])box(city,x,.112,courtZ,.12,.025,courtD-1.1,courtLine);
 box(city,courtX,.114,courtZ,.12,.025,courtD-1.1,courtLine);
-for(const side of [-1,1]){const hx=courtX+side*(courtW/2-1.25);box(city,hx,.12,courtZ,4.6,.025,.12,courtLine);box(city,hx,.12,courtZ, .12,.025,5.8,courtLine);const pole=mat(0x29343a,.55,.45);box(city,hx,.12+1.65,courtZ+side*0,.16,3.3,.16,pole);box(city,hx,.12+3.05,courtZ,1.8,1.15,.12,mat(0xe9e5d8,.45));box(city,hx,.12+2.48,courtZ,1.1,.05,.08,mat(0xd46e45));const rim=cyl(city,hx,.12+2.55,courtZ+side*.72,.46,.46,.055,mat(0xd46e45));rim.rotation.x=Math.PI/2;}
+for(const side of [-1,1]){const hx=courtX+side*(courtW/2-1.25);box(city,hx,.12,courtZ,4.6,.025,.12,courtLine);box(city,hx,.12,courtZ, .12,.025,5.8,courtLine);const pole=mat(0x29343a,.55,.45);box(city,hx,.12+1.65,courtZ+side*0,.16,3.3,.16,pole);box(city,hx,.12+3.05,courtZ,1.8,1.15,.12,mat(0xe9e5d8,.45));box(city,hx,.12+2.48,courtZ,1.1,.05,.08,mat(0xd46e45));const rim=add(city,new THREE.TorusGeometry(.42,.035,8,24),mat(0xd46e45),hx,.12+2.55,courtZ+side*.72);rim.rotation.x=Math.PI/2;}
 for(const x of [courtX-15,courtX+15]){bench(x,courtZ-8,0);bench(x,courtZ+8,Math.PI);bin(x,courtZ-5);bin(x,courtZ+5);}
 worldBlockers.push({x:courtX-courtW/2,z:courtZ,halfW:.18,halfD:courtD/2,kind:'court edge'},{x:courtX+courtW/2,z:courtZ,halfW:.18,halfD:courtD/2,kind:'court edge'});
-graffiti(72,3.7,-27.15,'FLIPPING SOUNDZ','#e7a6d8',Math.PI);
+box(city,courtX,2.55,courtZ-courtD/2-.65,courtW+.8,5.1,.35,mat(0x596166,.95));
+graffiti(courtX,3.45,courtZ-courtD/2-.84,'FLIPPING SOUNDZ','#e7a6d8',Math.PI);
 planter(-29,-13.4);planter(29,13.4);
 for(let x=-55;x<=55;x+=11){cyl(city,x,.35,-11.8,.09,.09,.7,M.gold);cyl(city,x,.35,11.8,.09,.09,.7,M.gold)}
 
