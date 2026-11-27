@@ -557,9 +557,9 @@ window.toggleEnhanceItem=(index,on)=>{
 window.enhanceSelectedRecords=()=>{
  if(enhanceSelection.length!==2)return;
  const names=enhanceSelection.map(i=>inventory[i]).filter(Boolean);if(names.length!==2)return;
- const enhanced='Enhanced Edition · '+names[0]+' + '+names[1];
- enhanceSelection.slice().sort((a,b)=>b-a).forEach(i=>inventory.splice(i,1));
- inventory.push(enhanced);careerProgress('record_enhanced');award(20,8);say('Enhanced collectible created and added to inventory.');window.openRecordEnhancer();
+ const a=fsRecordInfo(names[0]),b=fsRecordInfo(names[1]);let result='Enhanced Edition · '+names[0]+' + '+names[1];
+ if(a&&b){const f1=a.format.toLowerCase(),f2=b.format.toLowerCase();if(f1.includes('7-inch')&&f2.includes('7-inch'))result='Double A-Side 12-inch · '+a.name+' / '+b.name;else if(f1==='ep'&&f2==='ep')result='Full-Length LP · '+a.name+' / '+b.name;else if(f1==='lp'&&f2==='lp')result='Collector Album Box Set · '+a.name+' / '+b.name;else if(f1.includes('cd')&&f2.includes('cd'))result='Deluxe Compilation CD · '+a.name+' / '+b.name;else result='Special Collector Pressing · '+a.name+' / '+b.name;}
+ enhanceSelection.slice().sort((x,y)=>y-x).forEach(i=>inventory.splice(i,1));inventory.push(result);careerProgress('record_enhanced');award(30,12);window.savePlayer?.();say('NEW RELEASE CREATED · '+result);window.openRecordEnhancer();
 };
 window.openChopChallenge=()=>{
  let step=0;const order=['CHOP 1 · FIND THE START','CHOP 2 · SLICE THE SAMPLE','CHOP 3 · REARRANGE THE SEQUENCE'];
@@ -702,7 +702,7 @@ function interact(){if(panel)return;if(!inRoom){for(const z of graffitiZones){if
 const discoveredSoundPacks=[];
 const storeDigLoot={
  vinyl:[
-  {name:'Lost Soul 45 Vinyl',rarity:'RARE',type:'Vinyl collectible'},
+  {name:'Midnight Soul 7-inch Single',rarity:'UNCOMMON',type:'Vinyl record'},{name:'Lost Soul 45 Vinyl',rarity:'RARE',type:'Vinyl collectible'},{name:'Concrete Jungle 12-inch',rarity:'RARE',type:'Vinyl record'},{name:'Blue Note After Hours EP',rarity:'RARE',type:'Vinyl EP'},{name:'Sunset Boulevard LP',rarity:'RARE',type:'Vinyl LP'},{name:'The Breakbeat Collection',rarity:'UNCOMMON',type:'Compilation record'},{name:'Neon City Soundtrack',rarity:'RARE',type:'Soundtrack record'},{name:'Crimson Pressing Limited Box',rarity:'EPIC',type:'Limited box set'},{name:'White Label Club Tool',rarity:'EPIC',type:'White label'},{name:'Blue Marble Picture Disc',rarity:'EPIC',type:'Picture disc'},{name:'Golden Era Promo Pressing',rarity:'EPIC',type:'Promo pressing'},{name:'Live at the Underground',rarity:'UNCOMMON',type:'Live album'},{name:'Anime Dreams Instrumentals',rarity:'RARE',type:'Instrumental album'},
   {name:'First Press Boom Bap Tape',rarity:'UNCOMMON',type:'Beat tape'},
   {name:'Dusty Crate Sticker',rarity:'COMMON',type:'Collectible'},
   {name:'Dusty Soul Chops · Sample Pack',rarity:'RARE',type:'Sound pack',pack:true},
@@ -712,7 +712,7 @@ const storeDigLoot={
   {name:'Rare Soul Sample Pack',rarity:'EPIC',type:'Sound pack',pack:true}
  ],
  cd:[
-  {name:'Neon Nights Mixtape',rarity:'UNCOMMON',type:'Mixtape'},
+  {name:'Mixtape Memories CD',rarity:'UNCOMMON',type:'Mixtape CD'},{name:'Electric Avenue CD Single',rarity:'UNCOMMON',type:'CD Single'},{name:'Sunday Sessions CD EP',rarity:'RARE',type:'CD EP'},{name:'Cinema Soundscapes CD',rarity:'RARE',type:'Soundtrack CD'},{name:'Remix Lab CD',rarity:'RARE',type:'Remix CD'},{name:'Basement Freestyle Promo CD',rarity:'EPIC',type:'Promo CD'},{name:'Neon Nights Mixtape',rarity:'UNCOMMON',type:'Mixtape'},
   {name:'Studio Session MiniDisc',rarity:'RARE',type:'MiniDisc'},
   {name:'Underground Radio Cassette',rarity:'COMMON',type:'Cassette'},
   {name:'Midnight Vocals · Sample Pack',rarity:'RARE',type:'Sound pack',pack:true},
@@ -734,8 +734,8 @@ window.digStoreSpot=id=>{
  const spot=storeDigSpots.find(x=>x.id===id);if(!spot||spot.used)return;
  spot.used=true;const pool=storeDigLoot[spot.kind]||[];const find=pool[Math.floor(Math.random()*pool.length)];if(!find)return;
  inventory.push(find.name);if(find.pack&&!discoveredSoundPacks.includes(find.name)){discoveredSoundPacks.push(find.name);window.unlockSamplePack?.()}
- award(find.rarity==='EPIC'?20:find.rarity==='RARE'?15:10,0);
- say('CRATE FIND · '+find.name+' · '+find.rarity+' · added to inventory');
+ award(find.rarity==='EPIC'?20:find.rarity==='RARE'?15:10,0);window.savePlayer?.();
+ if(fsRecordInfo(find.name))window.inspectFoundRecord(find.name);else say('CRATE FIND · '+find.name+' · '+find.rarity+' · added to inventory');
 };
 // Record-store clerk: session-only collectible buy/sell exchange.
 const recordStoreStock=[
@@ -755,9 +755,11 @@ const collectibleBuyback={
 };
 window.openRecordStore=()=>{
  const buys=recordStoreStock.map((it,i)=>'<div class="card cdCard"><div class="cdArt"><div class="cdDisc"><i></i><b>FLIP</b></div></div><div class="cdInfo"><h3>'+it.name+'</h3><p>'+it.rarity+' · '+it.price+' coins · Stock '+it.qty+'</p><button '+(cash<it.price||it.qty<1?'disabled':'')+' onclick="window.buyRecordCollectible('+i+')">'+(it.qty<1?'SOLD OUT':'BUY')+'</button></div>').join('');
- const owned=inventory.map((name,index)=>({name,index,price:collectibleBuyback[name]})).filter(x=>x.price);
- const sells=owned.length?owned.map(x=>'<div class="card cdCard"><div class="cdArt"><div class="cdDisc"><i></i><b>FLIP</b></div></div><div class="cdInfo"><h3>'+x.name+'</h3><p>Shop offer · '+x.price+' coins</p><button onclick="window.sellRecordCollectible('+x.index+')">SELL TO CLERK</button></div>').join(''):'<p>No eligible collectibles in your bag yet. Find items around the city or buy them from traders.</p>';
- show('<h2>CORNER RECORDS · COLLECTIBLES EXCHANGE</h2><p>Meet the record clerk. Buy rare finds or sell eligible collectibles from your collection. Wallet: <b>'+cash+' coins</b></p><h3>THE CLERK IS SELLING</h3><div class="cards">'+buys+'</div><h3>THE CLERK WILL BUY</h3><div class="cards">'+sells+'</div><button onclick="window.openRecordEnhancer()">RECORD ENHANCER · MIX TWO FINDS</button><p class="seqHint">Prices and stock are prototype values. Purchases, sales and coins reset when the game reloads.</p>');
+ const owned=inventory.map((name,index)=>({name,index,record:fsRecordInfo(name),price:collectibleBuyback[name]}));
+ const records=owned.filter(x=>x.record);
+ const recordCards=records.length?records.map(x=>'<div class="card"><h3>'+x.name+'</h3><p>'+x.record.format+' · '+x.record.year+' · '+x.record.genre+'</p><p>'+x.record.condition+' · '+x.record.rarity+' · '+x.record.value+' coins</p><button onclick="window.inspectFoundRecord(\''+x.name+'\')">INSPECT SLEEVE</button></div>').join(''):'<p>No full records found yet. Search the vinyl and CD crates.</p>';
+ const sells=owned.filter(x=>x.price).map(x=>'<div class="card"><b>'+x.name+'</b><p>Shop offer · '+x.price+' coins</p><button onclick="window.sellRecordCollectible('+x.index+')">SELL TO CLERK</button></div>').join('')||'<p>No eligible collectibles to sell yet.</p>';
+ show('<h2>RECORD STORE · CRATE DIGGING</h2><p>Browse crates, inspect sleeves, discover rare sounds and trade with the shopkeeper. Wallet: <b>'+cash+' coins</b></p><div class="seqActions"><button onclick="window.showRecordGuide()">RECORD FORMATS GUIDE</button><button onclick="window.openRecordEnhancer()">BUILD A BETTER PRESSING</button></div><h3>THE CLERK’S STOCK</h3><div class="cards">'+buys+'</div><h3>YOUR RECORD COLLECTION · '+records.length+'</h3><div class="cards">'+recordCards+'</div><h3>SELL TO THE CLERK</h3><div class="cards">'+sells+'</div><p class="seqHint">Sleeve details and sample descriptions are prototype data. Licensed track previews are not connected.</p>');
 };
 window.buyRecordCollectible=i=>{const it=recordStoreStock[i];if(!it||it.qty<1)return;if(cash<it.price){say('Not enough coins.');return}cash-=it.price;it.qty--;inventory.push(it.name);document.querySelector('#cash').textContent=cash;say('Bought '+it.name+' · added to your collection.');window.openRecordStore()};
 window.sellRecordCollectible=i=>{const name=inventory[i],price=collectibleBuyback[name];if(!name||!price)return;inventory.splice(i,1);cash+=price;document.querySelector('#cash').textContent=cash;say('Sold '+name+' for '+price+' coins.');window.openRecordStore()};
