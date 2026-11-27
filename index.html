@@ -943,6 +943,7 @@ function createStudioGearMesh(item,index){
  const g=new THREE.Group(),dark=mat(0x151b20,.45,.45),metal=mat(0x718187,.35,.72),gold=mat(0xd3a15c,.35,.55),screen=mat(0x4bd5c4,.28,.25),white=mat(0xe9e6d9,.55,.12);
  const lower=item.toLowerCase();
  const keyboard=/keyboard|synth|midi/.test(lower),sampler=/sampler|mpc|pad controller/.test(lower),cable=/cable/.test(lower),drum=/drum|808|909/.test(lower);
+ const microphone=/studio microphone/.test(lower),audioInterface=/audio interface/.test(lower),speakers=/monitor speakers/.test(lower);
  const base=box(g,0,.58,0,keyboard?1.65:1.15,.2,keyboard?.48:.9,dark);
  if(keyboard){
   box(g,0,.72,0,1.68,.07,.5,metal);
@@ -953,6 +954,20 @@ function createStudioGearMesh(item,index){
   box(g,0,.72,-.22,.82,.08,.3,metal);
   for(let n=0;n<4;n++)for(let k=0;k<4;k++)box(g,-.36+k*.24,.8,.02+n*.17,.18,.07,.13,((n+k)%4===0)?gold:screen);
   box(g,0,.84,-.39,.62,.12,.08,screen);
+ }else if(microphone){
+  const foot=cyl(g,0,.7,0,.2,.2,.06,dark);foot.rotation.x=Math.PI/2;
+  cyl(g,0,.91,0,.035,.035,.42,metal);
+  const arm=box(g,0,1.12,-.13,.045,.045,.38,metal);arm.rotation.x=-.48;
+  const mic=cyl(g,0,1.28,-.29,.085,.085,.34,dark);mic.rotation.x=Math.PI/2-.35;
+  const grille=cyl(g,0,1.39,-.35,.09,.09,.13,metal);grille.rotation.x=Math.PI/2-.35;
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.14,.018,7,24),gold);ring.position.set(0,1.18,-.2);ring.rotation.x=Math.PI/2-.35;g.add(ring);
+  box(g,0,.72,.18,.28,.05,.22,dark);
+ }else if(audioInterface){
+  box(g,0,.76,-.22,.82,.16,.48,metal);box(g,0,.86,-.22,.42,.025,.18,screen);
+  for(let n=0;n<3;n++){const knob=cyl(g,-.27+n*.27,.88,-.22,.055,.055,.065,gold);knob.rotation.x=Math.PI/2}
+  for(let n=0;n<2;n++){const socket=cyl(g,-.22+n*.44,.75,.035,.07,.07,.04,dark);socket.rotation.x=Math.PI/2}
+ }else if(speakers){
+  for(let side of [-.3,.3]){const cabinet=box(g,side,.88,-.2,.36,.78,.34,dark);const cone=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,8,24),metal);cone.position.set(side,.9,-.02);g.add(cone);const center=cyl(g,side,.9,-.005,.055,.055,.025,gold);center.rotation.x=Math.PI/2}
  }else if(cable){
   for(let n=0;n<3;n++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.2+n*.04,.025,7,24),metal);ring.rotation.x=Math.PI/2;ring.position.set((n-1)*.25,.76,0);g.add(ring)}
   for(let n=0;n<2;n++)box(g,(n?1:-1)*.48,.72,.05,.12,.13,.14,gold);
