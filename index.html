@@ -629,10 +629,82 @@ window.openGameSettings=()=>{const nl=gameSettings.language==='nl';const tr=(en,
 document.documentElement.lang=gameSettings.language;document.documentElement.setAttribute('translate','no');applyGraphics();
 function show(s){content.innerHTML=gameTranslate(s);overlay.style.display='block';panel=true}function close(){if(document.querySelector('#content .jamSessionPanel'))window.stopJamBeat?.();overlay.style.display='none';panel=false;window.stopCollectedSample?.()}document.querySelector('#close').onclick=close;window.closeDialog=close;
 function classicBoard(){show('<h2>MISSION BOARD</h2><p>Four main missions rotate around the city. Select one to start.</p><div class="cards">'+missions.map((m,i)=>`<div class="card"><h3>${m[0]}</h3><p>${m[1]}</p><button onclick="window.startMission(${i})">START</button></div>`).join('')+'</div><p>Choose Easy, Normal, Hard or Expert before a mission. Career level and difficulty are separate.</p>')}
-window.startMission=i=>{close();if(i===0){if(careerDone.has('sound_tuning')){say('TUNE THE SOUND already completed.');return}activeCareerMission='sound_tuning';careerCounts.sound_tuning=careerCounts.sound_tuning||0;show('<h2>TUNE THE SOUND</h2><p>Listen to the reference groove, then tune the BPM to the target tempo.</p><div class="streetCulture"><b>TARGET · 92 BPM</b><p>Set the tempo and check your tuning.</p><input id="tuneBpm" type="range" min="65" max="150" value="78" step="1" oninput="document.querySelector(\'#tuneValue\').textContent=this.value+\' BPM\'" style="width:100%"><p id="tuneValue">78 BPM</p><button onclick="window.previewTuneGroove()">▶ HEAR REFERENCE</button><button onclick="window.checkTuneMission()">LOCK THE GROOVE</button></div>');return}if(i===1){if(careerDone.has('sound_recreation')){say('RECREATE THE SOUND already completed.');return}activeCareerMission='sound_recreation';careerCounts.sound_recreation=careerCounts.sound_recreation||0;show('<h2>RECREATE THE SOUND</h2><p>Complete the three stages: drums, sample chops and bassline. Listen carefully, copy the pattern, then check your work.</p><div class="btnrow"><button onclick="window.stage(1)">DRUMS</button><button onclick="window.stage(2)">SAMPLE CHOPS</button><button onclick="window.stage(3)">BASSLINE</button></div><p id="result">Each stage awards XP.</p>');return}if(i===2){window.startCareerMission('city_explorer');return}if(i===3){if(careerDone.has('beatbox_breakthrough')){say('BEATBOX CYPHER already completed.');return}activeCareerMission='beatbox_breakthrough';careerCounts.beatbox_breakthrough=careerCounts.beatbox_breakthrough||0;const mentor=npcs.find(n=>n.userData.beatbox&&n.userData.name.includes('B-Bop'));if(mentor)beatboxBoard(mentor);else say('B-Bop is not available right now.');return}};
+window.startMission=i=>{close();if(i===0){if(careerDone.has('sound_tuning')){say('TUNE THE SOUND already completed.');return}activeCareerMission='sound_tuning';careerCounts.sound_tuning=careerCounts.sound_tuning||0;show('<h2>TUNE THE SOUND</h2><p>Listen to the reference groove, then tune the BPM to the target tempo.</p><div class="streetCulture"><b>TARGET · 92 BPM</b><p>Set the tempo and check your tuning.</p><input id="tuneBpm" type="range" min="65" max="150" value="78" step="1" oninput="document.querySelector(\'#tuneValue\').textContent=this.value+\' BPM\'" style="width:100%"><p id="tuneValue">78 BPM</p><button onclick="window.previewTuneGroove()">▶ HEAR REFERENCE</button><button onclick="window.checkTuneMission()">LOCK THE GROOVE</button></div>');return}if(i===1){if(careerDone.has('sound_recreation')){say('RECREATE THE SOUND already completed.');return}activeCareerMission='sound_recreation';careerCounts.sound_recreation=careerCounts.sound_recreation||0;window.openRecreateSoundMission();return}if(i===2){window.startCareerMission('city_explorer');return}if(i===3){if(careerDone.has('beatbox_breakthrough')){say('BEATBOX CYPHER already completed.');return}activeCareerMission='beatbox_breakthrough';careerCounts.beatbox_breakthrough=careerCounts.beatbox_breakthrough||0;const mentor=npcs.find(n=>n.userData.beatbox&&n.userData.name.includes('B-Bop'));if(mentor)beatboxBoard(mentor);else say('B-Bop is not available right now.');return}};
 window.previewTuneGroove=()=>{const notes=['KICK','CLOSED HAT','SNARE','CLOSED HAT','KICK','CLOSED HAT','SNARE','CLOSED HAT'];let i=0;const tick=()=>{if(i>=notes.length)return;drum(notes[i],.55);i++;setTimeout(tick,60000/92/2)};say('REFERENCE GROOVE · 92 BPM');tick()};
 window.checkTuneMission=()=>{const value=Number(document.querySelector('#tuneBpm')?.value||0);if(Math.abs(value-92)>1){say('Not quite locked · tune to 92 BPM and try again.');return}close();careerProgress('tuning_complete');say('TUNING OBJECTIVE COMPLETE · B-BOP WILL SEE YOUR PROGRESS')};
-window.track=i=>{close();say('Crate Hunter tracked.')};const recreateStages=new Set(),recreateDefs={1:{name:'DRUMS',rows:[['KICK',[0,4,5]],['SNARE',[2,6]],['HAT',[0,2,4,6]]]},2:{name:'SAMPLE CHOPS',rows:[['CHOP 1',[0,4]],['CHOP 2',[2,3]],['CHOP 3',[6]]]},3:{name:'BASSLINE',rows:[['BASS C',[0,3]],['BASS E♭',[4]],['BASS G',[6]]]}};let recreateGrid=[],recreateN=1,recreateTimer=null;function recreateSound(name){const f={'BASS C':65.4,'BASS E♭':77.8,'BASS G':98}[name];if(f)tone(f,.32,'sawtooth',.22);else drum(name)}window.stage=n=>{if(recreateStages.has(n)){say('That stage is already complete.');return}recreateN=n;const d=recreateDefs[n];recreateGrid=d.rows.map(()=>[]);show('<h2>RECREATE THE BEAT · '+d.name+'</h2><p>Press LISTEN to hear the target pattern. Copy it by tapping the squares, then press CHECK.</p><div class="seqWrap"><div class="seqGrid" style="min-width:0;grid-template-columns:82px repeat(8,minmax(26px,1fr))"><div></div>'+Array.from({length:8},(_,i)=>'<div class="seqNum">'+(i+1)+'</div>').join('')+d.rows.map((r,ri)=>'<div class="seqLabel">'+r[0]+'</div>'+Array.from({length:8},(_,st)=>'<button class="seqStep" data-step="'+st+'" onclick="window.recreateToggle('+ri+','+st+',this)"></button>').join('')).join('')+'</div></div><div class="seqActions"><button onclick="window.recreatePlay(true)">▶ LISTEN</button><button onclick="window.recreatePlay(false)">▶ PLAY MINE</button><button onclick="window.recreateCheck()">CHECK</button><button onclick="window.startMission(1)">◀ BACK</button></div><p id="recreateResult">Copy the target pattern exactly.</p>')};window.recreateToggle=(r,st,b)=>{const a=recreateGrid[r],k=a.indexOf(st);if(k<0){a.push(st);b.classList.add('on');recreateSound(recreateDefs[recreateN].rows[r][0])}else{a.splice(k,1);b.classList.remove('on')}};window.recreatePlay=target=>{clearTimeout(recreateTimer);const d=recreateDefs[recreateN];let st=0;const clear=()=>document.querySelectorAll('.seqStep.playing').forEach(b=>b.classList.remove('playing'));const tick=()=>{clear();if(!document.querySelector('#recreateResult')||st>=8)return;document.querySelectorAll('.seqStep[data-step="'+st+'"]').forEach(b=>b.classList.add('playing'));d.rows.forEach((r,ri)=>{if((target?r[1]:recreateGrid[ri]).includes(st))recreateSound(r[0])});st++;recreateTimer=setTimeout(tick,260)};tick()};window.recreateCheck=()=>{const d=recreateDefs[recreateN],e=document.querySelector('#recreateResult');let right=0,total=0,wrong=0;d.rows.forEach((r,ri)=>{total+=r[1].length;recreateGrid[ri].forEach(st=>r[1].includes(st)?right++:wrong++)});if(right===total&&!wrong){recreateStages.add(recreateN);award(25,8);if(e)e.textContent='Perfect! '+d.name+' recreated · '+recreateStages.size+'/3 stages finished.';say(d.name+' stage complete!');if(recreateStages.size===3){done.add(1);award(70,25);careerProgress('drum_recreated');say('RECREATE THE SOUND completed!')}}else if(e)e.textContent=right+' of '+total+' hits right'+(wrong?' · '+wrong+' wrong hit'+(wrong>1?'s':''):'')+'. Listen again and adjust.'};
+window.track=i=>{close();say('Crate Hunter tracked.')};const recreateProgressKey='flippingsoundz_recreate_sound_levels_v2';
+let recreateSaved={};
+try{recreateSaved=JSON.parse(localStorage.getItem(recreateProgressKey)||'{}')||{}}catch(e){recreateSaved={}}
+const recreateStages=new Set(Array.isArray(recreateSaved.cleared)?recreateSaved.cleared:[]);
+const recreateDefs={
+ 1:{name:'BOOM BAP FOUNDATION',style:'CLASSIC EAST-COAST BOOM BAP',tempo:88,feel:'Straight pocket · solid kick · backbeat snare',rows:[
+  ['KICK',[0,6,10]],['SNARE',[4,12]],['CLOSED HAT',[0,2,4,6,8,10,12,14]]
+ ]},
+ 2:{name:'TRAP POCKET',style:'MODERN TRAP',tempo:140,feel:'Half-time snare · rolling hats · open-hat accents',rows:[
+  ['KICK',[0,7,10]],['SNARE',[8]],['CLOSED HAT',[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]],['OPEN HAT',[6,14]]
+ ]},
+ 3:{name:'FUNK SYNCOPATION',style:'FUNK / JAZZ BREAK',tempo:104,feel:'Offbeat kicks · swung accents · busy percussion',rows:[
+  ['KICK',[0,5,8,11]],['SNARE',[4,12]],['CLOSED HAT',[0,2,4,6,8,10,12,14]],['CLAP',[4,12]],['PERC',[3,7,11,15]]
+ ]},
+ 4:{name:'GARAGE SHUFFLE',style:'UK GARAGE / 2-STEP',tempo:132,feel:'Skipped kick · shuffled hats · syncopated snare',rows:[
+  ['KICK',[0,6,10]],['SNARE',[4,12]],['CLOSED HAT',[0,3,4,7,8,11,12,15]],['OPEN HAT',[2,10]],['PERC',[7,15]]
+ ]},
+ 5:{name:'THE PRODUCER TEST',style:'BREAKBEAT + FULL KIT',tempo:160,feel:'Fast break · layered percussion · bass accents',rows:[
+  ['KICK',[0,3,8,10]],['SNARE',[4,12,14]],['CLOSED HAT',[0,2,4,6,8,10,12,14]],['OPEN HAT',[7,15]],['PERC',[3,11,13]],['BASS C',[0,6,10]]
+ ]}
+};
+let recreateGrid=[],recreateN=1,recreateTimer=null,recreatePlaying=false;
+function recreateSave(){recreateSaved.cleared=[...recreateStages];try{localStorage.setItem(recreateProgressKey,JSON.stringify(recreateSaved))}catch(e){}}
+function recreateUnlocked(n){return n===1||recreateStages.has(n-1)}
+function recreateSound(name){const f={'BASS C':65.4,'BASS E♭':77.8,'BASS G':98}[name];if(f)tone(f,.32,'sawtooth',.22);else drum(name==='CLOSED HAT'?'HAT':name,.58)}
+window.openRecreateSoundMission=()=>{
+ const cleared=recreateStages.size;
+ const levels=Object.entries(recreateDefs).map(([id,d])=>{const n=Number(id),unlocked=recreateUnlocked(n),complete=recreateStages.has(n);return '<div class="careerMission '+(!unlocked?'dh-locked':'')+'"><span class="careerTag">LEVEL '+n+' · '+d.style+'</span><h3>'+(complete?'✓ ':'')+d.name+'</h3><p>'+d.feel+'</p><p><b>'+d.tempo+' BPM</b> · 16-step pattern · '+d.rows.length+' sound lanes</p><button '+(!unlocked?'disabled':'')+' onclick="window.stage('+n+')">'+(complete?'REPLAY LEVEL':unlocked?'START LEVEL':'LOCKED · CLEAR LEVEL '+(n-1))+'</button></div>'}).join('');
+ show('<h2>🎛️ CREATE THE SOUND</h2><p>Become a beatmaker by learning five different grooves. Listen to each reference, build it on the 16-step sequencer, then play your version and check your timing by ear.</p><div class="dh-stats"><div class="dh-stat"><b>'+cleared+'/5</b><small>LEVELS CLEARED</small></div><div class="dh-stat"><b>16</b><small>STEPS PER BAR</small></div><div class="dh-stat"><b>5</b><small>GROOVE STYLES</small></div><div class="dh-stat"><b>'+(cleared===5?'MASTER':'IN PROGRESS')+'</b><small>PRODUCER STATUS</small></div></div><div class="careerMissionGrid">'+levels+'</div><p id="result">Each level introduces a different rhythm style. Clear a level to unlock the next one.</p><button onclick="window.board()">BACK TO CAREER HQ</button>');
+};
+window.stage=n=>{
+ if(!recreateDefs[n])return;
+ if(!recreateUnlocked(n)){say('LOCKED · Clear the previous groove first.');return}
+ recreateN=n;recreateGrid=recreateDefs[n].rows.map(()=>[]);const d=recreateDefs[n];
+ const grid='<div class="seqWrap"><div class="seqGrid" style="min-width:760px;grid-template-columns:100px repeat(16,minmax(28px,1fr))"><div class="seqLabel">SOUND</div>'+Array.from({length:16},(_,i)=>'<div class="seqNum">'+(i+1)+'</div>').join('')+d.rows.map((r,ri)=>'<div class="seqLabel">'+r[0]+'</div>'+Array.from({length:16},(_,st)=>'<button class="seqStep" data-row="'+ri+'" data-step="'+st+'" onclick="window.recreateToggle('+ri+','+st+',this)" aria-label="'+r[0]+' step '+(st+1)+'"></button>').join('')).join('')+'</div></div>';
+ show('<h2>CREATE THE SOUND · LEVEL '+n+'/5</h2><p><b>'+d.name+'</b> · '+d.style+' · '+d.tempo+' BPM</p><p>'+d.feel+'</p><p>Listen to the reference, tap the 16 steps to build your version, then play it back and check your pattern.</p>'+grid+'<div class="seqActions"><button onclick="window.recreatePlay(true)">▶ LISTEN TO REFERENCE</button><button onclick="window.recreatePlay(false)">▶ PLAY MY BEAT</button><button onclick="window.recreateCheck()">CHECK MY GROOVE</button><button onclick="window.openRecreateSoundMission()">LEVEL SELECT</button></div><p id="recreateResult">Build the rhythm across all sound lanes. The next level unlocks when you clear this one.</p>');
+};
+window.recreateToggle=(r,st,b)=>{
+ const a=recreateGrid[r],k=a.indexOf(st);
+ if(k<0){a.push(st);b.classList.add('on');recreateSound(recreateDefs[recreateN].rows[r][0])}
+ else{a.splice(k,1);b.classList.remove('on')}
+};
+window.recreatePlay=target=>{
+ clearTimeout(recreateTimer);recreatePlaying=true;const d=recreateDefs[recreateN],stepMs=60000/d.tempo/4;let st=0;
+ const clear=()=>document.querySelectorAll('.seqStep.playing').forEach(b=>b.classList.remove('playing'));
+ const tick=()=>{
+  clear();
+  if(!recreatePlaying||!document.querySelector('#recreateResult')||st>=16){recreatePlaying=false;return}
+  document.querySelectorAll('.seqStep[data-step="'+st+'"]').forEach(b=>b.classList.add('playing'));
+  d.rows.forEach((r,ri)=>{if((target?r[1]:recreateGrid[ri]).includes(st))recreateSound(r[0])});
+  st++;recreateTimer=setTimeout(tick,stepMs);
+ };
+ tick();
+};
+window.recreateCheck=()=>{
+ const d=recreateDefs[recreateN],e=document.querySelector('#recreateResult');let correct=0,missed=0,extra=0,targetCount=0;
+ d.rows.forEach((r,ri)=>{
+  targetCount+=r[1].length;
+  r[1].forEach(st=>{if(recreateGrid[ri].includes(st))correct++;else missed++});
+  recreateGrid[ri].forEach(st=>{if(!r[1].includes(st))extra++});
+ });
+ const accuracy=Math.round(correct/Math.max(1,targetCount+extra)*100);
+ if(accuracy>=88&&missed<=Math.max(1,Math.floor(targetCount*.15))){
+  const firstClear=!recreateStages.has(recreateN);recreateStages.add(recreateN);recreateSave();
+  if(e)e.textContent='GROOVE LOCKED · '+accuracy+'% accuracy · '+correct+'/'+targetCount+' target hits placed. '+recreateStages.size+'/5 levels cleared.';
+  if(firstClear){const xpReward=45+recreateN*15,coinReward=12+recreateN*4;award(xpReward,coinReward);say('LEVEL '+recreateN+' CLEARED · +'+xpReward+' XP · NEXT GROOVE UNLOCKED');}
+  else say('LEVEL COMPLETE · '+accuracy+'% ACCURACY');
+  if(recreateStages.size===5&&!careerDone.has('sound_recreation')){
+   done.add(1);award(100,35);careerProgress('drum_recreated');careerDone.add('sound_recreation');say('CREATE THE SOUND MASTERED · ALL FIVE GROOVES COMPLETE!');
+  }
+ }else if(e)e.textContent=correct+'/'+targetCount+' target hits placed · '+extra+' extra hits · '+accuracy+'% accuracy. Aim for 88% or higher and listen again.';
+};
+
 let combo=0,rhythmStep=0,lastRhythm=0;const rhythmPattern=[0,1,2,1,0,1,2,3];window.rhythm=(i,b)=>{const now=performance.now(),gap=now-lastRhythm;lastRhythm=now;b.classList.add('active');setTimeout(()=>b.classList.remove('active'),120);drum(['KICK','SNARE','HAT','CLAP'][i]);if(i!==rhythmPattern[rhythmStep]||(rhythmStep>0&&(gap<180||gap>1100))){rhythmStep=0;combo=0;say('Pattern reset · Start with KICK and follow the sequence.')}else{rhythmStep++;combo=rhythmStep;let e=document.querySelector('#combo');if(e)e.textContent='Pattern '+rhythmStep+'/8 · Crowd hype '+Math.min(100,Math.round(rhythmStep/8*100))+'%';if(rhythmStep===8){done.add(2);award(110,45);close();say('DRUM HERO completed!')}}};
 
 /* CAREER MISSION SYSTEM */
