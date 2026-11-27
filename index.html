@@ -654,38 +654,64 @@ const recreateDefs={
   ['KICK',[0,3,6,10,14]],['SNARE',[4,11,12,15]],['CLOSED HAT',[0,2,4,6,7,8,10,12,14,15]],['PERC',[3,11]]
  ]}
 };
-let recreateGrid=[],recreateN=1,recreateTimer=null,recreatePlaying=false;
+let recreateGrid=[],recreateN=1,recreateTimer=null,recreatePlaying=false,recreateLayer=0,recreateLayerClears=new Set(),recreateMixMode=false;
 function recreateSave(){recreateSaved.cleared=[...recreateStages];try{localStorage.setItem(recreateProgressKey,JSON.stringify(recreateSaved))}catch(e){}}
 function recreateUnlocked(n){return n===1||recreateStages.has(n-1)}
 function recreateSound(name){const f={'BASS C':65.4,'BASS E♭':77.8,'BASS G':98}[name];if(f)tone(f,.32,'sawtooth',.22);else drum(name==='CLOSED HAT'?'HAT':name,.58)}
+const recreateLayerNames=['KICK','SNARE','CLOSED HAT'];
+function recreateLaneIndex(layer){return recreateDefs[recreateN].rows.findIndex(r=>r[0]===layer)}
+function recreateStepGrid(rowIndices){
+ const d=recreateDefs[recreateN];
+ return '<div class="seqWrap"><div class="seqGrid" style="min-width:760px;grid-template-columns:100px repeat(16,minmax(28px,1fr))"><div class="seqLabel">SOUND</div>'+Array.from({length:16},(_,i)=>'<div class="seqNum">'+(i+1)+'</div>').join('')+rowIndices.map(ri=>'<div class="seqLabel">'+d.rows[ri][0]+'</div>'+Array.from({length:16},(_,st)=>'<button class="seqStep '+(recreateGrid[ri].includes(st)?'on':'')+'" data-row="'+ri+'" data-step="'+st+'" onclick="window.recreateToggle('+ri+','+st+',this)" aria-label="'+d.rows[ri][0]+' step '+(st+1)+'"></button>').join('')).join('')+'</div></div>';
+}
 window.openRecreateSoundMission=()=>{
  const cleared=recreateStages.size;
- const levels=Object.entries(recreateDefs).map(([id,d])=>{const n=Number(id),unlocked=recreateUnlocked(n),complete=recreateStages.has(n);return '<div class="careerMission '+(!unlocked?'dh-locked':'')+'"><span class="careerTag">LEVEL '+n+' · '+d.style+'</span><h3>'+(complete?'✓ ':'')+d.name+'</h3><p>'+d.feel+'</p><p><b>'+d.tempo+' BPM</b> · 16-step pattern · '+d.rows.length+' sound lanes</p><button '+(!unlocked?'disabled':'')+' onclick="window.stage('+n+')">'+(complete?'REPLAY LEVEL':unlocked?'START LEVEL':'LOCKED · CLEAR LEVEL '+(n-1))+'</button></div>'}).join('');
- show('<h2>🎛️ CREATE THE SOUND</h2><p>Become a beatmaker by mastering five boom bap drum grooves. Listen to each reference, build the kick, snare and hi-hat pattern on the 16-step sequencer, then play your version.</p><div class="dh-stats"><div class="dh-stat"><b>'+cleared+'/5</b><small>LEVELS CLEARED</small></div><div class="dh-stat"><b>16</b><small>STEPS PER BAR</small></div><div class="dh-stat"><b>5</b><small>GROOVE STYLES</small></div><div class="dh-stat"><b>'+(cleared===5?'MASTER':'IN PROGRESS')+'</b><small>PRODUCER STATUS</small></div></div><div class="careerMissionGrid">'+levels+'</div><p id="result">Every level stays boom bap and changes only the drum groove. Clear a level to unlock the next one.</p><button onclick="window.board()">BACK TO CAREER HQ</button>');
+ const levels=Object.entries(recreateDefs).map(([id,d])=>{const n=Number(id),unlocked=recreateUnlocked(n),complete=recreateStages.has(n);return '<div class="careerMission '+(!unlocked?'dh-locked':'')+'"><span class="careerTag">LEVEL '+n+' · '+d.style+'</span><h3>'+(complete?'✓ ':'')+d.name+'</h3><p>'+d.feel+'</p><p><b>'+d.tempo+' BPM</b> · 16-step pattern · 3 core drum layers</p><button '+(!unlocked?'disabled':'')+' onclick="window.stage('+n+')">'+(complete?'REPLAY LEVEL':unlocked?'START LEVEL':'LOCKED · CLEAR LEVEL '+(n-1))+'</button></div>'}).join('');
+ show('<h2>🎛️ CREATE THE SOUND</h2><p>Master five Boom Bap grooves. Build each drum part separately — kicks, snares and hi-hats — then combine all three into the finished beat.</p><div class="dh-stats"><div class="dh-stat"><b>'+cleared+'/5</b><small>LEVELS CLEARED</small></div><div class="dh-stat"><b>3</b><small>DRUM LAYERS PER GROOVE</small></div><div class="dh-stat"><b>16</b><small>STEPS PER LAYER</small></div><div class="dh-stat"><b>'+(cleared===5?'MASTER':'IN PROGRESS')+'</b><small>PRODUCER STATUS</small></div></div><div class="careerMissionGrid">'+levels+'</div><p id="result">Complete all three drum layers, then pass the full-groove test to unlock the next level.</p><button onclick="window.board()">BACK TO CAREER HQ</button>');
 };
 window.stage=n=>{
  if(!recreateDefs[n])return;
  if(!recreateUnlocked(n)){say('LOCKED · Clear the previous groove first.');return}
- recreateN=n;recreateGrid=recreateDefs[n].rows.map(()=>[]);const d=recreateDefs[n];
- const grid='<div class="seqWrap"><div class="seqGrid" style="min-width:760px;grid-template-columns:100px repeat(16,minmax(28px,1fr))"><div class="seqLabel">SOUND</div>'+Array.from({length:16},(_,i)=>'<div class="seqNum">'+(i+1)+'</div>').join('')+d.rows.map((r,ri)=>'<div class="seqLabel">'+r[0]+'</div>'+Array.from({length:16},(_,st)=>'<button class="seqStep" data-row="'+ri+'" data-step="'+st+'" onclick="window.recreateToggle('+ri+','+st+',this)" aria-label="'+r[0]+' step '+(st+1)+'"></button>').join('')).join('')+'</div></div>';
- show('<h2>CREATE THE SOUND · LEVEL '+n+'/5</h2><p><b>'+d.name+'</b> · '+d.style+' · '+d.tempo+' BPM</p><p>'+d.feel+'</p><p>Listen to the reference, tap the 16 steps to build your version, then play it back and check your pattern.</p>'+grid+'<div class="seqActions"><button onclick="window.recreatePlay(true)">▶ LISTEN TO REFERENCE</button><button onclick="window.recreatePlay(false)">▶ PLAY MY BEAT</button><button onclick="window.recreateCheck()">CHECK MY GROOVE</button><button onclick="window.openRecreateSoundMission()">LEVEL SELECT</button></div><p id="recreateResult">Build the rhythm across all sound lanes. The next level unlocks when you clear this one.</p>');
+ recreateN=n;recreateGrid=recreateDefs[n].rows.map(()=>[]);recreateLayer=0;recreateLayerClears=new Set();recreateMixMode=false;window.recreateRenderLayer();
 };
+window.recreateRenderLayer=()=>{
+ clearTimeout(recreateTimer);recreatePlaying=false;recreateMixMode=false;
+ const d=recreateDefs[recreateN],layer=recreateLayerNames[recreateLayer],ri=recreateLaneIndex(layer);
+ const progress=recreateLayerNames.map((name,i)=>(recreateLayerClears.has(name)?'✓ ':i===recreateLayer?'▶ ':'○ ')+name).join('   ·   ');
+ show('<h2>CREATE THE SOUND · LEVEL '+recreateN+'/5</h2><p><b>'+d.name+'</b> · '+d.tempo+' BPM · '+d.style+'</p><div class="careerTag">LAYER '+(recreateLayer+1)+'/3 · '+layer+'</div><p>'+d.feel+'</p><p>'+progress+'</p><p>Listen to this layer on its own. Rebuild its 16-step pattern, then check it to unlock the next drum part.</p>'+recreateStepGrid([ri])+'<div class="seqActions"><button onclick="window.recreatePlay(true,'+ri+')">▶ LISTEN TO '+(layer==='CLOSED HAT'?'HI-HATS':layer)+'</button><button onclick="window.recreatePlay(false,'+ri+')">▶ PLAY MY '+(layer==='CLOSED HAT'?'HI-HATS':layer)+'</button><button onclick="window.recreateCheckLayer()">CHECK THIS LAYER</button><button onclick="window.openRecreateSoundMission()">LEVEL SELECT</button></div><p id="recreateResult">Match this layer before moving on.</p>');
+};
+window.recreateRenderMix=()=>{
+ clearTimeout(recreateTimer);recreatePlaying=false;recreateMixMode=true;
+ const d=recreateDefs[recreateN],rows=d.rows.map((r,i)=>i);
+ show('<h2>CREATE THE SOUND · FULL GROOVE</h2><p><b>'+d.name+'</b> · '+d.tempo+' BPM</p><div class="careerTag">ALL THREE LAYERS BUILT · FINAL MIX CHECK</div><p>Your kick, snare and hi-hat parts are ready. Play the complete Boom Bap groove and make any final adjustments.</p>'+recreateStepGrid(rows)+'<div class="seqActions"><button onclick="window.recreatePlay(true)">▶ LISTEN TO FULL REFERENCE</button><button onclick="window.recreatePlay(false)">▶ PLAY MY FULL GROOVE</button><button onclick="window.recreateCheck()">CHECK FULL GROOVE</button><button onclick="window.recreateEditLayers()">EDIT DRUM LAYERS</button><button onclick="window.openRecreateSoundMission()">LEVEL SELECT</button></div><p id="recreateResult">Pass the full-groove check to clear this level.</p>');
+};
+window.recreateEditLayers=()=>{recreateLayer=0;window.recreateRenderLayer()};
 window.recreateToggle=(r,st,b)=>{
  const a=recreateGrid[r],k=a.indexOf(st);
  if(k<0){a.push(st);b.classList.add('on');recreateSound(recreateDefs[recreateN].rows[r][0])}
  else{a.splice(k,1);b.classList.remove('on')}
 };
-window.recreatePlay=target=>{
+window.recreatePlay=(target,rowIndex)=>{
  clearTimeout(recreateTimer);recreatePlaying=true;const d=recreateDefs[recreateN],stepMs=60000/d.tempo/4;let st=0;
  const clear=()=>document.querySelectorAll('.seqStep.playing').forEach(b=>b.classList.remove('playing'));
  const tick=()=>{
   clear();
   if(!recreatePlaying||!document.querySelector('#recreateResult')||st>=16){recreatePlaying=false;return}
-  document.querySelectorAll('.seqStep[data-step="'+st+'"]').forEach(b=>b.classList.add('playing'));
-  d.rows.forEach((r,ri)=>{if((target?r[1]:recreateGrid[ri]).includes(st))recreateSound(r[0])});
+  const selector=rowIndex===undefined?'.seqStep[data-step="'+st+'"]':'.seqStep[data-row="'+rowIndex+'"][data-step="'+st+'"]';
+  document.querySelectorAll(selector).forEach(b=>b.classList.add('playing'));
+  d.rows.forEach((r,ri)=>{if((rowIndex!==undefined&&ri!==rowIndex))return;if((target?r[1]:recreateGrid[ri]).includes(st))recreateSound(r[0])});
   st++;recreateTimer=setTimeout(tick,stepMs);
  };
  tick();
+};
+window.recreateCheckLayer=()=>{
+ const layer=recreateLayerNames[recreateLayer],ri=recreateLaneIndex(layer),target=recreateDefs[recreateN].rows[ri][1],placed=recreateGrid[ri];let correct=0,missed=0,extra=0;
+ target.forEach(st=>{if(placed.includes(st))correct++;else missed++});placed.forEach(st=>{if(!target.includes(st))extra++});
+ const accuracy=Math.round(correct/Math.max(1,target.length+extra)*100),e=document.querySelector('#recreateResult');
+ if(accuracy>=88&&missed<=Math.max(1,Math.floor(target.length*.15))){
+  recreateLayerClears.add(layer);say(layer+' LAYER LOCKED · NEXT DRUM PART UNLOCKED');
+  if(recreateLayer<2){recreateLayer++;window.recreateRenderLayer()}else{say('ALL THREE LAYERS BUILT · COMBINE YOUR GROOVE');window.recreateRenderMix()}
+ }else if(e)e.textContent=layer+' accuracy '+accuracy+'% · '+missed+' missing · '+extra+' extra hits. Adjust this layer and check again.';
 };
 window.recreateCheck=()=>{
  const d=recreateDefs[recreateN],e=document.querySelector('#recreateResult');let correct=0,missed=0,extra=0,targetCount=0;
@@ -697,7 +723,7 @@ window.recreateCheck=()=>{
  const accuracy=Math.round(correct/Math.max(1,targetCount+extra)*100);
  if(accuracy>=88&&missed<=Math.max(1,Math.floor(targetCount*.15))){
   const firstClear=!recreateStages.has(recreateN);recreateStages.add(recreateN);recreateSave();
-  if(e)e.textContent='GROOVE LOCKED · '+accuracy+'% accuracy · '+correct+'/'+targetCount+' target hits placed. '+recreateStages.size+'/5 levels cleared.';
+  if(e)e.textContent='FULL GROOVE LOCKED · '+accuracy+'% accuracy · '+correct+'/'+targetCount+' target hits placed. '+recreateStages.size+'/5 levels cleared.';
   if(firstClear){const xpReward=45+recreateN*15,coinReward=12+recreateN*4;award(xpReward,coinReward);say('LEVEL '+recreateN+' CLEARED · +'+xpReward+' XP · NEXT GROOVE UNLOCKED');}
   else say('LEVEL COMPLETE · '+accuracy+'% ACCURACY');
   if(recreateStages.size===5&&!careerDone.has('sound_recreation')){
