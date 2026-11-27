@@ -544,7 +544,7 @@ window.launchCareerMission=careerLaunch;
 window.classicBoard=classicBoard;
 function board(){careerBoard()}
 window.openRecordEnhancer=()=>{
- const eligible=inventory.map((name,index)=>({name,index})).filter(x=>/vinyl|45|record|cassette|tape|mixtape|disc/i.test(x.name));
+ const eligible=inventory.map((name,index)=>({name,index})).filter(x=>fsRecordInfo(x.name)||/vinyl|45|record|cassette|tape|mixtape|disc/i.test(x.name));
  enhanceSelection=[];
  const rows=eligible.map(x=>'<label class="enhancePick"><input type="checkbox" onchange="window.toggleEnhanceItem('+x.index+',this.checked)"> <span>'+x.name+'</span></label>').join('');
  show('<h2>RECORD ENHANCER</h2><p>Choose two collectible records. The workshop mixes their editions into one enhanced collectible. Both source records are consumed.</p>'+(rows||'<p>No records in your inventory yet. Visit a record store and dig through the vinyl or CD crates.</p>')+'<p id="enhanceCount">Selected: 0 / 2</p><button id="enhanceBtn" disabled onclick="window.enhanceSelectedRecords()">CREATE ENHANCED RECORD</button><button onclick="window.board()">MISSION BOARD</button>');
