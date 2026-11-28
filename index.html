@@ -679,7 +679,7 @@ function recreateStepGrid(rowIndices){
  return '<div class="seqWrap"><div class="seqGrid" style="min-width:760px;grid-template-columns:100px repeat(16,minmax(28px,1fr))"><div class="seqLabel">SOUND</div>'+Array.from({length:16},(_,i)=>'<div class="seqNum">'+(i+1)+'</div>').join('')+rowIndices.map(ri=>'<div class="seqLabel">'+d.rows[ri][0]+'</div>'+Array.from({length:16},(_,st)=>'<button class="seqStep '+(recreateGrid[ri].includes(st)?'on':'')+'" data-row="'+ri+'" data-step="'+st+'" onclick="window.recreateToggle('+ri+','+st+',this)" aria-label="'+d.rows[ri][0]+' step '+(st+1)+'"></button>').join('')).join('')+'</div></div>';
 }
 window.openRecreateSoundMission=()=>{
- const cleared=recreateStages.size;
+ recreateSideQuest=false;const cleared=recreateStages.size;
  const levels=Object.entries(recreateDefs).map(([id,d])=>{const n=Number(id),unlocked=recreateUnlocked(n),complete=recreateStages.has(n);return '<div class="careerMission '+(!unlocked?'dh-locked':'')+'"><span class="careerTag">LEVEL '+n+' · '+d.style+'</span><h3>'+(complete?'✓ ':'')+d.name+'</h3><p>'+d.feel+'</p><p><b>'+d.tempo+' BPM</b> · 16-step pattern · 3 core drum layers</p><button '+(!unlocked?'disabled':'')+' onclick="window.stage('+n+')">'+(complete?'REPLAY LEVEL':unlocked?'START LEVEL':'LOCKED · CLEAR LEVEL '+(n-1))+'</button></div>'}).join('');
  show('<h2>🎛️ CREATE THE SOUND</h2><p>Master five Boom Bap grooves. Build each drum part separately — kicks, snares and hi-hats — then combine all three into the finished beat.</p><div class="dh-stats"><div class="dh-stat"><b>'+cleared+'/5</b><small>LEVELS CLEARED</small></div><div class="dh-stat"><b>3</b><small>DRUM LAYERS PER GROOVE</small></div><div class="dh-stat"><b>16</b><small>STEPS PER LAYER</small></div><div class="dh-stat"><b>'+(cleared===5?'MASTER':'IN PROGRESS')+'</b><small>PRODUCER STATUS</small></div></div><div class="careerMissionGrid">'+levels+'</div><p id="result">Complete all three drum layers, then pass the full-groove test to unlock the next level.</p><button onclick="window.board()">BACK TO CAREER HQ</button>');
 };
@@ -832,7 +832,7 @@ function careerProgress(event,amount=1,detail=''){
   if(event==='hidden_studio_found'){const names=Array.isArray(careerCounts.city_explorer_hidden_studios)?careerCounts.city_explorer_hidden_studios:[];if(!detail||names.includes(detail))return false;names.push(detail);careerCounts.city_explorer_hidden_studios=names;careerCounts.city_explorer_hidden_studio_found=names.length}else careerCounts['city_explorer_'+event]=(careerCounts['city_explorer_'+event]||0)+amount;
   const studioNames=Array.isArray(careerCounts.city_explorer_hidden_studios)?careerCounts.city_explorer_hidden_studios:[],studioProgress=studioNames.includes('Backyard Studio')?Math.min(2,studioNames.length):Math.min(1,studioNames.filter(name=>/attic studio|basement studio/i.test(name)).length);
   const doneCount=Object.entries(req).reduce((sum,[key,need])=>sum+Math.min(need,key==='hidden_studio_found'?studioProgress:(careerCounts['city_explorer_'+key]||0)),0),total=Object.values(req).reduce((a,b)=>a+b,0);
-  window.refreshMissionProgressHud?.();if(doneCount>=total){careerDone.add(m.id);const index=careerMissions.findIndex(x=>x.id===m.id);done.add(100+index);window.syncMissionRings?.();award(m.reward,m.cashReward||18);careerRep+=m.repReward||10;if(m.item&&!inventory.includes(m.item))inventory.push(m.item);activeCareerMission='';careerCounts[m.id]=total;say('MISSION 1 COMPLETE · EXPLORE & COLLECT · '+m.reward+' XP · '+m.cashReward+' COINS')}
+  window.refreshMissionProgressHud?.();if(doneCount>=total){careerDone.add(m.id);const index=careerMissions.findIndex(x=>x.id===m.id);done.add(100+index);window.syncMissionRings?.();award(m.reward,m.cashReward||18);careerRep+=m.repReward||10;if(m.item&&!inventory.includes(m.item))inventory.push(m.item);activeCareerMission='';careerCounts[m.id]=total;window.refreshMissionProgressHud?.();say('MISSION 1 COMPLETE · EXPLORE & COLLECT · '+m.reward+' XP · '+m.cashReward+' COINS')}
   else say('MISSION 1 · EXPLORE & COLLECT · '+doneCount+'/'+total+' objectives complete');window.savePlayer?.();return true;
  }
  if(m.event!==event)return false;
@@ -842,7 +842,7 @@ function careerProgress(event,amount=1,detail=''){
  window.refreshMissionProgressHud?.();if(value>=m.target){
   careerDone.add(m.id);const index=careerMissions.findIndex(x=>x.id===m.id);done.add(100+index);window.syncMissionRings?.();
   award(m.reward,m.cashReward||18);careerRep+=m.repReward||10;if(m.item&&!inventory.includes(m.item))inventory.push(m.item);
-  activeCareerMission='';careerCounts[m.id]=m.target;
+  activeCareerMission='';careerCounts[m.id]=m.target;window.refreshMissionProgressHud?.();
   say('MISSION COMPLETE · '+m.title+' · '+m.reward+' XP');
   window.savePlayer?.();
  }else say(m.title+' · '+value+'/'+m.target);
