@@ -784,7 +784,7 @@ window.recreateCheck=()=>{
    if(e)e.textContent='PRODUCER APPROVED · '+accuracy+'% ACCURACY · '+(firstClear?'+'+xpReward+' XP · +'+coinReward+' COINS':'REPLAY · REWARD ALREADY CLAIMED');
    recreateSideQuest=false;close();say(firstClear?'SOUND RECREATION SIDE QUEST COMPLETE · '+xpReward+' XP · '+coinReward+' COINS':'CLEAN RECREATION · You already earned this groove reward.');return;
   }
-  const firstClear=!recreateStages.has(recreateN);recreateStages.add(recreateN);recreateSave();
+  const firstClear=!recreateStages.has(recreateN);recreateStages.add(recreateN);recreateSave();window.refreshMissionProgressHud?.();
   if(e)e.textContent='FULL GROOVE LOCKED · '+accuracy+'% accuracy · '+correct+'/'+targetCount+' target hits placed. '+recreateStages.size+'/5 levels cleared.';
   if(firstClear){const xpReward=45+recreateN*15,coinReward=12+recreateN*4;award(xpReward,coinReward);say('LEVEL '+recreateN+' CLEARED · +'+xpReward+' XP · NEXT GROOVE UNLOCKED');}
   else say('LEVEL COMPLETE · '+accuracy+'% ACCURACY');
