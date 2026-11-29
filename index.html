@@ -207,7 +207,7 @@ box(city,63,.38,-44,4.2,.72,1.15,skateEdge);box(city,63,.77,-44,4.35,.08,1.25,sk
 box(city,82,.32,-47,3.8,.62,1.1,skateEdge);box(city,82,.66,-47,3.95,.08,1.2,skateAccent);
 graffiti(72,3.1,-62,'SKATE · BMX · CHILL','#58d6c3',Math.PI);
 // Chill corner furniture and a dedicated legal spray wall.
-box(city,94,.08,-43,12,.14,15,mat(0x35443f,.95));bench(91,-40,Math.PI/2);bench(97,-40,Math.PI/2);bench(94,-47,0);bin(89,-52);bin(99,-36);planter(89,-53);planter(99,-53);
+box(city,94,.08,-43,12,.14,15,mat(0x35443f,.95));bench(91,-40,Math.PI/2);bench(97,-40,Math.PI/2);bench(94,-47,0);worldBlockers.push(...benchBlockers.slice(4));bin(89,-52);bin(99,-36);planter(89,-53);planter(99,-53);
 const chillSign=box(city,94,1.5,-51,2.4,.75,.18,M.dark);box(city,94,1.5,-50.88,2.05,.48,.04,skateAccent);graffiti(94,2.15,-50.72,'CHILL ZONE','#f0c77e',0);
 function parkLamp(x,z){cyl(city,x,2.5,z,.075,.1,5,M.dark);cyl(city,x,4.95,z,.13,.16,.16,M.gold);box(city,x,5.08,z,.78,.1,.3,M.gold);const glow=box(city,x,4.98,z,.55,.08,.2,M.neon);glow.material.emissive=new THREE.Color(0xffc77d);glow.material.emissiveIntensity=1.2;}
 for(const [x,z] of [[56,-28],[88,-28],[56,-49],[88,-49],[72,-66],[94,-42],[60,-12],[84,-12]])parkLamp(x,z);
