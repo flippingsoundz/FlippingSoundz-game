@@ -200,19 +200,25 @@ box(city,skateX,.018,skateZ,25,.006,18,mat(0x39464b,.9));
 for(const side of [-1,1]){const ramp=box(city,skateX+side*8,.52,skateZ,5.2,1.05,7.2,mat(0x788184,.88));ramp.rotation.z=side*.16;worldBlockers.push({x:skateX+side*8,z:skateZ,halfW:2.9,halfD:3.9,rotation:0,kind:'skatepark half-pipe'});}
 for(const z of [skateZ-5,skateZ+5]){const rail=cyl(city,skateX,.72,z,.075,.075,10,mat(0xc0c6c3,.3,.7));rail.rotation.z=Math.PI/2;worldBlockers.push({x:skateX,z,halfW:5,halfD:.2,rotation:0,kind:'skate rail'});}
 box(city,skateX,.48,skateZ-1.5,5,.9,1.4,mat(0x6d7778,.9));worldBlockers.push({x:skateX,z:skateZ-1.5,halfW:2.8,halfD:1.0,rotation:0,kind:'skate obstacle'});
-// Fence divides the basketball court and skatepark, with a walk-through gate in the middle.
+// Tall ball-stop fence between the basketball court and skatepark.
+// The wide opening is deliberately at the SOUTH end so the route to Block Hut stays clear.
 const fenceX=85, fenceMat=mat(0x343b3e,.72,.48), fenceWood=mat(0x72583e,.9);
-for(const side of [-1,1]){
- const segZ=skateZ+side*5.15;
- for(let x=0;x<7;x++){const zz=segZ+side*(x*.0);const post=cyl(city,fenceX,0.95,zz,.07,.07,1.9,fenceMat);}
- for(const z of [segZ-1.7,segZ+1.7]){
-  box(city,fenceX,1.48,z,.12,.12,3.4,fenceWood);
-  box(city,fenceX,.58,z,.12,.12,3.4,fenceWood);
-  for(let y=.78;y<1.4;y+=.22)box(city,fenceX,y,z,.07,.07,3.4,fenceMat);
-  worldBlockers.push({x:fenceX,z,halfW:.18,halfD:1.72,rotation:0,kind:'park divider fence'});
- }
+const fenceNetCanvas=document.createElement('canvas');fenceNetCanvas.width=128;fenceNetCanvas.height=128;
+const fenceNetCtx=fenceNetCanvas.getContext('2d');fenceNetCtx.clearRect(0,0,128,128);fenceNetCtx.strokeStyle='rgba(215,224,218,.78)';fenceNetCtx.lineWidth=2;
+for(let q=0;q<=128;q+=12){fenceNetCtx.beginPath();fenceNetCtx.moveTo(q,0);fenceNetCtx.lineTo(q,128);fenceNetCtx.stroke();fenceNetCtx.beginPath();fenceNetCtx.moveTo(0,q);fenceNetCtx.lineTo(128,q);fenceNetCtx.stroke()}
+const fenceNetTex=new THREE.CanvasTexture(fenceNetCanvas);
+const fenceNetMat=new THREE.MeshBasicMaterial({map:fenceNetTex,transparent:true,opacity:.82,side:THREE.DoubleSide,depthWrite:false});
+const fenceStart=-26, fenceEnd=-10, fenceHeight=3.8;
+for(let z=fenceStart;z<=fenceEnd;z+=2){
+ const h=Math.min(2,fenceEnd-z),mid=z+h/2;
+ const net=new THREE.Mesh(new THREE.PlaneGeometry(h,fenceHeight),fenceNetMat);net.rotation.y=Math.PI/2;net.position.set(fenceX, fenceHeight/2, mid);city.add(net);
+ box(city,fenceX,fenceHeight,mid,.12,.12,h,fenceWood);
+ box(city,fenceX,.08,mid,.12,.12,h,fenceWood);
+ for(let y=.25;y<fenceHeight;y+=.22)box(city,fenceX,y,mid,.045,.045,h,fenceMat);
 }
-for(const z of [skateZ-5.15,skateZ+5.15])for(let i=0;i<8;i++)cyl(city,fenceX,.95,z+(i-3.5)*.48,.065,.065,1.9,fenceMat);
+for(let z=fenceStart;z<=fenceEnd+0.01;z+=2)cyl(city,fenceX,fenceHeight/2,z,.075,.075,fenceHeight,fenceMat);
+worldBlockers.push({x:fenceX,z:(fenceStart+fenceEnd)/2,halfW:.2,halfD:(fenceEnd-fenceStart)/2,rotation:0,kind:'basketball ball-stop fence'});
+// Keep a 5-metre opening south of the fence: walk through here to reach Block Hut.
 // BMX pump track: sandy dirt riding loop with solid berms and rollers.
 const bmxX=72,bmxZ=-53;
 const sandCanvas=document.createElement('canvas');sandCanvas.width=sandCanvas.height=256;const sandCtx=sandCanvas.getContext('2d');sandCtx.fillStyle='#b89a68';sandCtx.fillRect(0,0,256,256);
