@@ -305,7 +305,7 @@ window.paintGraffiti=id=>{
   ctx.clearRect(0,0,entry.canvas.width,entry.canvas.height);
   ctx.fillStyle='#343b3d';ctx.fillRect(0,0,entry.canvas.width,entry.canvas.height);
   ctx.fillStyle='#596164';for(let x=0;x<entry.canvas.width;x+=64)ctx.fillRect(x,0,2,entry.canvas.height);for(let y=0;y<entry.canvas.height;y+=60)ctx.fillRect(0,y,entry.canvas.width,2);
-  drawGraffitiArtwork(ctx,name,selectedGraffitiStyle);
+  drawGraffitiArtwork(ctx,name,selectedGraffitiStyle,graffitiPrimaryColor,graffitiSecondaryColor,selectedGraffitiFont,selectedGraffitiArt);
   // Reuse the texture already attached to both wall faces. This guarantees the
   // canvas update is uploaded to the existing GPU texture instead of swapping maps.
   entry.tex.colorSpace=THREE.SRGBColorSpace;entry.tex.needsUpdate=true;
