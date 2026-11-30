@@ -2045,4 +2045,50 @@ window.openMissionTab=()=>{
  el.innerHTML='<h2>MISSIONS · YOUR PROGRESS</h2>'+profileHtml+nav+overview+tabs; window.fsMissionSection('overview');
  window.refreshMissionTabObjectives?.();
 };
+
+/* COUNTRY-WIDE NPC EXPANSION · Ambient residents distributed across the full playable map.
+   NPCs reuse the existing character rig, collision checks and movement update loop. */
+if(!window.FS_COUNTRY_NPC_EXPANSION_V1){
+ window.FS_COUNTRY_NPC_EXPANSION_V1=true;
+ const fsCountryNpcDistricts=[
+  {name:'Northside',x:-78,z:17,color:0x4e8d86},
+  {name:'Old Quarter',x:-60,z:-57,color:0x9a704e},
+  {name:'East End',x:72,z:8,color:0x657da5},
+  {name:'Vinyl Heights',x:44,z:-69,color:0x9b6b9f},
+  {name:'West Block',x:-69,z:-8,color:0x8c7450},
+  {name:'Cipher Yard',x:-83,z:61,color:0x668d70},
+  {name:'South Market',x:-12,z:69,color:0xb47755},
+  {name:'Riverside',x:82,z:56,color:0x4c9a9a},
+  {name:'Park District',x:88,z:-35,color:0x8d7aa8}
+ ];
+ const fsCountryNpcNames=['Ari','Skye','Juno','Kai','Remy','Tali','Mika','Sol','Nico','Zuri','Ezra','Lennox','Indie','Rae','Noah','Koda','Milan','Sage'];
+ const fsCountryNpcFits=[0x4e8d86,0x9a704e,0x657da5,0x9b6b9f,0x8c7450,0x668d70,0xb47755,0x4c9a9a,0x8d7aa8,0x9b574f,0x547b9a,0x927c55];
+ let fsCountryNpcIndex=0;
+ for(const district of fsCountryNpcDistricts){
+  let added=0;
+  for(let attempt=0;attempt<36&&added<2;attempt++){
+   const angle=Math.random()*Math.PI*2;
+   const radius=3.5+Math.random()*12;
+   const x=THREE.MathUtils.clamp(district.x+Math.cos(angle)*radius,-101,101);
+   const z=THREE.MathUtils.clamp(district.z+Math.sin(angle)*radius,-85,85);
+   if(npcSpotBlocked(x,z))continue;
+   const first=fsCountryNpcNames[fsCountryNpcIndex%fsCountryNpcNames.length];
+   const outfit=fsCountryNpcFits[fsCountryNpcIndex%fsCountryNpcFits.length];
+   const resident=npc(x,z,outfit,first+' · '+district.name+' Local');
+   resident.userData.role='ambient_resident';
+   resident.userData.district=district.name;
+   resident.userData.musicTaste=['Hip-Hop','R&B','House','Garage','Jazz','Electronic'][fsCountryNpcIndex%6];
+   resident.userData.homeX=x;
+   resident.userData.homeZ=z;
+   resident.userData.targetX=x;
+   resident.userData.targetZ=z;
+   resident.userData.walkTimer=.5+Math.random()*3;
+   resident.userData.crowdListening=false;
+   fsCountryNpcIndex++;
+   added++;
+  }
+ }
+ console.info('[FlippingSoundz] Country NPC expansion loaded:',fsCountryNpcIndex,'new residents across',fsCountryNpcDistricts.length,'districts.');
+}
+
 </script></body></html>
