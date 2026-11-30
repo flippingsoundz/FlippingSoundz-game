@@ -2033,7 +2033,8 @@ window.openMissionTab=()=>{
  const stats=tracker&&tracker.nextElementSibling&&tracker.nextElementSibling.classList.contains('cards')?tracker.nextElementSibling.outerHTML:'';
  const profileHeading=heading('CAREER & PROFILE');
  const profileHtml=profileHeading?profileHeading.outerHTML+(profileHeading.nextElementSibling?.outerHTML||''):'';
- const trackerHtml=tracker?tracker.outerHTML:'<section id="activeMissionObjectivesTab" class="missionObjectivesPanel"><div class="careerTag">LIVE MISSION TRACKER</div><p>Current mission objectives and progress</p></section>';
+ // Always rebuild a dedicated, styled tracker container; do not inherit stale/empty markup.
+ const trackerHtml='<section id="activeMissionObjectivesTab" class="missionObjectivesPanel"><div class="careerTag">LIVE MISSION TRACKER</div><p class="seqHint">Your three active objectives and live progress.</p></section>';
  const mentorCards=careerMentors.map(m=>'<div class="careerMission"><div class="careerTag">'+m.role+'</div><h3>'+m.name+'</h3><p>'+m.specialty+'</p><small>'+m.unlock+'</small></div>').join('');
  const mentorHtml='<h3>CAREER MENTORS</h3><div class="careerMissionGrid">'+mentorCards+'</div>';
  const nav='<div class="mixTabs fsMissionTabs" role="tablist"><button data-fs-mission-tab="overview" aria-selected="true" onclick="window.fsMissionSection(\'overview\')">OVERVIEW</button><button data-fs-mission-tab="main" aria-selected="false" onclick="window.fsMissionSection(\'main\')">MAIN CAREER MISSIONS</button><button data-fs-mission-tab="mentors" aria-selected="false" onclick="window.fsMissionSection(\'mentors\')">MENTORS</button><button data-fs-mission-tab="achievements" aria-selected="false" onclick="window.fsMissionSection(\'achievements\')">PRODUCTION ACHIEVEMENTS</button></div>';
