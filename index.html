@@ -189,20 +189,6 @@ function sign(t){let c=document.createElement('canvas');c.width=512;c.height=120
 const buildings=[];function building(n,x,z,w,d,h,col,type,front=-1){let g=new THREE.Group();g.position.set(x,0,z);city.add(g);let f=-front;const shell=mat(col,.98);shell.color.multiplyScalar(.76);shell.map=wallTexture;shell.needsUpdate=true;const wallT=.36,doorW=2.3,doorH=2.65,frontZ=f*(d/2-wallT/2),backZ=-frontZ;
 box(g,-w/2+wallT/2,h/2,0,wallT,h,d,shell);box(g,w/2-wallT/2,h/2,0,wallT,h,d,shell);
 box(g,0,h/2,backZ,w,h,wallT,shell);
- // Additional daylight glazing on both side elevations and the rear facade.
- const daylightGlass=new THREE.MeshStandardMaterial({color:0x9bcbd2,emissive:0x355d68,emissiveIntensity:.42,transparent:true,opacity:.78,roughness:.2,metalness:.12});
- const windowFrame=mat(0x26363a,.48,.35),windowSill=mat(0xc69b55,.42,.55);
- for(const side of [-1,1])for(const zz of [-d*.23,d*.23]){
-  box(g,side*(w/2+.025),h*.58,zz,.075,1.48,1.72,windowFrame);
-  box(g,side*(w/2+.07),h*.58,zz,.035,1.28,1.5,daylightGlass);
-  box(g,side*(w/2+.09),h*.58,zz,.04,.055,1.5,windowSill);
-  box(g,side*(w/2+.09),h*.58,zz,.04,.045,1.5,windowFrame);
- }
- for(const xx of [-w*.24,w*.24]){
-  box(g,xx,h*.58,backZ-.025,1.65,1.48,.075,windowFrame);
-  box(g,xx,h*.58,backZ-.07,1.43,1.28,.035,daylightGlass);
-  box(g,xx,h*.58-.68,backZ-.09,1.48,.055,.04,windowSill);
- }
 
 const sideW=(w-doorW)/2;box(g,-doorW/2-sideW/2,h/2,frontZ,sideW,h,wallT,shell);box(g,doorW/2+sideW/2,h/2,frontZ,sideW,h,wallT,shell);
 box(g,0,(h+doorH)/2,frontZ,doorW,h-doorH,wallT,shell);
@@ -246,15 +232,6 @@ function lamp(x,z,illuminate=true){cyl(city,x,2.5,z,.09,.13,5,M.dark);cyl(city,x
 
 function worldBlockerPenetration(x,z,b,radius){const angle=b.rotation||0,dx=x-b.x,dz=z-b.z,localX=dx*Math.cos(angle)-dz*Math.sin(angle),localZ=dx*Math.sin(angle)+dz*Math.cos(angle),closestX=THREE.MathUtils.clamp(localX,-b.halfW,b.halfW),closestZ=THREE.MathUtils.clamp(localZ,-b.halfD,b.halfD),offX=localX-closestX,offZ=localZ-closestZ,distance=Math.hypot(offX,offZ);if(distance>0)return Math.max(0,radius-distance);return radius+Math.min(b.halfW-Math.abs(localX),b.halfD-Math.abs(localZ));}function resolveWorldMotion(startX,startZ,targetX,targetZ,radius){let x=startX,z=startZ,blockedX=false,blockedZ=false;const dx=targetX-startX,dz=targetZ-startZ,steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.18));for(let i=0;i<steps;i++){const sx=dx/steps,sz=dz/steps,nx=x+sx;let blocked=false;for(const b of worldBlockers){if(activeParkRide&&(b.kind==='skatepark half-pipe'||b.kind==='skate rail'))continue;if(worldBlockerPenetration(nx,z,b,radius)>worldBlockerPenetration(x,z,b,radius)+.0005){blocked=true;break}}if(!blocked)x=nx;else blockedX=true;const nz=z+sz;blocked=false;for(const b of worldBlockers){if(activeParkRide&&b.kind==='skatepark half-pipe')continue;if(worldBlockerPenetration(x,nz,b,radius)>worldBlockerPenetration(x,z,b,radius)+.0005){blocked=true;break}}if(!blocked)z=nz;else blockedZ=true;}return{x,z,blockedX,blockedZ};}
 function bench(x,z,rot=0){let g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;city.add(g);box(g,0,.58,0,2,.14,.55,M.wood);for(let a of [-.72,.72])box(g,a,.3,0,.12,.58,.12,M.metal);box(g,0,.92,-.2,2,.62,.12,M.wood);for(let a of [-.7,.7])box(g,a,.15,0,.1,.3,.1,M.metal);worldBlockers.push({x,z,halfW:1.12,halfD:.48,rotation:rot,kind:'bench'});sitSpots.push({x,z,rot})}
-// Add a clear seating spot beneath a front window on each building, beside—not across—the entrance.
-for(const structure of buildings){
- const {front,width,depth}=structure.userData;
- const seatX=structure.position.x-width*.25;
- const seatZ=structure.position.z+front*(depth/2+1.55);
- const seatRotation=front<0?Math.PI:0;
- const nearExisting=worldBlockers.some(b=>b.kind==='bench'&&Math.hypot(b.x-seatX,b.z-seatZ)<2.4);
- if(!nearExisting)bench(seatX,seatZ,seatRotation);
-}
 function bin(x,z){cyl(city,x,.55,z,.38,.3,1.1,M.metal);cyl(city,x,1.12,z,.4,.4,.12,M.dark);worldBlockers.push({x,z,halfW:.5,halfD:.5,rotation:0,kind:'trash can'})}
 function planter(x,z){box(city,x,.35,z,2.1,.7,1.1,M.dark);for(let i=0;i<5;i++){let a=x-0.75+i*.38;add(city,new THREE.IcosahedronGeometry(.34,1),M.leaf,a,.9,z+(i%2?.18:-.15))}}
 for(let x of [-43,-11,21,45]){bench(x,-13.7,0);bench(x,13.7,Math.PI);bin(x+3,-13.4);bin(x+3,13.4)}
