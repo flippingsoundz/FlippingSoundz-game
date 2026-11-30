@@ -2018,5 +2018,29 @@ const dhBaseOpen=window.openDrumHero;window.openDrumHero=()=>{dhCareer2StopLoop(
 const _fsOpenWorldMap=window.openWorldMap;
 window.openWorldMap=()=>{_fsOpenWorldMap();const c=document.querySelector('#worldMapCanvas');const ctx=c&&c.getContext('2d');if(ctx){const W=c.width,H=c.height,X=x=>(x+115)*W/230,Z=z=>(z+100)*H/200;const shop=buildings.find(b=>b.userData.type==='clothing');if(shop){const x=X(shop.position.x),y=Z(shop.position.z);ctx.save();ctx.shadowColor='#9a6337';ctx.shadowBlur=28;ctx.fillStyle='#704522';ctx.strokeStyle='#d5a06a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#fff0d9';ctx.font='900 26px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('C',x,y+1);ctx.font='900 18px Arial';const label='CLOTHING · FRESH FITS';const w=ctx.measureText(label).width+20,lx=Math.min(W-w-5,x+27);ctx.fillStyle='#21160fee';ctx.fillRect(lx,y-15,w,30);ctx.strokeStyle='#d5a06a';ctx.lineWidth=2;ctx.strokeRect(lx,y-15,w,30);ctx.fillStyle='#fff0d9';ctx.textAlign='left';ctx.fillText(label,lx+10,y+6);ctx.restore();}}if(!document.querySelector('#cityGuideSection'))document.querySelector('#content')?.insertAdjacentHTML('beforeend','<section id="cityGuideSection" class="card"><h3>CITY GUIDE · STORES & LOCATIONS</h3><div class="cards"><div class="card" style="border-color:#b9824b"><h3 style="color:#d5a06a">C · FRESH FITS CLOTHING STORE</h3><p>Brown C marker on your map and mini-map. Find Fresh Fits in West Block and walk to the Style Advisor to shop.</p></div><div class="card"><h3>BLOCK HUT · BOARD & BIKE SHOP</h3><p>Gold B marker. Buy and customise your skateboard or BMX.</p></div><div class="card"><h3>CAREER MISSION RINGS</h3><p>Red 1: Explore & Collect · Orange 2: Create the Sound · Green 3: Drum Hero. Completed rings disappear.</p></div><div class="card"><h3>HIDDEN STUDIOS</h3><p>Blue B: Basement Studio · Purple A: Attic Studio · Green Y: Backyard Studio.</p></div></div></section>');};
 const _fsOpenMissions=window.openMissionTab;
-window.openMissionTab=()=>{_fsOpenMissions();const el=document.querySelector('#content');if(el){const html=el.innerHTML;const a=html.indexOf('<h3>CITY GUIDE</h3>');if(a>=0)el.innerHTML=html.slice(0,a);if(!document.querySelector('#activeMissionObjectivesTab'))el.insertAdjacentHTML('afterbegin','<section id="activeMissionObjectivesTab" class="missionObjectivesPanel"><div class="careerTag">LIVE MISSION TRACKER</div><p>Current mission objectives and progress</p></section>');}window.refreshMissionTabObjectives?.();};
+window.fsMissionSection=key=>{document.querySelectorAll('[data-fs-mission-panel]').forEach(p=>p.style.display=p.dataset.fsMissionPanel===key?'block':'none');document.querySelectorAll('[data-fs-mission-tab]').forEach(b=>{const on=b.dataset.fsMissionTab===key;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});};
+window.openMissionTab=()=>{
+ _fsOpenMissions();
+ const el=document.querySelector('#content');if(!el)return;
+ const root=document.createElement('div');root.innerHTML=el.innerHTML;
+ const headings=[...root.querySelectorAll('h3')];
+ const heading=label=>headings.find(h=>h.textContent.trim().toUpperCase()===label);
+ const section=label=>{const h=heading(label);if(!h)return '';let out=h.outerHTML;const next=h.nextElementSibling;if(next&&next.classList.contains('cards'))out+=next.outerHTML;return out};
+ const main=section('MAIN CAREER MISSIONS');
+ const achievements=section('PRODUCTION ACHIEVEMENTS');
+ const completed=section('COMPLETED SIDE / CAREER MISSIONS');
+ const tracker=root.querySelector('#activeMissionObjectivesTab');
+ const stats=tracker&&tracker.nextElementSibling&&tracker.nextElementSibling.classList.contains('cards')?tracker.nextElementSibling.outerHTML:'';
+ const profileHeading=heading('CAREER & PROFILE');
+ const profileHtml=profileHeading?profileHeading.outerHTML+(profileHeading.nextElementSibling?.outerHTML||''):'';
+ const trackerHtml=tracker?tracker.outerHTML:'<section id="activeMissionObjectivesTab" class="missionObjectivesPanel"><div class="careerTag">LIVE MISSION TRACKER</div><p>Current mission objectives and progress</p></section>';
+ const mentorCards=careerMentors.map(m=>'<div class="careerMission"><div class="careerTag">'+m.role+'</div><h3>'+m.name+'</h3><p>'+m.specialty+'</p><small>'+m.unlock+'</small></div>').join('');
+ const mentorHtml='<h3>CAREER MENTORS</h3><div class="careerMissionGrid">'+mentorCards+'</div>';
+ const nav='<div class="mixTabs fsMissionTabs" role="tablist"><button data-fs-mission-tab="overview" aria-selected="true" onclick="window.fsMissionSection(\'overview\')">OVERVIEW</button><button data-fs-mission-tab="main" aria-selected="false" onclick="window.fsMissionSection(\'main\')">MAIN CAREER MISSIONS</button><button data-fs-mission-tab="mentors" aria-selected="false" onclick="window.fsMissionSection(\'mentors\')">MENTORS</button><button data-fs-mission-tab="achievements" aria-selected="false" onclick="window.fsMissionSection(\'achievements\')">PRODUCTION ACHIEVEMENTS</button></div>';
+ const overview='<div data-fs-mission-panel="overview">'+trackerHtml+stats+completed+'</div>';
+ const tabs='<div data-fs-mission-panel="main" style="display:none">'+main+'</div><div data-fs-mission-panel="mentors" style="display:none">'+mentorHtml+'</div><div data-fs-mission-panel="achievements" style="display:none">'+achievements+'</div>';
+ el.innerHTML='<h2>MISSIONS · YOUR PROGRESS</h2>'+profileHtml+nav+overview+tabs;
+ window.fsMissionSection('overview');
+ window.refreshMissionTabObjectives?.();
+};
 </script></body></html>
