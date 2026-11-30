@@ -1351,7 +1351,24 @@ window.getProducerBeatFeedback=who=>{
  else if(hits>=35){title='LESS CAN HIT HARDER';tip='The pattern is dense. Mute a few hits and leave some space.'}
  else if(kick>=3&&snare>=2&&hat>=4){title='NICE POCKET';tip='The core layers are working. Try a small variation every 4 bars and check the bounce.'}
  const bpmTip=seqBpm<75?' Tempo is quite slow; try 85–95 BPM for a classic Boom Bap feel.':seqBpm>125?' Tempo is fast; make sure the kick and snare still feel locked.':' Your '+seqBpm+' BPM tempo sits in a workable range.';
- show('<h2>PRODUCER FEEDBACK · '+String(who||'PRODUCER').toUpperCase()+'</h2><div class="card"><b>'+title+'</b><p>'+tip+'</p><p>'+bpmTip+'</p><small>BEAT SNAPSHOT · '+hits+' TOTAL HITS · '+kick+' KICKS · '+snare+' SNARES · '+hat+' HI-HATS · '+clap+' CLAPS</small></div><button onclick="window.kit()">MAKE THE CHANGES</button><button onclick="window.closeDialog()">THANKS · I’LL WORK ON IT</button>');
+ const mix=beatMixer||{},low=Number(mix.low)||0,mid=Number(mix.mid)||0,high=Number(mix.high)||0,volume=Number(mix.volume??100),reverb=Number(mix.reverb)||0,delay=Number(mix.delay)||0,delayTime=Number(mix.delayTime??220),threshold=Number(mix.threshold??-18),ratio=Number(mix.ratio??3),mixNotes=[];
+ if(volume<20)mixNotes.push('Your master level is very low. Bring the volume up while keeping headroom.');
+ else if(volume>95)mixNotes.push('Master output is near maximum. Lower it if the mix distorts or clips.');
+ if(low>5)mixNotes.push('Strong low-shelf boost may make the kick and bass muddy. Try easing the LOW boost.');
+ else if(low< -6)mixNotes.push('The low end is heavily cut. Your kick and bass may lose weight.');
+ if(mid< -6)mixNotes.push('The mids are heavily reduced. The beat may sound hollow; bring some body back.');
+ else if(mid>6)mixNotes.push('The midrange is strongly boosted. Check that the mix does not sound boxy or nasal.');
+ if(high>6)mixNotes.push('The top end is strongly boosted. Check hats and snares for harshness.');
+ else if(high< -6)mixNotes.push('The highs are heavily reduced. Hats and transients may sound dull.');
+ if(reverb>60)mixNotes.push('Reverb is high. Shorten the space or lower the wet level so drums stay clear.');
+ else if(reverb<5)mixNotes.push('The mix is very dry. A small amount of room reverb can help sounds sit together.');
+ if(delay>55)mixNotes.push('Delay is prominent. Check that repeats do not blur the groove.');
+ if(delay>0&&delayTime>650)mixNotes.push('Your delay time is long. Use it as an intentional echo, not on every sound.');
+ if(ratio>=8&&threshold<=-28)mixNotes.push('Heavy compression is likely. Ease the ratio or raise the threshold if the beat is pumping.');
+ if(mixNotes.length===0)mixNotes.push('Your mixer settings look balanced on paper. Listen for kick/bass clashes and make small changes by ear.');
+ const mixTitle=mixNotes.length>=3?'MIX NEEDS A LISTEN':mixNotes.length===2?'A COUPLE OF MIX NOTES':'MIX CHECK';
+ const mixHtml='<div class="card" style="margin-top:10px"><b>🎚️ '+mixTitle+'</b><p>'+mixNotes.map(x=>'• '+x).join('<br>')+'</p><small>MIX SNAPSHOT · VOL '+volume+'% · EQ '+low+'/'+mid+'/'+high+' dB · REV '+reverb+'% · DLY '+delay+'% @ '+delayTime+' ms · COMP '+threshold+' dB / '+ratio+'x</small></div>';
+ show('<h2>PRODUCER FEEDBACK · '+String(who||'PRODUCER').toUpperCase()+'</h2><div class="card"><b>'+title+'</b><p>'+tip+'</p><p>'+bpmTip+'</p><small>BEAT SNAPSHOT · '+hits+' TOTAL HITS · '+kick+' KICKS · '+snare+' SNARES · '+hat+' HI-HATS · '+clap+' CLAPS</small></div>'+mixHtml+'<button onclick="window.kit()">MAKE THE CHANGES</button><button onclick="window.closeDialog()">THANKS · I’LL WORK ON IT</button>');
 };
 window.updateProducerFeedback=()=>{const count=pattern=>pattern?.steps?.length||0,kick=seqTracks.find(t=>/kick/i.test(t.name)),snare=seqTracks.find(t=>/snare/i.test(t.name)),hat=seqTracks.find(t=>/hat/i.test(t.name)),k=count(kick),s=count(snare),h=count(hat),total=seqTracks.reduce((n,t)=>n+count(t),0);let note=total===0?'Producer: Start with a solid kick pattern. Give the beat a foundation.':k===0?'Producer: Add a kick drum to give this groove some weight.':s===0?'Producer: The low end is there. Add a snare backbeat to give it a pocket.':h===0?'Producer: Try some closed hi-hats to bring the rhythm to life.':total>34?'Producer: That is getting crowded. Leave a little space so every hit can breathe.':k>=3&&s>=2&&h>=4?'Producer: Nice pocket! The kick, snare and hats are working together. Try playing it back.':'Producer: Good start. Balance the layers and listen for the groove.';const el=document.querySelector('#producerFeedback');if(el)el.textContent=note;return note};window.toggleStep=(track,step,button)=>{const a=seqTracks[track].steps,i=a.indexOf(step);if(i>=0)a.splice(i,1);else a.push(step);button.classList.toggle('on',a.includes(step));if(a.includes(step))drum(seqTracks[track].name);window.updateProducerFeedback()};
 window.clearSequence=()=>{seqTracks.forEach(t=>t.steps=[]);document.querySelectorAll('.seqStep').forEach(b=>b.classList.remove('on'));window.updateProducerFeedback?.();say('Sequence cleared.')};
