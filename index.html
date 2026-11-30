@@ -2063,6 +2063,19 @@ if(!window.FS_COUNTRY_NPC_EXPANSION_V1){
  ];
  const fsCountryNpcNames=['Ari','Skye','Juno','Kai','Remy','Tali','Mika','Sol','Nico','Zuri','Ezra','Lennox','Indie','Rae','Noah','Koda','Milan','Sage'];
  const fsCountryNpcFits=[0x4e8d86,0x9a704e,0x657da5,0x9b6b9f,0x8c7450,0x668d70,0xb47755,0x4c9a9a,0x8d7aa8,0x9b574f,0x547b9a,0x927c55];
+ function fsCountryNpcSpotBlocked(x,z){
+  for(const resident of npcs){
+   const dx=x-resident.position.x,dz=z-resident.position.z;
+   if(dx*dx+dz*dz<10.24)return true;
+  }
+  for(const blocker of worldBlockers){
+   if(!Number.isFinite(blocker.x)||!Number.isFinite(blocker.z))continue;
+   const halfW=Math.max(0,Number(blocker.halfW)||0)+1.15;
+   const halfD=Math.max(0,Number(blocker.halfD)||0)+1.15;
+   if(Math.abs(x-blocker.x)<halfW&&Math.abs(z-blocker.z)<halfD)return true;
+  }
+  return false;
+ }
  let fsCountryNpcIndex=0;
  for(const district of fsCountryNpcDistricts){
   let added=0;
@@ -2071,7 +2084,7 @@ if(!window.FS_COUNTRY_NPC_EXPANSION_V1){
    const radius=3.5+Math.random()*12;
    const x=THREE.MathUtils.clamp(district.x+Math.cos(angle)*radius,-101,101);
    const z=THREE.MathUtils.clamp(district.z+Math.sin(angle)*radius,-85,85);
-   if(npcSpotBlocked(x,z))continue;
+   if(fsCountryNpcSpotBlocked(x,z))continue;
    const first=fsCountryNpcNames[fsCountryNpcIndex%fsCountryNpcNames.length];
    const outfit=fsCountryNpcFits[fsCountryNpcIndex%fsCountryNpcFits.length];
    const resident=npc(x,z,outfit,first+' · '+district.name+' Local');
