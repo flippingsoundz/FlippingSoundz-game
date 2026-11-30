@@ -60,7 +60,61 @@
 /* Drum Hero career note rendering is driven by the audio clock */
 .dh-note{animation:none;top:25px;opacity:0;transform:none}
 @media(max-width:520px){.dh-lane{flex-basis:58px}.dh-stage{min-height:255px}.dh-lane{height:246px}}
-/* Contextual action controls for ball possession and park riding */.context-actions{position:fixed;z-index:8;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:min(94vw,620px);padding:9px 11px;background:#0b1418eF;border:1px solid #65d8c477;border-radius:14px;box-shadow:0 8px 26px #0009;backdrop-filter:blur(10px)}.context-actions button{background:#1b3035;color:#f5f1e9;border:1px solid #70d7c788;border-radius:9px;padding:10px 12px;font-weight:900;font-size:11px;letter-spacing:.5px;min-width:52px}.context-actions button.primary{background:#b86c36;border-color:#ffc17d;color:#fff}@media(max-width:650px){.context-actions{bottom:92px;max-width:96vw;gap:5px;padding:7px}.context-actions button{padding:10px 9px;font-size:10px;min-width:46px}}</style><style>#gameClock{font-size:9px;font-weight:900;letter-spacing:1px;color:#f0c47c;text-shadow:0 1px 5px #000}#miniMapWrap{position:fixed;z-index:3;right:12px;top:78px;width:184px;height:auto;padding:8px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#0b1115e8;border:1px solid #72d8c477;box-shadow:0 8px 26px #0009,0 0 18px #55d9c533;backdrop-filter:blur(8px)}#miniMapHead{width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 4px}#miniMapTitle{position:static;text-align:left;font-size:8px;letter-spacing:1.5px;color:#e8b66e;font-weight:900;text-shadow:0 1px 5px #000;margin:0;z-index:1;pointer-events:none}#miniMap{display:block;width:148px;height:148px;border-radius:50%;background:#182126}#moveMode{position:static;text-align:center;font-size:8px;color:#9ee9d9;letter-spacing:1px;text-shadow:0 1px 5px #000;margin:0;pointer-events:none}#crowdHud{position:fixed;z-index:5;right:12px;top:270px;width:184px;padding:9px 10px;border:1px solid #69d5c477;border-radius:12px;background:#0b1115ed;box-shadow:0 8px 26px #0009;backdrop-filter:blur(8px);pointer-events:none}#crowdHud .crowdTop{display:flex;justify-content:space-between;gap:5px;font-size:8px;font-weight:900;letter-spacing:.8px;color:#e8c28a}#crowdTrack{height:7px;margin-top:5px;border-radius:9px;background:#273337;overflow:hidden}#crowdFill{height:100%;width:0;background:linear-gradient(90deg,#49bcae,#e8bd70);box-shadow:0 0 12px #69d5c4;transition:width .35s}#crowdMood{font-size:8px;color:#a8c6c0;margin-top:4px;line-height:1.25}#crowdHud .crowdTop{font-size:10px}#crowdTrack{height:9px}#crowdMood{font-size:9px}@media(max-width:650px){#miniMapWrap{top:70px;right:8px;width:136px;padding:5px;gap:3px}#crowdHud{top:238px;right:8px;width:136px;padding:7px 6px}#crowdHud .crowdTop{font-size:8px}#crowdMood{font-size:8px}#miniMap{width:104px;height:104px}#miniMapTitle{font-size:7px;letter-spacing:1px}#gameClock{font-size:8px}#crowdHud{padding:4px 3px 1px}#crowdHud .crowdTop{font-size:7px}#crowdMood{font-size:7px}}</style></head><body><div id="world"></div>
+/* Contextual action controls for ball possession and park riding */.context-actions{position:fixed;z-index:8;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:min(94vw,620px);padding:9px 11px;background:#0b1418eF;border:1px solid #65d8c477;border-radius:14px;box-shadow:0 8px 26px #0009;backdrop-filter:blur(10px)}.context-actions button{background:#1b3035;color:#f5f1e9;border:1px solid #70d7c788;border-radius:9px;padding:10px 12px;font-weight:900;font-size:11px;letter-spacing:.5px;min-width:52px}.context-actions button.primary{background:#b86c36;border-color:#ffc17d;color:#fff}@media(max-width:650px){.context-actions{bottom:92px;max-width:96vw;gap:5px;padding:7px}.context-actions button{padding:10px 9px;font-size:10px;min-width:46px}}
+/* FLIPPINGSOUNDZ · PREMIUM MENU SYSTEM */
+#overlay{background:radial-gradient(ellipse at 50% -10%,#183b3bdb 0%,#090d12f5 48%,#05080cf7 100%);backdrop-filter:blur(12px);padding:clamp(8px,2.2vw,28px);overscroll-behavior:contain}
+#sheet{width:min(1120px,100%);max-width:1120px;min-height:min(78vh,760px);margin:clamp(6px,2vh,24px) auto;padding:clamp(16px,2.5vw,30px);border:1px solid #5dd8c34a;border-radius:22px;background:linear-gradient(150deg,#111c21f7 0%,#0b1218f7 55%,#11111bf7 100%);box-shadow:0 28px 90px #000c,0 0 42px #32d5c31a,inset 0 1px #ffffff12;position:relative;overflow:hidden}
+#sheet:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#52e0ca,#7c6cff,#e9b86f);opacity:.9}
+#close{float:right;position:sticky;top:0;z-index:5;margin:-5px -5px 12px 12px;padding:9px 13px;border-radius:999px;background:#1a292e;border:1px solid #6adbc477;color:#c9fff3;font-size:10px;letter-spacing:.1em}
+#content{color:#eaf3f1;clear:both}
+#content h2{font-size:clamp(22px,3vw,34px);line-height:1.12;letter-spacing:.055em;color:#f5f7f6;margin:4px 0 20px;padding:0 0 14px;border-bottom:1px solid #ffffff16;text-shadow:0 3px 22px #55d9c322}
+#content h2:after{content:"";display:block;width:68px;height:3px;margin-top:12px;border-radius:4px;background:linear-gradient(90deg,#50e0c8,#8b75ff)}
+#content h3{font-size:clamp(13px,1.7vw,16px);letter-spacing:.11em;text-transform:uppercase;color:#9be9dc;margin:25px 0 12px}
+#content p{color:#c4d2d0;line-height:1.6}
+#content small{color:#92aaa7}
+#content .cards,#content .careerMissionGrid{gap:12px}
+#content .card,#content .careerMission{position:relative;overflow:hidden;border:1px solid #6a99934a;border-radius:15px;padding:16px;background:linear-gradient(145deg,#19282d 0%,#111b20 68%,#141923 100%);box-shadow:0 9px 24px #0003,inset 0 1px #ffffff0b;transition:border-color .18s,transform .18s,box-shadow .18s}
+#content .card:before,#content .careerMission:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,#52dfc9aa,#8274ff44);opacity:.8}
+#content .card:hover,#content .careerMission:hover{border-color:#65d9c58a;box-shadow:0 12px 30px #0005,0 0 18px #3ad9c314;transform:translateY(-2px)}
+#content .card b,#content .careerMission b{color:#f3f7f5}
+#content .careerTag{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid #55d8c34a;border-radius:999px;background:#50d8c311;color:#8cebdc;font-size:9px;letter-spacing:.12em}
+#content button{min-height:40px;padding:10px 15px;border:1px solid #5ad8c38a;border-radius:10px;background:linear-gradient(135deg,#20534f,#172c34 70%,#242344);color:#eafffa;font-size:10px;font-weight:900;letter-spacing:.09em;box-shadow:0 5px 16px #0004;transition:transform .16s,border-color .16s,filter .16s}
+#content button:hover{border-color:#a4fff0;filter:brightness(1.15);transform:translateY(-1px)}
+#content button:disabled{opacity:.42;filter:grayscale(.7);transform:none;cursor:not-allowed}
+#content input:not([type=checkbox]),#content select,#content textarea{max-width:100%;border:1px solid #5a99927a;border-radius:10px;background:#0c171c;color:#eaf7f4;padding:10px}
+#content .mphSummary{margin:10px 0 14px;color:#8fe8d8;font-size:10px;font-weight:900;letter-spacing:.12em}
+#content .mphObjectiveStep{padding:10px 0;border-bottom:1px solid #ffffff10}
+#content .mphRow{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#e2eeeb}
+#content .mphTrack{height:7px;margin-top:8px;border-radius:20px;background:#26383b;overflow:hidden}
+#content .mphTrack i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#4fe0c6,#8c7cff);box-shadow:0 0 12px #4fe0c677;transition:width .3s}
+#content .mphDone{color:#8df0c8}
+#content .seqHint{color:#9db6b1;font-size:11px;line-height:1.6}
+#content .careerMission h3{margin:10px 0;color:#e8f5f2}
+#content .careerMissionGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+#content .dh-shell{border:1px solid #8578d477;border-radius:16px;background:linear-gradient(120deg,#29224a,#17272f 70%);padding:18px;box-shadow:inset 0 1px #ffffff14}
+#content .dh-shell b{color:#d5c8ff;letter-spacing:.12em}
+#content .pads .pad{border-radius:10px}
+#content .keys .key{box-shadow:inset 0 -5px 0 #bbb,0 5px 12px #0005}
+#content hr{border:0;border-top:1px solid #ffffff17;margin:20px 0}
+#content table{width:100%;border-collapse:collapse}
+#content th{color:#8fe8d8;text-align:left;font-size:10px;letter-spacing:.1em}
+#content td,#content th{padding:10px;border-bottom:1px solid #ffffff13}
+#content .card img,#content img{max-width:100%;border-radius:10px}
+@media(max-width:650px){
+ #overlay{padding:6px}
+ #sheet{width:100%;min-height:calc(100dvh - 12px);margin:0;padding:16px 13px 22px;border-radius:17px}
+ #close{margin:-3px -2px 10px 8px;padding:8px 11px}
+ #content h2{font-size:22px;margin-bottom:15px}
+ #content h3{margin-top:20px}
+ #content .cards{grid-template-columns:1fr}
+ #content .careerMissionGrid{grid-template-columns:1fr}
+ #content .card,#content .careerMission{padding:13px;border-radius:13px}
+ #content button{min-height:42px}
+ #content .mphRow{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#sheet *,#content *{transition:none!important;animation:none!important}}
+
+</style><style>#gameClock{font-size:9px;font-weight:900;letter-spacing:1px;color:#f0c47c;text-shadow:0 1px 5px #000}#miniMapWrap{position:fixed;z-index:3;right:12px;top:78px;width:184px;height:auto;padding:8px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#0b1115e8;border:1px solid #72d8c477;box-shadow:0 8px 26px #0009,0 0 18px #55d9c533;backdrop-filter:blur(8px)}#miniMapHead{width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 4px}#miniMapTitle{position:static;text-align:left;font-size:8px;letter-spacing:1.5px;color:#e8b66e;font-weight:900;text-shadow:0 1px 5px #000;margin:0;z-index:1;pointer-events:none}#miniMap{display:block;width:148px;height:148px;border-radius:50%;background:#182126}#moveMode{position:static;text-align:center;font-size:8px;color:#9ee9d9;letter-spacing:1px;text-shadow:0 1px 5px #000;margin:0;pointer-events:none}#crowdHud{position:fixed;z-index:5;right:12px;top:270px;width:184px;padding:9px 10px;border:1px solid #69d5c477;border-radius:12px;background:#0b1115ed;box-shadow:0 8px 26px #0009;backdrop-filter:blur(8px);pointer-events:none}#crowdHud .crowdTop{display:flex;justify-content:space-between;gap:5px;font-size:8px;font-weight:900;letter-spacing:.8px;color:#e8c28a}#crowdTrack{height:7px;margin-top:5px;border-radius:9px;background:#273337;overflow:hidden}#crowdFill{height:100%;width:0;background:linear-gradient(90deg,#49bcae,#e8bd70);box-shadow:0 0 12px #69d5c4;transition:width .35s}#crowdMood{font-size:8px;color:#a8c6c0;margin-top:4px;line-height:1.25}#crowdHud .crowdTop{font-size:10px}#crowdTrack{height:9px}#crowdMood{font-size:9px}@media(max-width:650px){#miniMapWrap{top:70px;right:8px;width:136px;padding:5px;gap:3px}#crowdHud{top:238px;right:8px;width:136px;padding:7px 6px}#crowdHud .crowdTop{font-size:8px}#crowdMood{font-size:8px}#miniMap{width:104px;height:104px}#miniMapTitle{font-size:7px;letter-spacing:1px}#gameClock{font-size:8px}#crowdHud{padding:4px 3px 1px}#crowdHud .crowdTop{font-size:7px}#crowdMood{font-size:7px}}</style></head><body><div id="world"></div>
 <div id="miniMapWrap"><div id="miniMapHead"><div id="miniMapTitle">CITY RADAR</div><div id="gameClock">16:00</div></div><canvas id="miniMap" width="296" height="296" aria-label="Top-down city minimap"></canvas><div id="moveMode">WALK</div><div id="crowdHud"><div class="crowdTop"><span>STREET FANBASE</span><span><b id="fanCount">0</b> FANS</span></div><div id="crowdTrack"><div id="crowdFill"></div></div><div id="crowdMood">Start a beat to attract a crowd</div></div></div>
 <div id="stats" class="panel"><b id="district">RHYTHM BOULEVARD</b><br><span id="rank">Studio Helper</span><br>XP <b id="xp">0</b> · Cash $<b id="cash">120</b><div id="xpTrack"><div id="xpFill"></div></div><small id="xpProgress">0 / 250 XP · 250 TO NEXT LEVEL</small><br>Finds <b id="finds">0</b></div>
 
