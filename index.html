@@ -346,6 +346,44 @@ const bikeBar=cyl(npcBike,0,.47,0,.035,.035,.8,bikeMetal);bikeBar.rotation.x=Mat
 const bikeStem=cyl(npcBike,0,.69,-.27,.035,.035,.32,bikeMetal);bikeStem.rotation.x=.45;box(npcBike,0,.76,-.38,.34,.06,.12,mat(0x262b30));bmxRider.userData.bicycle=npcBike;
 const courtBall=npcs.find(n=>n.userData.name.includes('Trey'));if(courtBall){const ball=add(courtBall,new THREE.SphereGeometry(.19,16,12),mat(0xd66d2f,.65,.05),.34,.62,.34);const seam=add(courtBall,new THREE.TorusGeometry(.19,.009,5,20),mat(0x242323),.34,.62,.34);seam.rotation.x=Math.PI/2;courtBall.userData.sportBall=ball;courtBall.userData.sportBallSeam=seam;courtBall.userData.activityClock=0;}
 const streetPolice=[npc(54,38,0x344f70,'Officer Blue · City Patrol'),npc(45,-35,0x344f70,'Officer Grey · Underpass Patrol'),npc(-12,42,0x344f70,'Officer West · Backstreet Patrol'),npc(38,-65,0x344f70,'Officer Knox · Vinyl Heights'),npc(-77,32,0x344f70,'Officer Stone · Cipher Yard')];streetPolice.forEach(p=>{p.userData.police=true;p.userData.walking=false;p.userData.musicMaker=false;p.userData.musicTaste=null;});let policeAttentionUntil=0,policeAlerted=false,policeBusted=false;
+/* COUNTRY-WIDE NPC EXPANSION · Kept inside the 3D world scope so residents initialise after Three.js is ready. */
+if(!window.FS_COUNTRY_NPC_EXPANSION_V1){
+ window.FS_COUNTRY_NPC_EXPANSION_V1=true;
+ const fsCountryNpcDistricts=[
+  {name:'Northside',x:-78,z:17},{name:'Old Quarter',x:-60,z:-57},
+  {name:'East End',x:72,z:8},{name:'Vinyl Heights',x:44,z:-69},
+  {name:'West Block',x:-69,z:-8},{name:'Cipher Yard',x:-83,z:61},
+  {name:'South Market',x:-12,z:69},{name:'Riverside',x:82,z:56},
+  {name:'Park District',x:88,z:-35}
+ ];
+ const fsCountryNpcNames=['Ari','Skye','Juno','Kai','Remy','Tali','Mika','Sol','Nico','Zuri','Ezra','Lennox'];
+ const fsCountryNpcFits=[0x4e8d86,0x9a704e,0x657da5,0x9b6b9f,0x8c7450,0x668d70,0xb47755,0x4c9a9a,0x8d7aa8,0x9b574f,0x547b9a,0x927c55];
+ function fsCountryNpcSpotBlocked(x,z){
+  for(const resident of npcs){const dx=x-resident.position.x,dz=z-resident.position.z;if(dx*dx+dz*dz<10.24)return true;}
+  for(const blocker of worldBlockers){if(!Number.isFinite(blocker.x)||!Number.isFinite(blocker.z))continue;const halfW=Math.max(0,Number(blocker.halfW)||0)+1.15,halfD=Math.max(0,Number(blocker.halfD)||0)+1.15;if(Math.abs(x-blocker.x)<halfW&&Math.abs(z-blocker.z)<halfD)return true;}
+  return false;
+ }
+ let fsCountryNpcIndex=0;
+ for(const district of fsCountryNpcDistricts){
+  let added=0;
+  for(let attempt=0;attempt<24&&added<1;attempt++){
+   const angle=Math.random()*Math.PI*2,radius=3.5+Math.random()*12;
+   const x=THREE.MathUtils.clamp(district.x+Math.cos(angle)*radius,-101,101);
+   const z=THREE.MathUtils.clamp(district.z+Math.sin(angle)*radius,-85,85);
+   if(fsCountryNpcSpotBlocked(x,z))continue;
+   const first=fsCountryNpcNames[fsCountryNpcIndex%fsCountryNpcNames.length];
+   const resident=npc(x,z,fsCountryNpcFits[fsCountryNpcIndex%fsCountryNpcFits.length],first+' · '+district.name+' Local');
+   resident.userData.role='ambient_resident';resident.userData.district=district.name;
+   resident.userData.musicTaste=['Hip-Hop','R&B','House','Garage','Jazz','Electronic'][fsCountryNpcIndex%6];
+   resident.userData.homeX=x;resident.userData.homeZ=z;resident.userData.targetX=x;resident.userData.targetZ=z;
+   resident.userData.walkTimer=.5+Math.random()*3;resident.userData.crowdListening=false;
+   resident.traverse(part=>{if(part.isMesh){part.castShadow=false;part.receiveShadow=false;}});
+   fsCountryNpcIndex++;added++;
+  }
+ }
+ console.info('[FlippingSoundz] Country NPC expansion initialised:',fsCountryNpcIndex,'residents across',fsCountryNpcDistricts.length,'districts.');
+}
+
 const graffitiZones=[{id:'practice',name:'Legal Practice Wall',x:-48,z:-18,legal:true,desc:'Design freely here. This wall is approved for street art. No police risk.'},{id:'court_wall',name:'Basketball Court · Legal Graffiti Wall',x:72,z:-32,legal:true,combined:true,desc:'OFFICIAL COURT ART WALL · Paint freely beside the basketball court. This is a legal community mural space with no police risk.'},{id:'park_wall',name:'BMX & Skatepark · Legal Graffiti Wall',x:79,z:-32,legal:true,combined:true,desc:'OFFICIAL BMX & SKATEPARK ART WALL · Paint freely beside the ramps and rails. This is connected to the basketball-court wall and has no police risk.'},{id:'underpass',name:'The Foundry · Legal Graffiti Wall',x:41.5,z:-58,legal:true,combined:true,combinedGroup:'vinyl_foundry',supplyX:48,desc:'THE FOUNDRY COMMUNITY WALL · Official legal street-art space connected to the Vinyl Heights wall. Spray freely with no police risk.'},{id:'backstreet',name:'Backstreet Shutters',x:-8,z:48,legal:false,desc:'PRIVATE PROPERTY · Officer West patrols this alley. Get spotted and you could be busted.'},{id:'rail_yard',name:'Vinyl Heights · Legal Graffiti Wall',x:34.5,z:-58,legal:true,combined:true,combinedGroup:'vinyl_foundry',supplyX:48,desc:'VINYL HEIGHTS COMMUNITY WALL · Official legal street-art space connected to The Foundry wall. Spray freely with no police risk.'},{id:'cipher_yard',name:'Cipher Yard Freight Wall',x:-81,z:41,legal:false,desc:'FREIGHT WALL · Officer Stone watches this underground block.'}];
 const graffitiCanvases={};
 function makeGraffitiWall(zone){const wallMat=mat(0x4b4641,.99);wallMat.map=wallTexture;wallMat.needsUpdate=true;if(zone.combined){if(zone.id==='court_wall'||zone.id==='rail_yard'){const sharedX=zone.id==='court_wall'?75.5:38,sharedWidth=14.2;const wall=new THREE.Mesh(new THREE.BoxGeometry(sharedWidth,3.4,.28),wallMat);wall.position.set(sharedX,1.7,zone.z);city.add(wall);worldBlockers.push({x:sharedX,z:zone.z,halfW:7.25,halfD:.2,kind:'combined legal graffiti wall'});}}else{const wall=new THREE.Mesh(new THREE.BoxGeometry(7,3.4,.28),wallMat);wall.position.set(zone.x,1.7,zone.z);city.add(wall);worldBlockers.push({x:zone.x,z:zone.z,halfW:3.58,halfD:.2,kind:'graffiti wall'});}const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=480;const c=canvas.getContext('2d');c.fillStyle='#292d2f';c.fillRect(0,0,1024,480);c.fillStyle='#4b4c49';for(let x=0;x<1024;x+=64)c.fillRect(x,0,2,480);for(let y=0;y<480;y+=60)c.fillRect(0,y,1024,2);for(let i=0;i<34;i++){const x=Math.random()*1024,y=Math.random()*480;c.fillStyle='rgba(12,13,14,'+(.06+Math.random()*.2)+')';c.beginPath();c.ellipse(x,y,12+Math.random()*65,4+Math.random()*24,Math.random(),0,Math.PI*2);c.fill()}for(let i=0;i<5;i++){const x=35+Math.random()*850,y=35+Math.random()*360;c.fillStyle=['#a08a6d','#6f7774','#8a6652'][i%3];c.globalAlpha=.22;c.fillRect(x,y,70+Math.random()*100,45+Math.random()*55);c.globalAlpha=1;c.strokeStyle='rgba(18,18,18,.5)';c.strokeRect(x,y,70+Math.random()*100,45+Math.random()*55)}const tex=new THREE.CanvasTexture(canvas);const art=new THREE.Mesh(new THREE.PlaneGeometry(zone.combined?7.12:6.8,3.2),new THREE.MeshBasicMaterial({map:tex,transparent:false,side:THREE.DoubleSide,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));art.renderOrder=8;art.position.set(zone.x,1.72,zone.z+.17);city.add(art);const backArt=new THREE.Mesh(new THREE.PlaneGeometry(zone.combined?7.12:6.8,3.2),new THREE.MeshBasicMaterial({map:tex,transparent:false,side:THREE.DoubleSide,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));backArt.renderOrder=8;backArt.position.set(zone.x,1.72,zone.z-.17);backArt.rotation.y=Math.PI;city.add(backArt);graffitiCanvases[zone.id]={canvas,c,tex,art,backArt};const marker=add(city,new THREE.CylinderGeometry(.42,.42,.12,24),mat(zone.legal?0x36c6a5:0xd65c4e),zone.x,.12,zone.z+1.2);marker.rotation.x=Math.PI/2;if(!zone.combined){const crateX=zone.supplyX??zone.x+4.25,crateZ=zone.z+.15;box(city,crateX,.28,crateZ,.9,.56,.72,mat(0x5a4937,.9));box(city,crateX,.58,crateZ,.94,.08,.76,mat(0x8c704b,.8));for(let k=0;k<4;k++){const can=cyl(city,crateX-.27+(k%2)*.48,.91,crateZ-.18+Math.floor(k/2)*.36,.105,.105,.48,mat([0x4c9e91,0xc18b4f,0x9a5c68,0x597eae][k],.45,.22));can.rotation.z=(k%2?.08:-.08)}worldBlockers.push({x:crateX,z:crateZ,halfW:.52,halfD:.46,kind:'spray can crate'});const bagMat=mat(0x17191b,.99),palletMat=mat(0x4c3b2e,.98);for(let k=0;k<2;k++){const bag=add(city,new THREE.IcosahedronGeometry(.42,1),bagMat,zone.x-4.25-k*.48,.32,zone.z+.8+k*.22);bag.scale.set(1.2,.72,.92)}box(city,zone.x-4.4,.13,zone.z-.45,1.35,.2,.9,palletMat);for(let k=0;k<4;k++)box(city,zone.x-4.4-k*.02,.25,zone.z-.78+k*.22,1.2,.045,.055,mat(0x68442f,.96,.08));}}
@@ -1774,6 +1812,13 @@ requestAnimationFrame(loop);const resizeGame=()=>{camera.aspect=innerWidth/inner
  gameStarted=false;
  console.error('FlippingSoundz startup failed:',error);
  showStartup('The 3D scene encountered a startup error: '+(error&&error.message?error.message:'unknown error'),true);
+ const panel=document.querySelector('#startupStatus');
+ if(panel){
+  const details=document.createElement('pre');
+  details.style.cssText='max-width:min(92vw,760px);max-height:34vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font:11px/1.45 ui-monospace,monospace;color:#f4d6a5;background:#090d12;padding:10px;border:1px solid #8b7655;border-radius:8px;margin:12px auto';
+  details.textContent=error&&error.stack?error.stack:String(error);
+  panel.querySelector('div')?.appendChild(details);
+ }
  }
 }
 showStartup('Loading the 3D city…');
