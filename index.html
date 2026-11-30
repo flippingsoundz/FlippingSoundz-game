@@ -1812,13 +1812,7 @@ requestAnimationFrame(loop);const resizeGame=()=>{camera.aspect=innerWidth/inner
  gameStarted=false;
  console.error('FlippingSoundz startup failed:',error);
  showStartup('The 3D scene encountered a startup error: '+(error&&error.message?error.message:'unknown error'),true);
- const panel=document.querySelector('#startupStatus');
- if(panel){
-  const details=document.createElement('pre');
-  details.style.cssText='max-width:min(92vw,760px);max-height:34vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font:11px/1.45 ui-monospace,monospace;color:#f4d6a5;background:#090d12;padding:10px;border:1px solid #8b7655;border-radius:8px;margin:12px auto';
-  details.textContent=error&&error.stack?error.stack:String(error);
-  panel.querySelector('div')?.appendChild(details);
- }
+ // Keep technical stack traces in the browser console, not over the mobile game UI.
  }
 }
 showStartup('Loading the 3D city…');
