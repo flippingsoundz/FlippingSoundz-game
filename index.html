@@ -2079,7 +2079,7 @@ if(!window.FS_COUNTRY_NPC_EXPANSION_V1){
  let fsCountryNpcIndex=0;
  for(const district of fsCountryNpcDistricts){
   let added=0;
-  for(let attempt=0;attempt<36&&added<2;attempt++){
+  for(let attempt=0;attempt<24&&added<1;attempt++){
    const angle=Math.random()*Math.PI*2;
    const radius=3.5+Math.random()*12;
    const x=THREE.MathUtils.clamp(district.x+Math.cos(angle)*radius,-101,101);
@@ -2097,6 +2097,7 @@ if(!window.FS_COUNTRY_NPC_EXPANSION_V1){
    resident.userData.targetZ=z;
    resident.userData.walkTimer=.5+Math.random()*3;
    resident.userData.crowdListening=false;
+   resident.traverse(part=>{if(part.isMesh){part.castShadow=false;part.receiveShadow=false;}});
    fsCountryNpcIndex++;
    added++;
   }
