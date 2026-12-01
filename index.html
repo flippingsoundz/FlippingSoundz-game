@@ -1393,6 +1393,44 @@ function addNpcBoombox(n){
  n.userData.boomboxMesh=pack;
 }
 npcs.filter(n=>(n.userData.musicMaker||n.userData.beatbox||n.userData.carriesBoombox)&&!n.userData.police&&!n.userData.trader).forEach(addNpcBoombox);
+const npcStreetPatterns=[
+ {bpm:88,tracks:{'KICK':[0,7,10],'SNARE':[4,12],'CLOSED HAT':[0,2,4,6,8,10,12,14],'PERC':[3,11]}},
+ {bpm:96,tracks:{'KICK':[0,3,7,10],'SNARE':[4,12],'CLOSED HAT':[0,1,4,6,8,9,12,14],'808':[0,7,10]}},
+ {bpm:82,tracks:{'KICK':[0,5,8,11],'SNARE':[4,12],'CLOSED HAT':[0,2,4,6,8,10,12,14],'CLAP':[12]}}
+];
+let npcStreetMusicTimer=null,npcStreetMusicStep=0,npcStreetMusicStarted=false;
+function startNpcStreetMusic(){
+ if(npcStreetMusicStarted)return;
+ if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
+ ensureMasterAudio();
+ const resume=audio.state==='suspended'?audio.resume():Promise.resolve();
+ Promise.resolve(resume).then(()=>{
+  if(audio.state!=='running')return;
+  npcStreetMusicStarted=true;
+  const tick=()=>{
+   if(!npcStreetMusicStarted)return;
+   if(audio?.state==='running'&&avatar){
+    const nearby=npcs.filter(n=>n.userData.boomboxPlayer&&!n.userData.police&&!n.userData.trader)
+     .map(n=>({npc:n,d:avatar.position.distanceTo(n.position)})).filter(x=>x.d<38).sort((a,b)=>a.d-b.d).slice(0,3);
+    nearby.forEach((entry,index)=>{
+     const u=entry.npc.userData;
+     if(!u.streetMusicPattern){u.streetMusicPattern=npcStreetPatterns[Math.abs((entry.npc.userData.name||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0))%npcStreetPatterns.length];u.streetMusicStep=(index*5)%16}
+     const p=u.streetMusicPattern,step=u.streetMusicStep||0,fade=Math.max(0,1-entry.d/38),level=.22*fade/(1+index*.5);
+     for(const [instrument,steps] of Object.entries(p.tracks))if(steps.includes(step))playNpcDrum(instrument,level);
+     u.streetMusicStep=(step+1)%16;
+    });
+   }
+   const bpm=nearbyBpm();npcStreetMusicTimer=setTimeout(tick,60000/bpm/4);
+  };
+  tick();
+ }).catch(()=>{});
+}
+function nearbyBpm(){const near=npcs.find(n=>n.userData.boomboxPlayer);return near?.userData.streetMusicPattern?.bpm||90}
+function stopNpcStreetMusic(){npcStreetMusicStarted=false;if(npcStreetMusicTimer)clearTimeout(npcStreetMusicTimer);npcStreetMusicTimer=null}
+window.startNpcStreetMusic=startNpcStreetMusic;
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,startNpcStreetMusic,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopNpcStreetMusic();else if(audio?.state==='running')startNpcStreetMusic()});
+
 function streetMusicActive(){return !!seqTimer||!!npcJamState||!!npcLoopState||!!(importedTrack&&!importedTrack.paused)||performance.now()<npcBeatState.noteUntil}
 function showNpcMusicThought(npc,vibe){
  if(!npc||!npc.userData)return;
