@@ -1086,8 +1086,13 @@ function careerMissionById(id){return careerMissions.find(m=>m.id===id)}
 startupDetail='Defining mission objective progress functions';
  function missionObjectiveData(m){
  if(m.id==='city_explorer'){
-  const c=Math.min(3,Math.max(careerCounts.city_explorer_exploration_found||0,typeof explorerVisited!=='undefined'?explorerVisited.size:0,Array.isArray(careerCounts.city_explorer_exploration_spots)?careerCounts.city_explorer_exploration_spots.length:0)),p=Math.min(5,Math.max(careerCounts.city_explorer_collectible_found||0,typeof finds!=='undefined'?finds:0)),stored=Array.isArray(careerCounts.city_explorer_studios_searched)?careerCounts.city_explorer_studios_searched:[],live=typeof searchedRooms!=='undefined'?[...searchedRooms]:[],studioNames=[...new Set([...stored,...live].map(x=>String(x).trim().toLowerCase()))],studios=Math.min(3,studioNames.filter(x=>['attic studio','basement studio','backyard studio'].includes(x)).length);
-  return [{label:'Collect 5 street collectables',value:p,total:5},{label:'Search Attic, Basement and Backyard Studios',value:studios,total:3},{label:'Visit 3 music districts',value:c,total:3}];
+  const districtProgress=Math.min(3,Math.max(Number(careerCounts.city_explorer_exploration_found)||0,typeof explorerVisited!=='undefined'?explorerVisited.size:0,Array.isArray(careerCounts.city_explorer_exploration_spots)?careerCounts.city_explorer_exploration_spots.length:0));
+  const collectibleProgress=Math.min(5,Math.max(Number(careerCounts.city_explorer_collectible_found)||0,typeof finds!=='undefined'?finds:0));
+  const storedStudios=Array.isArray(careerCounts.city_explorer_studios_searched)?careerCounts.city_explorer_studios_searched:[];
+  const liveStudios=typeof searchedRooms!=='undefined'?[...searchedRooms]:[];
+  const studioNames=[...new Set([...storedStudios,...liveStudios].map(x=>String(x).trim().toLowerCase()))];
+  const studioProgress=Math.min(3,studioNames.filter(x=>['attic studio','basement studio','backyard studio'].includes(x)).length);
+  return [{label:'Collect 5 street collectables',value:collectibleProgress,total:5},{label:'Search Attic, Basement and Backyard Studios',value:studioProgress,total:3},{label:'Visit 3 music districts',value:districtProgress,total:3}];
  }
  if(m.id==='sound_recreation'){const n=typeof recreateStages!=='undefined'?Math.min(5,recreateStages.size):0;return [{label:'Build the first two Boom Bap grooves',value:Math.min(n,2),total:2},{label:'Recreate grooves 3 and 4',value:Math.min(Math.max(0,n-2),2),total:2},{label:'Finish the fifth groove',value:Math.min(Math.max(0,n-4),1),total:1}]}
  if(m.id==='rhythm_hero'){let n=0;if(drumHeroRecord('dh_1_1')?.cleared)n=4;else if(typeof dhCareer2State!=='undefined'&&dhCareer2State)n=Math.min(4,dhCareer2State.phaseIndex+(dhCareer2State.run?.ended&&dhCareer2State.lastPhase?.passed?1:0));return [{label:'Complete lesson 1 · Learn the timing',value:Math.min(n,1),total:1},{label:'Complete lessons 2–3 · Lock the groove',value:Math.min(Math.max(0,n-1),2),total:2},{label:'Complete lesson 4 · Full drum challenge',value:Math.min(Math.max(0,n-3),1),total:1}]}
