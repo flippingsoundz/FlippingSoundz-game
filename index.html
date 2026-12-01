@@ -1390,6 +1390,8 @@ npcs.filter(n=>(n.userData.musicMaker||n.userData.beatbox||n.userData.carriesBoo
 function streetMusicActive(){return !!seqTimer||!!npcJamState||!!npcLoopState||!!(importedTrack&&!importedTrack.paused)||performance.now()<npcBeatState.noteUntil}
 function updateStreetCrowd(){
  const active=streetMusicActive(),now=performance.now(),radius=24;
+ // Music can attract listeners, but never triggers NPC choreography or group movement.
+ for(const n of npcs){const u=n.userData;u.crowdJoining=false;u.beatReaction='none';}
  if(crowdHud.panel)crowdHud.panel.style.display=active?'block':'none';if(!active){for(const n of npcs){const u=n.userData;u.crowdListening=false;u.crowdJoining=false;u.beatReaction='none';u.walkTimer=0}if(crowdHud.fans)crowdHud.fans.textContent=fanbase;if(crowdHud.mood)crowdHud.mood.textContent='Start a beat to attract a crowd';if(crowdHud.fill)crowdHud.fill.style.width='0%';return}
  if(now-crowdRollAt>6500){
   crowdRollAt=now;
@@ -1405,7 +1407,7 @@ function updateStreetCrowd(){
    if(interested){interestedNpcs.push(n);if(!fanNames.has(u.name)){fanNames.add(u.name);u.everFanned=true;fanbase++}}
    else{const a=Math.atan2(n.position.z-avatar.position.z,n.position.x-avatar.position.x);u.targetX=THREE.MathUtils.clamp(n.position.x+Math.cos(a)*7,-104,104);u.targetZ=THREE.MathUtils.clamp(n.position.z+Math.sin(a)*7,-88,88);u.walkTimer=3.5;u.walking=true}
   }
-  interestedNpcs.slice(0,8).forEach((n,i)=>{const u=n.userData,a=(Math.PI*2*i/Math.min(8,interestedNpcs.length))+(i%2)*.12,r=3.2+(i%3)*.65;u.crowdJoining=true;u.targetX=THREE.MathUtils.clamp(avatar.position.x+Math.cos(a)*r,-104,104);u.targetZ=THREE.MathUtils.clamp(avatar.position.z+Math.sin(a)*r,-88,88);u.walkTimer=30;u.walking=true});
+  // Interested NPCs stay in their normal street routines; no crowd-ring choreography.
  }
  let listeners=0;for(const n of npcs)if(n.userData.crowdListening&&Math.hypot(n.position.x-avatar.position.x,n.position.z-avatar.position.z)<=radius)listeners++;
  if(crowdHud.fans)crowdHud.fans.textContent=fanbase;
