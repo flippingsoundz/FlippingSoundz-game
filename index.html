@@ -1860,7 +1860,7 @@ let nextX=THREE.MathUtils.clamp(avatar.position.x+playerVelX*dt,inRoom?-7.8:-108
 const horizontalSpeed=Math.hypot(playerVelX,playerVelZ),gait=THREE.MathUtils.clamp(horizontalSpeed/topSpeed,0,1);
 const body=avatar.userData.upperBody,hips=avatar.userData.hipPivot,legs=avatar.userData.legPivots,knees=avatar.userData.kneePivots,feet=avatar.userData.footPivots,arms=avatar.userData.armPivots;
 if(avatar.userData.isSitting){hips.position.y+=(.53-hips.position.y)*Math.min(1,dt*10);hips.rotation.x+=(-.72-hips.rotation.x)*Math.min(1,dt*10);legs[0].rotation.x+=(-1.12-legs[0].rotation.x)*Math.min(1,dt*10);legs[1].rotation.x+=(-1.12-legs[1].rotation.x)*Math.min(1,dt*10);arms[0].rotation.x+=(.18-arms[0].rotation.x)*Math.min(1,dt*8);arms[1].rotation.x+=(.18-arms[1].rotation.x)*Math.min(1,dt*8);}else if(horizontalSpeed>.12){
- const desiredFacing=Math.atan2(playerVelX,playerVelZ)+Math.PI;let turnDelta=Math.atan2(Math.sin(desiredFacing-playerFacing),Math.cos(desiredFacing-playerFacing));playerFacing+=turnDelta*(1-Math.exp(-(running?11:14)*dt));avatar.rotation.y=playerFacing;
+ const desiredFacing=Math.atan2(playerVelX,playerVelZ);let turnDelta=Math.atan2(Math.sin(desiredFacing-playerFacing),Math.cos(desiredFacing-playerFacing));playerFacing+=turnDelta*(1-Math.exp(-(running?11:14)*dt));avatar.rotation.y=playerFacing;
  movePhase+=dt*(crouch?5.4:running?13.2:8.1)*gait;
  const phase=Math.sin(movePhase),opposite=Math.sin(movePhase+Math.PI),swing=phase*(crouch?.2:running?.72:.52)*gait;
  legs[0].rotation.x=swing;legs[1].rotation.x=-swing;
