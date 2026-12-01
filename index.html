@@ -1398,30 +1398,54 @@ function addNpcBoombox(n){
 }
 npcs.filter(n=>(n.userData.musicMaker||n.userData.beatbox||n.userData.carriesBoombox)&&!n.userData.police&&!n.userData.trader).forEach(addNpcBoombox);
 function streetMusicActive(){return !!seqTimer||!!npcJamState||!!npcLoopState||!!(importedTrack&&!importedTrack.paused)||performance.now()<npcBeatState.noteUntil}
+function showNpcMusicThought(npc,vibe){
+ if(!npc||!npc.userData)return;
+ const u=npc.userData;
+ if(u.musicThoughtSprite){npc.remove(u.musicThoughtSprite);u.musicThoughtSprite.material?.map?.dispose();u.musicThoughtSprite.material?.dispose();u.musicThoughtSprite=null}
+ const comments={hiphop:["That kick hits HARD.","Those drums are nasty!","Proper boom bap energy.","I’m feeling that bassline.","This beat has a story."],dance:["This one makes me wanna move!","That groove is infectious.","Big party energy!","I could dance to this all night."],funk:["That groove is smooth.","The rhythm is locked in!","Love that funky bounce.","Those drums are swinging."],soul:["That sound has real feeling.","Beautiful vibe right there.","This one hits the heart.","Love those soulful sounds."]};
+ const lines=comments[vibe]||comments.hiphop,text=lines[Math.floor(Math.random()*lines.length)];
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=144;
+ const ctx=canvas.getContext('2d');ctx.clearRect(0,0,512,144);
+ ctx.fillStyle='rgba(12,18,25,.94)';ctx.beginPath();ctx.roundRect(8,8,496,112,25);ctx.fill();
+ ctx.strokeStyle='#72e7d0';ctx.lineWidth=5;ctx.stroke();
+ ctx.fillStyle='#f4fbff';ctx.font='bold 30px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+ let shown=text;if(ctx.measureText(shown).width>450){while(ctx.measureText(shown+'…').width>450&&shown.length>8)shown=shown.slice(0,-1);shown+='…'}
+ ctx.fillText(shown,256,65);
+ const tex=new THREE.CanvasTexture(canvas);tex.needsUpdate=true;
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+ sprite.position.set(0,2.55,0);sprite.scale.set(3.2,.9,1);sprite.renderOrder=1000;npc.add(sprite);u.musicThoughtSprite=sprite;
+ u.musicThoughtTimer=setTimeout(()=>{if(u.musicThoughtSprite===sprite){npc.remove(sprite);tex.dispose();sprite.material.dispose();u.musicThoughtSprite=null;u.musicThoughtTimer=null}},4200);
+}
+function clearNpcMusicThought(npc){const u=npc?.userData;if(!u)return;if(u.musicThoughtTimer)clearTimeout(u.musicThoughtTimer);if(u.musicThoughtSprite){npc.remove(u.musicThoughtSprite);u.musicThoughtSprite.material?.map?.dispose();u.musicThoughtSprite.material?.dispose();u.musicThoughtSprite=null}u.musicThoughtTimer=null}
 function updateStreetCrowd(){
  const active=streetMusicActive(),now=performance.now(),radius=24;
- // Music can attract listeners, but never triggers NPC choreography or group movement.
+ // Music can attract listeners and prompt spontaneous comments, without choreography or forced group movement.
  for(const n of npcs){const u=n.userData;u.crowdJoining=false;u.beatReaction='none';}
- if(crowdHud.panel)crowdHud.panel.style.display=active?'block':'none';if(!active){for(const n of npcs){const u=n.userData;u.crowdListening=false;u.crowdJoining=false;u.beatReaction='none';u.walkTimer=0}const playerFanCount=document.querySelector('#playerFanCount');if(playerFanCount)playerFanCount.textContent=fanbase;const playerFanFill=document.querySelector('#playerFanFill');if(playerFanFill)playerFanFill.style.width=Math.min(100,fanbase)+'%';const playerFanProgress=document.querySelector('#playerFanProgress');if(playerFanProgress)playerFanProgress.textContent=fanbase+' / 100 FANS · '+Math.max(0,100-fanbase)+' TO NEXT CROWD MILESTONE';const playerFanMood=document.querySelector('#playerFanMood');if(playerFanMood)playerFanMood.textContent=listeners+' fans listening nearby · '+fanbase+' total fans earned';const playerFanList=document.querySelector('#playerFanList');if(playerFanList)playerFanList.textContent=fanNames.size?[...fanNames].sort((a,b)=>a.localeCompare(b)).join(' · '):'No fans yet — start a street performance to build your following.';if(crowdHud.fans)crowdHud.fans.textContent=fanbase;if(crowdHud.mood)crowdHud.mood.textContent='Start a beat to attract a crowd';if(crowdHud.fill)crowdHud.fill.style.width='0%';return}
+ if(crowdHud.panel)crowdHud.panel.style.display=active?'block':'none';
+ if(!active){
+  for(const n of npcs){const u=n.userData;u.crowdListening=false;u.crowdJoining=false;u.beatReaction='none';u.walkTimer=0;clearNpcMusicThought(n)}
+  const playerFanCount=document.querySelector('#playerFanCount');if(playerFanCount)playerFanCount.textContent=fanbase;
+  const playerFanFill=document.querySelector('#playerFanFill');if(playerFanFill)playerFanFill.style.width=Math.min(100,fanbase)+'%';
+  const playerFanProgress=document.querySelector('#playerFanProgress');if(playerFanProgress)playerFanProgress.textContent=fanbase+' / 100 FANS · '+Math.max(0,100-fanbase)+' TO NEXT CROWD MILESTONE';
+  const playerFanMood=document.querySelector('#playerFanMood');if(playerFanMood)playerFanMood.textContent=listeners+' fans listening nearby · '+fanbase+' total fans earned';
+  const playerFanList=document.querySelector('#playerFanList');if(playerFanList)playerFanList.textContent=fanNames.size?[...fanNames].sort((a,b)=>a.localeCompare(b)).join(' · '):'No fans yet — start a street performance to build your following.';
+  if(crowdHud.fans)crowdHud.fans.textContent=fanbase;if(crowdHud.mood)crowdHud.mood.textContent='Start a beat to attract a crowd';if(crowdHud.fill)crowdHud.fill.style.width='0%';return;
+ }
  if(now-crowdRollAt>6500){
   crowdRollAt=now;
-  const interestedNpcs=[];
   for(const n of npcs){const u=n.userData;if(u.trader||u.police||u.isOG)continue;
    const d=Math.hypot(n.position.x-avatar.position.x,n.position.z-avatar.position.z);
-   if(d>radius){u.crowdListening=false;u.crowdJoining=false;continue}
+   if(d>radius){u.crowdListening=false;u.crowdJoining=false;clearNpcMusicThought(n);continue}
    const vibe=importedTrack?importedVibe:(seqBpm>112?'dance':seqBpm<100?'hiphop':'funk');
    if(!u.musicTaste)u.musicTaste=['hiphop','dance','funk','soul'][Math.floor(Math.random()*4)];
    const match=u.musicTaste===vibe||(vibe==='hiphop'&&u.musicTaste==='soul')||(vibe==='funk'&&u.musicTaste==='soul');
-   const interested=Math.random()<(match?.82:.38);
-   u.crowdListening=interested;u.crowdJoining=false;u.beatReaction='none';
-   if(interested){interestedNpcs.push(n);if(!fanNames.has(u.name)){fanNames.add(u.name);u.everFanned=true;fanbase++}}
-   else{const a=Math.atan2(n.position.z-avatar.position.z,n.position.x-avatar.position.x);u.targetX=THREE.MathUtils.clamp(n.position.x+Math.cos(a)*7,-104,104);u.targetZ=THREE.MathUtils.clamp(n.position.z+Math.sin(a)*7,-88,88);u.walkTimer=3.5;u.walking=true}
+   const interested=Math.random()<(match?.82:.38);u.crowdListening=interested;u.crowdJoining=false;u.beatReaction='none';
+   if(interested){if(!fanNames.has(u.name)){fanNames.add(u.name);u.everFanned=true;fanbase++}if(Math.random()<.72)showNpcMusicThought(n,vibe)}
+   else{clearNpcMusicThought(n);const a=Math.atan2(n.position.z-avatar.position.z,n.position.x-avatar.position.x);u.targetX=THREE.MathUtils.clamp(n.position.x+Math.cos(a)*7,-104,104);u.targetZ=THREE.MathUtils.clamp(n.position.z+Math.sin(a)*7,-88,88);u.walkTimer=3.5;u.walking=true}
   }
-  // Interested NPCs stay in their normal street routines; no crowd-ring choreography.
  }
  let listeners=0;for(const n of npcs)if(n.userData.crowdListening&&Math.hypot(n.position.x-avatar.position.x,n.position.z-avatar.position.z)<=radius)listeners++;
- if(crowdHud.fans)crowdHud.fans.textContent=fanbase;
- if(crowdHud.fill)crowdHud.fill.style.width=Math.min(100,listeners/12*100)+'%';
+ if(crowdHud.fans)crowdHud.fans.textContent=fanbase;if(crowdHud.fill)crowdHud.fill.style.width=Math.min(100,listeners/12*100)+'%';
  if(crowdHud.mood)crowdHud.mood.textContent=listeners?listeners+' feeling the beat · '+(listeners>=8?'BLOCK PARTY!':listeners>=4?'THE CROWD IS GROWING':'A few heads are nodding'):'No takers yet · try another beat or track';
 }
 const priorNpcBeatReactions=updateNpcBeatReactions;
