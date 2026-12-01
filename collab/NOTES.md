@@ -62,10 +62,12 @@
 | 18 | NEW: 3-octave piano + MIDI keyboard support in Jam Section | 🟢 Done (all branches + `integration/combined-game` `e79b789`) |
 | 19 | NPC drum loop ignores your saved beat → play your last saved beat | 🟢 Done (`228e897`, kept in `integration/combined-game`) |
 | 20 | Combined game lost the real recorded piano | 🔴 Out of date (the Jam code changed; helper will rewrite it) |
-| 21 | 🚨 Drum Hero, USB music sticks and Sample Garden shop don't work (code sits outside the game) | 🟡 Open |
-| 22 | Player Hub: error every frame when no music plays (`listeners`) | 🟡 Open |
+| 21 | 🚨 Drum Hero, USB music sticks and Sample Garden shop don't work (code sits outside the game) | 🟢 Done (`ca0b764`) |
+| 22 | Player Hub: error every frame when no music plays (`listeners`) | 🟢 Done (`634413c`) |
+| 23 | NPCs snap around constantly (instant 180° turns, never stop walking) | 🟡 Open |
+| 24 | Night: street lamps give no visible light → symmetric lanterns along the whole main street | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `df1e08b` (2026-12-01 23:43): the game starts, but #21 and #22 are open. #20 is out of date.
+**Last checked:** `integration/combined-game` @ `634413c` (2026-12-02 00:09): the game starts with no errors. #21 and #22 are done (Drum Hero, USB sticks, Sample Garden and the Player Hub all work again, checked in a browser). New: #23 and #24. #20 is out of date.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -655,7 +657,7 @@ Replace it with:
 ---
 
 ### #21: 🚨 Drum Hero, USB music sticks and the Sample Garden shop don't work
-**Status:** 🟡 Open · **Severity:** Critical (Drum Hero has never opened since it was added) · **Based on:** `integration/combined-game` @ `df1e08b`
+**Status:** 🟢 Done in `ca0b764` · **Severity:** Critical (Drum Hero has never opened since it was added) · **Based on:** `integration/combined-game` @ `df1e08b`
 **Tested:** ✅ in a browser on `df1e08b`, before and after:
 - Before: "ENTER DRUM HERO" does nothing (`ReferenceError: show is not defined`). Career mission 3 doesn't start either. Loading a Drum Hero beat into the MPC fails (`savedBeats is not defined`). The USB music sticks feature doesn't load at all (`streetTraders is not defined`, so `window.openUsbMusicSticks` doesn't exist). The Sample Garden shop setup is skipped (warning "Sample Garden shop setup skipped").
 - After: Drum Hero opens ("🥁 DRUM HERO … 0/25 MISSIONS"), the USB screen opens ("Find Byte · USB Music Dealer in the city"), and the Sample Garden warning is gone. The helper opened all 146 game menus and screens one by one, and none of these errors came back. The startup test passes (desktop + sideways phone), and the Jam keys still make sound.
@@ -694,7 +696,7 @@ loadThree();
 ---
 
 ### #22: Player Hub: an error every frame when no music is playing
-**Status:** 🟡 Open · **Severity:** Medium · **Based on:** `integration/combined-game` @ `df1e08b` (started in `9eee959`)
+**Status:** 🟢 Done in `634413c` · **Severity:** Medium · **Based on:** `integration/combined-game` @ `df1e08b` (started in `9eee959`)
 **Tested:** ✅ in a browser on `df1e08b`:
 - Before: with Player Options / Player Hub open and no music playing, the console shows `FlippingSoundz update error: ReferenceError: Cannot access 'listeners' before initialization`, over and over (from `updateStreetCrowd`).
 - After: no error, and the fans panel shows "0 fans listening nearby · 0 total fans earned".
@@ -712,6 +714,82 @@ if(playerFanMood)playerFanMood.textContent='0 fans listening nearby
 (The rest of that line stays the same.)
 
 **How to test:** open Player Options with no music playing and wait a few seconds: no `listeners` error in the console, and the panel says "0 fans listening nearby".
+
+---
+
+### #23: NPCs snap around constantly ("they turn like crazy")
+**Status:** 🟡 Open · **Severity:** Medium (looks) · **Reported by:** gitDlaZy · **Based on:** `integration/combined-game` @ `634413c`
+**Tested:** ✅ in a browser on `634413c`. 80 NPCs, 30 seconds of NPC walking simulated frame by frame (60 fps):
+
+| | Before | After |
+|---|---|---|
+| Instant snaps (big turn in 1 frame) per NPC per minute | 11 | 0 |
+| Biggest turn in a single frame | 180° | 6° |
+| Seconds walking per minute | 48 | 25 (the rest: standing still) |
+
+Startup test passes, no errors. Police chases, crowds, jams and traders use other code paths, and this fix doesn't touch them.
+
+**Problem (simple):** in `updateNpcMovement()`, every wandering NPC picks a new random spot 2 to 8 m from home every 2.5 to 6.5 s and **instantly** faces it (`n.rotation.y=Math.atan2(dx,dz)`), often a full 180° in one frame. It never pauses. When it bumps into something, it picks a new direction **every frame**. With 80 NPCs, the street looks twitchy.
+
+**Fix:** two small changes in `updateNpcMovement()`:
+- (a) When an NPC reaches its spot, it usually (70%) stands still for 1 to 4 seconds. Patrolling and crowd-joining NPCs keep walking as before.
+- (b) NPCs turn smoothly, at most 6° per frame (about half a second for a full turn), and wait about a second when they bump into something.
+
+**(a)** Find this code (it appears exactly once):
+```
+u.walkTimer-=dt;if(u.walkTimer<=0||Math.hypot(u.targetX-n.position.x,u.targetZ-n.position.z)<.55){
+```
+Replace it with:
+```
+if(u.idleTime>0&&!u.crowdJoining){u.idleTime-=dt;u.walking=false;const l=n.children[3],r=n.children[4];if(l&&r){l.rotation.x+=(0-l.rotation.x)*Math.min(1,dt*10);r.rotation.x+=(0-r.rotation.x)*Math.min(1,dt*10)}continue}u.walkTimer-=dt;if(u.walkTimer<=0||Math.hypot(u.targetX-n.position.x,u.targetZ-n.position.z)<.55){if(!u.patrolRoute?.length&&!u.crowdJoining&&Math.random()<.7)u.idleTime=1+Math.random()*3;
+```
+
+**(b)** Find this code (it appears exactly once):
+```
+n.rotation.y=Math.atan2(dx,dz);u.walkPhase+=dt*8}else{u.walkTimer=0}
+```
+Replace it with:
+```
+let turn=Math.atan2(dx,dz)-n.rotation.y;turn=Math.atan2(Math.sin(turn),Math.cos(turn));n.rotation.y+=THREE.MathUtils.clamp(turn,-dt*6,dt*6);u.walkPhase+=dt*8}else{u.walkTimer=0;u.idleTime=.6+Math.random()*1.2}
+```
+
+**How to test:** walk along the main street and watch the NPCs. They should walk, stop, turn smoothly and walk again, with no instant spinning. Police chases and crowds gathering at your music should still work.
+
+---
+
+### #24: Night has no visible street light → symmetric lanterns along the whole main street
+**Status:** 🟡 Open · **Severity:** Medium (night is almost black) · **Requested by:** gitDlaZy · **Based on:** `integration/combined-game` @ `634413c`
+**Tested:** ✅ in a browser on `634413c`, with the clock set to 22:00:
+- Before: the main street is almost black. You can't see any lamp light on the ground.
+- After: warm pools of light along both sidewalks of the main street, in matching rows. You can see the road, the shops and the NPCs.
+- At 12:00 the lanterns are off (same as before). Startup test passes, no errors. Speed in the test browser is the same as before (8 fps before, 8 fps after, in a slow software browser).
+
+**Problem (simple):** the game uses three.js r160, which measures light strength in real-world units. The lamps are set to strength `1.45`, which in those units is about one candle 5 m up, so they're invisible. Also, the main-street lamps are only in the middle part (x −48 to 48) and the rows aren't symmetric (`z=-7` on one side, `z=13` on the other). And the ~50 side-street lamps each carry their own real light (also invisible). That many lights costs phones speed for nothing.
+
+**Fix:**
+- Main street: one lantern on each sidewalk (`z=-8.5` and `z=8.5`), every 16 m from x −96 to 96 (13 pairs = 26 lanterns), bright enough to see (`40`, softer fade-out `1.4`).
+- Side-street lamps keep their glowing bulbs (they still switch on at night) but no longer get their own (invisible) light, which makes the game lighter for phones.
+
+**(a)** Find this code (it appears exactly once):
+```
+const point=new THREE.PointLight(0xffc887,0,25);point.position.set(x,4.65,z);city.add(point);cityLights.push({point,bulb,base:illuminate?1.45:1.05});}for(let x=-48;x<=48;x+=16){lamp(x,-7);lamp(x,13)}
+```
+Replace it with:
+```
+let point=null;if(illuminate){point=new THREE.PointLight(0xffc887,0,24,1.4);point.position.set(x,4.65,z);city.add(point)}cityLights.push({point,bulb,base:illuminate?40:0});}for(let x=-96;x<=96;x+=16){lamp(x,-8.5);lamp(x,8.5)}
+```
+
+**(b)** Find this code in `updateGameClock` (it appears exactly once):
+```
+for(const light of cityLights){light.point.intensity=light.base*nightFactor;
+```
+Replace it with:
+```
+for(const light of cityLights){if(light.point)light.point.intensity=light.base*nightFactor;
+```
+(The rest of that line stays the same. This is needed because side-street lamps no longer have a light.)
+
+**How to test:** play until 19:00 (or wait for night). The main street should have matching rows of lanterns on both sides, all lighting the ground. Side-street lamp bulbs still glow. During the day nothing changes.
 
 ---
 
