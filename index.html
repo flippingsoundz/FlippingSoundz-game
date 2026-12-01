@@ -2301,13 +2301,16 @@ try{
 const fsWhiteCursorStyle=document.createElement('style');
 fsWhiteCursorStyle.textContent='@media (hover:hover) and (pointer:fine){#world canvas{cursor: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2724%27 height=%2724%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M12 1v22M1 12h22%27 stroke=%27white%27 stroke-width=%272%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%273%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27/%3E%3C/svg%3E") 12 12, crosshair!important}}';
 document.head.appendChild(fsWhiteCursorStyle);
-/* Desktop Escape toggles the main menu reliably, including when a control has focus. */
-if(!window.FS_DESKTOP_ESCAPE_TOGGLE_V2){
- window.FS_DESKTOP_ESCAPE_TOGGLE_V2=true;
+/* Desktop keyboard Escape: always toggle the actual game overlay state. */
+if(!window.FS_DESKTOP_ESCAPE_TOGGLE_V3){
+ window.FS_DESKTOP_ESCAPE_TOGGLE_V3=true;
  document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape'||e.repeat||window.matchMedia('(pointer:coarse)').matches)return;
-  e.preventDefault();e.stopImmediatePropagation();
-  if(panel)close();else window.openMainMenu?.();
- },true);
+  if(e.key!=='Escape'||e.repeat)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  const overlayEl=document.querySelector('#overlay');
+  const isVisible=!!overlayEl&&getComputedStyle(overlayEl).display!=='none'&&overlayEl.offsetParent!==null;
+  if(isVisible){window.closeDialog?.();if(overlayEl.style.display!=='none'){overlayEl.style.display='none';panel=false;}}
+  else{const menu=document.querySelector('#menuBtn');if(menu)menu.click();else window.openMainMenu?.();}
+ },{capture:true});
 }
 </script></body></html>
