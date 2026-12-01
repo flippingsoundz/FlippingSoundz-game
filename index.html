@@ -1878,7 +1878,8 @@ startupStage='starting the render loop';requestAnimationFrame(loop);const resize
  }catch(error){
  gameStarted=false;
  console.error('FlippingSoundz startup failed:',error);
- showStartup('3D startup failed during '+startupStage+(startupDetail?' · '+startupDetail:'')+'. '+(error&&error.name?error.name+': ':'')+(error&&error.message?error.message:'No further error details were provided.'),true);
+ const startupTrace=error&&error.stack?String(error.stack).split('\n').slice(0,4).join(' | ').replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch])):'';
+ showStartup('3D startup failed during '+startupStage+(startupDetail?' · '+startupDetail:'')+'. '+(error&&error.name?error.name+': ':'')+(error&&error.message?error.message:'No further error details were provided.')+(startupTrace?' · TRACE: '+startupTrace:''),true);
  // Keep technical stack traces in the browser console, not over the mobile game UI.
  }
 }
