@@ -528,7 +528,7 @@ streetTraders.forEach((t,i)=>{if(t===gardenSampleTrader)return;npc(t.x,t.z,[0xd1
 // Extra city residents make every district feel active without crowding entrances or interiors.
 for(const [x,z,c,name] of [[-25,-61,0x7d6250,'Lena · Record Collector'],[28,-61,0x4f7180,'Marz · Beat Selector'],[55,58,0x9a704e,'Sol · Garden Producer'],[88,43,0x6a8a75,'Ivy · Sound Collector'],[-55,43,0x986b54,'Dex · Battle Regular'],[-94,48,0x66849a,'Rae · Graffiti Artist'],[-29,59,0x987caa,'Toni · Street Dancer'],[29,59,0xb17b4d,'Kai · Music Fan'],[46,4,0x5c887e,'June · Skate Fan'],[-48,-35,0x96734e,'Ash · Crate Digger']]){const resident=npc(x,z,c,name);resident.userData.routine='city_roamer';}
 function npcSpotBlocked(x,z,n){for(const b of buildings){const u=b.userData;if(Math.abs(x-b.position.x)<u.width/2+0.85&&Math.abs(z-b.position.z)<u.depth/2+0.85)return true}for(const other of npcs){if(other!==n&&Math.hypot(x-other.position.x,z-other.position.z)<.85)return true}return false}
-function updateNpcMovement(dt){for(const n of npcs){const u=n.userData;if(u.police){if(avatar&&graffitiZones.some(z=>z.legal&&Math.hypot(avatar.position.x-z.x,avatar.position.z-z.z)<14)){policeAttentionUntil=0;policeAlerted=false;}if(performance.now()<policeAttentionUntil&&avatar&&!policeBusted){const dx=avatar.position.x-n.position.x,dz=avatar.position.z-n.position.z,dist=Math.hypot(dx,dz);if(dist<34){n.rotation.y=Math.atan2(dx,dz);if(!policeAlerted){say('POLICE SPOTTED YOU · RUN! Officers are closing in.');policeAlerted=true;}if(dist>2.15){const step=Math.min(dist-2.05,dt*3.25);n.position.x+=dx/dist*step;n.position.z+=dz/dist*step;u.walking=true;u.walkPhase=(u.walkPhase||0)+dt*9;const l=n.children[3],r=n.children[4];if(l&&r){const swing=Math.sin(u.walkPhase)*.55;l.rotation.x=swing;r.rotation.x=-swing;}}else{u.walking=false;window.bustForGraffiti?.(u.name||'City Patrol');}}}continue;}const nearPlayer=avatar&&avatar.position.distanceTo(n.position)<5.4;if(panel||u.trader||npcJamState?.partner===n){u.walking=false;u.targetX=n.position.x;u.targetZ=n.position.z;const left=n.children[3],right=n.children[4];if(left&&right){left.rotation.x+=(0-left.rotation.x)*Math.min(1,dt*12);right.rotation.x+=(0-right.rotation.x)*Math.min(1,dt*12)}continue}u.walkTimer-=dt;if(u.walkTimer<=0||Math.hypot(u.targetX-n.position.x,u.targetZ-n.position.z)<.55){if(u.patrolRoute?.length){u.patrolIndex=(u.patrolIndex+1)%u.patrolRoute.length;const waypoint=u.patrolRoute[u.patrolIndex];u.targetX=waypoint[0];u.targetZ=waypoint[1];u.walkTimer=1.2;}else{u.walkTimer=2.5+Math.random()*4;let found=false;for(let tries=0;tries<12;tries++){const a=Math.random()*Math.PI*2,d=2+Math.random()*6,x=THREE.MathUtils.clamp(u.homeX+Math.cos(a)*d,-104,104),z=THREE.MathUtils.clamp(u.homeZ+Math.sin(a)*d,-88,88);if(!npcSpotBlocked(x,z,n)){u.targetX=x;u.targetZ=z;found=true;break}}if(!found){u.targetX=u.homeX;u.targetZ=u.homeZ}}}const dx=u.targetX-n.position.x,dz=u.targetZ-n.position.z,dist=Math.hypot(dx,dz);if(u.crowdJoining&&dist<.72){u.walking=false;if(avatar)n.rotation.y=Math.atan2(avatar.position.x-n.position.x,avatar.position.z-n.position.z);const l=n.children[3],r=n.children[4];if(l&&r){l.rotation.x+=(0-l.rotation.x)*Math.min(1,dt*10);r.rotation.x+=(0-r.rotation.x)*Math.min(1,dt*10)}continue}u.walking=dist>.35;if(u.walking){const step=Math.min(dist,dt*(1.05+(npcs.indexOf(n)%3)*.12));const nx=n.position.x+dx/dist*step,nz=n.position.z+dz/dist*step;if(!npcSpotBlocked(nx,nz,n)){n.position.x=nx;n.position.z=nz;n.rotation.y=Math.atan2(dx,dz);u.walkPhase+=dt*8}else{u.walkTimer=0}}const legL=n.children[3],legR=n.children[4];if(legL&&legR){const swing=u.walking?Math.sin(u.walkPhase)*.48:0;legL.rotation.x+=(swing-legL.rotation.x)*Math.min(1,dt*10);legR.rotation.x+=(-swing-legR.rotation.x)*Math.min(1,dt*10)}}}
+function updateNpcMovement(dt){for(const n of npcs){const u=n.userData;if(u.police){if(avatar&&graffitiZones.some(z=>z.legal&&Math.hypot(avatar.position.x-z.x,avatar.position.z-z.z)<14)){policeAttentionUntil=0;policeAlerted=false;}if(performance.now()<policeAttentionUntil&&avatar&&!policeBusted){const dx=avatar.position.x-n.position.x,dz=avatar.position.z-n.position.z,dist=Math.hypot(dx,dz);if(dist<34){n.rotation.y=Math.atan2(dx,dz);if(!policeAlerted){say('POLICE SPOTTED YOU · RUN! Officers are closing in.');policeAlerted=true;}if(dist>2.15){const step=Math.min(dist-2.05,dt*3.25);n.position.x+=dx/dist*step;n.position.z+=dz/dist*step;u.walking=true;u.walkPhase=(u.walkPhase||0)+dt*9;const l=n.children[3],r=n.children[4];if(l&&r){const swing=Math.sin(u.walkPhase)*.55;l.rotation.x=swing;r.rotation.x=-swing;}}else{u.walking=false;window.bustForGraffiti?.(u.name||'City Patrol');}}}continue;}const nearPlayer=avatar&&avatar.position.distanceTo(n.position)<5.4;if(panel||u.trader||npcJamState?.partner===n){u.walking=false;u.targetX=n.position.x;u.targetZ=n.position.z;const left=n.children[3],right=n.children[4];if(left&&right){left.rotation.x+=(0-left.rotation.x)*Math.min(1,dt*12);right.rotation.x+=(0-right.rotation.x)*Math.min(1,dt*12)}continue}if(u.crowdJoining){const cdx=u.targetX-n.position.x,cdz=u.targetZ-n.position.z,cdist=Math.hypot(cdx,cdz);if(cdist<.72){u.walking=false;if(avatar)n.rotation.y=Math.atan2(avatar.position.x-n.position.x,avatar.position.z-n.position.z);const cl=n.children[3],cr=n.children[4];if(cl&&cr){cl.rotation.x+=(0-cl.rotation.x)*Math.min(1,dt*10);cr.rotation.x+=(0-cr.rotation.x)*Math.min(1,dt*10)}}else{u.walking=true;const cstep=Math.min(cdist,dt*(1.05+(npcs.indexOf(n)%3)*.12)),cnx=n.position.x+cdx/cdist*cstep,cnz=n.position.z+cdz/cdist*cstep;if(!npcSpotBlocked(cnx,ncz,n)){n.position.x=cnx;n.position.z=cnz;n.rotation.y=Math.atan2(cdx,cdz);u.walkPhase+=dt*8}else{u.crowdJoining=false;u.walkTimer=0}}const cl=n.children[3],cr=n.children[4];if(cl&&cr&&u.walking){const cs=Math.sin(u.walkPhase)*.48;cl.rotation.x+=(cs-cl.rotation.x)*Math.min(1,dt*10);cr.rotation.x+=(-cs-cr.rotation.x)*Math.min(1,dt*10)}continue}u.walkTimer-=dt;if(u.walkTimer<=0||Math.hypot(u.targetX-n.position.x,u.targetZ-n.position.z)<.55){if(u.patrolRoute?.length){u.patrolIndex=(u.patrolIndex+1)%u.patrolRoute.length;const waypoint=u.patrolRoute[u.patrolIndex];u.targetX=waypoint[0];u.targetZ=waypoint[1];u.walkTimer=1.2;}else{u.walkTimer=2.5+Math.random()*4;let found=false;for(let tries=0;tries<12;tries++){const a=Math.random()*Math.PI*2,d=2+Math.random()*6,x=THREE.MathUtils.clamp(u.homeX+Math.cos(a)*d,-104,104),z=THREE.MathUtils.clamp(u.homeZ+Math.sin(a)*d,-88,88);if(!npcSpotBlocked(x,z,n)){u.targetX=x;u.targetZ=z;found=true;break}}if(!found){u.targetX=u.homeX;u.targetZ=u.homeZ}}}const dx=u.targetX-n.position.x,dz=u.targetZ-n.position.z,dist=Math.hypot(dx,dz);u.walking=dist>.35;if(u.walking){const step=Math.min(dist,dt*(1.05+(npcs.indexOf(n)%3)*.12));const nx=n.position.x+dx/dist*step,nz=n.position.z+dz/dist*step;if(!npcSpotBlocked(nx,nz,n)){n.position.x=nx;n.position.z=nz;n.rotation.y=Math.atan2(dx,dz);u.walkPhase+=dt*8}else{u.walkTimer=0}}const legL=n.children[3],legR=n.children[4];if(legL&&legR){const swing=u.walking?Math.sin(u.walkPhase)*.48:0;legL.rotation.x+=(swing-legL.rotation.x)*Math.min(1,dt*10);legR.rotation.x+=(-swing-legR.rotation.x)*Math.min(1,dt*10)}}}
 let npcBeatState={active:false,bpm:90,lastBeat:-1,noteUntil:0};
 function syncNpcBeat(){
  const now=performance.now(),active=!!seqTimer||!!npcJamState||!!npcLoopState||!!(importedTrack&&!importedTrack.paused)||now<npcBeatState.noteUntil;
@@ -543,7 +543,7 @@ function updateNpcBeatReactions(){
   const beat=Math.floor(now/beatMs);
   if(beat!==npcBeatState.lastBeat){
    npcBeatState.lastBeat=beat;
-   for(const n of npcs){const u=n.userData;u.beatReaction='none';u.beatOffset=Math.random()*Math.PI*2}
+   for(const n of npcs){const u=n.userData;if(u.crowdListening)u.beatOffset=Math.random()*Math.PI*2}
   }
  }
  const phase=(now%beatMs)/beatMs*Math.PI*2;
@@ -551,7 +551,7 @@ function updateNpcBeatReactions(){
   const reaction=npcBeatState.active?n.userData.beatReaction:'none';
   const body=n.children[0],head=n.children[1],leftArm=n.children[5],rightArm=n.children[6];
   const wave=Math.sin(phase+(n.userData.beatOffset||0));
-  const dancing=false,nodding=false;
+  const dancing=false,nodding=reaction==='nod';
   if(body){body.position.y+=(1+(dancing?Math.abs(wave)*.16:0)-body.position.y)*.22;body.rotation.z+=((dancing?wave*.08:0)-body.rotation.z)*.2}
   if(head){head.rotation.z+=((nodding?wave*.16:dancing?wave*.1:0)-head.rotation.z)*.24}
   if(leftArm)leftArm.rotation.z+=((dancing?wave*.48:0)-leftArm.rotation.z)*.2;
@@ -1390,26 +1390,50 @@ npcs.filter(n=>(n.userData.musicMaker||n.userData.beatbox||n.userData.carriesBoo
 function streetMusicActive(){return !!seqTimer||!!npcJamState||!!npcLoopState||!!(importedTrack&&!importedTrack.paused)||performance.now()<npcBeatState.noteUntil}
 function updateStreetCrowd(){
  const active=streetMusicActive(),now=performance.now(),radius=24;
- // Music can attract listeners, but never triggers NPC choreography or group movement.
- for(const n of npcs){const u=n.userData;u.crowdJoining=false;u.beatReaction='none';}
- if(crowdHud.panel)crowdHud.panel.style.display=active?'block':'none';if(!active){for(const n of npcs){const u=n.userData;u.crowdListening=false;u.crowdJoining=false;u.beatReaction='none';u.walkTimer=0}if(crowdHud.fans)crowdHud.fans.textContent=fanbase;if(crowdHud.mood)crowdHud.mood.textContent='Start a beat to attract a crowd';if(crowdHud.fill)crowdHud.fill.style.width='0%';return}
+ if(crowdHud.panel)crowdHud.panel.style.display=active?'block':'none';
+ if(!active){
+  for(const n of npcs){const u=n.userData;u.crowdListening=false;u.crowdJoining=false;u.beatReaction='none';u.walkTimer=0}
+  if(crowdHud.fans)crowdHud.fans.textContent=fanbase;
+  if(crowdHud.mood)crowdHud.mood.textContent='Start a beat to attract a crowd';
+  if(crowdHud.fill)crowdHud.fill.style.width='0%';
+  return;
+ }
  if(now-crowdRollAt>6500){
   crowdRollAt=now;
   const interestedNpcs=[];
-  for(const n of npcs){const u=n.userData;if(u.trader||u.police||u.isOG)continue;
+  for(const n of npcs){
+   const u=n.userData;
+   if(u.trader||u.police||u.isOG||u.activity==='skating'||u.activity==='basketball')continue;
+   u.crowdJoining=false;u.beatReaction='none';
    const d=Math.hypot(n.position.x-avatar.position.x,n.position.z-avatar.position.z);
-   if(d>radius){u.crowdListening=false;u.crowdJoining=false;continue}
+   if(d>radius){u.crowdListening=false;continue}
    const vibe=importedTrack?importedVibe:(seqBpm>112?'dance':seqBpm<100?'hiphop':'funk');
    if(!u.musicTaste)u.musicTaste=['hiphop','dance','funk','soul'][Math.floor(Math.random()*4)];
    const match=u.musicTaste===vibe||(vibe==='hiphop'&&u.musicTaste==='soul')||(vibe==='funk'&&u.musicTaste==='soul');
    const interested=Math.random()<(match?.82:.38);
-   u.crowdListening=interested;u.crowdJoining=false;u.beatReaction='none';
-   if(interested){interestedNpcs.push(n);if(!fanNames.has(u.name)){fanNames.add(u.name);u.everFanned=true;fanbase++}}
-   else{const a=Math.atan2(n.position.z-avatar.position.z,n.position.x-avatar.position.x);u.targetX=THREE.MathUtils.clamp(n.position.x+Math.cos(a)*7,-104,104);u.targetZ=THREE.MathUtils.clamp(n.position.z+Math.sin(a)*7,-88,88);u.walkTimer=3.5;u.walking=true}
+   u.crowdListening=interested;
+   if(interested){
+    interestedNpcs.push(n);
+    u.beatReaction=Math.random()<.62?'nod':'none';
+    if(!fanNames.has(u.name)){fanNames.add(u.name);u.everFanned=true;fanbase++}
+   }
   }
-  // Interested NPCs stay in their normal street routines; no crowd-ring choreography.
+  // A small group walks into evenly spaced positions around the player.
+  interestedNpcs.sort((a,b)=>Math.hypot(a.position.x-avatar.position.x,a.position.z-avatar.position.z)-Math.hypot(b.position.x-avatar.position.x,b.position.z-avatar.position.z));
+  const circle=interestedNpcs.slice(0,6),ringRadius=5.4;
+  circle.forEach((n,i)=>{
+   const u=n.userData,angle=(Math.PI*2*i/circle.length)-Math.PI/2;
+   let tx=THREE.MathUtils.clamp(avatar.position.x+Math.cos(angle)*ringRadius,-104,104);
+   let tz=THREE.MathUtils.clamp(avatar.position.z+Math.sin(angle)*ringRadius,-88,88);
+   if(npcSpotBlocked(tx,tz,n)){
+    const alternatives=[angle+.28,angle-.28,angle+.55,angle-.55];
+    for(const a of alternatives){const x=THREE.MathUtils.clamp(avatar.position.x+Math.cos(a)*ringRadius,-104,104),z=THREE.MathUtils.clamp(avatar.position.z+Math.sin(a)*ringRadius,-88,88);if(!npcSpotBlocked(x,z,n)){tx=x;tz=z;break}}
+   }
+   u.crowdJoining=true;u.targetX=tx;u.targetZ=tz;u.walkTimer=20;
+  });
  }
- let listeners=0;for(const n of npcs)if(n.userData.crowdListening&&Math.hypot(n.position.x-avatar.position.x,n.position.z-avatar.position.z)<=radius)listeners++;
+ let listeners=0;
+ for(const n of npcs)if(n.userData.crowdListening&&Math.hypot(n.position.x-avatar.position.x,n.position.z-avatar.position.z)<=radius)listeners++;
  if(crowdHud.fans)crowdHud.fans.textContent=fanbase;
  if(crowdHud.fill)crowdHud.fill.style.width=Math.min(100,listeners/12*100)+'%';
  if(crowdHud.mood)crowdHud.mood.textContent=listeners?listeners+' feeling the beat · '+(listeners>=8?'BLOCK PARTY!':listeners>=4?'THE CROWD IS GROWING':'A few heads are nodding'):'No takers yet · try another beat or track';
