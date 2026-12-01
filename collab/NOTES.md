@@ -13,7 +13,7 @@
 
 1. **The helper never changes the game.** The helper only writes suggestions in this file, on its own branch `collab/notes`. That branch contains nothing else new.
 2. **The owner tells ChatGPT** something like: *"gitDlaZy updated the notes. Read collab/NOTES.md on branch collab/notes."*
-3. **ChatGPT reads the 🟡 Open suggestions** and checks each one against the newest version of the game. It explains them to the owner in simple words and applies the ones the owner approves, the usual way (on `sprint/world-gameplay-graphics`, following `COLLABORATION.md`).
+3. **ChatGPT reads the 🟡 Open suggestions** and checks each one against the newest version of the game. It explains them to the owner in simple words and applies the ones the owner approves, the usual way (on `integration/combined-game`, following `COLLABORATION.md`).
 4. **ChatGPT does NOT need to edit this file.** It just tells the owner which numbers it applied. Next time, the helper checks the game on GitHub and updates the statuses here.
 
 ## 2. Rules
@@ -29,7 +29,7 @@
 ### For the helper (Claude)
 - **Never push to `main` or to any of the owner's branches.** Only edit `collab/NOTES.md` on `collab/notes`.
 - **Never merge, never force-push, never delete history.**
-- **Always review the newest version of the game** (currently `sprint/world-gameplay-graphics`, not `main`), and write down which commit each suggestion is based on.
+- **Always review the newest version of the game** (currently `integration/combined-game`, not `main`), and write down which commit each suggestion is based on.
 - **Each suggestion = one small fix,** with exact "find this code" / "replace with" text that appears exactly once, plus how to test it.
 - **Test in a browser when possible,** and say honestly what was and wasn't tested.
 - **Follow `BUILD_PLAN.md`:** stability first, mobile-first, never replace the 3D world with 2D, no permanent player saves yet, respect music copyright.
@@ -61,9 +61,11 @@
 | 17 | 🚨 `feature/recreate-beat-challenge` doesn't start (syntax error) | 🟢 Done (`8f242ee`) |
 | 18 | NEW: 3-octave piano + MIDI keyboard support in Jam Section | 🟢 Done (all branches + `integration/combined-game` `e79b789`) |
 | 19 | NPC drum loop ignores your saved beat → play your last saved beat | 🟢 Done (`228e897`, kept in `integration/combined-game`) |
-| 20 | Combined game lost the real recorded piano | 🟡 Open (`integration/combined-game`) |
+| 20 | Combined game lost the real recorded piano | 🔴 Out of date (the Jam code changed; helper will rewrite it) |
+| 21 | 🚨 Drum Hero, USB music sticks and Sample Garden shop don't work (code sits outside the game) | 🟡 Open |
+| 22 | Player Hub: error every frame when no music plays (`listeners`) | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `e79b789` (2026-11-25): startup OK, #18 + #19 done, #20 open.
+**Last checked:** `integration/combined-game` @ `df1e08b` (2026-12-01 23:43): the game starts, but #21 and #22 are open. #20 is out of date.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -628,7 +630,7 @@ const mine=savedBeats[savedBeats.length-1],p=mine?{name:mine.name,bpm:mine.bpm,t
 ---
 
 ### #20: The combined game lost the real recorded piano
-**Status:** 🟡 Open · **Severity:** Medium · **Branch:** `integration/combined-game` (checked at `e79b789`)
+**Status:** 🔴 Out of date (checked at `df1e08b`: the find text below no longer exists, so don't apply it; the helper will write a new version) · **Severity:** Medium
 **Tested:** ✅ in a browser on `e79b789` + this fix + the 8 piano files:
 - Before: every Jam key (and MIDI) plays the synth beep.
 - After: the recorded piano plays on all 37 keys (C3 x0.5, C#4 x1.059, C6 x2.0 pitch-shift), from clicks and MIDI. The NPC drum-partner jams still work and still sync the NPC dancing. No errors.
@@ -649,6 +651,67 @@ Replace it with:
 +'</div><p id="pianoStatus" class="seqHint">LOADING REAL PIANO SAMPLES…</p>'+(groove?'<button onclick="window.stopNpcJam();window.jam()">STOP DRUM PARTNER</button>':''));loadJamPiano()}const jamPianoNotes=['C4','D4','E4','F4','G4','A4','B4','C5'];let jamPianoBuffers=new Map(),jamPianoLoading=null,jamPianoFailed=false;function loadJamPiano(){if(jamPianoLoading||jamPianoFailed)return jamPianoLoading;if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();jamPianoLoading=Promise.all(jamPianoNotes.map(async(n,i)=>{const r=await fetch('/assets/audio/piano/MetaPiano_'+n+'.ogg');if(!r.ok)throw new Error('Piano sample '+n+' failed: '+r.status);return[i,await audio.decodeAudioData(await r.arrayBuffer())]})).then(entries=>{jamPianoBuffers=new Map(entries);const status=document.querySelector('#pianoStatus');if(status)status.textContent='REAL RECORDED PIANO READY';return true}).catch(err=>{jamPianoFailed=true;console.warn('Jam piano samples unavailable; using synth backup.',err);const status=document.querySelector('#pianoStatus');if(status)status.textContent='Sample loading unavailable · piano backup active';return false});return jamPianoLoading}function playJamPiano(i){if(!Number.isInteger(i)||i<0||i>7)return;if(!jamPianoBuffers.has(i)){tone([262,294,330,349,392,440,494,523][i],.4,'triangle',.16);return}if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const src=audio.createBufferSource(),gain=audio.createGain();src.buffer=jamPianoBuffers.get(i);gain.gain.setValueAtTime(.8,audio.currentTime);src.connect(gain);gain.connect(audio.destination);src.start()}window.note=i=>{playJamPiano(i);npcBeatState.noteUntil=performance.now()+4000;syncNpcBeat()};
 ```
 **How to test:** open the Jam Section → it says "REAL RECORDED PIANO READY" → keys (and a MIDI keyboard) sound like a real piano on all 3 octaves. Start a jam with an NPC → the piano plays over their drums and they still dance.
+
+---
+
+### #21: 🚨 Drum Hero, USB music sticks and the Sample Garden shop don't work
+**Status:** 🟡 Open · **Severity:** Critical (Drum Hero has never opened since it was added) · **Based on:** `integration/combined-game` @ `df1e08b`
+**Tested:** ✅ in a browser on `df1e08b`, before and after:
+- Before: "ENTER DRUM HERO" does nothing (`ReferenceError: show is not defined`). Career mission 3 doesn't start either. Loading a Drum Hero beat into the MPC fails (`savedBeats is not defined`). The USB music sticks feature doesn't load at all (`streetTraders is not defined`, so `window.openUsbMusicSticks` doesn't exist). The Sample Garden shop setup is skipped (warning "Sample Garden shop setup skipped").
+- After: Drum Hero opens ("🥁 DRUM HERO … 0/25 MISSIONS"), the USB screen opens ("Find Byte · USB Music Dealer in the city"), and the Sample Garden warning is gone. The helper opened all 146 game menus and screens one by one, and none of these errors came back. The startup test passes (desktop + sideways phone), and the Jam keys still make sound.
+
+**Problem (simple):** since commit `aaa4c5d` (27 Nov, the mobile startup fix), the whole game lives inside one function, `startGame()`. Everything the game uses (`show`, `say`, `cash`, `inventory`, `savedBeats`, `streetTraders`, `npc`, …) only exists **inside** it. But every feature added after that was pasted **below** that function, at the very end of the script. That code can't see anything inside the game, so it breaks. Some of it also runs before the game has even started.
+
+**Fix: move one block of code (the code itself doesn't change).** The block is 443 lines.
+1. **The block starts** at the line `/* FLIPPINGSOUNDZ_DRUM_HERO_V1 */` that comes right after this text (this text appears exactly once):
+```
+loadThree();
+})();
+
+/* FLIPPINGSOUNDZ_DRUM_HERO_V1 */
+```
+(The same comment also appears near the top of the file, around line 39. Leave that one alone.)
+2. **The block ends** at the last `})();` before `</script></body></html>`, which is the end of the MIDI auto-reconnect code (`…else autoReconnect();` then `})();`).
+3. **Cut** that whole block, and **paste** it right before this text (it appears exactly once, at the end of `startGame()`):
+```
+ })();
+ }catch(error){
+ gameStarted=false;
+```
+So the moved block ends up just above ` })();`. After the move, the file should end with:
+```
+loadThree();
+})();
+
+</script></body></html>
+```
+**Check:** if you apply #21 and #22 to `df1e08b` and change nothing else, the file is 2526 lines, and its SHA-256 is `bfe9d298958887e39bbc57c0f63f45e67401fc290bdfdf578f573c3028992cae`.
+
+**To avoid this in the future:** put new game code **inside** `startGame()`, just before ` })();` / ` }catch(error){`, not at the end of the script.
+
+**How to test:** open the Studio and click **ENTER DRUM HERO**: the Drum Hero menu appears. Buy a USB stick from Byte (USB Music Dealer) and open your beats: the USB section is there. Talk to Sol in the Sample Garden: the shop opens. The browser console shows no `is not defined` errors.
+
+---
+
+### #22: Player Hub: an error every frame when no music is playing
+**Status:** 🟡 Open · **Severity:** Medium · **Based on:** `integration/combined-game` @ `df1e08b` (started in `9eee959`)
+**Tested:** ✅ in a browser on `df1e08b`:
+- Before: with Player Options / Player Hub open and no music playing, the console shows `FlippingSoundz update error: ReferenceError: Cannot access 'listeners' before initialization`, over and over (from `updateStreetCrowd`).
+- After: no error, and the fans panel shows "0 fans listening nearby · 0 total fans earned".
+
+**Problem (simple):** when no music plays, `updateStreetCrowd()` writes "X fans listening nearby", but it uses `listeners` before that number is created (`let listeners=0` comes later in the same function). With no music, the answer is simply 0.
+
+**Fix:** find this code (it appears exactly once):
+```
+if(playerFanMood)playerFanMood.textContent=listeners+' fans listening nearby
+```
+Replace it with:
+```
+if(playerFanMood)playerFanMood.textContent='0 fans listening nearby
+```
+(The rest of that line stays the same.)
+
+**How to test:** open Player Options with no music playing and wait a few seconds: no `listeners` error in the console, and the panel says "0 fans listening nearby".
 
 ---
 
