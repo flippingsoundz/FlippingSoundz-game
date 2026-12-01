@@ -203,7 +203,7 @@ const buildings=[];function building(n,x,z,w,d,h,col,type,front=-1){let g=new TH
 box(g,-w/2+wallT/2,h/2,0,wallT,h,d,shell);box(g,w/2-wallT/2,h/2,0,wallT,h,d,shell);
 box(g,0,h/2,backZ,w,h,wallT,shell);
 // Large glazed windows on both side elevations and the rear facade let daylight reach the street and interiors.
-const windowGlass=new THREE.MeshStandardMaterial({color:0x9bc7c5,roughness:.22,metalness:.18,emissive:0x355653,emissiveIntensity:.16});
+const windowGlass=new THREE.MeshStandardMaterial({color:0xb8ded9,roughness:.2,metalness:.12,transparent:true,opacity:.78,depthWrite:false,emissive:0x527d75,emissiveIntensity:.3});
 for(const side of [-1,1])for(const zz of [-d*.27,d*.27]){box(g,side*(w/2+.012),h*.58,zz,.075,1.35,Math.min(1.65,d*.22),windowGlass);box(g,side*(w/2+.065),h*.58,zz,.055,1.48,Math.min(1.78,d*.22)+.12,M.gold);box(g,side*(w/2+.07),h*.58,zz,.06,.07,Math.min(1.78,d*.22)+.12,M.dark)}
 for(const xx of [-w*.25,w*.25]){box(g,xx,h*.62,backZ-.025,Math.min(1.8,w*.2),1.25,.075,windowGlass);box(g,xx,h*.62,backZ-.075,Math.min(1.92,w*.2),1.38,.055,M.gold)}
 
