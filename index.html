@@ -2383,7 +2383,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&/
   if(!window.fsMidiAccessPromise){
    window.fsMidiAccessPromise=navigator.requestMIDIAccess({sysex:false});
   }
-  access=await window.fsMidiAccessPromise;
+  try{access=await window.fsMidiAccessPromise}catch(e){window.fsMidiAccessPromise=null;throw e}
   try{localStorage.setItem(FLAG,'1')}catch(e){}
   attach();
   access.onstatechange=()=>attach();
@@ -2395,6 +2395,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&/
   try{const a=await request();if(el){const names=[...a.inputs.values()].filter(i=>i.state==='connected').map(i=>i.name||'MIDI DEVICE');el.textContent=names.length?'MIDI READY · '+names.join(', ')+' · ALL MIDI GEAR SUPPORTED':'MIDI PERMISSION SAVED · connect your controller';}return a}
   catch(e){if(el)el.textContent=e.message||'MIDI access unavailable';throw e}
  };
+
+ window.connectRecreateMIDI=async()=>{const el=document.querySelector('#recreateMidiStatus');try{await window.connectFlippingSoundzMIDI('recreateMidiStatus');if(el)el.textContent='MIDI READY · all keyboards, drum pads and MIDI controllers supported'}catch(e){if(el)el.textContent=e.message}};
+ window.enableDrumHeroMIDI=async()=>{const el=document.querySelector('#dhMidiStatus');try{await window.connectFlippingSoundzMIDI('dhMidiStatus');if(el)el.textContent='MIDI READY · drum pads and MIDI controllers supported'}catch(e){if(el)el.textContent=e.message}};
+ window.initMidi=async()=>{try{await window.connectFlippingSoundzMIDI('midiStatus')}catch(e){const el=document.querySelector('#midiStatus');if(el)el.textContent=e.message}};
  /* Reuse the saved browser grant on future visits; no permission prompt unless browser settings revoke it. */
  const autoReconnect=async()=>{
   if(!navigator.requestMIDIAccess)return;
@@ -2402,12 +2406,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&/
    if(navigator.permissions?.query){
     const p=await navigator.permissions.query({name:'midi'});
     permission=p.state;
-    if(p.state==='granted'||localStorage.getItem(FLAG)==='1'){
+    if(p.state==='granted'){
      try{await request()}catch(e){/* browser may require a fresh user gesture */}
     }
     p.onchange=()=>{permission=p.state;if(p.state==='granted')request().catch(()=>{})};
-   }else if(localStorage.getItem(FLAG)==='1'){
-    try{await request()}catch(e){}
    }
   }catch(e){}
  };
