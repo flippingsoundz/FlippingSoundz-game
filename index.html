@@ -2344,4 +2344,74 @@ if(!window.FS_DESKTOP_ESCAPE_CLOSE_ALL_V5){
 })();
 /* MIDI controllers only connect after the player explicitly grants browser access. */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&/CONNECT MIDI|ALLOW MIDI ACCESS/i.test(b.textContent||'')){const el=document.querySelector('#content [id$="MidiStatus"],#content #midiStatus');if(el)el.textContent='MIDI PERMISSION · approve the browser access prompt to use your controller.'}},true);
+
+/* Universal MIDI layer: one browser permission grant, automatic reconnect, all standard MIDI gear. */
+(()=>{
+ const FLAG='FS_MIDI_PERMISSION_GRANTED_V1';
+ let access=null,attached=new WeakSet(),permission='unknown';
+ const statusAll=(msg)=>document.querySelectorAll('#content [id$="MidiStatus"],#content #midiStatus,#content #chopPadStatus,#content #padArrangementStatus').forEach(el=>{if(msg)el.textContent=msg});
+ const dispatch=ev=>{
+  const d=ev.data||[],st=d[0]||0,kind=st&0xf0,ch=st&0x0f,n=d[1]||0,v=d[2]||0;
+  if(kind===0x90&&v>0){
+   if(document.querySelector('#content .pianoWrap')||document.querySelector('#content .jamSessionPanel'))playPianoNote(n,v);
+   if(document.querySelector('#content .chopPadDeck')&&n>=0&&n<=127)window.triggerChopPad(n%16);
+   if(document.querySelector('#content #beatMakerMode')&&document.querySelector('#content #homeMidiStatus')){
+    const map={35:0,36:0,38:1,40:1,37:3,39:3,42:2,44:2,46:4,45:5,48:5,50:5,51:6,53:6,55:7,57:7};
+    const row=map[n];if(row!==undefined){const step=homeMidiStep%16,t=seqTracks[row];if(t&&!t.steps.includes(step))t.steps.push(step);const cell=document.querySelector('.seqStep[data-track="'+row+'"][data-step="'+step+'"]');cell?.classList.add('on');if(t)drum(t.name,.68);homeMidiStep=(homeMidiStep+1)%16}
+   }
+   if(document.querySelector('#content #recreateResult')){const map={35:'KICK',36:'KICK',38:'SNARE',40:'SNARE',42:'CLOSED HAT',44:'CLOSED HAT',46:'CLOSED HAT'},sound=map[n];if(sound){const row=recreateLaneIndex(sound),step=recreateMidiStep%16,cell=document.querySelector('.seqStep[data-row="'+row+'"][data-step="'+step+'"]');if(cell){window.recreateToggle(row,step,cell);recreateMidiStep=(recreateMidiStep+1)%16}}}
+   if(document.querySelector('#content #dhStage')){const lane=n>=36&&n<=43?n-36:({35:0,38:1,40:1,42:2,44:2,46:2}[n]);if(lane!==undefined)window.hitDrumHeroLane(lane)}
+  }
+  if(kind===0xb0){const target=document.querySelector('#content .midiCcStatus');if(target)target.textContent='MIDI CONTROL · CH '+(ch+1)+' · CC '+n+' · VALUE '+v}
+  if(kind===0xe0){const bend=((d[2]<<7)|d[1])-8192;const target=document.querySelector('#content .midiCcStatus');if(target)target.textContent='PITCH BEND · '+bend}
+  const out=document.querySelector('#content [id$="MidiStatus"],#content #midiStatus');if(out&&kind===0x90&&v>0)out.textContent='MIDI INPUT · '+(ev.target.name||'CONTROLLER')+' · CH '+(ch+1)+' · NOTE '+n+' · VELOCITY '+v;
+ };
+ const attach=()=>{
+  if(!access)return;
+  for(const input of access.inputs.values()){
+   if(attached.has(input))continue;
+   input.onmidimessage=null;
+   input.addEventListener('midimessage',dispatch);
+   attached.add(input);
+  }
+  const names=[...access.inputs.values()].filter(i=>i.state==='connected').map(i=>i.name||i.manufacturer||'MIDI DEVICE');
+  statusAll(names.length?'MIDI READY · '+names.join(', ')+' · all connected MIDI inputs enabled':'MIDI PERMISSION SAVED · connect any MIDI controller');
+ };
+ const request=async()=>{
+  if(!navigator.requestMIDIAccess)throw new Error('Web MIDI unavailable · use a supported browser over HTTPS');
+  if(access)return access;
+  if(!window.fsMidiAccessPromise){
+   window.fsMidiAccessPromise=navigator.requestMIDIAccess({sysex:false});
+  }
+  access=await window.fsMidiAccessPromise;
+  try{localStorage.setItem(FLAG,'1')}catch(e){}
+  attach();
+  access.onstatechange=()=>attach();
+  return access;
+ };
+ window.requestFlippingSoundzMIDI=request;
+ window.connectFlippingSoundzMIDI=async statusId=>{
+  const el=document.getElementById(statusId);
+  try{const a=await request();if(el){const names=[...a.inputs.values()].filter(i=>i.state==='connected').map(i=>i.name||'MIDI DEVICE');el.textContent=names.length?'MIDI READY · '+names.join(', ')+' · ALL MIDI GEAR SUPPORTED':'MIDI PERMISSION SAVED · connect your controller';}return a}
+  catch(e){if(el)el.textContent=e.message||'MIDI access unavailable';throw e}
+ };
+ /* Reuse the saved browser grant on future visits; no permission prompt unless browser settings revoke it. */
+ const autoReconnect=async()=>{
+  if(!navigator.requestMIDIAccess)return;
+  try{
+   if(navigator.permissions?.query){
+    const p=await navigator.permissions.query({name:'midi'});
+    permission=p.state;
+    if(p.state==='granted'||localStorage.getItem(FLAG)==='1'){
+     try{await request()}catch(e){/* browser may require a fresh user gesture */}
+    }
+    p.onchange=()=>{permission=p.state;if(p.state==='granted')request().catch(()=>{})};
+   }else if(localStorage.getItem(FLAG)==='1'){
+    try{await request()}catch(e){}
+   }
+  }catch(e){}
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',autoReconnect,{once:true});else autoReconnect();
+})();
+
 </script></body></html>
