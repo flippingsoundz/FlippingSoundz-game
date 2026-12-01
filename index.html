@@ -410,7 +410,7 @@ if(!window.FS_COUNTRY_NPC_EXPANSION_V1){
    if(fsCountryNpcSpotBlocked(x,z))continue;
    const first=fsCountryNpcNames[fsCountryNpcIndex%fsCountryNpcNames.length];
    const resident=npc(x,z,fsCountryNpcFits[fsCountryNpcIndex%fsCountryNpcFits.length],first+' · '+district.name+' Local');
-   resident.userData.role='ambient_resident';resident.userData.district=district.name;
+   resident.userData.role='ambient_resident';resident.userData.district=district.name;resident.userData.carriesBoombox=added===0;
    resident.userData.musicTaste=['Hip-Hop','R&B','House','Garage','Jazz','Electronic'][fsCountryNpcIndex%6];
    resident.userData.homeX=x;resident.userData.homeZ=z;resident.userData.targetX=x;resident.userData.targetZ=z;
    resident.userData.walkTimer=.5+Math.random()*3;resident.userData.crowdListening=false;
@@ -425,7 +425,7 @@ if(!window.FS_COUNTRY_NPC_EXPANSION_V1){
   const spot=candidates.find(([x,z])=>!fsCountryNpcSpotBlocked(x,z));
   if(!spot)return;
   const resident=npc(spot[0],spot[1],fsExtraNpcFits[index],['Avery','Bex','Cleo','Dante','Emi','Flynn','Gia','Hugo','Indy','Jett','Koda','Lux','Marlowe','Nia'][index]+' · '+district.name+' Local');
-  resident.userData.role='ambient_resident';resident.userData.district=district.name;
+  resident.userData.role='ambient_resident';resident.userData.district=district.name;resident.userData.carriesBoombox=index%2===0;
   resident.userData.musicTaste=['Hip-Hop','R&B','House','Garage','Jazz','Electronic'][index%6];
   resident.userData.homeX=spot[0];resident.userData.homeZ=spot[1];resident.userData.targetX=spot[0];resident.userData.targetZ=spot[1];
   resident.userData.walkTimer=1+Math.random()*4;resident.userData.crowdListening=false;
@@ -1356,7 +1356,7 @@ function addNpcBoombox(n){
  const handle=add(pack,new THREE.TorusGeometry(.19,.025,6,18,Math.PI),M.metal,0,.27,0);handle.rotation.z=Math.PI;
  n.userData.boomboxMesh=pack;
 }
-npcs.filter(n=>(n.userData.musicMaker||n.userData.beatbox)&&!n.userData.police&&!n.userData.trader).forEach(addNpcBoombox);
+npcs.filter(n=>(n.userData.musicMaker||n.userData.beatbox||n.userData.carriesBoombox)&&!n.userData.police&&!n.userData.trader).forEach(addNpcBoombox);
 function streetMusicActive(){return !!seqTimer||!!npcJamState||!!npcLoopState||!!(importedTrack&&!importedTrack.paused)||performance.now()<npcBeatState.noteUntil}
 function updateStreetCrowd(){
  const active=streetMusicActive(),now=performance.now(),radius=24;
