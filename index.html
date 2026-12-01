@@ -844,6 +844,16 @@ function rebuildInteriorColliders(){
   interiorColliders.push({minX:5.35,maxX:7.55,minZ:-3.15,maxZ:-1.05});
   return;
  }
+ if(activeBuilding?.type==='apartment'){
+  // Keep the apartment's central walking route open. Only substantial furniture blocks movement;
+  // decorative screens, lamp parts, plants and trim must never become oversized invisible walls.
+  interiorColliders.push({minX:-3.35,maxX:3.35,minZ:-4.72,maxZ:-3.48}); // media console
+  interiorColliders.push({minX:-7.15,maxX:-5.35,minZ:-4.25,maxZ:-3.05}); // wardrobe
+  interiorColliders.push({minX:-4.62,maxX:-2.28,minZ:1.48,maxZ:2.86}); // crafting bench
+  interiorColliders.push({minX:3.45,maxX:6.85,minZ:.48,maxZ:3.08}); // sofa and coffee table
+  interiorColliders.push({minX:5.55,maxX:6.95,minZ:-4.95,maxZ:-3.72}); // jukebox
+  return;
+ }
  interiorRoom.traverse(o=>{if(!o.isMesh)return;const b=new THREE.Box3().setFromObject(o);if(b.max.y<.25||b.min.y>1.9)return;if(b.max.x-b.min.x<.12||b.max.z-b.min.z<.12)return;interiorColliders.push({minX:b.min.x,maxX:b.max.x,minZ:b.min.z,maxZ:b.max.z})});
 }
 function interiorBlocked(x,z){const r=.68;for(const b of interiorColliders){if(x>b.minX-r&&x<b.maxX+r&&z>b.minZ-r&&z<b.maxZ+r)return true}return false;
