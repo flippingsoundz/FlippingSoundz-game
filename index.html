@@ -2245,27 +2245,36 @@ window.openMissionTab=()=>{
 };
 
 
-/* Reliable pattern-pad input: delegate clicks from the live content panel. */
-if(!window.FS_PATTERN_PAD_INPUT_V2){
- window.FS_PATTERN_PAD_INPUT_V2=true;
- document.querySelector('#content')?.addEventListener('click',e=>{
-  const pad=e.target.closest('.seqStep');
-  if(!pad||!document.querySelector('#content')?.contains(pad))return;
+/* Reliable sequencer input for mouse, touch, pen and keyboard across every studio mode. */
+if(!window.FS_PATTERN_PAD_INPUT_V3){
+ window.FS_PATTERN_PAD_INPUT_V3=true;
+ const fsHandlePatternPad=(e,keyboardOnly=false)=>{
+  const target=e.target;
+  const pad=target&&typeof target.closest==='function'?target.closest('#content .seqStep'):null;
+  if(!pad||pad.disabled)return;
+  if(keyboardOnly&&e.detail!==0)return;
+  if(!keyboardOnly&&e.type==='pointerdown'&&e.button!==undefined&&e.button!==0)return;
   e.preventDefault();
+  e.stopPropagation();
+  if(e.type==='pointerdown')e.stopImmediatePropagation();
+  const step=Number(pad.dataset.step);
+  if(!Number.isInteger(step)||step<0||step>15)return;
   if(pad.dataset.track!==undefined){
-   const track=Number(pad.dataset.track),step=Number(pad.dataset.step);
-   if(Number.isInteger(track)&&Number.isInteger(step)&&window.toggleStep){
-    window.toggleStep(track,step,pad);
-    pad.setAttribute('aria-pressed',pad.classList.contains('on')?'true':'false');
-   }
+   const track=Number(pad.dataset.track);
+   if(Number.isInteger(track)&&track>=0&&window.toggleStep)window.toggleStep(track,step,pad);
   }else if(pad.dataset.row!==undefined){
-   const row=Number(pad.dataset.row),step=Number(pad.dataset.step);
-   if(Number.isInteger(row)&&Number.isInteger(step)&&window.recreateToggle)window.recreateToggle(row,step,pad);
+   const row=Number(pad.dataset.row);
+   if(Number.isInteger(row)&&row>=0&&window.recreateToggle)window.recreateToggle(row,step,pad);
   }
- },true);
+  pad.setAttribute('aria-pressed',pad.classList.contains('on')?'true':'false');
+ };
+ /* Pointer input is handled in capture phase before game/world controls can consume it. */
+ document.addEventListener('pointerdown',e=>fsHandlePatternPad(e,false),true);
+ /* Keep keyboard activation (Enter/Space) accessible without double-toggling pointer clicks. */
+ document.addEventListener('click',e=>fsHandlePatternPad(e,true),true);
  const style=document.createElement('style');
- style.id='fsPatternPadInputV2';
- style.textContent='#content .seqWrap,#content .seqGrid{position:relative;z-index:2;pointer-events:auto!important}#content .seqStep{position:relative;z-index:3;display:block!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;-webkit-tap-highlight-color:#66cabb55}#content .seqStep:focus-visible{outline:2px solid #fff;outline-offset:2px}';
+ style.id='fsPatternPadInputV3';
+ style.textContent='#content .seqWrap,#content .seqGrid{position:relative;z-index:20;pointer-events:auto!important}#content .seqStep{position:relative;z-index:21;display:block!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:#66cabb55}#content .seqStep:focus-visible{outline:2px solid #fff;outline-offset:2px}';
  document.head.appendChild(style);
 }
 /* Sample Garden is a real walk-up sample store with a stationary shopkeeper. */
