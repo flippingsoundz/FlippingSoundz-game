@@ -1498,7 +1498,7 @@ function updateStreetCrowd(){
   const playerFanCount=document.querySelector('#playerFanCount');if(playerFanCount)playerFanCount.textContent=fanbase;
   const playerFanFill=document.querySelector('#playerFanFill');if(playerFanFill)playerFanFill.style.width=Math.min(100,fanbase)+'%';
   const playerFanProgress=document.querySelector('#playerFanProgress');if(playerFanProgress)playerFanProgress.textContent=fanbase+' / 100 FANS · '+Math.max(0,100-fanbase)+' TO NEXT CROWD MILESTONE';
-  const playerFanMood=document.querySelector('#playerFanMood');if(playerFanMood)playerFanMood.textContent=listeners+' fans listening nearby · '+fanbase+' total fans earned';
+  const playerFanMood=document.querySelector('#playerFanMood');if(playerFanMood)playerFanMood.textContent='0 fans listening nearby · '+fanbase+' total fans earned';
   const playerFanList=document.querySelector('#playerFanList');if(playerFanList)playerFanList.textContent=fanNames.size?[...fanNames].sort((a,b)=>a.localeCompare(b)).join(' · '):'No fans yet — start a street performance to build your following.';
   if(crowdHud.fans)crowdHud.fans.textContent=fanbase;if(crowdHud.mood)crowdHud.mood.textContent='Start a beat to attract a crowd';if(crowdHud.fill)crowdHud.fill.style.width='0%';return;
  }
