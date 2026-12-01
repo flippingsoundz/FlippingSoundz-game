@@ -2069,19 +2069,6 @@ let lastTime=performance.now(),lastMobileFrame=0,fsUpdateErrorShown=false;functi
 startupStage='finishing city atmosphere and render objects';startupDetail='Creating city atmosphere effects';
  const dustGeo=new THREE.BufferGeometry();const dustCount=mobileDevice?45:180,dustPositions=new Float32Array(dustCount*3);for(let i=0;i<dustCount;i++){dustPositions[i*3]=(Math.random()-.5)*210;dustPositions[i*3+1]=1+Math.random()*9;dustPositions[i*3+2]=(Math.random()-.5)*175}dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));const cityDust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xe8c49a,size:.095,transparent:true,opacity:.26,depthWrite:false,blending:THREE.AdditiveBlending}));cityDust.frustumCulled=false;scene.add(cityDust);
 startupStage='starting the render loop';requestAnimationFrame(loop);const resizeGame=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(typeof applyGraphics==='function')applyGraphics()};addEventListener('resize',resizeGame,{passive:true});window.visualViewport?.addEventListener('resize',resizeGame,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){try{window.savePlayer?.()}catch(e){}}else{lastTime=performance.now();resizeGame()}});addEventListener('pagehide',()=>{try{window.savePlayer?.()}catch(e){}},{capture:true});
- })();
- }catch(error){
- gameStarted=false;
- console.error('FlippingSoundz startup failed:',error);
- const startupTrace=error&&error.stack?String(error.stack).split('\n').slice(0,4).join(' | ').replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch])):'';
- showStartup('3D startup failed during '+startupStage+(startupDetail?' · '+startupDetail:'')+'. '+(error&&error.name?error.name+': ':'')+(error&&error.message?error.message:'No further error details were provided.')+(startupTrace?' · TRACE: '+startupTrace:''),true);
- // Keep technical stack traces in the browser console, not over the mobile game UI.
- }
-}
-showStartup('Loading the 3D city…');
-loadThree();
-})();
-
 /* FLIPPINGSOUNDZ_DRUM_HERO_V1 */
 const drumHeroLanes=[
  {name:'KICK',key:'Q',sound:'KICK',color:'#f0b65f'},
@@ -2523,6 +2510,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&/
   }catch(e){}
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',autoReconnect,{once:true});else autoReconnect();
+})();
+
+ })();
+ }catch(error){
+ gameStarted=false;
+ console.error('FlippingSoundz startup failed:',error);
+ const startupTrace=error&&error.stack?String(error.stack).split('\n').slice(0,4).join(' | ').replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch])):'';
+ showStartup('3D startup failed during '+startupStage+(startupDetail?' · '+startupDetail:'')+'. '+(error&&error.name?error.name+': ':'')+(error&&error.message?error.message:'No further error details were provided.')+(startupTrace?' · TRACE: '+startupTrace:''),true);
+ // Keep technical stack traces in the browser console, not over the mobile game UI.
+ }
+}
+showStartup('Loading the 3D city…');
+loadThree();
 })();
 
 </script></body></html>
