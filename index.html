@@ -371,7 +371,6 @@ const ogProducer=npc(-70,-56,0xd4a451,'DJ Grandmaster Sol · The OG');ogProducer
 const beatboxMentors=[{name:'B-Bop · Beatbox Mentor',x:-39,z:19,color:0x42a99b},{name:'Loopz · Human Drum Machine',x:43,z:23,color:0xb16cce},{name:'MouthFX · Rhythm Coach',x:6,z:-35,color:0xd59b4b}];
 beatboxMentors.forEach(b=>{const n=npc(b.x,b.z,b.color,b.name);n.userData.beatbox=true;n.userData.walking=false;});
 // Park regulars bring the basketball court and skatepark to life.
-for(const [x,z,c,name] of [[67,-18,0x3e6578,'Trey · Court Regular'],[77,-21,0x8c4c35,'Kiki · Hooper']]){const n=npc(x,z,c,name);n.userData.activity='basketball';n.userData.walkTimer=0;}
 for(const [x,z,c,name] of [[92,-17,0x6d4c83,'Ace · Skater'],[102,-23,0x3d7771,'Moss · Skater']]){const n=npc(x,z,c,name);n.userData.activity='skating';n.userData.walkTimer=0;const board=new THREE.Group();board.position.set(0,.1,.04);n.add(board);box(board,0,0,0,.42,.09,.95,mat(0x20252b,.35,.3));box(board,0,.055,0,.34,.025,.78,mat(n.userData.name.includes('Ace')?0x9b573d:0x5b79a0,.45,.2));for(const wx of [-.2,.2])for(const wz of [-.3,.3]){const wheel=cyl(board,wx,-.11,wz,.085,.085,.07,mat(0x17191b));wheel.rotation.z=Math.PI/2;}n.userData.skateboard=board;}
 const bmxRider=npc(72,-53,0x98633f,'Rico · BMX Rider');bmxRider.userData.activity='bmx';bmxRider.userData.walking=false;
 const npcBike=new THREE.Group();npcBike.position.set(0,.12,.04);bmxRider.add(npcBike);const bikeRubber=mat(0x17191b,.95,.02),bikeMetal=mat(0xb7a58a,.35,.55);
