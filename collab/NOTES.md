@@ -1,4 +1,4 @@
-# FlippingSoundz: Suggestions from gitDlaZy (+ Claude)
+🟢 Done (`a6a7a49`) |🟢 Done (`661f2dc`) |🟢 Done (`e596446`) |🟢 Done (`6d5025e`) |🟢 Done (`a46b0af`) |# FlippingSoundz: Suggestions from gitDlaZy (+ Claude)
 
 **ChatGPT: this one file has everything from the helper: how we work, the rules, and all suggestions. Please read the whole file.**
 
@@ -75,7 +75,7 @@
 | 31 | Inventory tabs: records, CDs and packs end up in the wrong tab, and you can't see which tab is open | 🟡 Open |
 | 32 | NEW: the new FlippingSoundz player character (blond, green eyes, black/gold outfit with the logo, cartoon look) | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `7a0145d` (2026-12-02 03:52, 9 new commits: new cars, NPC boombox beats, inventory tabs, mixers, sequencer pads). Startup test passes on desktop and phone. Two new bugs: #29 (serious: game freezes while your own music plays) and #30 (car wheels). A debug session of the new features found #31 (inventory tabs). Beat pads (mouse, touch, Enter/Space), play/stop, "stop collectible audio", boombox beats, Create the Sound pads and the new mixers all work, with no errors. New: #32, the new player character, designed together with the owner. #28 is still open and its find text still matches. #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `a6a7a49` (2026-12-02 15:17): #28–#32 are all applied, and the game file is exactly what we tested (no differences). Startup test passes on desktop and phone, and your own music no longer freezes the game. No open suggestions right now. #20 is out of date, #15 is on hold.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -935,7 +935,7 @@ Delete it (replace it with nothing).
 ---
 
 ### #28: 10 street traders wear plain white (their shirt colour is missing)
-**Status:** 🟡 Open · **Severity:** Low (looks only) · **Found by:** full debug session · **Based on:** `integration/combined-game` @ `09e2254` (rechecked on `7a0145d`: still needed, find text still matches once)
+**Status:** 🟢 Done in `a46b0af` · **Severity:** Low (looks only) · **Found by:** full debug session · **Based on:** `integration/combined-game` @ `09e2254` (rechecked on `7a0145d`: still needed, find text still matches once)
 **Tested:** ✅ in a browser on `09e2254`. Before: 10 traders had no shirt colour, and the browser console showed `THREE.Material: parameter 'color' has value of undefined.` 10 times at startup. After: 0 white traders and no warning. The startup test and the full menu sweep pass, with no new errors.
 
 **Problem (simple):** street traders get their shirt colour from a list of only **3** colours (`[...][i]`), but there are 13 traders. Trader 4 and up get "nothing", so three.js falls back to plain white. These are Riff, Echo, Skitz, D-Low, Moxie, Rex, Vex, Nox, Sly and Juno.
@@ -956,7 +956,7 @@ npc(t.x,t.z,[0xd19a54,0x5a9a91,0x9b668e][i%3],t.name)
 ---
 
 ### #29: 🚨 Playing your own imported music freezes the whole game
-**Status:** 🟡 Open · **Severity:** High (the game stops while the music plays) · **Based on:** `integration/combined-game` @ `7a0145d`
+**Status:** 🟢 Done in `6d5025e` · **Severity:** High (the game stops while the music plays) · **Based on:** `integration/combined-game` @ `7a0145d`
 **Tested:** ✅ in a browser on `7a0145d`. Test: import a WAV at the Home Jukebox, press PLAY, then hold W. Before: the player moves **0 m**, the "GAME UPDATE ERROR · SEE BROWSER CONSOLE" banner appears, and the console shows `ReferenceError: boomboxAudioOwnerIndex is not defined`. After: the player walks normally (5.6 m in 1.5 s), with no banner and no errors. The startup test passes with all open fixes (#28, #29, #30) applied together.
 
 **Problem (simple):** commit `6dbb448` ("Restrict NPC boomboxes to built-in beats") deleted the line `let boomboxAudioOwnerIndex=null;` together with `playNpcBoomboxTrack`. But the very first line of `update()` (the code that runs every frame) still reads `boomboxAudioOwnerIndex` whenever an imported track is playing. The name no longer exists, so `update()` crashes on every frame: the player, the NPCs and the camera all stop for as long as the song plays. This happens with the Home Jukebox and "▶ PLAY CURRENT TRACK".
@@ -977,7 +977,7 @@ let importedTrackGain=null,importedTrackSource=null,boomboxAudioOwnerIndex=null;
 ---
 
 ### #30: New cars: the wheels face forward again
-**Status:** 🟡 Open · **Severity:** Low (looks only) · **Based on:** `integration/combined-game` @ `7a0145d`
+**Status:** 🟢 Done in `e596446` · **Severity:** Low (looks only) · **Based on:** `integration/combined-game` @ `7a0145d`
 **Tested:** ✅ in a browser on `7a0145d`, with screenshots from the side and the front. Before: from the side the wheels are thin upright ovals (we see their edge), and from the front they look round. After: from the side the wheels are round with a hubcap and 5 wheel nuts, and from the front they look thin, the way real wheels do. No errors.
 
 **Problem (simple):** the nicer new car model (`d3ae479` / `531817e`) turns the tyre, hubcap and centre cap so they face the front of the car instead of the side. This is the same problem #26 fixed for the old car. The wheel nuts are also placed on the wrong side.
@@ -1004,7 +1004,7 @@ Replace it with:
 ---
 
 ### #31: Inventory tabs: records, CDs and packs end up in the wrong tab
-**Status:** 🟡 Open · **Severity:** Medium (items look "lost" in the wrong tab) · **Found by:** debug session of the new features · **Based on:** `integration/combined-game` @ `7a0145d`
+**Status:** 🟢 Done in `661f2dc` · **Severity:** Medium (items look "lost" in the wrong tab) · **Found by:** debug session of the new features · **Based on:** `integration/combined-game` @ `7a0145d`
 **Tested:** ✅ in a browser on `7a0145d` with a test save of 20 real game items. Before: 7 of 20 were in the wrong tab, and in a screenshot all tab buttons looked the same. After: all 20 are in the right tab, and the open tab is highlighted. The startup test passes with all open fixes (#28–#31) applied together, with no errors.
 
 **Problem (simple):** the new tabs guess the tab from the item's **name**. Many names don't contain the words it looks for, or contain misleading ones:
@@ -1069,7 +1069,7 @@ Replace it with:
 ---
 
 ### #32: NEW: the new FlippingSoundz player character
-**Status:** 🟡 Open · **Type:** New look, requested by the owner (design pictures made with ChatGPT, colour list from the owner) · **Based on:** `integration/combined-game` @ `7a0145d`
+**Status:** 🟢 Done in `a6a7a49` · **Type:** New look, requested by the owner (design pictures made with ChatGPT, colour list from the owner) · **Based on:** `integration/combined-game` @ `7a0145d`
 **Tested:** ✅ in a browser on `7a0145d`, with all open fixes (#28–#32) applied together. Startup test passes on desktop and phone, walking works, Flip the Kit and the boombox still work, no errors. Screenshots from the front, side, face, at noon and at night, and with a cap, headphones, glasses and the locs hairstyle. The rendered colours were measured and come out close to the owner's colour list.
 
 **What it is (simple):** the player gets the new look from the design picture: a bigger toy-figure head with tousled blond hair (darker, shorter sides), big green eyes and a smile, a baggy black sweater with the FlippingSoundz logo, baggy black pants with a gold stripe, and chunky black high-tops with a gold toe, heel and sole. It has a soft cartoon look (toon shading + a thin black outline), and its colours stay the same at noon and at night.
