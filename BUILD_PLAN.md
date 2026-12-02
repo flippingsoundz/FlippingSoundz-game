@@ -9,7 +9,8 @@ FlippingSoundz is a 3D music world where people explore music spaces, discover a
 ## Current project baseline
 
 - GitHub repository: `flippingsoundz/FlippingSoundz-game`
-- Production URL: https://flippingsoundz-game.vercel.app
+- Test/preview URL: https://flippingsoundz.github.io/FlippingSoundz-game/ (GitHub Pages serves the latest `integration/combined-game` after each push)
+- Production URL: https://flippingsoundz-game.vercel.app (production only; `main`)
 - Main entry point: `index.html`
 - Selected foundation: `gameddy.html` (the 3D city version with buildings and locations).
 - The selected Gameddy source is also retained as `gameddy.html` backup.
@@ -146,7 +147,7 @@ This sprint expands the existing 3D prototype without replacing its foundation.
 - `index.html` is the production entry point.
 - `gameddy.html` remains an untouched backup of the selected starting version unless the owner explicitly approves changing it.
 - Keep Git history; never delete previous versions to make the repository look tidy.
-- Make changes on a test branch first, then preview and verify before production.
+- Make development changes on `integration/combined-game`, then test the GitHub Pages preview before any production promotion.
 - Do not replace the 3D world with a 2D fallback.
 - Do not claim a feature is tested or production-ready unless it has actually been tested in a browser/device.
 - Do not assume prototype elements are complete or reliable just because they exist in the code.
@@ -193,3 +194,13 @@ At the end of each work session, report:
 - Known issues or unfinished work
 
 **Golden rule: always sync from the latest GitHub version before editing, and never overwrite newer work. GitHub is the shared source of truth; chat messages or downloaded copies are not the authoritative latest version.**
+
+
+## Branch, preview and release policy (owner-approved)
+
+- Shared development/test branch: `integration/combined-game`.
+- Test/preview site: https://flippingsoundz.github.io/FlippingSoundz-game/ — GitHub Pages is configured to publish the repository root from `integration/combined-game`; after each push, allow approximately 1–2 minutes for the site to update.
+- Production site: https://flippingsoundz-game.vercel.app/ — production only, sourced from `main`.
+- `main` is protected by owner approval. Never commit, merge, promote or deploy to `main` unless the owner explicitly approves.
+- Keep `docs/` and its contents unless the owner explicitly asks to remove them. The obsolete `.github/workflows/pages.yml` workflow is not part of the current Pages publishing setup.
+- When a task contains several approved file changes, stage them together and create **one commit and one push** to `integration/combined-game`. Each push starts a GitHub Pages build, so avoid unnecessary intermediate pushes.

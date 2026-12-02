@@ -34,7 +34,7 @@ Before editing any file:
 
 - `main` is the production branch.
 - Never commit, merge, or deploy to production without explicit approval from the project owner.
-- Use preview deployments for testing.
+- Use https://flippingsoundz.github.io/FlippingSoundz-game/ for testing. It publishes the root of `integration/combined-game` and normally updates 1–2 minutes after a push.
 - A deployment marked READY means the deployment completed; it does not prove the game was tested successfully in a browser or on a phone.
 
 ## Required handover note
@@ -54,3 +54,14 @@ When finishing a task, tell the team:
 Before every repository edit, ChatGPT and other coding assistants must check the latest repository state and work from the newest relevant file. After editing, report the branch and commit so the next contributor knows exactly which version to use.
 
 If it is unclear which branch is the current shared working version, do not guess or overwrite. Check with the project owner first.
+
+
+## Current branch and site setup (owner decision)
+
+- Shared development/test branch: `integration/combined-game`.
+- GitHub Pages test/preview URL: https://flippingsoundz.github.io/FlippingSoundz-game/
+- GitHub Pages publishes the repository root from `integration/combined-game`; it normally updates 1–2 minutes after each push.
+- Vercel URL: https://flippingsoundz-game.vercel.app/ is for production from `main` only. Do not treat it as the development preview.
+- `main` remains the production branch. No commit, merge, promotion or deployment to `main` without explicit approval from the repository owner.
+- Keep the `docs/` folder. The obsolete `.github/workflows/pages.yml` workflow must not be used for this setup.
+- For a batch of several approved changes, make one combined commit and one push to `integration/combined-game`. Avoid multiple pushes for the same batch because each push starts a Pages build.
