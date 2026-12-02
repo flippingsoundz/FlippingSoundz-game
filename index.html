@@ -1433,14 +1433,15 @@ const npcStreetPatterns=[
  {bpm:96,tracks:{'KICK':[0,3,7,10],'SNARE':[4,12],'CLOSED HAT':[0,1,4,6,8,9,12,14],'808':[0,7,10]}},
  {bpm:82,tracks:{'KICK':[0,5,8,11],'SNARE':[4,12],'CLOSED HAT':[0,2,4,6,8,10,12,14],'CLAP':[12]}}
 ];
-let npcStreetMusicTimer=null,npcStreetMusicStep=0,npcStreetMusicStarted=false;
+let npcStreetMusicTimer=null,npcStreetMusicStep=0,npcStreetMusicStarted=false,npcStreetMusicStartToken=0;
 function startNpcStreetMusic(){
  if(npcStreetMusicStarted)return;
  if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
  ensureMasterAudio();
  const resume=audio.state==='suspended'?audio.resume():Promise.resolve();
+ const startToken=++npcStreetMusicStartToken;
  Promise.resolve(resume).then(()=>{
-  if(audio.state!=='running')return;
+  if(startToken!==npcStreetMusicStartToken||audio.state!=='running')return;
   npcStreetMusicStarted=true;
   const tick=()=>{
    if(!npcStreetMusicStarted)return;
@@ -1461,12 +1462,12 @@ function startNpcStreetMusic(){
  }).catch(()=>{});
 }
 function nearbyBpm(){const near=npcs.find(n=>n.userData.boomboxPlayer);return near?.userData.streetMusicPattern?.bpm||90}
-// Ambient boombox NPCs play their own street grooves after the player's first audio gesture.
-// Explicit jam invitations still use startNpcJam() and remain separate from ambient loops.
-function stopNpcStreetMusic(){npcStreetMusicStarted=false;if(npcStreetMusicTimer)clearTimeout(npcStreetMusicTimer);npcStreetMusicTimer=null}
+// Street boombox loops are controlled only by the player's explicit Beatmaker PLAY / STOP.
+// Jam invitations remain separate and still require the player to accept.
+function stopNpcStreetMusic(){npcStreetMusicStarted=false;npcStreetMusicStartToken++;if(npcStreetMusicTimer)clearTimeout(npcStreetMusicTimer);npcStreetMusicTimer=null}
 window.startNpcStreetMusic=startNpcStreetMusic;
-['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,startNpcStreetMusic,{passive:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopNpcStreetMusic();else if(audio?.state==='running')startNpcStreetMusic()});
+window.stopNpcStreetMusic=stopNpcStreetMusic;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopNpcStreetMusic()});
 
 function streetMusicActive(){return !!seqTimer||!!npcJamState||!!npcLoopState||!!(importedTrack&&!importedTrack.paused)||performance.now()<npcBeatState.noteUntil}
 function showNpcMusicThought(npc,vibe){
@@ -1679,7 +1680,7 @@ function openKit(){
  window.stopPattern();
  const dhSavedPattern=savedBeats.slice().reverse().find(b=>b.name==='Drum Hero · Master the Timing');const dhLoadControl=dhSavedPattern?'<button onclick="window.loadDrumHeroPatternToMPC()">LOAD DRUM HERO PATTERN</button>':'';
  const labels=seqTracks.map((t,i)=>'<div class="seqLabel">'+t.name+'</div>'+Array.from({length:16},(_,s)=>'<button type="button" class="seqStep '+(t.steps.includes(s)?'on':'')+'" data-track="'+i+'" data-step="'+s+'" aria-label="'+t.name+' step '+(s+1)+'"></button>').join('')).join('');
- show('<span id="beatMakerMode" hidden></span><h2>FLIP THE KIT · DRUM MACHINE + SEQUENCER</h2><p>Build a layered 16-step beat. Program kicks, snares, hats, claps, 808 bass, percussion and synth-style bass hits. Tap any square to switch it on or off.</p><p id="producerFeedback" class="seqHint">PRODUCER FEEDBACK · Start with a kick, then build your groove.</p><p class="seqHint">'+(samplesUnlocked?'🔓 Sampled drum library unlocked':'🔒 Basic drum sounds · discover a sample pack while crate digging')+'<br>FOUND SOUND PACKS: '+(discoveredSoundPacks.length?discoveredSoundPacks.map(x=>'<b>'+x+'</b>').join(' · '):'None yet')+'<br>Collect drum machines, samplers and keyboards in your inventory as producer gear.'+'</p><div class="seqWrap"><div class="seqGrid">'+Array.from({length:17},(_,i)=>i===0?'<div></div>':'<div class="seqNum">'+i+'</div>').join('')+labels+'</div></div><div class="seqActions">'+dhLoadControl+'<label>BPM <input id="bpm" type="range" min="65" max="150" value="'+seqBpm+'"> <b id="bpmv">'+seqBpm+'</b></label><button onclick="window.playPattern()">▶ PLAY LOOP</button><button onclick="window.stopPattern()">■ STOP</button><button onclick="window.openVolumeMixer()">🎚️ OPEN MIXER</button><button onclick="window.clearSequence()">CLEAR</button><button onclick="window.saveBeat()">SAVE BEAT</button></div><div class="streetCulture"><b>🎛️ SAMPLER WORKSTATION</b><p class="seqHint">Import, chop and assign sounds to your 16 performance pads in a separate workspace.</p><button onclick="window.openSamplerWorkstation()">OPEN SAMPLER WORKSTATION ↗</button></div><div class="streetCulture"><b>🎹 PLAY PIANO WHILE YOU PRODUCE</b><p class="seqHint">Play melodies with the same virtual keyboard as Jam Sessions. Connect a MIDI keyboard for hands-on playing.</p><div class="keys"></div></div><p class="seqHint">The highlighted column follows playback. Your pattern is included in your local player save.</p><p id="saveStatus">No patterns saved yet · '+savedBeats.length+' saved this session.</p>');
+ show('<span id="beatMakerMode" hidden></span><h2>FLIP THE KIT · DRUM MACHINE + SEQUENCER</h2><p>Build a layered 16-step beat. Program kicks, snares, hats, claps, 808 bass, percussion and synth-style bass hits. Tap any square to switch it on or off.</p><p id="producerFeedback" class="seqHint">PRODUCER FEEDBACK · Start with a kick, then build your groove.</p><p class="seqHint">'+(samplesUnlocked?'🔓 Sampled drum library unlocked':'🔒 Basic drum sounds · discover a sample pack while crate digging')+'<br>FOUND SOUND PACKS: '+(discoveredSoundPacks.length?discoveredSoundPacks.map(x=>'<b>'+x+'</b>').join(' · '):'None yet')+'<br>Collect drum machines, samplers and keyboards in your inventory as producer gear.'+'</p><div class="seqWrap"><div class="seqGrid">'+Array.from({length:17},(_,i)=>i===0?'<div></div>':'<div class="seqNum">'+i+'</div>').join('')+labels+'</div></div><div class="seqActions">'+dhLoadControl+'<label>BPM <input id="bpm" type="range" min="65" max="150" value="'+seqBpm+'"> <b id="bpmv">'+seqBpm+'</b></label><button onclick="window.playPattern()">▶ PLAY LOOP</button><button onclick="window.stopPattern()">■ STOP</button><button onclick="window.stopCollectibleAudioPlayback()">■ STOP COLLECTIBLE AUDIO</button><button onclick="window.openVolumeMixer()">🎚️ OPEN MIXER</button><button onclick="window.clearSequence()">CLEAR</button><button onclick="window.saveBeat()">SAVE BEAT</button></div><div class="streetCulture"><b>🎛️ SAMPLER WORKSTATION</b><p class="seqHint">Import, chop and assign sounds to your 16 performance pads in a separate workspace.</p><button onclick="window.openSamplerWorkstation()">OPEN SAMPLER WORKSTATION ↗</button></div><div class="streetCulture"><b>🎹 PLAY PIANO WHILE YOU PRODUCE</b><p class="seqHint">Play melodies with the same virtual keyboard as Jam Sessions. Connect a MIDI keyboard for hands-on playing.</p><div class="keys"></div></div><p class="seqHint">The highlighted column follows playback. Your pattern is included in your local player save.</p><p id="saveStatus">No patterns saved yet · '+savedBeats.length+' saved this session.</p>');
  const bpm=document.querySelector('#bpm');if(bpm)bpm.oninput=()=>{seqBpm=+bpm.value;const bpmv=document.querySelector('#bpmv');if(bpmv)bpmv.textContent=seqBpm};ensureBeatMixer();requestAnimationFrame(()=>{if(typeof buildPiano==='function')buildPiano()});
 }
 window.getProducerBeatFeedback=who=>{
@@ -1721,8 +1722,8 @@ function playSequenceStep(){
  seqTracks.forEach(t=>{if(t.steps.includes(seqStep)){if(t.sampleId)window.playBeatSample(t.sampleId,true,t.sampleStart||0,t.sampleEnd||null);else drum(t.name)}});
  seqStep=(seqStep+1)%16;
 }
-window.playPattern=()=>{window.stopPattern();seqStep=0;playSequenceStep();const tick=()=>{seqTimer=setTimeout(()=>{playSequenceStep();tick()},60000/seqBpm/4)};tick();syncNpcBeat()};
-window.stopPattern=()=>{if(seqTimer)clearTimeout(seqTimer);seqTimer=null;document.querySelectorAll('.seqStep.playing').forEach(b=>b.classList.remove('playing'));syncNpcBeat()};
+window.playPattern=()=>{window.stopPattern();window.startNpcStreetMusic?.();seqStep=0;playSequenceStep();const tick=()=>{seqTimer=setTimeout(()=>{playSequenceStep();tick()},60000/seqBpm/4)};tick();syncNpcBeat()};
+window.stopPattern=()=>{if(seqTimer)clearTimeout(seqTimer);seqTimer=null;window.stopNpcStreetMusic?.();document.querySelectorAll('.seqStep.playing').forEach(b=>b.classList.remove('playing'));syncNpcBeat()};
 const PRODUCER_REP_KEY='flippingsoundz_producer_rep_v1';let producerRep=0;try{producerRep=Math.max(0,Number(localStorage.getItem(PRODUCER_REP_KEY)||0))}catch(e){}const producerRanks=[{name:'Beginner Producer',min:0},{name:'Bedroom Producer',min:100},{name:'Underground Producer',min:300},{name:'Professional Producer',min:700},{name:'Elite Producer',min:1400},{name:'Legendary Producer',min:2500}];function currentProducerRank(){let rank=producerRanks[0];producerRanks.forEach(r=>{if(producerRep>=r.min)rank=r});return rank}window.openProducerCareer=()=>{const rank=currentProducerRank(),next=producerRanks[producerRanks.indexOf(rank)+1];show('<h2>PRODUCER CAREER</h2><p><b>'+rank.name+'</b> · '+producerRep+' REP</p><p>'+(next?'Next: '+next.name+' at '+next.min+' REP':'Maximum producer rank reached')+'</p><p>Save original beats, complete listening challenges and perform at events to build your reputation.</p><p>Progression unlocks better equipment, studios and producer competitions.</p><button onclick="window.closeDialog()">BACK TO STUDIO</button>')};
 window.saveBeat=()=>{
  const snapshot={name:'Beat '+(savedBeats.length+1),bpm:seqBpm,tracks:seqTracks.map(t=>({name:t.name,steps:[...t.steps].sort((a,b)=>a-b),...(t.sampleId?{sampleId:t.sampleId,sampleStart:t.sampleStart||0,sampleEnd:t.sampleEnd||null,...(t.chopId?{chopId:t.chopId}:{})}:{})})),savedAt:new Date().toISOString()};
@@ -1945,7 +1946,8 @@ window.openNpcBoombox=async index=>{const npc=npcs[index];if(!npc?.userData.boom
 window.importNpcBoomboxTrack=async index=>{await window.importJukeboxTrack();if(document.querySelector('#content'))window.openNpcBoombox(index)};
 let boomboxAudioOwnerIndex=null;window.playNpcBoomboxTrack=(index,id)=>{const npc=npcs[index];if(!npc?.userData.boomboxPlayer)return;const record=importedLibrary.find(t=>String(t.id)===String(id));if(!record){say('That track is not in your local library.');return}if(importedTrack&&!importedTrack.paused&&String(importedTrackId)===String(id)){boomboxAudioOwnerIndex=null;window.stopStreetTrack();say(npc.userData.name+' stopped the boombox.');return}boomboxAudioOwnerIndex=index;window.playLibraryTrack(id)?.then(()=>say('🔊 '+npc.userData.name+' is playing '+record.name+' on the boombox.'))};
 
-window.stopCollectedBeatPlayback=()=>{window.stopPattern?.();window.stopApartmentJukebox?.();window.stopCollectedSample?.();window.stopNpcBeat?.();window.stopStoreSamplePreview?.();if(importedTrack&&!importedTrack.paused){importedTrack.pause();importedTrack.currentTime=0}say('COLLECTED BEAT / LOOP PLAYBACK STOPPED.');};
+window.stopCollectibleAudioPlayback=()=>{window.stopStoreSamplePreview?.(true);window.stopCollectedSample?.();window.stopSamplerPlayback?.();say('COLLECTIBLE AUDIO PREVIEW STOPPED · YOUR BEATMAKER LOOP KEEPS PLAYING.');};
+window.stopCollectedBeatPlayback=()=>{window.stopPattern?.();window.stopApartmentJukebox?.();window.stopCollectedSample?.();window.stopNpcBeat?.();window.stopStoreSamplePreview?.();window.stopSamplerPlayback?.();if(importedTrack&&!importedTrack.paused){importedTrack.pause();importedTrack.currentTime=0}say('COLLECTED BEAT / LOOP PLAYBACK STOPPED.');};
 window.openBeatLibrary=()=>{const cards=savedBeats.map((beat,i)=>'<div class="card"><h3>'+safeMusicText(beat.name)+'</h3><p>'+beat.bpm+' BPM · '+beat.tracks.reduce((n,t)=>n+t.steps.length,0)+' drum hits · '+new Date(beat.savedAt).toLocaleString()+'</p><div class="seqActions"><button onclick="window.loadSavedBeat('+i+')">LOAD IN BEATMAKER</button><button onclick="window.playSavedBeat('+i+')">▶ PLAY</button><button onclick="window.stopCollectedBeatPlayback()">■ STOP</button><button onclick="window.deleteSavedBeat('+i+')">DELETE</button></div></div>').join('');show('<h2>MY BEATS LIBRARY</h2><p>Your saved beat patterns, stored locally on this device.</p>'+(cards?'<div class="cards">'+cards+'</div>':'<p>No saved beats yet. Open FLIP THE KIT, create a pattern and press SAVE BEAT.</p>')+'<p class="seqHint">Saved beats are included in your local player save.</p><button onclick="window.kit()">＋ CREATE A BEAT</button>')};
 window.loadSavedBeat=i=>{const b=savedBeats[i];if(!b)return;window.stopPattern();seqBpm=b.bpm;b.tracks.forEach((t,j)=>{if(seqTracks[j])seqTracks[j].steps=[...t.steps]});openKit();say('Loaded '+b.name+' into the Beatmaker.')};
 window.playSavedBeat=i=>{window.loadSavedBeat(i);window.playPattern()};
