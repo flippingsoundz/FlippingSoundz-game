@@ -21,7 +21,7 @@
 ### For ChatGPT, when applying a suggestion
 - **Start from the newest version.** If you have game changes that aren't on GitHub yet, commit them first.
 - **Apply one suggestion at a time, and change only what it describes.** Don't rewrite or reformat other code.
-- **If the "find this code" text no longer exists** (the game changed since), **don't guess.** Tell the owner the suggestion is out of date.
+- **If the "find this code" text no longer matches** (the game changed since), **you can still apply it:** every suggestion has a **"What it does"** part. Make that same change by hand in the newest code, keep it as small as the original, and tell the owner it was rebuilt by hand. Only call a suggestion out of date if the feature itself was removed or redesigned so much that the goal no longer makes sense.
 - **Never replace a whole file with an old copy** to apply a small change.
 - **Don't merge or copy anything from the `collab/notes` branch** into the game. It only holds this file.
 - **Afterwards, give the usual handover note:** branch, commit, what changed, what was actually tested.
@@ -64,10 +64,13 @@
 | 20 | Combined game lost the real recorded piano | 🔴 Out of date (the Jam code changed; helper will rewrite it) |
 | 21 | 🚨 Drum Hero, USB music sticks and Sample Garden shop don't work (code sits outside the game) | 🟢 Done (`ca0b764`) |
 | 22 | Player Hub: error every frame when no music plays (`listeners`) | 🟢 Done (`634413c`) |
-| 23 | NPCs snap around constantly (instant 180° turns, never stop walking) | 🟡 Open |
+| 23 | NPCs "spin like crazy", float above the ground, and never really wander (rewritten 2026-12-02) | 🟡 Open |
 | 24 | Night: street lamps give no visible light → symmetric lanterns along the whole main street | 🟡 Open |
+| 25 | Clock next to the area name (top right) | 🟡 Open |
+| 26 | Better-looking cars (wheels were turned the wrong way) | 🟡 Open |
+| 27 | Remove the useless posts (bollards) along the main-street sidewalks | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `634413c` (2026-12-02 00:09): the game starts with no errors. #21 and #22 are done (Drum Hero, USB sticks, Sample Garden and the Player Hub all work again, checked in a browser). New: #23 and #24. #20 is out of date.
+**Last checked:** `integration/combined-game` @ `393568b` (2026-12-02 00:45): the game starts with no errors. #21 and #22 are done. Open: #23 (rewritten), #24, #25, #26, #27. All their "find this code" texts appear exactly once in `393568b`, and the code passes a syntax check with all five applied. #20 is out of date.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -717,48 +720,104 @@ if(playerFanMood)playerFanMood.textContent='0 fans listening nearby
 
 ---
 
-### #23: NPCs snap around constantly ("they turn like crazy")
-**Status:** 🟡 Open · **Severity:** Medium (looks) · **Reported by:** gitDlaZy · **Based on:** `integration/combined-game` @ `634413c`
-**Tested:** ✅ in a browser on `634413c`. 80 NPCs, 30 seconds of NPC walking simulated frame by frame (60 fps):
+### #23: NPCs "spin like crazy", float above the ground, and never really wander
+**Status:** 🟡 Open (rewritten on 2026-12-02; this replaces the earlier #23) · **Severity:** High (looks broken everywhere in the city) · **Reported by:** gitDlaZy · **Based on:** `integration/combined-game` @ `393568b`
+**Tested:** ✅ in a browser on `634413c` (the NPC code is the same in `393568b`). gitDlaZy played it and recorded a video. NPC walking was also simulated for 60 seconds, 80 NPCs, with the real per-frame crowd code running too:
 
 | | Before | After |
 |---|---|---|
-| Instant snaps (big turn in 1 frame) per NPC per minute | 11 | 0 |
-| Biggest turn in a single frame | 180° | 6° |
-| Seconds walking per minute | 48 | 25 (the rest: standing still) |
+| Instant turns (big turn in 1 frame) per NPC per minute | **2042** (34 per second) | 0 |
+| NPCs trapped in place | 11 | 0 |
+| Seconds walking per minute | 49 (mostly jittering) | 57 |
+| Furthest an NPC gets from its home spot | ~8 m | 14.5 m (limit 15 m) |
+| Time spent inside benches, cars, ramps | 1.8% | ~0% |
 
-Startup test passes, no errors. Police chases, crowds, jams and traders use other code paths, and this fix doesn't touch them.
+Startup test passes with no errors.
 
-**Problem (simple):** in `updateNpcMovement()`, every wandering NPC picks a new random spot 2 to 8 m from home every 2.5 to 6.5 s and **instantly** faces it (`n.rotation.y=Math.atan2(dx,dz)`), often a full 180° in one frame. It never pauses. When it bumps into something, it picks a new direction **every frame**. With 80 NPCs, the street looks twitchy.
+**Problems (simple):**
+1. **The real bug:** `updateNpcBeatReactions` is wrapped so it calls `updateStreetCrowd()` **every frame**. When no music plays, `updateStreetCrowd()` sets `u.walkTimer=0` for every NPC, which means "pick a new direction now", 60 times a second. That's the "ADHD" spinning.
+2. **Floating:** NPC legs are too short. The shoe bottom is at 0.76 − 0.44 − 0.065 ≈ **0.25 m**, so every NPC hovers 25 cm above the ground.
+3. NPCs turn **instantly** (`n.rotation.y=Math.atan2(dx,dz)`).
+4. Some NPCs spawn inside a "no walking" zone and can never step out, so they're trapped.
+5. Walking NPCs ignore `worldBlockers` (benches, cars, fences), even though the player collides with them.
+6. NPCs only wander 2–8 m from home. gitDlaZy wants a **30 × 30 m** area per NPC.
 
-**Fix:** two small changes in `updateNpcMovement()`:
-- (a) When an NPC reaches its spot, it usually (70%) stands still for 1 to 4 seconds. Patrolling and crowd-joining NPCs keep walking as before.
-- (b) NPCs turn smoothly, at most 6° per frame (about half a second for a full turn), and wait about a second when they bump into something.
+**What it does (use this if the code below no longer matches):**
+- (a) Remove `u.walkTimer=0;` from the "no music" reset in `updateStreetCrowd()`.
+- (b) Create NPCs 0.22 m lower (`npc()` group y = −0.22) so their feet touch the ground. Everything attached to an NPC moves down with it. Skaters set their own height, so they stay as before.
+- (c) In `updateNpcMovement()`:
+  - when an NPC reaches its spot, 20% of the time it stands still for 1–3 s (patrols and crowd joiners excluded),
+  - turning is smooth, at most 6° per frame,
+  - if a step is blocked, the NPC tries a small step to the left or right; if that's blocked too, it waits ~0.5 s,
+  - an NPC that's already inside a blocked spot is allowed to walk out,
+  - wander targets are 2–15 m from home, with a 18–24 s timeout.
+- (d) `npcSpotBlocked()` also checks `worldBlockers` (using the game's own `worldBlockerPenetration`, radius 0.35).
 
-**(a)** Find this code (it appears exactly once):
+**(a) The real bug.** Find this code in `updateStreetCrowd()` (it appears exactly once):
+```
+for(const n of npcs){const u=n.userData;u.crowdListening=false;u.crowdJoining=false;u.beatReaction='none';u.walkTimer=0;clearNpcMusicThought(n)}
+```
+Replace it with:
+```
+for(const n of npcs){const u=n.userData;u.crowdListening=false;u.crowdJoining=false;u.beatReaction='none';clearNpcMusicThought(n)}
+```
+
+**(b) Feet on the ground.** Find this code in `npc()` (it appears exactly once):
+```
+const g=new THREE.Group();g.position.set(x,0,z);city.add(g);
+```
+Replace it with:
+```
+const g=new THREE.Group();g.position.set(x,-.22,z);city.add(g);
+```
+
+**(c1) Short pauses.** Find this code in `updateNpcMovement()` (it appears exactly once):
 ```
 u.walkTimer-=dt;if(u.walkTimer<=0||Math.hypot(u.targetX-n.position.x,u.targetZ-n.position.z)<.55){
 ```
 Replace it with:
 ```
-if(u.idleTime>0&&!u.crowdJoining){u.idleTime-=dt;u.walking=false;const l=n.children[3],r=n.children[4];if(l&&r){l.rotation.x+=(0-l.rotation.x)*Math.min(1,dt*10);r.rotation.x+=(0-r.rotation.x)*Math.min(1,dt*10)}continue}u.walkTimer-=dt;if(u.walkTimer<=0||Math.hypot(u.targetX-n.position.x,u.targetZ-n.position.z)<.55){if(!u.patrolRoute?.length&&!u.crowdJoining&&Math.random()<.7)u.idleTime=1+Math.random()*3;
+if(u.idleTime>0&&!u.crowdJoining){u.idleTime-=dt;u.walking=false;const l=n.children[3],r=n.children[4];if(l&&r){l.rotation.x+=(0-l.rotation.x)*Math.min(1,dt*10);r.rotation.x+=(0-r.rotation.x)*Math.min(1,dt*10)}continue}u.walkTimer-=dt;if(u.walkTimer<=0||Math.hypot(u.targetX-n.position.x,u.targetZ-n.position.z)<.55){if(!u.patrolRoute?.length&&!u.crowdJoining&&Math.random()<.2)u.idleTime=1+Math.random()*2;
 ```
 
-**(b)** Find this code (it appears exactly once):
+**(c2) Smooth turning, side-stepping, escaping.** Find this code in `updateNpcMovement()` (it appears exactly once):
 ```
-n.rotation.y=Math.atan2(dx,dz);u.walkPhase+=dt*8}else{u.walkTimer=0}
+if(!npcSpotBlocked(nx,nz,n)){n.position.x=nx;n.position.z=nz;n.rotation.y=Math.atan2(dx,dz);u.walkPhase+=dt*8}else{u.walkTimer=0}
 ```
 Replace it with:
 ```
-let turn=Math.atan2(dx,dz)-n.rotation.y;turn=Math.atan2(Math.sin(turn),Math.cos(turn));n.rotation.y+=THREE.MathUtils.clamp(turn,-dt*6,dt*6);u.walkPhase+=dt*8}else{u.walkTimer=0;u.idleTime=.6+Math.random()*1.2}
+let mx=nx-n.position.x,mz=nz-n.position.z,free=!npcSpotBlocked(nx,nz,n)||npcSpotBlocked(n.position.x,n.position.z,n);if(!free){for(const a of [.7,-.7,1.4,-1.4]){const c=Math.cos(a),s=Math.sin(a),sx=mx*c-mz*s,sz=mx*s+mz*c;if(!npcSpotBlocked(n.position.x+sx,n.position.z+sz,n)){mx=sx;mz=sz;free=true;break}}}if(free){n.position.x+=mx;n.position.z+=mz;let turn=Math.atan2(mx,mz)-n.rotation.y;turn=Math.atan2(Math.sin(turn),Math.cos(turn));n.rotation.y+=THREE.MathUtils.clamp(turn,-dt*6,dt*6);u.walkPhase+=dt*8}else{u.walkTimer=0;u.idleTime=.4+Math.random()*.5}
 ```
 
-**How to test:** walk along the main street and watch the NPCs. They should walk, stop, turn smoothly and walk again, with no instant spinning. Police chases and crowds gathering at your music should still work.
+**(c3) Wander area 30 × 30 m.** Find this code in `updateNpcMovement()` (it appears exactly once):
+```
+u.walkTimer=2.5+Math.random()*4;let found=false;for(let tries=0;tries<12;tries++){const a=Math.random()*Math.PI*2,d=2+Math.random()*6,
+```
+Replace it with:
+```
+u.walkTimer=18+Math.random()*6;let found=false;for(let tries=0;tries<12;tries++){const a=Math.random()*Math.PI*2,d=2+Math.random()*13,
+```
+
+**(d) Don't walk through benches, cars and fences.** Find this code at the end of `npcSpotBlocked()` (it appears exactly once):
+```
+for(const other of npcs){if(other!==n&&Math.hypot(x-other.position.x,z-other.position.z)<.85)return true}return false}
+```
+Replace it with:
+```
+for(const other of npcs){if(other!==n&&Math.hypot(x-other.position.x,z-other.position.z)<.85)return true}for(const b of worldBlockers){if(!Number.isFinite(b.x)||!Number.isFinite(b.z))continue;const reach=(b.halfW||0)+(b.halfD||0)+.5;if(Math.abs(x-b.x)<reach&&Math.abs(z-b.z)<reach&&worldBlockerPenetration(x,z,b,.35)>0)return true}return false}
+```
+
+**How to test:** walk around the city with no music on.
+- NPCs walk calmly, turn smoothly and sometimes pause.
+- Nobody spins in place.
+- Their feet touch the ground.
+- They walk around cars and benches.
+- Skaters, police chases, music crowds and jams still work.
 
 ---
 
 ### #24: Night has no visible street light → symmetric lanterns along the whole main street
-**Status:** 🟡 Open · **Severity:** Medium (night is almost black) · **Requested by:** gitDlaZy · **Based on:** `integration/combined-game` @ `634413c`
+**Status:** 🟡 Open · **Severity:** Medium (night is almost black) · **Requested by:** gitDlaZy · **Based on:** `integration/combined-game` @ `634413c` (still matches `393568b`)
 **Tested:** ✅ in a browser on `634413c`, with the clock set to 22:00:
 - Before: the main street is almost black. You can't see any lamp light on the ground.
 - After: warm pools of light along both sidewalks of the main street, in matching rows. You can see the road, the shops and the NPCs.
@@ -766,7 +825,7 @@ let turn=Math.atan2(dx,dz)-n.rotation.y;turn=Math.atan2(Math.sin(turn),Math.cos(
 
 **Problem (simple):** the game uses three.js r160, which measures light strength in real-world units. The lamps are set to strength `1.45`, which in those units is about one candle 5 m up, so they're invisible. Also, the main-street lamps are only in the middle part (x −48 to 48) and the rows aren't symmetric (`z=-7` on one side, `z=13` on the other). And the ~50 side-street lamps each carry their own real light (also invisible). That many lights costs phones speed for nothing.
 
-**Fix:**
+**What it does (use this if the code below no longer matches):**
 - Main street: one lantern on each sidewalk (`z=-8.5` and `z=8.5`), every 16 m from x −96 to 96 (13 pairs = 26 lanterns), bright enough to see (`40`, softer fade-out `1.4`).
 - Side-street lamps keep their glowing bulbs (they still switch on at night) but no longer get their own (invisible) light, which makes the game lighter for phones.
 
@@ -790,6 +849,83 @@ for(const light of cityLights){if(light.point)light.point.intensity=light.base*n
 (The rest of that line stays the same. This is needed because side-street lamps no longer have a light.)
 
 **How to test:** play until 19:00 (or wait for night). The main street should have matching rows of lanterns on both sides, all lighting the ground. Side-street lamp bulbs still glow. During the day nothing changes.
+
+---
+
+### #25: Clock next to the area name
+**Status:** 🟡 Open · **Type:** Small feature, requested by gitDlaZy · **Based on:** `integration/combined-game` @ `393568b`
+**Tested:** ✅ in a browser on `634413c`. The top right shows "RHYTHM BOULEVARD ☀️ 13:00", with 🌙 from 19:00 to 07:00, and it updates with the game clock. The small radar clock stays where it is. Startup test passes, no errors.
+
+**Problem (simple):** the game already has a day/night clock, but it's tiny (9 px) in the corner of the city radar. Players can't easily see what time it is.
+
+**What it does (use this if the code below no longer matches):** adds a `<b id="districtClock">` right after `<b id="district">`. `updateGameClock()` writes the same time text there, with ☀️ or 🌙 in front. The `#district` text itself is untouched, so the area-name code keeps working.
+
+**(a)** Find this code (HTML) (it appears exactly once):
+```
+<b id="district">RHYTHM BOULEVARD</b><br>
+```
+Replace it with:
+```
+<b id="district">RHYTHM BOULEVARD</b> <b id="districtClock" style="color:#f0c47c;margin-left:6px;white-space:nowrap">☀️ 16:00</b><br>
+```
+
+**(b)** Find this code in `updateGameClock()` (it appears exactly once):
+```
+if(label)label.textContent=String(Math.floor(hour)).padStart(2,'0')+':'+String(mins).padStart(2,'0');
+```
+Replace it with:
+```
+const clockText=String(Math.floor(hour)).padStart(2,'0')+':'+String(mins).padStart(2,'0');if(label)label.textContent=clockText;const districtClock=document.querySelector('#districtClock');if(districtClock)districtClock.textContent=(hour>=19||hour<7?'🌙 ':'☀️ ')+clockText;
+```
+
+**How to test:** look at the top right. The time should be next to the area name and change with the radar clock. At 19:00 the ☀️ becomes 🌙.
+
+---
+
+### #26: Better-looking cars
+**Status:** 🟡 Open · **Type:** Looks, requested by gitDlaZy · **Based on:** `integration/combined-game` @ `393568b`
+**Tested:** ✅ in a browser on `634413c`, with before/after screenshots. Before: two boxes. After: a real car shape. Startup test passes, no errors.
+
+**Problem (simple):** `car()` (used for the 3 trunk-dealer cars) is a box with a glass box on top. The wheels are also turned the wrong way: `rotation.z` points their round side to the front, not to the side.
+
+**What it does (use this if the code below no longer matches):** rebuilds the car body inside `car()` in the **same size** (4 × 1.8 m, so the existing `worldBlockers` entry still fits):
+- lower body, hood, trunk, roof,
+- glass cabin with pillars,
+- bumpers, grille,
+- glowing headlights and red taillights,
+- mirrors,
+- wheels turned the right way (`rotation.x`) with chrome hubcaps.
+
+The trunk-dealer shelf and items after it are unchanged.
+
+Find this code (the start of `car()`; everything after it stays the same) (it appears exactly once):
+```
+function car(x,z,c){let g=new THREE.Group();g.position.set(x,0,z);city.add(g);box(g,0,.6,0,4,.7,1.8,mat(c,.4,.2));box(g,-.1,1.15,0,2.2,.7,1.5,M.glass);for(let a of [-1.3,1.3])for(let b of [-.95,.95]){let w=cyl(g,a,.4,b,.38,.38,.2,M.dark);w.rotation.z=Math.PI/2}
+```
+Replace it with:
+```
+function car(x,z,c){let g=new THREE.Group();g.position.set(x,0,z);city.add(g);const paint=mat(c,.32,.35),trim=mat(0x16181b,.6,.3),chrome=mat(0xc9ccd0,.25,.85);box(g,0,.55,0,4,.5,1.8,paint);box(g,1.35,.86,0,1.3,.14,1.74,paint);box(g,-1.45,.86,0,1.1,.14,1.74,paint);box(g,-.1,1.12,0,2.1,.5,1.62,M.glass);box(g,-.15,1.4,0,1.75,.07,1.66,paint);for(const s of [-.8,.8]){box(g,.88,1.12,s,.08,.5,.07,paint);box(g,-1.1,1.12,s,.08,.5,.07,paint);box(g,-.1,1.12,s,.07,.5,.07,paint)}box(g,2.03,.45,0,.1,.22,1.76,trim);box(g,-2.03,.45,0,.1,.22,1.76,trim);box(g,2.01,.66,0,.06,.16,.8,trim);const headLamp=new THREE.MeshStandardMaterial({color:0xfff1cf,emissive:0xffe2a8,emissiveIntensity:.6}),tailLamp=new THREE.MeshStandardMaterial({color:0x8a1b17,emissive:0xd3261e,emissiveIntensity:.5});for(const s of [-.62,.62]){box(g,2.01,.68,s,.06,.13,.3,headLamp);box(g,-2.01,.7,s,.06,.12,.32,tailLamp)}for(const s of [-1,1])box(g,.75,1,s*.96,.14,.09,.12,trim);for(let a of [-1.3,1.3])for(let b of [-.86,.86]){let w=cyl(g,a,.36,b,.36,.36,.26,M.dark);w.rotation.x=Math.PI/2;let hub=cyl(g,a,.36,b+Math.sign(b)*.14,.2,.2,.03,chrome);hub.rotation.x=Math.PI/2}
+```
+
+**How to test:** walk to the parked dealer cars on the main street (around x −5, 13 and 34). They should look like cars, with the wheels on the sides. The dealer table on the side still works.
+
+---
+
+### #27: Remove the useless posts (bollards) along the main-street sidewalks
+**Status:** 🟡 Open · **Type:** Cleanup, requested by gitDlaZy · **Based on:** `integration/combined-game` @ `393568b`
+**Tested:** ✅ in a browser on `634413c`. Before: 22 posts and 22 invisible walls. After: 0 posts and 0 walls. Startup test passes, no errors.
+
+**Problem (simple):** 22 small gold posts (0.7 m tall, every 11 m at z = ±11.8, x −55 to 55) do nothing, but `registerStaticWorldColliders()` turns them into obstacles that stop the player.
+
+**What it does (use this if the code below no longer matches):** delete the loop that creates these posts. Their invisible walls disappear automatically.
+
+Find this code (it appears exactly once):
+```
+for(let x=-55;x<=55;x+=11){cyl(city,x,.35,-11.8,.09,.09,.7,M.gold);cyl(city,x,.35,11.8,.09,.09,.7,M.gold)}
+```
+Delete it (replace it with nothing).
+
+**How to test:** walk along both main-street sidewalks. There are no small gold posts, and nothing invisible stops you.
 
 ---
 
