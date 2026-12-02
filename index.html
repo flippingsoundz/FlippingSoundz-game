@@ -1461,9 +1461,8 @@ function startNpcStreetMusic(){
  }).catch(()=>{});
 }
 function nearbyBpm(){const near=npcs.find(n=>n.userData.boomboxPlayer);return near?.userData.streetMusicPattern?.bpm||90}
-// Boombox listeners do not automatically start their own beat loops.
-// Only an NPC who explicitly invites the player starts a beat during jamWithNpc().
-startNpcStreetMusic=()=>{};
+// Ambient boombox NPCs play their own street grooves after the player's first audio gesture.
+// Explicit jam invitations still use startNpcJam() and remain separate from ambient loops.
 function stopNpcStreetMusic(){npcStreetMusicStarted=false;if(npcStreetMusicTimer)clearTimeout(npcStreetMusicTimer);npcStreetMusicTimer=null}
 window.startNpcStreetMusic=startNpcStreetMusic;
 ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,startNpcStreetMusic,{passive:true}));
