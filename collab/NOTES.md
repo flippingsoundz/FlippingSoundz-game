@@ -74,8 +74,18 @@
 | 30 | New cars: the wheels face forward again (same problem #26 fixed) | 🟢 Done (`e596446`) |
 | 31 | Inventory tabs: records, CDs and packs end up in the wrong tab, and you can't see which tab is open | 🟢 Done (`661f2dc`) |
 | 32 | NEW: the new FlippingSoundz player character (blond, green eyes, black/gold outfit with the logo, cartoon look) | 🟢 Done (`a6a7a49`) |
+| 33 | Milo: "STOP SAVED BEAT LOOP" doesn't stop the beat, it switches to another beat | 🟡 Open |
+| 34 | Jam session: STOP BEAT should change to START BEAT and start the beat again | 🟡 Open |
+| 35 | Recording a jam / MIDI: add a count-in and a metronome (now it starts right away) | 🟡 Open |
+| 36 | Saved jam sessions: PLAY SESSION should start on count 1 | 🟡 Open |
+| 37 | New ■ STOP MUSIC button next to INVENTORY that stops all music at once | 🟡 Open |
+| 38 | Spray walls: layer several sprays on top of each other + your own drawing spray with your own colour | 🟡 Open |
+| 39 | Apartment couch: after sitting down you are stuck and can't walk away | 🟡 Open |
+| 40 | The basketball flies through the court fence and walls | 🟡 Open |
+| 41 | Court wall: the sign shows "FLIPPING S" and you can walk through the wall | 🟡 Open |
+| 42 | Basketball: a power meter that goes up and down; press again to stop it and shoot | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `a6a7a49` (2026-12-02 15:17): #28–#32 are all applied, and the game file is exactly what we tested (no differences). Startup test passes on desktop and phone, and your own music no longer freezes the game. No open suggestions right now. #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `a6a7a49` (2026-12-02 15:17): #28–#32 are all applied. New: #33–#42, the owner's requests and bugs from playing (Milo stop, jam beat button, count-in + metronome, saved jam on count 1, STOP MUSIC button, spray layers + own drawing, couch stuck, basketball through fence, court wall sign + collision, basketball power meter). All tested together in a browser. #20 is out of date, #15 is on hold.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -1263,6 +1273,394 @@ const skin=[0x5b382b,0x754b39,0x9b6c50,0xc18a65,0xe0b18a,0xf5d0b5]
 ```
 
 **How to test:** open the game in a private/incognito window, so you start as a new player without an old save. You see the new blond character in the black sweater with the gold logo. Walk, run, crouch and jump. Then put on a cap, headphones or glasses: they sit on the bigger head. Change the hair colour in the character menu: the sides and eyebrows follow.
+
+---
+
+### #33: Milo (boombox NPCs): "STOP SAVED BEAT LOOP" does not stop the beat
+**Status:** 🟡 Open · **Severity:** Medium (you can't stop the music) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#42) applied together (startup test passes on desktop and phone, no errors). Test: start beat 3 from Milo's boombox list, then press STOP SAVED BEAT LOOP. Before: still **7 drum sounds per second** (it switched to beat 1). After: **0 sounds**. Started and stopped with the same button still works too.
+
+**Problem (simple):** The STOP button calls `toggleNpcBeat(index)` without a beat number. The function only stops when the beat number matches the one that is playing, so if the beat was started from the boombox list, the numbers don't match: it stops the beat and starts beat 1 instead. The button text also didn't change after pressing it.
+
+**What it does (use this if the code below no longer matches):** when no beat number is given, `toggleNpcBeat` always stops the loop of that NPC. The button switches its text between STOP and PLAY when you press it.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+if(npcLoopState?.index===index&&npcLoopState?.beatIndex===beatIndex){window.stopNpcBeat();return}
+```
+Replace it with:
+```
+if(npcLoopState?.index===index&&(beatIndex===undefined||npcLoopState?.beatIndex===beatIndex)){window.stopNpcBeat();return}
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+'<button onclick="window.toggleNpcBeat('+ni+')">'
+```
+Replace it with:
+```
+'<button onclick="window.toggleNpcBeat('+ni+');this.textContent=this.textContent.startsWith(\'STOP\')?\'▶ PLAY MY SAVED BEAT WITH THEM\':\'STOP SAVED BEAT LOOP\'">'
+```
+
+**How to test:** Talk to Milo, open the boombox, play a beat. Talk to Milo again and press STOP SAVED BEAT LOOP: the music stops.
+
+---
+
+### #34: Jam session: STOP BEAT becomes START BEAT (and starts the beat again)
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#42) applied together (startup test passes on desktop and phone, no errors). Test: jam with Milo, press the button twice. Before: the label stays "⏹ STOP BEAT" and the second press does nothing (0 sounds). After: "⏹ STOP BEAT" → "▶ START BEAT" (0 sounds) → "⏹ STOP BEAT" (the beat plays again from count 1).
+
+**Problem (simple):** STOP BEAT only stops. There was no way to get the jam beat back without leaving the jam and starting again.
+
+**What it does (use this if the code below no longer matches):** one button, `toggleJamBeat()`: if a beat plays, it remembers which one (the NPC's jam beat or your own Beatmaker pattern), stops it and shows ▶ START BEAT. Pressed again, it starts that beat again from count 1. The NPC jam now remembers its NPC number (`index`) so it can be restarted. Also adds `restartJamGroove()`, used by #35 and #36.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+state={step:0,timer:null,bpm:p.bpm}
+```
+Replace it with:
+```
+state={step:0,timer:null,bpm:p.bpm,index}
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+<button onclick="window.stopJamBeat()">⏹ STOP BEAT</button>
+```
+Replace it with:
+```
+<button id="jamBeatBtn" onclick="window.toggleJamBeat()">'+(window.jamBeatPlaying?.()?'⏹ STOP BEAT':'▶ START BEAT')+'</button>
+```
+
+**Fix C.** Find this code (it appears exactly once):
+```
+STOP BEAT stops the drum and music loops.
+```
+Replace it with:
+```
+STOP BEAT stops the drum and music loops, START BEAT brings the beat back from count 1.
+```
+
+**Fix D.** Find this code (it appears exactly once):
+```
+window.stopJamBeat=()=>{
+```
+Replace it with:
+```
+let lastJamBeat=null;window.jamBeatPlaying=()=>!!npcJamState||!!seqTimer;
+function restartJamGroove(){if(npcJamState&&Number.isInteger(npcJamState.index)){const partner=npcJamState.partner;startNpcJam(npcJamState.index);if(npcJamState)npcJamState.partner=partner;return true}if(seqTimer){window.playPattern();return true}return false}
+function updateJamBeatButton(){const b=document.querySelector('#jamBeatBtn');if(b)b.textContent=window.jamBeatPlaying()?'⏹ STOP BEAT':'▶ START BEAT'}
+window.toggleJamBeat=()=>{if(window.jamBeatPlaying()){lastJamBeat=npcJamState&&Number.isInteger(npcJamState.index)?{type:'npc',index:npcJamState.index,partner:npcJamState.partner}:{type:'pattern'};window.stopJamBeat();updateJamBeatButton();return}const last=lastJamBeat;if(last?.type==='npc'&&npcs[last.index]){startNpcJam(last.index);if(npcJamState)npcJamState.partner=last.partner}else window.playPattern();updateJamBeatButton();const status=document.querySelector('#jamRecordStatus');if(status)status.textContent='Beat playing again from count 1.';say('JAM BEAT STARTED · from count 1.')};
+window.stopJamBeat=()=>{
+```
+
+**How to test:** Jam with an NPC. Press STOP BEAT: the beat stops and the button says START BEAT. Press it: the beat comes back.
+
+---
+
+### #35: Recording a jam / MIDI: count-in and metronome
+**Status:** 🟡 Open · **Severity:** New feature (requested by the owner) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#42) applied together (startup test passes on desktop and phone, no errors). Test: jam with Milo (91 BPM), START RECORDING. The status shows "COUNT-IN · 1 / 4" … "4 / 4", then "● RECORDING · metronome on". Clicks are heard during the count-in and while recording. Notes played after the count-in are saved with their time from count 1, and STOP RECORDING also stops the clicks.
+
+**Problem (simple):** START RECORDING started recording immediately, without a count-in or metronome, so it was hard to play in time.
+
+**What it does (use this if the code below no longer matches):** START RECORDING now gives 4 clicks (a count-in) at the tempo of the beat (or 90 BPM without a beat), then starts recording on count 1. A metronome clicks on every beat while recording (count 1 is a higher click). If a beat is playing, it is restarted so count 1 of the beat lines up with count 1 of the recording. Pressing STOP RECORDING during the count-in cancels it. Closing the jam window stops the metronome. Saved sessions get `startsOnCount1:true` (used by #36). Works together with #34 (if #34 is not applied, it still works, without restarting the beat).
+
+**Fix A.** Find this code (it appears exactly once):
+```
+window.startJamRecording=()=>{jamRecording={name:(document.querySelector('#jamName')?.value||'Jam Session '+(savedJamSessions.length+1)).trim(),startedAt:performance.now(),notes:[],recording:true};const status=document.querySelector('#jamRecordStatus');if(status)status.textContent='RECORDING · Play notes on the piano or MIDI keyboard';say('JAM RECORDING STARTED · Play your melody.')}
+```
+Replace it with:
+```
+let jamMetronomeTimer=null;
+function jamClick(accent){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();ensureMasterAudio();if(audio.state==='suspended')audio.resume().catch(()=>{});const t=audio.currentTime+.01,o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.setValueAtTime(accent?1760:1175,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(accent?.32:.2,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(g);g.connect(audio.masterGain||audio.destination);o.start(t);o.stop(t+.09)}
+function stopJamMetronome(){if(jamMetronomeTimer)clearTimeout(jamMetronomeTimer);jamMetronomeTimer=null}
+// Count-in: 4 clicks, then recording starts on count 1 with a metronome click on every beat (louder on count 1).
+window.startJamRecording=()=>{if(jamRecording?.countIn||jamRecording?.recording){say('Already recording. Press STOP RECORDING first.');return}stopJamMetronome();const bpm=npcJamState?.bpm||(seqTimer?seqBpm:90),beatMs=60000/bpm;const rec={name:(document.querySelector('#jamName')?.value||'Jam Session '+(savedJamSessions.length+1)).trim(),startedAt:0,notes:[],recording:false,countIn:true,bpm};jamRecording=rec;if(typeof restartJamGroove==='function')restartJamGroove();const t0=performance.now();let beat=0;const setStatus=t=>{const s=document.querySelector('#jamRecordStatus');if(s)s.textContent=t};const tick=()=>{if(jamRecording!==rec||(!rec.countIn&&!rec.recording)){stopJamMetronome();return}if(!(panel&&document.querySelector('#content .jamSessionPanel'))){if(rec.countIn)jamRecording=null;else{rec.recording=false;rec.duration=Math.max(500,performance.now()-rec.startedAt)}stopJamMetronome();return}if(rec.countIn&&beat===4){rec.countIn=false;rec.recording=true;rec.startedAt=performance.now();setStatus('● RECORDING · metronome on · play on the piano or MIDI keyboard');say('JAM RECORDING STARTED · Play your melody.')}if(rec.countIn)setStatus('COUNT-IN · '+(beat+1)+' / 4 · recording starts after the 4th click');jamClick(beat%4===0);beat++;jamMetronomeTimer=setTimeout(tick,Math.max(0,t0+beat*beatMs-performance.now()))};say('COUNT-IN · recording starts after 4 clicks · '+bpm+' BPM');tick()}
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+window.stopJamRecording=()=>{
+```
+Replace it with:
+```
+window.stopJamRecording=()=>{stopJamMetronome();if(jamRecording?.countIn){jamRecording=null;const s=document.querySelector('#jamRecordStatus');if(s)s.textContent='Count-in cancelled.';say('COUNT-IN CANCELLED.');return}
+```
+
+**Fix C.** Find this code (it appears exactly once):
+```
+savedAt:new Date().toISOString()};savedJamSessions.push(session)
+```
+Replace it with:
+```
+savedAt:new Date().toISOString(),startsOnCount1:!!jamRecording.bpm};savedJamSessions.push(session)
+```
+
+**How to test:** Open a jam, press START RECORDING: you hear 1-2-3-4 clicks, then the recording starts with a click on every beat. Play some notes, STOP RECORDING, SAVE JAM.
+
+---
+
+### #36: "PLAY SESSION" of a saved jam starts on count 1
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#42) applied together (startup test passes on desktop and phone, no errors). Tested together with #34 and #35: PLAY SESSION restarts the jam beat at count 1 at the same moment the recorded notes start, with no errors.
+
+**Problem (simple):** PLAY SESSION started the notes at a random moment of the beat that was already playing, so the melody was out of time with the beat. Old recordings also started with the silence from before the first note.
+
+**What it does (use this if the code below no longer matches):** PLAY SESSION restarts the beat that is playing (if any) from count 1 together with the notes. Sessions recorded with the count-in (#35) keep their timing from count 1. Older sessions skip the silence before their first note.
+
+Find this code (it appears exactly once):
+```
+jamRecording=null;session.notes.forEach(n=>jamPlaybackTimers.push(setTimeout(()=>playPianoNote(n.note,n.velocity||100),Math.max(0,n.at||0))));
+```
+Replace it with:
+```
+jamRecording=null;if(typeof restartJamGroove==='function')restartJamGroove();const lead=session.startsOnCount1?0:Math.min(...session.notes.map(n=>Math.max(0,n.at||0)));session.notes.forEach(n=>jamPlaybackTimers.push(setTimeout(()=>playPianoNote(n.note,n.velocity||100),Math.max(0,(n.at||0)-lead))));
+```
+
+**How to test:** Record and save a jam (with #35). Press PLAY SESSION while the beat plays: the melody starts together with count 1 of the beat.
+
+---
+
+### #37: New "■ STOP MUSIC" button next to INVENTORY
+**Status:** 🟡 Open · **Severity:** New feature (requested by the owner) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#42) applied together (startup test passes on desktop and phone, no errors). Test: play the Beatmaker pattern and a boombox beat at the same time (19 sounds per second), then click STOP MUSIC: **0 sounds**, message "■ ALL MUSIC STOPPED". The button sits right next to INVENTORY on PC and phone and hides together with it while riding.
+
+**Problem (simple):** There was no single way to stop all music; every kind of music had its own stop button somewhere else.
+
+**What it does (use this if the code below no longer matches):** adds the button plus `window.stopAllMusic()`, which calls every existing stop function (Beatmaker, NPC boombox and jam beats, street music, jukebox, samples, sampler, beatbox, imported songs, saved jam playback, metronome).
+
+**Fix A.** Find this code (it appears exactly once):
+```
+<button id="inventoryBtn"
+```
+Replace it with:
+```
+<button id="stopMusicBtn" aria-label="Stop all music" title="Stop all music right away">■ STOP MUSIC</button>
+<button id="inventoryBtn"
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+#inventoryBtn span{color:#e8bd70}
+```
+Replace it with:
+```
+#inventoryBtn span{color:#e8bd70}#stopMusicBtn{position:fixed;z-index:6;left:160px;top:14px;background:linear-gradient(135deg,#4a2020f5,#171311f5);color:#fff1df;border:1px solid #e4ad6d;border-radius:10px;padding:0 13px;min-height:38px;font-size:11px;font-weight:950;letter-spacing:.1em;box-shadow:0 5px 20px #000b,0 0 16px #d58c4a33;white-space:nowrap}
+```
+
+**Fix C.** Find this code (it appears exactly once):
+```
+document.querySelector('#inventoryBtn').onclick=()=>window.inventoryScreen?.();
+```
+Replace it with:
+```
+document.querySelector('#inventoryBtn').onclick=()=>window.inventoryScreen?.();
+// STOP MUSIC button: stops every beat, loop, jukebox, boombox, sample and jam playback at once.
+window.stopAllMusic=()=>{const steps=[()=>window.stopPattern?.(),()=>window.stopNpcBeat?.(),()=>window.stopNpcJam?.(),()=>window.stopNpcStreetMusic?.(),()=>window.stopApartmentJukebox?.(),()=>window.stopCollectedSample?.(),()=>window.stopStoreSamplePreview?.(true),()=>window.stopSamplerPlayback?.(),()=>window.stopBeatboxPreview?.(),()=>window.stopCollectibleAudioPlayback?.(),()=>window.stopStreetTrack?.(),()=>{jamPlaybackTimers.forEach(clearTimeout);jamPlaybackTimers=[]},()=>{if(typeof stopJamMetronome==='function')stopJamMetronome()},()=>{if(importedTrack&&!importedTrack.paused){importedTrack.pause();importedTrack.currentTime=0}},()=>{npcBeatState.noteUntil=0;syncNpcBeat()},()=>{const b=document.querySelector('#jamBeatBtn');if(b)b.textContent='▶ START BEAT'}];for(const step of steps){try{step()}catch(e){}}say('■ ALL MUSIC STOPPED')};
+{const stopBtn=document.querySelector('#stopMusicBtn'),invBtn=document.querySelector('#inventoryBtn');if(stopBtn&&invBtn){stopBtn.onclick=()=>window.stopAllMusic();const place=()=>{const r=invBtn.getBoundingClientRect();stopBtn.style.display=invBtn.style.display==='none'?'none':'';stopBtn.style.left=Math.round(r.right+8)+'px';stopBtn.style.top=Math.round(r.top)+'px';stopBtn.style.height=Math.round(r.height)+'px'};place();addEventListener('resize',place);setInterval(place,1000)}}
+```
+
+**How to test:** Start a beat and a boombox beat, press ■ STOP MUSIC: everything is quiet.
+
+---
+
+### #38: Legal Practice Wall: spray layers on top of each other + your own drawing spray
+**Status:** 🟡 Open · **Severity:** New feature (requested by the owner) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#42) applied together (startup test passes on desktop and phone, no errors). Test at the Legal Practice Wall: spray "FLIP", then spray "SOUNDZ" (top, 60%, red) plus a pink drawing made with the mouse. The wall shows all three layers: FLIP stays, SOUNDZ and the drawing are on top. No errors.
+
+**Problem (simple):** Every spray wiped the wall first, so you could only ever have one tag, and you could only choose ready-made tags.
+
+**What it does (use this if the code below no longer matches):** a new spray goes **on top** of what is already on the wall. New options: TAG PLACE (middle/left/right/top/bottom), TAG SIZE, SPRAY MY TAG (on/off) and START WITH A CLEAN WALL. New "OWN DRAWING SPRAY": draw on the wall preview with mouse or finger, with your own colour and nozzle size (it looks like spray-can dots), and CLEAR MY DRAWING. Each spray still uses one Spray Can Set, like before. Note: wall art is not saved yet when you reload the game (that was already so).
+
+**Fix A.** Find this code (it appears exactly once):
+```
+function graffitiBoard(zone){
+```
+Replace it with:
+```
+let graffitiDrawLayer=null,graffitiDrawn=false;
+function graffitiBoard(zone){graffitiDrawLayer=document.createElement('canvas');graffitiDrawLayer.width=1024;graffitiDrawLayer.height=480;graffitiDrawn=false;window.graffitiActiveZone=zone.id;
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+<div class="graffitiPreview"><canvas id="graffitiPreviewCanvas" width="1024" height="480"></canvas><small>LIVE WALL PREVIEW · THIS IS WHAT WILL BE SPRAYED</small></div>
+```
+Replace it with:
+```
+<div class="streetNote"><b>NEW LAYER</b> · your new art goes on top of what is already on this wall. <label>TAG PLACE <select id="graffitiPlace" class="graffitiSelect" onchange="window.updateGraffitiPreview()"><option value="center">Middle</option><option value="left">Left</option><option value="right">Right</option><option value="top">Top</option><option value="bottom">Bottom</option></select></label> <label>TAG SIZE <input id="graffitiSize" type="range" min="40" max="120" value="100" oninput="window.updateGraffitiPreview()"></label> <label><input id="graffitiTagOn" type="checkbox" checked onchange="window.updateGraffitiPreview()"> SPRAY MY TAG</label> <label><input id="graffitiFresh" type="checkbox" onchange="window.updateGraffitiPreview()"> START WITH A CLEAN WALL</label></div><div class="streetNote"><b>OWN DRAWING SPRAY</b> · draw on the wall preview with your mouse or finger. <label>SPRAY COLOUR <input id="graffitiDrawColor" type="color" value="#ff4f8b"></label> <label>NOZZLE SIZE <input id="graffitiDrawSize" type="range" min="6" max="60" value="22"></label> <button onclick="window.clearGraffitiDrawing()">CLEAR MY DRAWING</button></div><div class="graffitiPreview"><canvas id="graffitiPreviewCanvas" width="1024" height="480" style="touch-action:none;cursor:crosshair"></canvas><small>LIVE WALL PREVIEW · DRAW ON IT · THIS IS WHAT WILL BE SPRAYED</small></div>
+```
+
+**Fix C.** Find this code (it appears exactly once):
+```
+window.updateGraffitiPreview=()=>{const canvas=document.querySelector('#graffitiPreviewCanvas');if(!canvas)return;const c=canvas.getContext('2d');const wall=c.createLinearGradient(0,0,0,480);wall.addColorStop(0,'#666968');wall.addColorStop(.52,'#4c5151');wall.addColorStop(1,'#383f40');c.fillStyle=wall;c.fillRect(0,0,1024,480);for(let p=0;p<3600;p++){const x=(p*137)%1024,y=(p*71)%480,a=.025+(p%5)*.009;c.fillStyle=p%3?'rgba(15,18,18,'+a+')':'rgba(220,218,204,'+a+')';c.fillRect(x,y,1+(p%3),1+(p%2))}c.strokeStyle='rgba(20,25,26,.14)';c.lineWidth=2;for(let y=48;y<480;y+=48){c.beginPath();c.moveTo(0,y);c.lineTo(1024,y);c.stroke()}drawGraffitiArtwork(c,(document.querySelector('#graffitiName')?.value||'FLIP').trim().slice(0,18)||'FLIP',selectedGraffitiStyle,graffitiPrimaryColor,graffitiSecondaryColor,selectedGraffitiFont,selectedGraffitiArt);}
+```
+Replace it with:
+```
+// Spray wall layers: a new spray is painted on top of what is already on the wall (unless START WITH A CLEAN WALL is ticked),
+// at the chosen place and size, plus the player's own free drawing (spray-can dots) from the preview canvas.
+function graffitiWallBase(c){const wall=c.createLinearGradient(0,0,0,480);wall.addColorStop(0,'#666968');wall.addColorStop(.52,'#4c5151');wall.addColorStop(1,'#383f40');c.fillStyle=wall;c.fillRect(0,0,1024,480);for(let p=0;p<3600;p++){const x=(p*137)%1024,y=(p*71)%480,a=.025+(p%5)*.009;c.fillStyle=p%3?'rgba(15,18,18,'+a+')':'rgba(220,218,204,'+a+')';c.fillRect(x,y,1+(p%3),1+(p%2))}c.strokeStyle='rgba(20,25,26,.14)';c.lineWidth=2;for(let y=48;y<480;y+=48){c.beginPath();c.moveTo(0,y);c.lineTo(1024,y);c.stroke()}}
+function paintGraffitiLayer(c,entry,name){const fresh=!entry?.painted||!!document.querySelector('#graffitiFresh')?.checked;if(fresh)graffitiWallBase(c);else c.drawImage(entry.canvas,0,0,1024,480);if(document.querySelector('#graffitiTagOn')?.checked!==false){const place=document.querySelector('#graffitiPlace')?.value||'center',size=Number(document.querySelector('#graffitiSize')?.value||100)/100,off={center:[0,0],left:[-250,0],right:[250,0],top:[0,-120],bottom:[0,110]}[place]||[0,0];c.save();c.translate(512+off[0],250+off[1]);c.scale(size,size);c.translate(-512,-250);drawGraffitiArtwork(c,name,selectedGraffitiStyle,graffitiPrimaryColor,graffitiSecondaryColor,selectedGraffitiFont,selectedGraffitiArt);c.restore()}if(graffitiDrawLayer)c.drawImage(graffitiDrawLayer,0,0)}
+function graffitiSprayAt(x,y){if(!graffitiDrawLayer)return;const c=graffitiDrawLayer.getContext('2d'),r=Number(document.querySelector('#graffitiDrawSize')?.value||22);c.fillStyle=document.querySelector('#graffitiDrawColor')?.value||'#ff4f8b';c.globalAlpha=.55;for(let i=0;i<Math.round(r*2.2);i++){const a=Math.random()*Math.PI*2,d=r*Math.sqrt(Math.random());c.fillRect(x+Math.cos(a)*d,y+Math.sin(a)*d,2.4,2.4)}c.globalAlpha=.9;c.beginPath();c.arc(x,y,r*.38,0,Math.PI*2);c.fill();c.globalAlpha=1;graffitiDrawn=true}
+window.clearGraffitiDrawing=()=>{if(graffitiDrawLayer)graffitiDrawLayer.getContext('2d').clearRect(0,0,1024,480);graffitiDrawn=false;window.updateGraffitiPreview()};
+window.updateGraffitiPreview=()=>{const canvas=document.querySelector('#graffitiPreviewCanvas');if(!canvas)return;const c=canvas.getContext('2d');const entry=graffitiCanvases[window.graffitiActiveZone];paintGraffitiLayer(c,entry,(document.querySelector('#graffitiName')?.value||'FLIP').trim().slice(0,18)||'FLIP');if(!canvas.dataset.sprayReady){canvas.dataset.sprayReady='1';let last=null;const pt=e=>{const b=canvas.getBoundingClientRect();return {x:(e.clientX-b.left)*1024/b.width,y:(e.clientY-b.top)*480/b.height}};const sprayLine=p=>{if(last){const dist=Math.hypot(p.x-last.x,p.y-last.y),step=Math.max(3,Number(document.querySelector('#graffitiDrawSize')?.value||22)/3);for(let s=step;s<dist;s+=step)graffitiSprayAt(last.x+(p.x-last.x)*s/dist,last.y+(p.y-last.y)*s/dist)}graffitiSprayAt(p.x,p.y);last=p;window.updateGraffitiPreview()};canvas.onpointerdown=e=>{e.preventDefault();canvas.setPointerCapture?.(e.pointerId);last=null;sprayLine(pt(e))};canvas.onpointermove=e=>{if(last)sprayLine(pt(e))};canvas.onpointerup=canvas.onpointercancel=()=>{last=null}}}
+```
+
+**Fix D.** Find this code (it appears exactly once):
+```
+  ctx.clearRect(0,0,entry.canvas.width,entry.canvas.height);
+  const wall=ctx.createLinearGradient(0,0,0,entry.canvas.height);wall.addColorStop(0,'#666968');wall.addColorStop(.52,'#4c5151');wall.addColorStop(1,'#383f40');ctx.fillStyle=wall;ctx.fillRect(0,0,entry.canvas.width,entry.canvas.height);
+  for(let p=0;p<3600;p++){const x=(p*137)%entry.canvas.width,y=(p*71)%entry.canvas.height,a=.025+(p%5)*.009;ctx.fillStyle=p%3?'rgba(15,18,18,'+a+')':'rgba(220,218,204,'+a+')';ctx.fillRect(x,y,1+(p%3),1+(p%2))}
+  ctx.strokeStyle='rgba(20,25,26,.14)';ctx.lineWidth=2;for(let y=48;y<entry.canvas.height;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(entry.canvas.width,y);ctx.stroke()}
+  drawGraffitiArtwork(ctx,name,selectedGraffitiStyle,graffitiPrimaryColor,graffitiSecondaryColor,selectedGraffitiFont,selectedGraffitiArt);
+
+```
+Replace it with:
+```
+  if(document.querySelector('#graffitiTagOn')?.checked===false&&!graffitiDrawn){say('Nothing to spray yet · tick SPRAY MY TAG or draw on the wall preview.');return}
+  const layer=document.createElement('canvas');layer.width=entry.canvas.width;layer.height=entry.canvas.height;paintGraffitiLayer(layer.getContext('2d'),entry,name);
+  ctx.clearRect(0,0,entry.canvas.width,entry.canvas.height);ctx.drawImage(layer,0,0);entry.painted=true;
+
+```
+
+**How to test:** Go to the Legal Practice Wall with 2 spray cans. Spray a tag. Spray again with another place/colour and draw something: the old tag stays and the new layer is on top.
+
+---
+
+### #39: Apartment couch: you get stuck after sitting down
+**Status:** 🟡 Open · **Severity:** High (you are stuck) · **Found by:** found by the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#42) applied together (startup test passes on desktop and phone, no errors). Test: in the apartment, sit on the couch (E), stand up (E), then try W/A/S/D. Before: the player stays at the same spot in all directions. After: standing up puts you just in front of the couch and you can walk away.
+
+**Problem (simple):** You sit at a spot inside the couch's collision box (the "invisible wall" around the sofa and coffee table). Standing up leaves you there, and every step counts as walking into the couch, so you can't move.
+
+**What it does (use this if the code below no longer matches):** when you stand up inside furniture, you step out to the nearest free spot, straight ahead first. This works for every seat.
+
+Find this code (it appears exactly once):
+```
+avatar.position.y=0;say('You stand up. Keep moving to walk away.');};
+```
+Replace it with:
+```
+avatar.position.y=0;if(inRoom&&interiorBlocked(avatar.position.x,avatar.position.z)){/* standing up inside furniture (like the apartment couch) left the player stuck: step out to the nearest free spot, straight ahead first */const ahead=avatar.rotation.y;let free=null;for(let r=.25;r<=4&&!free;r+=.25)for(let k=0;k<16&&!free;k++){const ang=ahead+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/8,x=avatar.position.x+Math.sin(ang)*r,z=avatar.position.z+Math.cos(ang)*r;if(!interiorBlocked(x,z))free=[x,z]}if(free){avatar.position.x=free[0];avatar.position.z=free[1]}}say('You stand up. Keep moving to walk away.');};
+```
+
+**How to test:** Sit on the apartment couch, stand up, walk away.
+
+---
+
+### #40: Basketball flies through the fence (and walls)
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** found by the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#42) applied together (startup test passes on desktop and phone, no errors). Test: throw the ball towards the fence between the court and the skatepark. Before: the ball ends up on the other side (x 82). After: it bounces back (x 85.7). Same for the court back wall (with #41): before it went 6 m through, after it bounces back.
+
+**Problem (simple):** The ball's flight code only bounces on the ground. It never checks the collision boxes (`worldBlockers`) that stop the player.
+
+**What it does (use this if the code below no longer matches):** while the ball flies lower than 4.2 m, it bounces off the same collision boxes the player uses (fences, walls, buildings), losing some speed.
+
+Find this code (it appears exactly once):
+```
+if(!basketballHeld&&basketballVelocity.lengthSq()>.001){basketballVelocity.y-=12*dt;basketball.position.addScaledVector(basketballVelocity,dt);
+```
+Replace it with:
+```
+if(!basketballHeld&&basketballVelocity.lengthSq()>.001){basketballVelocity.y-=12*dt;const ballPrevX=basketball.position.x,ballPrevZ=basketball.position.z;basketball.position.addScaledVector(basketballVelocity,dt);if(!inRoom&&basketball.position.y<4.2){/* the ball bounces off fences and walls (the same collision boxes the player uses) instead of flying through them */for(const b of worldBlockers){if(worldBlockerPenetration(basketball.position.x,basketball.position.z,b,.22)<=0||worldBlockerPenetration(ballPrevX,ballPrevZ,b,.22)>0)continue;const hitX=worldBlockerPenetration(basketball.position.x,ballPrevZ,b,.22)>0,hitZ=worldBlockerPenetration(ballPrevX,basketball.position.z,b,.22)>0;if(hitX||!hitZ){basketballVelocity.x*=-.55;basketball.position.x=ballPrevX}if(hitZ||!hitX){basketballVelocity.z*=-.55;basketball.position.z=ballPrevZ}break}}
+```
+
+**How to test:** Pick up the basketball, throw it at the fence: it bounces back.
+
+---
+
+### #41: Wall next to the basketball court: "FLIPPING S" and you can walk through it
+**Status:** 🟡 Open · **Severity:** Low (looks) + Medium (walk through) · **Found by:** found by the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#42) applied together (startup test passes on desktop and phone, no errors). Screenshot before: "FLIPPING" (rest cut off). After: "FLIPPING SOUNDZ". The ball bounces off the wall after this fix (with #40). The wall uses the same collision as the fence the player already can't walk through.
+
+**Problem (simple):** Street signs are drawn on a canvas 512 pixels wide with a fixed 88px font. "FLIPPING SOUNDZ" (and also "SOUTHSIDE SESSIONS") is wider than that, so the end is cut off. The court wall also had no collision box.
+
+**What it does (use this if the code below no longer matches):** the sign text shrinks just enough to fit (short signs stay the same). The wall behind the court gets a collision box.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+q.font='italic 900 88px Arial';
+```
+Replace it with:
+```
+q.font='italic 900 88px Arial';{const fit=Math.min(1,488/q.measureText(t).width);if(fit<1)q.font='italic 900 '+Math.floor(88*fit)+'px Arial'}
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+box(city,courtX,2.55,courtZ-courtD/2-.65,courtW+.8,5.1,.35,mat(0x596166,.95));
+```
+Replace it with:
+```
+box(city,courtX,2.55,courtZ-courtD/2-.65,courtW+.8,5.1,.35,mat(0x596166,.95));worldBlockers.push({x:courtX,z:courtZ-courtD/2-.65,halfW:(courtW+.8)/2,halfD:.2,rotation:0,kind:'basketball court back wall'});
+```
+
+**How to test:** Look at the wall behind the court: it says FLIPPING SOUNDZ. Walk into it: you stop.
+
+---
+
+### #42: Basketball: power meter (press once to start, again to shoot)
+**Status:** 🟡 Open · **Severity:** New feature (requested by the owner) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#42) applied together (startup test passes on desktop and phone, no errors). Test: pick up the ball, press F: the POWER bar appears and the marker keeps moving. Press F again: the ball is thrown and the bar hides. No errors.
+
+**Problem (simple):** Power was set with W/S (one step per press, and W/S also make you walk) and wasn't shown anywhere.
+
+**What it does (use this if the code below no longer matches):** first F (or THROW / SHOOT on the phone) shows a POWER bar with a marker that slides from low to high and back (about 1 second each way). The second press stops it and shoots with that power. W/S and the POWER −/+ buttons no longer change the power. Holding F down doesn't shoot right away. Aiming stays as it is (A/D or the AIM buttons).
+
+**Fix A.** Find this code (it appears exactly once):
+```
+window.throwBasketball=()=>{if(!basketballHeld){say('Pick up the ball with E first.');return}
+```
+Replace it with:
+```
+let basketballMeter=null;const ballMeterEl=document.createElement('div');ballMeterEl.id='ballPowerMeter';ballMeterEl.style.cssText='position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:7;display:none;width:min(320px,70vw);padding:9px 12px;border-radius:10px;background:#0d1214e6;border:1px solid #e4ad6d;color:#fff1df;font:900 11px system-ui,sans-serif;letter-spacing:.1em;text-align:center;pointer-events:none';ballMeterEl.innerHTML='POWER<div style="margin:7px 0 5px;height:16px;border-radius:8px;background:linear-gradient(90deg,#3c8f5a,#e7c14b 60%,#d9573f);position:relative"><i id="ballPowerNeedle" style="position:absolute;top:-3px;bottom:-3px;width:6px;border-radius:3px;background:#fff;box-shadow:0 0 6px #000;left:0"></i></div><small>PRESS F / SHOOT AGAIN TO STOP IT</small>';document.body.appendChild(ballMeterEl);
+// Power meter: the power keeps sliding from low to high and back; the player stops it with the second press.
+function ballMeterPower(){const p=((performance.now()-basketballMeter.start)/1100)%2,t=p<1?p:2-p;return 5+11*t}
+function runBallMeter(){if(!basketballMeter)return;if(!basketballHeld){basketballMeter=null;ballMeterEl.style.display='none';return}const needle=document.querySelector('#ballPowerNeedle');if(needle)needle.style.left='calc('+((ballMeterPower()-5)/11*100).toFixed(1)+'% - 3px)';requestAnimationFrame(runBallMeter)}
+window.throwBasketball=()=>{if(!basketballHeld){say('Pick up the ball with E first.');return}if(!basketballMeter){basketballMeter={start:performance.now()};ballMeterEl.style.display='block';runBallMeter();say('POWER METER · press F / SHOOT again to stop it and shoot');return}basketballPower=ballMeterPower();basketballMeter=null;ballMeterEl.style.display='none';
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+if(basketballHeld&&!panel&&e.key.toLowerCase()==='w')basketballPower=Math.min(16,basketballPower+1);if(basketballHeld&&!panel&&e.key.toLowerCase()==='s')basketballPower=Math.max(5,basketballPower-1);
+```
+Delete it (replace it with nothing).
+
+**Fix C.** Find this code (it appears exactly once):
+```
+['POWER −',()=>basketballPower=Math.max(5,basketballPower-1)],['POWER +',()=>basketballPower=Math.min(16,basketballPower+1)],
+```
+Delete it (replace it with nothing).
+
+**Fix D.** Find this code (it appears exactly once):
+```
+if(e.key.toLowerCase()==='f'&&!panel)window.throwBasketball();
+```
+Replace it with:
+```
+if(e.key.toLowerCase()==='f'&&!panel&&!e.repeat)window.throwBasketball();
+```
+
+**Fix E.** Find this code (it appears exactly once):
+```
+· A/D to adjust · W/S power · F shoot
+```
+Replace it with:
+```
+· A/D to adjust · F starts the power meter, F again shoots
+```
+
+**Fix F.** Find this code (it appears exactly once):
+```
+BASKETBALL PICKED UP · Press F to throw or shoot.
+```
+Replace it with:
+```
+BASKETBALL PICKED UP · Press F to start the power meter, F again to shoot.
+```
+
+**How to test:** Pick up the basketball, press F, watch the bar, press F again at the moment you like.
 
 ---
 
