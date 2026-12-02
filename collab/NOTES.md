@@ -88,7 +88,7 @@
 | 44 | Benches: show "SIT ON THE BENCH" / SIT button so players know they can sit | 🟢 Done (`e255c65`) |
 | 45 | Basketball hoops: ball bounces off backboard and rim, baskets count (SCORE!), net under the ring | 🟢 Done (`c986be9`) |
 
-**Last checked:** `integration/combined-game` @ `c986be9` (2026-12-02): #33–#45 are all applied (one commit each), and the game file is exactly the version we tested together. Startup test passes on desktop and phone, no errors. No open suggestions right now. #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `c986be9` (2026-12-02): #33–#45 are all applied (one commit each), and the game file is exactly the version we tested together. Startup test passes on desktop and phone, no errors. No open suggestions right now. **Test link (new):** https://flippingsoundz.github.io/FlippingSoundz-game/ (GitHub Pages, always the newest integration/combined-game, about 40 seconds after each push). #20 is out of date, #15 is on hold.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
