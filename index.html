@@ -730,7 +730,22 @@ function buildInterior(type,name){
   const checkoutSign=new THREE.Mesh(new THREE.PlaneGeometry(3.35,.52),sign('BUY  /  SELL'));
   checkoutSign.position.set(0,2.65,-.275);interiorRoom.add(checkoutSign);
   for(let x of [-5.5,-2.8,0,2.8,5.5]){box(interiorRoom,x,1.25,-3.8,1.8,2.5,.65,M.wood);for(let y of [.65,1.25,1.85])box(interiorRoom,x,y,-3.42,1.55,.035,.04,M.gold)}
- }else if(type==='clothing'){const clerk=new THREE.Group();clerk.position.set(0,0,.15);interiorRoom.add(clerk);addNpcNameplate(clerk,'FRESH FITS · STYLE ADVISOR');clothingClerkPos=new THREE.Vector3(0,0,3.55);const skin=mat(0x9b7056),shirt=mat(0x72513f),hair=mat(0x211d1b);cyl(clerk,0,1.05,-2,.28,.32,.9,shirt);add(clerk,new THREE.SphereGeometry(.24,14,12),skin,0,1.72,-2);add(clerk,new THREE.SphereGeometry(.25,14,8,0,Math.PI*2,0,Math.PI/2),hair,0,1.86,-2);box(clerk,0,1.02,-1.78,.34,.55,.045,M.dark);for(const side of [-1,1]){const arm=cyl(clerk,side*.34,1.12,-1.95,.07,.09,.58,shirt);arm.rotation.z=side*-.2}box(interiorRoom,0,.65,1,5,.25,2,M.wood);box(interiorRoom,0,.79,1,5.08,.055,2.04,M.gold);box(interiorRoom,0,.58,2.04,4.8,.48,.08,M.dark);box(interiorRoom,0,2.65,-.35,4.4,.72,.12,M.dark);const fitSign=new THREE.Mesh(new THREE.PlaneGeometry(4.1,.52),sign('FRESH FITS · STREETWEAR'));fitSign.position.set(0,2.65,-.275);interiorRoom.add(fitSign);for(const x of [-5.7,-2.8,2.8,5.7]){box(interiorRoom,x,1.25,-3.9,1.8,2.5,.65,M.wood);for(const y of [.65,1.25,1.85])box(interiorRoom,x,y,-3.52,1.55,.035,.04,M.gold)}}else if(type==='rental'){
+ }else if(type==='clothing'){const clerk=new THREE.Group();clerk.position.set(0,0,.15);interiorRoom.add(clerk);addNpcNameplate(clerk,'FRESH FITS · STYLE ADVISOR');clothingClerkPos=new THREE.Vector3(0,0,3.55);const skin=mat(0x9b7056),shirt=mat(0x72513f),hair=mat(0x211d1b);cyl(clerk,0,1.05,-2,.28,.32,.9,shirt);add(clerk,new THREE.SphereGeometry(.24,14,12),skin,0,1.72,-2);add(clerk,new THREE.SphereGeometry(.25,14,8,0,Math.PI*2,0,Math.PI/2),hair,0,1.86,-2);box(clerk,0,1.02,-1.78,.34,.55,.045,M.dark);for(const side of [-1,1]){const arm=cyl(clerk,side*.34,1.12,-1.95,.07,.09,.58,shirt);arm.rotation.z=side*-.2}box(interiorRoom,0,.65,1,5,.25,2,M.wood);box(interiorRoom,0,.79,1,5.08,.055,2.04,M.gold);box(interiorRoom,0,.58,2.04,4.8,.48,.08,M.dark);box(interiorRoom,0,2.65,-.35,4.4,.72,.12,M.dark);const fitSign=new THREE.Mesh(new THREE.PlaneGeometry(4.1,.52),sign('FRESH FITS · STREETWEAR'));fitSign.position.set(0,2.65,-.275);interiorRoom.add(fitSign);for(const x of [-5.7,-2.8,2.8,5.7]){box(interiorRoom,x,1.25,-3.9,1.8,2.5,.65,M.wood);for(const y of [.65,1.25,1.85])box(interiorRoom,x,y,-3.52,1.55,.035,.04,M.gold)}
+  // Penguin outfit display mannequin on a lit plinth beside the clothing rails.
+  const penguinDisplay=new THREE.Group();penguinDisplay.position.set(-6.65,0,-.65);interiorRoom.add(penguinDisplay);
+  const displayBase=mat(0x171d24,.35,.55),penguinBlack=mat(0x111820,.35,.28),penguinWhite=mat(0xf4f3e9,.55,.08),penguinOrange=mat(0xf39a24,.35,.18);
+  const plinth=add(penguinDisplay,new THREE.CylinderGeometry(.62,.68,.16,32),M.dark,0,.08,0);
+  add(penguinDisplay,new THREE.TorusGeometry(.53,.025,8,32),M.gold,0,.17,0);
+  add(penguinDisplay,new THREE.CapsuleGeometry(.34,.55,8,16),penguinBlack,0,1.18,0);
+  const displayBelly=add(penguinDisplay,new THREE.SphereGeometry(1,24,18),penguinWhite,0,1.17,.265);displayBelly.scale.set(.245,.39,.09);
+  for(const side of [-1,1]){const wing=add(penguinDisplay,new THREE.CapsuleGeometry(.105,.32,6,10),penguinBlack,side*.34,1.2,.015);wing.rotation.z=side*-.42;const foot=add(penguinDisplay,new THREE.SphereGeometry(.12,12,8),penguinOrange,side*.17,.68,.12);foot.scale.set(1,.55,1.45)}
+  add(penguinDisplay,new THREE.SphereGeometry(.32,24,18),penguinBlack,0,1.91,0);
+  const displayFace=add(penguinDisplay,new THREE.SphereGeometry(.245,20,16),penguinWhite,0,1.89,.205);displayFace.scale.set(1,.78,.42);
+  for(const side of [-1,1])add(penguinDisplay,new THREE.SphereGeometry(.035,12,10),displayBase,side*.085,1.94,.294);
+  const displayBeak=add(penguinDisplay,new THREE.ConeGeometry(.075,.16,5),penguinOrange,0,1.82,.31);displayBeak.rotation.x=Math.PI/2;
+  const displayLabel=new THREE.Mesh(new THREE.PlaneGeometry(1.55,.34),sign('NEW · PENGUIN SUIT'));displayLabel.position.set(0,2.45,.02);penguinDisplay.add(displayLabel);
+  penguinDisplay.traverse(o=>{o.userData.noInteriorCollision=true});
+ }else if(type==='rental'){
   const clerk=new THREE.Group();clerk.position.set(0,0,.15);interiorRoom.add(clerk);addNpcNameplate(clerk,'BLOCK HUT · BUY-TO-OWN SHOP');rentalClerkPos=new THREE.Vector3(0,0,3.55);
   const skin=mat(0x986c51),shirt=mat(0x7b5636),hair=mat(0x211d1b);
   cyl(clerk,0,1.05,-2,.28,.32,.9,shirt);add(clerk,new THREE.SphereGeometry(.24,14,12),skin,0,1.72,-2);add(clerk,new THREE.SphereGeometry(.25,14,8,0,Math.PI*2,0,Math.PI/2),hair,0,1.86,-2);
@@ -968,7 +983,7 @@ function rebuildInteriorColliders(){
   interiorColliders.push({minX:5.55,maxX:6.95,minZ:-4.95,maxZ:-3.72}); // jukebox
   return;
  }
- interiorRoom.traverse(o=>{if(!o.isMesh)return;const b=new THREE.Box3().setFromObject(o);if(b.max.y<.25||b.min.y>1.9)return;if(b.max.x-b.min.x<.12||b.max.z-b.min.z<.12)return;interiorColliders.push({minX:b.min.x,maxX:b.max.x,minZ:b.min.z,maxZ:b.max.z})});
+ interiorRoom.traverse(o=>{if(!o.isMesh||o.userData.noInteriorCollision)return;const b=new THREE.Box3().setFromObject(o);if(b.max.y<.25||b.min.y>1.9)return;if(b.max.x-b.min.x<.12||b.max.z-b.min.z<.12)return;interiorColliders.push({minX:b.min.x,maxX:b.max.x,minZ:b.min.z,maxZ:b.max.z})});
 }
 function interiorBlocked(x,z){const r=.68;for(const b of interiorColliders){if(x>b.minX-r&&x<b.maxX+r&&z>b.minZ-r&&z<b.maxZ+r)return true}return false;
 }
