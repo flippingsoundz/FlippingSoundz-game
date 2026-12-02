@@ -69,8 +69,9 @@
 | 25 | Clock next to the area name (top right) | 🟢 Done (`ed3e4a8`) |
 | 26 | Better-looking cars (wheels were turned the wrong way) | 🟢 Done (`85d5f1a`) |
 | 27 | Remove the useless posts (bollards) along the main-street sidewalks | 🟢 Done (`09e2254`) |
+| 28 | 10 street traders wear plain white (their shirt colour is missing) | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `09e2254` (2026-12-02 02:03): the game starts with no errors. #23, #24, #25, #26 and #27 were all applied exactly as written. Nothing is open right now. #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `09e2254` (2026-12-02, full debug session): the game starts with no errors on desktop and phone. No timers or animation loops pile up after opening every menu. One new small bug: #28. #20 is out of date, #15 is on hold.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -926,6 +927,27 @@ for(let x=-55;x<=55;x+=11){cyl(city,x,.35,-11.8,.09,.09,.7,M.gold);cyl(city,x,.3
 Delete it (replace it with nothing).
 
 **How to test:** walk along both main-street sidewalks. There are no small gold posts, and nothing invisible stops you.
+
+---
+
+### #28: 10 street traders wear plain white (their shirt colour is missing)
+**Status:** 🟡 Open · **Severity:** Low (looks only) · **Found by:** full debug session · **Based on:** `integration/combined-game` @ `09e2254`
+**Tested:** ✅ in a browser on `09e2254`. Before: 10 traders had no shirt colour, and the browser console showed `THREE.Material: parameter 'color' has value of undefined.` 10 times at startup. After: 0 white traders and no warning. The startup test and the full menu sweep pass, with no new errors.
+
+**Problem (simple):** street traders get their shirt colour from a list of only **3** colours (`[...][i]`), but there are 13 traders. Trader 4 and up get "nothing", so three.js falls back to plain white. These are Riff, Echo, Skitz, D-Low, Moxie, Rex, Vex, Nox, Sly and Juno.
+
+**What it does (use this if the code below no longer matches):** where `streetTraders.forEach` creates each trader with `npc(...)`, reuse the 3 colours in a loop by using `i%3` instead of `i`.
+
+Find this code (it appears exactly once):
+```
+npc(t.x,t.z,[0xd19a54,0x5a9a91,0x9b668e][i],t.name)
+```
+Replace it with:
+```
+npc(t.x,t.z,[0xd19a54,0x5a9a91,0x9b668e][i%3],t.name)
+```
+
+**How to test:** open the browser console (F12) and reload. The `'color' has value of undefined` warning is gone. Walk to a trader like Echo · Sample Dealer or Juno · Night Market Paint: their shirt is now coloured, not white.
 
 ---
 
