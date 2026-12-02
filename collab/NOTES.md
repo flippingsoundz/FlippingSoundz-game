@@ -87,9 +87,10 @@
 | 43 | Jump over benches, rails and skate boxes; ride onto the skate rails to grind | 🟢 Done (`8f78828`) |
 | 44 | Benches: show "SIT ON THE BENCH" / SIT button so players know they can sit | 🟢 Done (`e255c65`) |
 | 45 | Basketball hoops: ball bounces off backboard and rim, baskets count (SCORE!), net under the ring | 🟢 Done (`c986be9`) |
-| 46 | Basketball still goes through the backboard sometimes (board becomes a solid block) | 🟡 Open |
+| 46 | Basketball still goes through the backboard sometimes (board becomes a solid block) | 🟢 Done (`f06c5b5`) |
+| 47 | Clothing and accessories fit the new character (tops, hats, hair, penguin suit, pants, shoes) | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `a49f804` (2026-12-02): #33–#45 are all applied, and the test link now runs on GitHub Pages: https://flippingsoundz.github.io/FlippingSoundz-game/ (always the newest integration/combined-game, about 40 seconds after each push). New: #46 (the ball could still go through the backboard). #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `ca70b3b` (2026-12-02): #46 is applied (exactly as tested). The owner also added a penguin mascot suit to the clothing shop. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . New: #47 (clothing and accessories fit the new character, incl. the penguin suit). #20 is out of date, #15 is on hold.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -1929,7 +1930,7 @@ rim.rotation.x=Math.PI/2;/* a net under the ring (open at the top and bottom) */
 ---
 
 ### #46: Basketball still goes through the backboard sometimes (the board becomes a solid block)
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy while playing · **Based on:** `integration/combined-game` @ `a49f804`
+**Status:** 🟢 Done in `f06c5b5` · **Severity:** Medium · **Found by:** gitDlaZy while playing · **Based on:** `integration/combined-game` @ `a49f804`
 **Tested:** ✅ in a browser on `a49f804` (the game's own shot code, 225 shots at the board from 4 and 7 m, flat and high arc, every power level, also at a slow frame rate). Before: **7 of 225** shots went through the board. After: **0 of 225**. A ball dropped onto the top of the board: before, it would stay lying there; after, it rolls off towards the court (both hoops). Still working: ball through the ring = basket, ball on the rim bounces off, ball against the front of the board bounces back. Scoring from 5 m: 18 of 111 power levels score (before 7, because shots can now also bounce in off the board). Startup test passes, no errors.
 
 **Problem (simple):** #45 only checked if the ball **crosses the front** of the board. Two cases slipped through: (1) the ball flies just over the top edge and then drops onto the board from above, and (2) the ring pushes the ball out behind the front of the board. In both cases the ball never "crosses" the front, so it falls or flies straight through.
@@ -1946,6 +1947,93 @@ p.set(cx+nx*.255,ry+ny*.255,cz+nz*.255)}{/* the backboard is a solid block: the 
 ```
 
 **How to test:** throw at the board from different spots, also high shots that just clear the top: the ball always bounces off and never ends up behind the board.
+
+---
+
+### #47: Clothing and accessories fit the new character (also the penguin suit)
+**Status:** 🟡 Open · **Severity:** Medium (changing clothes makes the player look like the old character) · **Found by:** gitDlaZy while playing · **Based on:** `integration/combined-game` @ `ca70b3b`
+**Tested:** ✅ in a browser on `ca70b3b`: startup test passes on desktop and phone, no errors. Every wardrobe item was put on and photographed (front, some side/back): 10 tops incl. the penguin suit, 4 hats, 5 hairstyles, headphones, glasses, 3 chains, 3 pants, 4 shoes. Before: tops were narrow old tubes over the logo sweater with black sleeves, hats sat high with the blond hair sticking out, the penguin hood was hidden inside the bigger head (bald face, beak under the mouth, orange feet at the hips), joggers/cargo/shoes were invisible inside the new legs. After: see "What it does". Switching between all items gives no errors.
+
+**Problem (simple):** all clothing and accessories were made for the **old** character (smaller head, slimmer body, normal shiny material). #32 made the head 25% bigger, the body wider and the look cartoon-style, but the wardrobe items kept their old sizes, places and material. The penguin suit was also built to the old sizes, and its head parts hang on the body instead of the head.
+
+**What it does (use this if the code below no longer matches):** one block runs once after all wardrobe items are made (`fsWardrobeFit`), and `applyWardrobe()` calls it at the end:
+- **All items** get the cartoon (toon) material and the thin dark outline, like the character.
+- **Tops:** the old tube is replaced by the same shape as the logo sweater (body, shoulders, dark hem and collar) in the top's colour; stripes/buttons/prints move onto the front. The **sleeves** take the top's colour (the logo sweater keeps the shirt colour).
+- **Penguin suit:** body in the new shape with the white belly, black flippers = sleeves (the old wings are hidden), the hood + white face + eyes + beak are moved onto the head (they fit around it, the player's nose is hidden), orange penguin feet are on the real feet (the sneakers are hidden while wearing it).
+- **Hats:** sit on the bigger head just above the eyebrows; while wearing one, the top of the blond hair is hidden, so only the sides and fringe show.
+- **Hairstyles:** follow the chosen hair colour and sit a bit lower; the fade's old front block is hidden; locs hang at the sides and back.
+- **Chains:** lie on the chest (they were inside the sweater). **Headphones:** a bit wider.
+- **Pants and shoes:** the old ones were separate shapes that didn't move with the legs; now joggers/cargo recolour the new pants (cargo: pockets, no gold stripe) and high-tops/chunky/skate shoes recolour the new sneakers. Jeans/classic use the colours from the colour customizer.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+function applyWardrobe(){
+```
+Replace it with:
+```
+// Wardrobe fit for the new cartoon character: the clothing and accessories were made for the old, smaller character.
+// This block refits them once: cartoon (toon) look + outlines, tops in the new body shape (with sleeves), hats sit on the bigger head
+// and tuck the hair in, pants and shoes recolour the new legs and sneakers, chains lie on the chest, the penguin hood fits the head.
+const fsWardrobeFit=(()=>{
+ const outlineMat=new THREE.MeshBasicMaterial({color:0x0b0b0c,side:THREE.BackSide});
+ const toonify=root=>root.traverse(o=>{if(o.isMesh&&o.material&&!o.material.isMeshToonMaterial&&!o.material.isMeshBasicMaterial&&o.material.color)o.material=tmat(o.material.color.getHex())});
+ const outline=root=>{const list=[];root.traverse(o=>{if(o.isMesh&&!o.userData.noOutline&&!o.material.transparent)list.push(o)});for(const o of list){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const r=o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z);if(r<.045)continue;const line=new THREE.Mesh(o.geometry,outlineMat);line.scale.setScalar(Math.min(1.12,1+.014/r));line.castShadow=false;line.receiveShadow=false;line.userData.noOutline=true;o.add(line)}};
+ const W=wardrobeMeshes,bodyShape=(g,color,r)=>{const m=tmat(color);const body=add(g,new THREE.CapsuleGeometry(r,.34,8,24),m,0,1.1,0);body.scale.z=.88;for(const side of [-1,1]){const sh=add(g,new THREE.SphereGeometry(.185,18,12),m,side*.28,1.34,0);sh.scale.set(1,.85,.88)}const hem=add(g,new THREE.CylinderGeometry(r-.005,r-.015,.12,28),fsDarkTrim,0,.74,0);hem.scale.z=.88;const collar=add(g,new THREE.TorusGeometry(.135,.045,10,24),fsDarkTrim,0,1.555,.01);collar.rotation.x=Math.PI/2;return m};
+ // Tops: the old narrow tube becomes the same shape as the logo sweater; stripes, buttons and prints move onto its front.
+ for(const [id,g] of Object.entries(W.top)){if(id==='penguin')continue;const old=g.children[0];const color=old.material.color.getHex();g.remove(old);const m=bodyShape(g,color,id==='puffer'?.39:.36);g.userData.sleeve=m;
+  for(const d of g.children)if(d.position.z>.2&&d.geometry.type==='BoxGeometry'){d.position.z=id==='puffer'?.345:.322;d.position.y=Math.min(d.position.y,1.47)}}
+ // Penguin suit: body in the new shape, black flippers = sleeves, the hood/face/beak on the (bigger) head, orange feet on the real feet.
+ const penguinTop=W.top.penguin,penguinHead=new THREE.Group(),penguinFeet=[];fsHead.add(penguinHead);penguinHead.visible=false;
+ if(penguinTop){const kids=[...penguinTop.children];const body=kids[0];penguinTop.remove(body);penguinTop.userData.sleeve=bodyShape(penguinTop,0x171d24,.37);
+  penguinBelly.position.set(0,1.1,.27);penguinBelly.scale.set(.25,.36,.09);
+  for(const k of kids){if(k===body||k===penguinBelly)continue;const geo=k.geometry.type;
+   if(geo==='CapsuleGeometry'){k.visible=false;continue} // old wings (the sleeves are the flippers now)
+   if(k.position.y<.9){penguinTop.remove(k);continue} // old feet at hip height
+   penguinHead.add(k)} // hood, face patch, eyes, beak: same coordinates, now inside the head group
+  penguinHood.scale.setScalar(1.08);facePatch.position.z=.25;for(const k of penguinHead.children){if(k.geometry.type==='SphereGeometry'&&k!==penguinHood&&k!==facePatch)k.position.z=.355}beak.position.set(0,1.82,.37);
+  for(const fp of footPivots){const foot=add(fp,new THREE.SphereGeometry(.17,16,10),tmat(0xf39a24),0,-.03,.12);foot.scale.set(1.05,.5,1.55);foot.visible=false;penguinFeet.push(foot)}}
+ // Hats sit on top of the bigger head, just above the eyebrows; the top of the hair is tucked in under them.
+ const hatFit={cap:[1.06,-.24],snapback:[1.06,-.24],beanie:[1.12,-.35],bucket:[1.27,-.565]};
+ for(const [id,[s,ty]] of Object.entries(hatFit)){const g=W.hat[id];if(!g)continue;g.scale.setScalar(s);g.position.y=ty}
+ if(W.hat.beanie&&W.hat.beanie.children[1])W.hat.beanie.children[1].position.y=2.1;
+ const hairTop=hairLock.children.filter(t=>t!==hairSides&&t.position.y>1.97);
+ // Other hairstyles follow the chosen hair colour and sit a bit lower on the head.
+ for(const [id,g] of Object.entries(W.hair)){g.position.y=id==='curls'?-.03:-.06;g.traverse(o=>{if(o.isMesh)o.material=o.geometry.type==='BoxGeometry'?hairSideMat:hairMat});
+  if(id==='fade')for(const c of g.children)if(c.geometry.type==='BoxGeometry')c.visible=false; // the old front block covered the eyebrows
+  if(id==='locs')for(const c of g.children)if(c.geometry.type==='CylinderGeometry'){c.position.x*=1.42;c.position.z*=1.42;c.scale.set(.9,1.1,.9);if(c.position.z>.1)c.visible=false}} // thin strands at the sides and back, outside the bigger head
+ // Headphones: a slightly wider band over the hair.
+ if(W.headphones.studio){const b=W.headphones.studio.children[0];if(b)b.scale.setScalar(1.13);for(const c of W.headphones.studio.children)if(c.geometry.type==='BoxGeometry')c.position.x=Math.sign(c.position.x)*.31}
+ // Chains lie on the chest instead of inside the sweater.
+ for(const c of [playerChain,W.chain.pendant?.children[0],W.chain.ice?.children[0]]){if(!c)continue;c.position.set(0,1.5,.1);c.rotation.x=Math.PI/2-.5;c.scale.set(1.3,1.3,1)}
+ if(W.chain.pendant?.children[1])W.chain.pendant.children[1].position.set(0,1.37,.355);
+ // Pants and shoes: the old ones were separate shapes that did not move with the legs; now they recolour the new legs and sneakers.
+ for(const g of [...Object.values(W.bottom),...Object.values(W.shoes)])g.traverse(o=>{if(o.isMesh)o.visible=false});
+ const pantsMats=[...new Set(legParts.map(p=>p.material))],shoeMats=[...new Set(characterParts.shoes.map(p=>p.material))];
+ const stripes=[];for(const p of [...legPivots,...kneePivots])for(const c of p.children)if(c.material===fsGold)stripes.push(c);
+ const pockets=legPivots.map((lp,i)=>{const p=box(lp,(i?1:-1)*.17,-.24,.03,.04,.14,.13,tmat(0x777e61));p.visible=false;return p});
+ const shoeGroups=footPivots.map(fp=>fp.children[0]);
+ const pantsColor={joggers:0x343b42,cargo:0x59604a},shoeColor={'high-tops':0xe4e0d4,chunky:0x75b9ad,skate:0x9b593c};
+ for(const g of [...Object.values(W.top),...Object.values(W.hat),...Object.values(W.hair),...Object.values(W.headphones),...Object.values(W.glasses),...Object.values(W.chain),...Object.values(W.boombox),penguinHead,...pockets,...penguinFeet,playerChain]){toonify(g);outline(g)}
+ return (s,isPenguin)=>{
+  const top=W.top[s.top];const sleeve=s.top!=='hoodie'&&top?.userData.sleeve||shirtMat;armParts.forEach(a=>a.material=sleeve);
+  penguinHead.visible=isPenguin;penguinFeet.forEach(f=>f.visible=isPenguin);shoeGroups.forEach(g=>{if(g)g.visible=!isPenguin});nose.visible=!isPenguin;
+  const hatOn=!isPenguin&&s.hat!=='none'&&!!W.hat[s.hat];hairTop.forEach(t=>t.visible=!hatOn);if(hatOn)characterParts.hair.visible=false;
+  pantsMats.forEach(m=>m.color.setHex(pantsColor[s.bottom]??characterStyle.pants));stripes.forEach(t=>t.visible=s.bottom!=='cargo');pockets.forEach(p=>p.visible=s.bottom==='cargo');
+  shoeMats.forEach(m=>m.color.setHex(shoeColor[s.shoes]??characterStyle.shoes));
+ }})();
+function applyWardrobe(){
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+Object.entries(wardrobeMeshes.chain).forEach(([k,v])=>v.visible=s.chain===k)}
+```
+Replace it with:
+```
+Object.entries(wardrobeMeshes.chain).forEach(([k,v])=>v.visible=s.chain===k);fsWardrobeFit(s,isPenguin)}
+```
+
+**How to test:** open the wardrobe (clothing shop → OPEN MY WARDROBE, or the apartment) and try different tops, hats, hairstyles, the penguin suit, pants and shoes: the player keeps the new cartoon look, hats sit over the hair, and the penguin hood fits around the head.
 
 ---
 
