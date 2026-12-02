@@ -73,8 +73,9 @@
 | 29 | 🚨 Playing your own imported music freezes the whole game (`boomboxAudioOwnerIndex is not defined`) | 🟡 Open |
 | 30 | New cars: the wheels face forward again (same problem #26 fixed) | 🟡 Open |
 | 31 | Inventory tabs: records, CDs and packs end up in the wrong tab, and you can't see which tab is open | 🟡 Open |
+| 32 | NEW: the new FlippingSoundz player character (blond, green eyes, black/gold outfit with the logo, cartoon look) | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `7a0145d` (2026-12-02 03:52, 9 new commits: new cars, NPC boombox beats, inventory tabs, mixers, sequencer pads). Startup test passes on desktop and phone. Two new bugs: #29 (serious: game freezes while your own music plays) and #30 (car wheels). A debug session of the new features found #31 (inventory tabs). Beat pads (mouse, touch, Enter/Space), play/stop, "stop collectible audio", boombox beats, Create the Sound pads and the new mixers all work, with no errors. #28 is still open and its find text still matches. #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `7a0145d` (2026-12-02 03:52, 9 new commits: new cars, NPC boombox beats, inventory tabs, mixers, sequencer pads). Startup test passes on desktop and phone. Two new bugs: #29 (serious: game freezes while your own music plays) and #30 (car wheels). A debug session of the new features found #31 (inventory tabs). Beat pads (mouse, touch, Enter/Space), play/stop, "stop collectible audio", boombox beats, Create the Sound pads and the new mixers all work, with no errors. New: #32, the new player character, designed together with the owner. #28 is still open and its find text still matches. #20 is out of date, #15 is on hold.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -1064,6 +1065,204 @@ Replace it with:
 ```
 
 **How to test:** collect or buy some records, CDs and packs (for example by crate digging at Corner Records), then open INVENTORY and click each tab. Each item is in the tab you'd expect, and the open tab is coloured.
+
+---
+
+### #32: NEW: the new FlippingSoundz player character
+**Status:** 🟡 Open · **Type:** New look, requested by the owner (design pictures made with ChatGPT, colour list from the owner) · **Based on:** `integration/combined-game` @ `7a0145d`
+**Tested:** ✅ in a browser on `7a0145d`, with all open fixes (#28–#32) applied together. Startup test passes on desktop and phone, walking works, Flip the Kit and the boombox still work, no errors. Screenshots from the front, side, face, at noon and at night, and with a cap, headphones, glasses and the locs hairstyle. The rendered colours were measured and come out close to the owner's colour list.
+
+**What it is (simple):** the player gets the new look from the design picture: a bigger toy-figure head with tousled blond hair (darker, shorter sides), big green eyes and a smile, a baggy black sweater with the FlippingSoundz logo, baggy black pants with a gold stripe, and chunky black high-tops with a gold toe, heel and sole. It has a soft cartoon look (toon shading + a thin black outline), and its colours stay the same at noon and at night.
+
+**What still works:**
+- Changing skin, hair, sweater, pants, shoes and eye colour, body type, freckles, beard and moustache. The darker hair sides and the eyebrows follow the hair colour automatically.
+- Walking, running, crouching, jumping and riding: all the "joints" are in the same place as before.
+- Hats, headphones, glasses and the other hairstyles: they are moved into the bigger head (Fix B), so they grow with it and still fit.
+
+**Known limits (for a later step):** the old clothing items don't have the cartoon look yet. The blond tufts poke out from under a cap. Joggers and cargo pants are hidden inside the wider pant legs. NPCs keep their old look. Players who already have a save keep their saved colours (they can change them in the character menu).
+
+**What it does (use this if the code below no longer matches):**
+- **Fix A:** replaces the code that builds the player, from `const upperBody=new THREE.Group();` up to (not including) `avatar.userData={upperBody,...`. All names other code uses stay the same: `characterStyle`, `characterParts` (torso, head, hair, shoes), `upperBody`, `hipPivot`, `legPivots`, `kneePivots`, `footPivots`, `armPivots`, `legParts`, `armParts`, `skinDetail`, `eyeIrisParts`, `eyePupilParts`, `freckleParts`, `beardShape`, `moustacheLeft`/`moustacheRight`, `playerChain`, `hoodiePocket`, `hoodieSeam`, `hairLock`. New: `fsHead`, a group 25% bigger that holds the head.
+- **Fix B:** `wardrobeGroup()` puts hair, hat, headphones and glasses items in `fsHead`.
+- **Fix C:** new players start without the gold chain.
+- **Fix D:** pale skin is added to the random-look skin tones.
+
+**Fix A.** Find this code (it appears exactly once; it's the whole block that builds the player):
+```
+const upperBody=new THREE.Group();upperBody.position.y=0;avatar.add(upperBody);
+const characterStyle={skin:0x9b6c50,hair:0x17191b,shirt:0x253b43,pants:0x262d35,shoes:0x17191a,eyeColor:0x4b8f79,freckles:false,facialHair:'none',bodyType:'average'};
+const characterParts={};
+characterParts.torso=add(upperBody,new THREE.CapsuleGeometry(.27,.48,6,12),mat(characterStyle.shirt),0,1.17,0);
+characterParts.head=add(upperBody,new THREE.SphereGeometry(.29,24,18),mat(characterStyle.skin),0,1.88,0);
+characterParts.hair=add(upperBody,new THREE.SphereGeometry(.305,22,14,0,Math.PI*2,0,Math.PI/2),mat(characterStyle.hair),0,2.075,0);
+const faceMat=mat(0x17191b,.42),skinDetail=mat(characterStyle.skin,.85);
+for(const side of [-1,1]){add(upperBody,new THREE.SphereGeometry(.031,12,10),faceMat,side*.095,1.9,.265);add(upperBody,new THREE.SphereGeometry(.065,12,10),skinDetail,side*.285,1.86,0)}
+// Add layered facial detail: eye whites, pupils, brows, ears and a shaped nose.
+const eyePupilParts=[];for(const side of [-1,1]){add(upperBody,new THREE.SphereGeometry(.039,12,10),mat(0xe8e0d2),side*.095,1.905,.268);eyePupilParts.push(add(upperBody,new THREE.SphereGeometry(.019,10,8),mat(characterStyle.eyeColor,.35),side*.095,1.905,.302));box(upperBody,side*.095,1.968,.268,.095,.018,.025,mat(characterStyle.hair));add(upperBody,new THREE.SphereGeometry(.075,12,10),skinDetail,side*.292,1.865,0);}
+add(upperBody,new THREE.SphereGeometry(.052,12,10),skinDetail,0,1.825,.298);const eyeIrisParts=[];for(const side of [-1,1])eyeIrisParts.push(add(upperBody,new THREE.SphereGeometry(.012,10,8),mat(characterStyle.eyeColor,.35),side*.095,1.905,.291));const faceDetails=new THREE.Group();upperBody.add(faceDetails);const freckleParts=[];for(const side of [-1,1])for(let i=0;i<4;i++){const f=add(faceDetails,new THREE.SphereGeometry(.009,7,6),mat(0x593b2d),side*(.105+i*.018),1.835-(i%2)*.018,.283);freckleParts.push(f)}const beardShape=add(faceDetails,new THREE.SphereGeometry(.17,16,10),mat(characterStyle.hair),0,1.765,.245);beardShape.scale.set(1,.58,.42);const moustacheLeft=add(faceDetails,new THREE.SphereGeometry(.075,12,8),mat(characterStyle.hair),-.055,1.79,.29);moustacheLeft.scale.set(1,.42,.55);const moustacheRight=add(faceDetails,new THREE.SphereGeometry(.075,12,8),mat(characterStyle.hair),.055,1.79,.29);moustacheRight.scale.set(1,.42,.55);
+box(upperBody,0,1.765,.275,.09,.014,.012,mat(0x56352f));
+cyl(upperBody,0,1.59,0,.095,.1,.18,skinDetail);
+const playerChain=add(upperBody,new THREE.TorusGeometry(.2,.014,6,28),mat(0xc69b55,.3,.72),0,1.48,.015);playerChain.rotation.x=Math.PI/2;
+const hoodiePocket=box(upperBody,0,.94,.255,.3,.19,.025,mat(0x1a252b,.85));
+const hoodieSeam=box(upperBody,0,1.34,.268,.34,.025,.018,mat(0x8b9a98,.75));
+const hoodieHood=add(upperBody,new THREE.TorusGeometry(.235,.075,8,24,Math.PI),mat(0x1b2b32,.9),0,1.53,-.17);hoodieHood.rotation.z=Math.PI;
+const hoodieDrawstrings=[-1,1].map(side=>box(upperBody,side*.055,1.22,.286,.012,.22,.012,mat(0xc5b99e,.8)));
+const shoulderSeams=[-1,1].map(side=>box(upperBody,side*.225,1.36,.205,.018,.12,.018,mat(0x87938f,.8)));
+const hairLock=add(upperBody,new THREE.SphereGeometry(.12,12,10),mat(characterStyle.hair),-.2,1.97,.02);
+const hipPivot=new THREE.Group();hipPivot.position.y=.78;avatar.add(hipPivot);
+const legPivots=[],kneePivots=[],footPivots=[],armPivots=[],legParts=[],armParts=[];
+for(const side of [-1,1]){
+ const legPivot=new THREE.Group();legPivot.position.set(side*.17,0,0);hipPivot.add(legPivot);
+ legParts.push(add(legPivot,new THREE.CapsuleGeometry(.13,.26,5,10),mat(characterStyle.pants),0,-.2,0));
+ const kneePivot=new THREE.Group();kneePivot.position.y=-.4;legPivot.add(kneePivot);
+ legParts.push(add(kneePivot,new THREE.CapsuleGeometry(.115,.22,5,10),mat(characterStyle.pants),0,-.19,0));
+ const footPivot=new THREE.Group();footPivot.position.set(0,-.38,.08);kneePivot.add(footPivot);
+ characterParts.shoes=characterParts.shoes||[];characterParts.shoes.push(box(footPivot,0,0,.12,.32,.16,.48,mat(characterStyle.shoes)));box(footPivot,0,-.075,.12,.335,.045,.5,mat(0x30363a,.72,.08));const toe=add(footPivot,new THREE.SphereGeometry(.13,12,8),mat(0x59636a,.7),0,.015,.29);toe.scale.set(1,.42,.8);for(let lace=0;lace<3;lace++)box(footPivot,0,.075,.045+lace*.065,.19,.012,.018,mat(0xd8d4c8,.6));
+ legPivots.push(legPivot);kneePivots.push(kneePivot);footPivots.push(footPivot);
+ const armPivot=new THREE.Group();armPivot.position.set(side*.36,1.38,0);upperBody.add(armPivot);
+ const arm=add(armPivot,new THREE.CapsuleGeometry(.085,.32,5,10),mat(characterStyle.shirt),0,-.24,0);arm.rotation.z=side*.12;add(armPivot,new THREE.SphereGeometry(.09,12,10),mat(characterStyle.skin),0,-.49,.015);
+ armParts.push(arm);armPivots.push(armPivot);
+}
+
+```
+Replace it with:
+```
+const upperBody=new THREE.Group();upperBody.position.y=0;avatar.add(upperBody);
+// FlippingSoundz player look (design 2026-12): toy-figure proportions, tousled blond hair, green eyes,
+// baggy black sweater with the logo, baggy pants with a gold stripe, chunky black/gold high-tops.
+// Toon shading + a thin outline give the soft "vinyl figure" look. All joints stay where they were,
+// so walking, crouching, jumping and riding keep working; head wardrobe items scale with the bigger head.
+const characterStyle={skin:0xf5d0b5,hair:0xebc36b,shirt:0x222222,pants:0x222222,shoes:0x191919,eyeColor:0x39783e,freckles:false,facialHair:'none',bodyType:'average'};
+const characterParts={};
+const fsToonRamp=new THREE.DataTexture(new Uint8Array([42,66,84]),3,1,THREE.RedFormat);fsToonRamp.minFilter=fsToonRamp.magFilter=THREE.NearestFilter;fsToonRamp.needsUpdate=true;
+const tmat=c=>new THREE.MeshToonMaterial({color:c,gradientMap:fsToonRamp,toneMapped:false});
+const fsGold=tmat(0xffb800),fsDarkTrim=tmat(0x191919),fsPupil=tmat(0x18271a);
+// The head and everything on it live in one group that is 25% bigger than before.
+// Inside it the old head coordinates are used (head centre 0,1.88,0), so hats, headphones, glasses and hairstyles still fit.
+const fsHead=new THREE.Group();fsHead.scale.setScalar(1.25);fsHead.position.set(0,1.95-1.25*1.88,0);upperBody.add(fsHead);
+// Body (always there, also under other tops) and the baggy sweater (the default "hoodie" top; it shares the shirt colour).
+characterParts.torso=add(upperBody,new THREE.CapsuleGeometry(.27,.48,6,12),tmat(characterStyle.shirt),0,1.17,0);
+const shirtMat=characterParts.torso.material;
+const sweaterGroup=new THREE.Group();upperBody.add(sweaterGroup);
+const sweaterBody=add(sweaterGroup,new THREE.CapsuleGeometry(.35,.34,8,24),shirtMat,0,1.1,0);sweaterBody.scale.z=.88;
+for(const side of [-1,1]){const shoulder=add(sweaterGroup,new THREE.SphereGeometry(.18,18,12),shirtMat,side*.28,1.34,0);shoulder.scale.set(1,.85,.88)}
+const sweaterHem=add(sweaterGroup,new THREE.CylinderGeometry(.34,.33,.12,28),fsDarkTrim,0,.74,0);sweaterHem.scale.z=.88;
+const sweaterCollar=add(sweaterGroup,new THREE.TorusGeometry(.135,.045,10,24),fsDarkTrim,0,1.555,.01);sweaterCollar.rotation.x=Math.PI/2;
+// FlippingSoundz logo, drawn in the cut-out letter style of the real logo (gold patches with black letters), wrapped around the chest.
+const fsLogoCanvas=document.createElement('canvas');fsLogoCanvas.width=1024;fsLogoCanvas.height=256;
+{const g=fsLogoCanvas.getContext('2d'),text='FLIPPING SOUNDZ',fonts=['900 128px Impact, Arial Black, sans-serif','900 112px Georgia, serif','900 120px Arial Black, sans-serif','700 116px Courier New, monospace'];
+ const widths=[...text].map((ch,i)=>{if(ch===' ')return 38;g.font=fonts[(i*3)%fonts.length];return g.measureText(ch).width+24});const total=widths.reduce((a,b)=>a+b,0),fit=Math.min(1,980/total);g.translate((1024-total*fit)/2,128*(1-fit));g.scale(fit,fit);let x=0;
+ for(let i=0;i<text.length;i++){const ch=text[i];if(ch===' '){x+=widths[i];continue}g.save();g.font=fonts[(i*3)%fonts.length];const w=widths[i]-6,tilt=((i*7)%5-2)*.035;g.translate(x+w/2,128);g.rotate(tilt);
+  if(i%3!==1){g.fillStyle='#ffb800';g.fillRect(-w/2,-74,w,148);g.fillStyle='#111111'}else g.fillStyle='#ffb800';
+  g.textAlign='center';g.textBaseline='middle';g.fillText(ch,0,6);g.restore();x+=widths[i]}}
+const fsLogoTexture=new THREE.CanvasTexture(fsLogoCanvas);fsLogoTexture.colorSpace=THREE.SRGBColorSpace;fsLogoTexture.anisotropy=4;
+const sweaterLogo=add(sweaterGroup,new THREE.CylinderGeometry(.353,.353,.19,28,1,true,-1,2),new THREE.MeshToonMaterial({map:fsLogoTexture,gradientMap:fsToonRamp,transparent:true,side:THREE.DoubleSide,toneMapped:false}),0,1.2,0);sweaterLogo.scale.z=.88;sweaterLogo.castShadow=false;sweaterLogo.userData.noOutline=true;
+// The wardrobe code shows these two only with the default top.
+const hoodiePocket=sweaterGroup,hoodieSeam=new THREE.Group();upperBody.add(hoodieSeam);
+// Head and face (old coordinates, inside the bigger head group).
+characterParts.head=add(fsHead,new THREE.SphereGeometry(.29,32,24),tmat(characterStyle.skin),0,1.88,0);characterParts.head.scale.set(1,1.03,.97);
+// The character skips the game's film-style colour filter so its colours match the design. To keep it from turning
+// too bright at noon, its shading follows the sun and sky light: same look in the afternoon, a bit darker at night.
+const fsRampBase=[...fsToonRamp.image.data];let fsRampKey=-1;
+characterParts.head.onBeforeRender=()=>{const f=THREE.MathUtils.clamp(4.74/Math.max(.1,sun.intensity+hemiLight.intensity),.55,1.9),key=Math.round(f*40);if(key===fsRampKey)return;fsRampKey=key;for(let i=0;i<3;i++)fsToonRamp.image.data[i]=Math.min(255,Math.round(fsRampBase[i]*f));fsToonRamp.needsUpdate=true};
+const skinDetail=tmat(characterStyle.skin);
+characterParts.hair=add(fsHead,new THREE.SphereGeometry(.302,28,14,0,Math.PI*2,0,Math.PI*.3),tmat(characterStyle.hair),0,1.885,-.02);characterParts.hair.rotation.x=-.2;
+const hairMat=characterParts.hair.material;
+// Shorter, darker sides and eyebrows follow the chosen hair colour automatically.
+const hairSideMat=tmat(characterStyle.hair),browMat=tmat(characterStyle.hair);
+const fsSyncHairShades=()=>{hairSideMat.color.copy(hairMat.color).multiplyScalar(.82);browMat.color.copy(hairMat.color).multiplyScalar(.62)};fsSyncHairShades();
+const hairLock=new THREE.Group();fsHead.add(hairLock);
+const hairSides=add(hairLock,new THREE.SphereGeometry(.297,28,16,0,Math.PI*2,0,Math.PI*.56),hairSideMat,0,1.885,-.012);hairSides.rotation.x=-.42;hairSides.onBeforeRender=fsSyncHairShades;
+{const up=new THREE.Vector3(0,1,0),centre=new THREE.Vector3(0,1.885,0),rnd=i=>{const v=Math.sin(i*12.9898+4.1)*43758.5453;return v-Math.floor(v)};let n=0;
+ for(const [polar,count] of [[0,2],[.28,8],[.55,12],[.8,14],[1.02,10]])for(let k=0;k<count;k++){
+  const az=k*Math.PI*2/count+polar*2.1+rnd(n)*.4,normal=new THREE.Vector3(Math.sin(polar)*Math.sin(az),Math.cos(polar),Math.sin(polar)*Math.cos(az));n++;
+  if(polar>.95&&normal.z<.35)continue; // the lowest ring is only the fringe over the forehead
+  if(polar>.75&&normal.z<-.2&&rnd(n+50)>.5)continue;
+  const fringe=normal.z>.45&&polar>.7,len=.16+rnd(n+7)*.09;
+  const dir=fringe?new THREE.Vector3(normal.x*.6+.15,.35,.95).normalize():normal.clone().multiplyScalar(.6).add(new THREE.Vector3(.22+(rnd(n+3)-.5)*.3,.8,.18)).normalize();
+  const tuft=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),hairMat);tuft.scale.set(1,len/.075*.55,.68);
+  tuft.position.copy(centre).addScaledVector(normal,.27).addScaledVector(dir,len*.38);tuft.quaternion.setFromUnitVectors(up,dir);tuft.rotateY(az+rnd(n+9));tuft.castShadow=true;hairLock.add(tuft)}}
+const eyePupilParts=[],eyeIrisParts=[];
+for(const side of [-1,1]){
+ const iris=add(fsHead,new THREE.SphereGeometry(.05,18,14),tmat(characterStyle.eyeColor),side*.098,1.9,.262);iris.scale.set(.72,1.18,.45);eyeIrisParts.push(iris);eyePupilParts.push(iris);
+ const pupil=add(fsHead,new THREE.SphereGeometry(.03,14,10),fsPupil,side*.098,1.896,.281);pupil.scale.set(.7,1.1,.4);pupil.userData.noOutline=true;
+ const shine=add(fsHead,new THREE.SphereGeometry(.011,8,6),new THREE.MeshBasicMaterial({color:0xffffff}),side*.098+.014,1.928,.29);shine.userData.noOutline=true;
+ const brow=add(fsHead,new THREE.CapsuleGeometry(.016,.075,4,8),browMat,side*.1,1.99,.262);brow.rotation.z=Math.PI/2+side*.14;brow.userData.noOutline=true;
+ const ear=add(fsHead,new THREE.SphereGeometry(.072,14,12),skinDetail,side*.285,1.865,-.01);ear.scale.set(.45,.95,.72);
+}
+const nose=add(fsHead,new THREE.SphereGeometry(.048,14,10),skinDetail,0,1.85,.285);nose.userData.noOutline=true;
+const smile=add(fsHead,new THREE.TorusGeometry(.07,.011,6,20,Math.PI*.7),tmat(0x6b3b34),0,1.79,.262);smile.rotation.z=Math.PI*1.15;smile.rotation.x=-.2;smile.userData.noOutline=true;
+const faceDetails=new THREE.Group();fsHead.add(faceDetails);const freckleParts=[];for(const side of [-1,1])for(let i=0;i<4;i++){const f=add(faceDetails,new THREE.SphereGeometry(.009,7,6),tmat(0xc98a68),side*(.105+i*.018),1.835-(i%2)*.018,.283);f.userData.noOutline=true;freckleParts.push(f)}const beardShape=add(faceDetails,new THREE.SphereGeometry(.17,16,10),hairMat,0,1.765,.245);beardShape.scale.set(1,.58,.42);const moustacheLeft=add(faceDetails,new THREE.SphereGeometry(.075,12,8),hairMat,-.055,1.79,.29);moustacheLeft.scale.set(1,.42,.55);const moustacheRight=add(faceDetails,new THREE.SphereGeometry(.075,12,8),hairMat,.055,1.79,.29);moustacheRight.scale.set(1,.42,.55);
+cyl(upperBody,0,1.56,0,.1,.105,.12,skinDetail);
+const playerChain=add(upperBody,new THREE.TorusGeometry(.2,.014,6,28),mat(0xc69b55,.3,.72),0,1.5,.04);playerChain.rotation.x=Math.PI/2;playerChain.userData.noOutline=true;playerChain.visible=false;
+// Legs (baggy pants with a gold side stripe) and chunky high-top sneakers. Joint positions are unchanged.
+const hipPivot=new THREE.Group();hipPivot.position.y=.78;avatar.add(hipPivot);
+const legPivots=[],kneePivots=[],footPivots=[],armPivots=[],legParts=[],armParts=[];
+characterParts.shoes=[];
+for(const side of [-1,1]){
+ const legPivot=new THREE.Group();legPivot.position.set(side*.17,0,0);hipPivot.add(legPivot);
+ const pantsMat=tmat(characterStyle.pants);
+ legParts.push(add(legPivot,new THREE.CapsuleGeometry(.165,.22,6,16),pantsMat,0,-.2,0));
+ const thighStripe=box(legPivot,side*.16,-.2,0,.03,.42,.06,fsGold);thighStripe.userData.noOutline=true;
+ const kneePivot=new THREE.Group();kneePivot.position.y=-.4;legPivot.add(kneePivot);
+ legParts.push(add(kneePivot,new THREE.CylinderGeometry(.16,.178,.3,18),pantsMat,0,-.15,0));
+ for(const [y,r] of [[-.275,.176],[-.33,.168]]){const bunch=add(kneePivot,new THREE.TorusGeometry(r,.04,8,20),pantsMat,0,y,0);bunch.rotation.x=Math.PI/2;legParts.push(bunch)}
+ const shinStripe=box(kneePivot,side*.172,-.15,0,.03,.3,.06,fsGold);shinStripe.userData.noOutline=true;
+ const footPivot=new THREE.Group();footPivot.position.set(0,-.38,.08);kneePivot.add(footPivot);
+ const shoe=new THREE.Group();shoe.scale.setScalar(1.15);shoe.position.y=.015;footPivot.add(shoe);
+ const shoeMat=tmat(characterStyle.shoes);
+ // Black heel/ankle part (follows the shoe colour) with a big gold toe, gold heel tab, gold side panels and a thick gold sole.
+ characterParts.shoes.push(box(shoe,0,.02,-.03,.3,.19,.27,shoeMat));
+ characterParts.shoes.push(cyl(shoe,0,.13,-.04,.14,.15,.2,shoeMat));
+ const toe=add(shoe,new THREE.SphereGeometry(.155,18,12),fsGold,0,-.005,.19);toe.scale.set(.98,.66,1.15);
+ const tongue=box(shoe,0,.09,.12,.17,.08,.14,shoeMat);tongue.rotation.x=-.35;characterParts.shoes.push(tongue);
+ box(shoe,0,.08,-.165,.24,.16,.05,fsGold);
+ for(const sx of [-1,1]){const panel=box(shoe,sx*.152,.0,-.03,.012,.1,.22,fsGold);panel.userData.noOutline=true}
+ box(shoe,0,-.085,.08,.335,.085,.53,fsGold);
+ for(let lace=0;lace<3;lace++){const l=box(shoe,0,.135-lace*.025,.07+lace*.045,.18,.018,.026,fsGold);l.rotation.x=-.35;l.userData.noOutline=true}
+ legPivots.push(legPivot);kneePivots.push(kneePivot);footPivots.push(footPivot);
+ const armPivot=new THREE.Group();armPivot.position.set(side*.36,1.38,0);upperBody.add(armPivot);
+ const arm=add(armPivot,new THREE.CapsuleGeometry(.118,.3,6,14),shirtMat,0,-.23,0);arm.rotation.z=side*.1;
+ const cuff=add(armPivot,new THREE.TorusGeometry(.09,.042,8,18),fsDarkTrim,side*-.045,-.44,0);cuff.rotation.x=Math.PI/2;
+ const hand=add(armPivot,new THREE.SphereGeometry(.11,16,12),skinDetail,side*-.05,-.55,.015);hand.scale.set(.82,1,.7);
+ const thumb=add(armPivot,new THREE.CapsuleGeometry(.032,.05,4,8),skinDetail,side*-.11,-.52,.06);thumb.rotation.z=side*.6;thumb.userData.noOutline=true;
+ armParts.push(arm);armPivots.push(armPivot);
+}
+// Thin dark outline around the bigger character parts (the "inverted hull" trick: a slightly bigger copy, drawn inside-out).
+{const outlineMat=new THREE.MeshBasicMaterial({color:0x0b0b0c,side:THREE.BackSide});const meshes=[];avatar.traverse(o=>{if(o.isMesh&&!o.userData.noOutline&&!o.material.transparent)meshes.push(o)});
+ for(const o of meshes){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const r=o.geometry.boundingSphere.radius;if(r<.045)continue;const line=new THREE.Mesh(o.geometry,outlineMat);line.scale.setScalar(Math.min(1.12,1+.014/r));line.castShadow=false;line.receiveShadow=false;line.userData.noOutline=true;o.add(line)}}
+// A soft light that follows the player, so the character's colours read on the dark street.
+const fsPlayerLight=new THREE.PointLight(0xfff0dc,.55,4,1.6);fsPlayerLight.position.set(0,2.5,1.8);avatar.add(fsPlayerLight);
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+(['shoes','bottom'].includes(c)?hipPivot:upperBody).add(g)
+```
+Replace it with:
+```
+(['shoes','bottom'].includes(c)?hipPivot:['hair','hat','headphones','glasses'].includes(c)?fsHead:upperBody).add(g)
+```
+
+**Fix C.** Find this code (it appears exactly once):
+```
+chain:'gold',glasses:'none',boombox:'none'}
+```
+Replace it with:
+```
+chain:'none',glasses:'none',boombox:'none'}
+```
+
+**Fix D.** Find this code (it appears exactly once):
+```
+const skin=[0x5b382b,0x754b39,0x9b6c50,0xc18a65,0xe0b18a]
+```
+Replace it with:
+```
+const skin=[0x5b382b,0x754b39,0x9b6c50,0xc18a65,0xe0b18a,0xf5d0b5]
+```
+
+**How to test:** open the game in a private/incognito window, so you start as a new player without an old save. You see the new blond character in the black sweater with the gold logo. Walk, run, crouch and jump. Then put on a cap, headphones or glasses: they sit on the bigger head. Change the hair colour in the character menu: the sides and eyebrows follow.
 
 ---
 
