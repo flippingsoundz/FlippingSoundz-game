@@ -1427,7 +1427,7 @@ jamRecording=null;if(typeof restartJamGroove==='function')restartJamGroove();con
 
 ### #37: New "■ STOP MUSIC" button next to INVENTORY
 **Status:** 🟡 Open · **Severity:** New feature (requested by the owner) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
-**Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes on desktop and phone, no errors). Test: play the Beatmaker pattern and a boombox beat at the same time (19 sounds per second), then click STOP MUSIC: **0 sounds**, message "■ ALL MUSIC STOPPED". The button sits right next to INVENTORY on PC and phone and hides together with it while riding.
+**Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes on desktop and phone, no errors). Test: play the Beatmaker pattern and a boombox beat at the same time (19 sounds per second), then click STOP MUSIC: **0 sounds**, message "■ ALL MUSIC STOPPED". The button sits right next to INVENTORY, exactly level with it (measured: same top and height on PC and phone; all buttons get a 3 px margin from the game, so STOP MUSIC sets margin:0) and hides together with it while riding.
 
 **Problem (simple):** There was no single way to stop all music; every kind of music had its own stop button somewhere else.
 
@@ -1449,7 +1449,7 @@ Replace it with:
 ```
 Replace it with:
 ```
-#inventoryBtn span{color:#e8bd70}#stopMusicBtn{position:fixed;z-index:6;left:160px;top:14px;background:linear-gradient(135deg,#4a2020f5,#171311f5);color:#fff1df;border:1px solid #e4ad6d;border-radius:10px;padding:0 13px;min-height:38px;font-size:11px;font-weight:950;letter-spacing:.1em;box-shadow:0 5px 20px #000b,0 0 16px #d58c4a33;white-space:nowrap}
+#inventoryBtn span{color:#e8bd70}#stopMusicBtn{position:fixed;z-index:6;left:160px;top:14px;margin:0;background:linear-gradient(135deg,#4a2020f5,#171311f5);color:#fff1df;border:1px solid #e4ad6d;border-radius:10px;padding:0 13px;min-height:38px;font-size:11px;font-weight:950;letter-spacing:.1em;box-shadow:0 5px 20px #000b,0 0 16px #d58c4a33;white-space:nowrap}
 ```
 
 **Fix C.** Find this code (it appears exactly once):
