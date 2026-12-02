@@ -74,21 +74,21 @@
 | 30 | New cars: the wheels face forward again (same problem #26 fixed) | 🟢 Done (`e596446`) |
 | 31 | Inventory tabs: records, CDs and packs end up in the wrong tab, and you can't see which tab is open | 🟢 Done (`661f2dc`) |
 | 32 | NEW: the new FlippingSoundz player character (blond, green eyes, black/gold outfit with the logo, cartoon look) | 🟢 Done (`a6a7a49`) |
-| 33 | Milo: "STOP SAVED BEAT LOOP" doesn't stop the beat, it switches to another beat | 🟡 Open |
-| 34 | Jam session: STOP BEAT should change to START BEAT and start the beat again | 🟡 Open |
-| 35 | Recording a jam / MIDI: add a count-in and a metronome (now it starts right away) | 🟡 Open |
-| 36 | Saved jam sessions: PLAY SESSION should start on count 1 | 🟡 Open |
-| 37 | New ■ STOP MUSIC button next to INVENTORY that stops all music at once | 🟡 Open |
-| 38 | Spray walls: layer several sprays on top of each other + your own drawing spray with your own colour | 🟡 Open |
-| 39 | Apartment couch: after sitting down you are stuck and can't walk away | 🟡 Open |
-| 40 | The basketball flies through the court fence and walls | 🟡 Open |
-| 41 | Court wall: the sign shows "FLIPPING S" and you can walk through the wall | 🟡 Open |
-| 42 | Basketball: walk with the ball, then set up the shot with an aim circle (dot) and a power bar, on PC and phone | 🟡 Open |
-| 43 | Jump over benches, rails and skate boxes; ride onto the skate rails to grind | 🟡 Open |
-| 44 | Benches: show "SIT ON THE BENCH" / SIT button so players know they can sit | 🟡 Open |
-| 45 | Basketball hoops: ball bounces off backboard and rim, baskets count (SCORE!), net under the ring | 🟡 Open |
+| 33 | Milo: "STOP SAVED BEAT LOOP" doesn't stop the beat, it switches to another beat | 🟢 Done (`f368ae8`) |
+| 34 | Jam session: STOP BEAT should change to START BEAT and start the beat again | 🟢 Done (`143b0f0`) |
+| 35 | Recording a jam / MIDI: add a count-in and a metronome (now it starts right away) | 🟢 Done (`382650a`) |
+| 36 | Saved jam sessions: PLAY SESSION should start on count 1 | 🟢 Done (`8dc4f2b`) |
+| 37 | New ■ STOP MUSIC button next to INVENTORY that stops all music at once | 🟢 Done (`9c489e6`) |
+| 38 | Spray walls: layer several sprays on top of each other + your own drawing spray with your own colour | 🟢 Done (`aa5d2b9`) |
+| 39 | Apartment couch: after sitting down you are stuck and can't walk away | 🟢 Done (`a83b9c6`) |
+| 40 | The basketball flies through the court fence and walls | 🟢 Done (`252dc1a`) |
+| 41 | Court wall: the sign shows "FLIPPING S" and you can walk through the wall | 🟢 Done (`36e8a8a`) |
+| 42 | Basketball: walk with the ball, then set up the shot with an aim circle (dot) and a power bar, on PC and phone | 🟢 Done (`6cf60d1`) |
+| 43 | Jump over benches, rails and skate boxes; ride onto the skate rails to grind | 🟢 Done (`8f78828`) |
+| 44 | Benches: show "SIT ON THE BENCH" / SIT button so players know they can sit | 🟢 Done (`e255c65`) |
+| 45 | Basketball hoops: ball bounces off backboard and rim, baskets count (SCORE!), net under the ring | 🟢 Done (`c986be9`) |
 
-**Last checked:** `integration/combined-game` @ `a6a7a49` (2026-12-02 15:17): #28–#32 are all applied. New: #33–#45, the owner's requests and bugs from playing (Milo stop, jam beat button, count-in + metronome, saved jam on count 1, STOP MUSIC button, spray layers + own drawing, couch stuck, basketball through fence, court wall sign + collision, basketball aim + power, jump over benches/rails + grinding, sit on benches, scoring baskets). All tested together in a browser. #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `c986be9` (2026-12-02): #33–#45 are all applied (one commit each), and the game file is exactly the version we tested together. Startup test passes on desktop and phone, no errors. No open suggestions right now. #20 is out of date, #15 is on hold.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -1280,7 +1280,7 @@ const skin=[0x5b382b,0x754b39,0x9b6c50,0xc18a65,0xe0b18a,0xf5d0b5]
 ---
 
 ### #33: Milo (boombox NPCs): "STOP SAVED BEAT LOOP" does not stop the beat
-**Status:** 🟡 Open · **Severity:** Medium (you can't stop the music) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Status:** 🟢 Done in `f368ae8` · **Severity:** Medium (you can't stop the music) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
 **Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes on desktop and phone, no errors). Test: start beat 3 from Milo's boombox list, then press STOP SAVED BEAT LOOP. Before: still **7 drum sounds per second** (it switched to beat 1). After: **0 sounds**. Started and stopped with the same button still works too.
 
 **Problem (simple):** The STOP button calls `toggleNpcBeat(index)` without a beat number. The function only stops when the beat number matches the one that is playing, so if the beat was started from the boombox list, the numbers don't match: it stops the beat and starts beat 1 instead. The button text also didn't change after pressing it.
@@ -1310,7 +1310,7 @@ Replace it with:
 ---
 
 ### #34: Jam session: STOP BEAT becomes START BEAT (and starts the beat again)
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Status:** 🟢 Done in `143b0f0` · **Severity:** Medium · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
 **Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes on desktop and phone, no errors). Test: jam with Milo, press the button twice. Before: the label stays "⏹ STOP BEAT" and the second press does nothing (0 sounds). After: "⏹ STOP BEAT" → "▶ START BEAT" (0 sounds) → "⏹ STOP BEAT" (the beat plays again from count 1).
 
 **Problem (simple):** STOP BEAT only stops. There was no way to get the jam beat back without leaving the jam and starting again.
@@ -1362,7 +1362,7 @@ window.stopJamBeat=()=>{
 ---
 
 ### #35: Recording a jam / MIDI: count-in and metronome
-**Status:** 🟡 Open · **Severity:** New feature (requested by the owner) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Status:** 🟢 Done in `382650a` · **Severity:** New feature (requested by the owner) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
 **Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes on desktop and phone, no errors). Test: jam with Milo (91 BPM), START RECORDING. The status shows "COUNT-IN · 1 / 4" … "4 / 4", then "● RECORDING · metronome on". Clicks are heard during the count-in and while recording. Notes played after the count-in are saved with their time from count 1, and STOP RECORDING also stops the clicks.
 
 **Problem (simple):** START RECORDING started recording immediately, without a count-in or metronome, so it was hard to play in time.
@@ -1405,7 +1405,7 @@ savedAt:new Date().toISOString(),startsOnCount1:!!jamRecording.bpm};savedJamSess
 ---
 
 ### #36: "PLAY SESSION" of a saved jam starts on count 1
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Status:** 🟢 Done in `8dc4f2b` · **Severity:** Medium · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
 **Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes on desktop and phone, no errors). Tested together with #34 and #35: PLAY SESSION restarts the jam beat at count 1 at the same moment the recorded notes start, with no errors.
 
 **Problem (simple):** PLAY SESSION started the notes at a random moment of the beat that was already playing, so the melody was out of time with the beat. Old recordings also started with the silence from before the first note.
@@ -1426,7 +1426,7 @@ jamRecording=null;if(typeof restartJamGroove==='function')restartJamGroove();con
 ---
 
 ### #37: New "■ STOP MUSIC" button next to INVENTORY
-**Status:** 🟡 Open · **Severity:** New feature (requested by the owner) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Status:** 🟢 Done in `9c489e6` · **Severity:** New feature (requested by the owner) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
 **Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes on desktop and phone, no errors). Test: play the Beatmaker pattern and a boombox beat at the same time (19 sounds per second), then click STOP MUSIC: **0 sounds**, message "■ ALL MUSIC STOPPED". The button sits right next to INVENTORY, exactly level with it (measured: same top and height on PC and phone; all buttons get a 3 px margin from the game, so STOP MUSIC sets margin:0) and hides together with it while riding.
 
 **Problem (simple):** There was no single way to stop all music; every kind of music had its own stop button somewhere else.
@@ -1469,7 +1469,7 @@ window.stopAllMusic=()=>{const steps=[()=>window.stopPattern?.(),()=>window.stop
 ---
 
 ### #38: Legal Practice Wall: spray layers on top of each other + your own drawing spray
-**Status:** 🟡 Open · **Severity:** New feature (requested by the owner) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Status:** 🟢 Done in `aa5d2b9` · **Severity:** New feature (requested by the owner) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
 **Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes on desktop and phone, no errors). Test at the Legal Practice Wall: spray "FLIP", then spray "SOUNDZ" (top, 60%, red) plus a pink drawing made with the mouse. The wall shows all three layers: FLIP stays, SOUNDZ and the drawing are on top. No errors.
 
 **Problem (simple):** Every spray wiped the wall first, so you could only ever have one tag, and you could only choose ready-made tags.
@@ -1532,7 +1532,7 @@ Replace it with:
 ---
 
 ### #39: Apartment couch: you get stuck after sitting down
-**Status:** 🟡 Open · **Severity:** High (you are stuck) · **Found by:** found by the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Status:** 🟢 Done in `a83b9c6` · **Severity:** High (you are stuck) · **Found by:** found by the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
 **Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes on desktop and phone, no errors). Test: in the apartment, sit on the couch (E), stand up (E), then try W/A/S/D. Before: the player stays at the same spot in all directions. After: standing up puts you just in front of the couch and you can walk away.
 
 **Problem (simple):** You sit at a spot inside the couch's collision box (the "invisible wall" around the sofa and coffee table). Standing up leaves you there, and every step counts as walking into the couch, so you can't move.
@@ -1553,7 +1553,7 @@ avatar.position.y=0;if(inRoom&&interiorBlocked(avatar.position.x,avatar.position
 ---
 
 ### #40: Basketball flies through the fence (and walls)
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** found by the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Status:** 🟢 Done in `252dc1a` · **Severity:** Medium · **Found by:** found by the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
 **Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes on desktop and phone, no errors). Test: throw the ball towards the fence between the court and the skatepark. Before: the ball ends up on the other side (x 82). After: it bounces back (x 85.7). Same for the court back wall (with #41): before it went 6 m through, after it bounces back.
 
 **Problem (simple):** The ball's flight code only bounces on the ground. It never checks the collision boxes (`worldBlockers`) that stop the player.
@@ -1574,7 +1574,7 @@ if(!basketballHeld&&basketballVelocity.lengthSq()>.001){basketballVelocity.y-=12
 ---
 
 ### #41: Wall next to the basketball court: "FLIPPING S" and you can walk through it
-**Status:** 🟡 Open · **Severity:** Low (looks) + Medium (walk through) · **Found by:** found by the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Status:** 🟢 Done in `36e8a8a` · **Severity:** Low (looks) + Medium (walk through) · **Found by:** found by the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
 **Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes on desktop and phone, no errors). Screenshot before: "FLIPPING" (rest cut off). After: "FLIPPING SOUNDZ". The ball bounces off the wall after this fix (with #40). The wall uses the same collision as the fence the player already can't walk through.
 
 **Problem (simple):** Street signs are drawn on a canvas 512 pixels wide with a fixed 88px font. "FLIPPING SOUNDZ" (and also "SOUTHSIDE SESSIONS") is wider than that, so the end is cut off. The court wall also had no collision box.
@@ -1604,7 +1604,7 @@ box(city,courtX,2.55,courtZ-courtD/2-.65,courtW+.8,5.1,.35,mat(0x596166,.95));wo
 ---
 
 ### #42: Basketball: walk with the ball, then set up the shot: aim circle with a dot + power bar (the owner's design)
-**Status:** 🟡 Open · **Severity:** New feature (requested by the owner) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Status:** 🟢 Done in `6cf60d1` · **Severity:** New feature (requested by the owner) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
 **Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes on desktop and phone, no errors). PC: you can walk with the ball; after F the player stays in place and W moves the dot instead; E cancels and you can walk again; F, F shoots. With the dot a little to the right the ball flew at −8° (expected −8.6°). Phone: touch the pad, slide right, let go → the power bar starts, tap → shot. Straight throw −1°, dot far right −55° (expected about −59°). Screenshots of the aim circle and power bar on PC and phone. While aiming, the message box in the middle of the screen is hidden, so you can see the dotted line (the label under the aim circle shows the next step). All basketball hints (picked up, shot cancelled, SHOT!) show at the bottom of the screen (just above the aim circle while you hold the ball), so you can watch the ball go to the net; other messages still show at the top as before. Shooting test with the game's own shot code (player 3, 5 and 7 m from the hoop, every power level in small steps): baskets go in from all three distances and with low, middle and high arc (about 5-10% of the power bar scores; with the ball at the side, before this version, 0%).
 
 **Problem (simple):** power was set with W/S (one step per press, and W/S also make you walk), and aiming with A/D also made you walk sideways. On the phone, the AIM/POWER buttons were rebuilt about 5 times a second, so you couldn't hold them.
@@ -1757,7 +1757,7 @@ say('SHOT! Follow through · Chase the rebound · E to pick it up again',true)
 ---
 
 ### #43: Jump over benches, rails and skate obstacles + ride onto the skate rails to grind
-**Status:** 🟡 Open · **Severity:** Medium (you can't jump or ride over low things) · **Found by:** the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Status:** 🟢 Done in `8f78828` · **Severity:** Medium (you can't jump or ride over low things) · **Found by:** the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
 **Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes on desktop and phone, no errors). Walking + jump at a court bench: before, stuck in front of it; after, you land on the other side. Walking + jump at a skate rail: before, stuck; after, over it. Walking into a bench without jumping still stops you. On the Street Deck skateboard, riding at a rail from the side: before, stuck in front of it; after, "LOCKED IN · RAIL GRIND" and "GRIND COMPLETE · +48 PARK POINTS". Jumping (ollie) over a rail on the skateboard works. Starting a grind by *landing* on the rail from a jump is added but not confirmed in the test (the test jump passed over the rail while still going up).
 
 **Problem (simple):** the collision boxes ("invisible walls") only look at where you stand, never at how high you are. So a jump never clears a bench, rail or skate box. While riding, the skate rails only let you through sideways, not forwards, so you hit them head-on and couldn't get onto them to grind. A grind could only start while you were on the ground.
@@ -1854,7 +1854,7 @@ if(activeParkRide&&(avatar.position.y<.2||(jumpV<=0&&avatar.position.y<1.05))&&r
 ---
 
 ### #44: Benches: show "SIT ON THE BENCH" so players know they can sit down
-**Status:** 🟡 Open · **Severity:** Low (the feature exists but nobody can find it) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Status:** 🟢 Done in `e255c65` · **Severity:** Low (the feature exists but nobody can find it) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
 **Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes, no errors). At a basketball court bench: before, no prompt and the button says ACTION (E did sit you down, but nothing told you). After: "PRESS E · SIT ON THE BENCH" and the button says SIT → E → you sit (sitting pose) and it says "PRESS E · STAND UP" / STAND UP → E → you stand up and it says SIT again. Walking away hides the prompt.
 
 **Problem (simple):** every bench (the 4 at the basketball court and the ones in front of buildings) already has a sit spot, and E already makes you sit, like the couch in the apartment. But no prompt or button tells the player, so it looks like you can't sit on benches.
@@ -1884,7 +1884,7 @@ say('You sit down on the bench and take a break. Press E (phone: STAND UP) or ju
 ---
 
 ### #45: Basketball hoops: the ball bounces off the backboard and rim, baskets count ("SCORE!"), a net under the ring
-**Status:** 🟡 Open · **Severity:** Medium (you can't score) · **Found by:** the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
+**Status:** 🟢 Done in `c986be9` · **Severity:** Medium (you can't score) · **Found by:** the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
 **Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#45) applied together (startup test passes, no errors). Ball thrown at the backboard: before, it flew through to the other side (x 94.5); after, it bounces back. Ball dropped on the edge of the ring: before, it fell straight through the metal; after, it bounces off. Ball dropped through the middle of the ring (both hoops, also a bit off-centre): a big "🏀 SCORE!" with "1 / 2 / 3 BASKETS MADE" pops up at the top of the screen, 4 jingle tones play and the net flashes gold for a second. After a straight-up bounce the ball used to freeze in the air (1.6 m high); after, it always falls back to the ground. Real shots with #42 (the game's own shot code, 3, 5 and 7 m from the hoop, every power level): baskets go in from all distances, some by bouncing in off the rim.
 
 **Problem (simple):** the hoop (backboard, ring) is only a picture: the ball has no collision with it, so it flies through the board, and the game never checks if the ball goes through the ring, so you can't score. There was no net. Also, when the ball bounced straight up, its speed hit 0 at the top and the game stopped moving it, so it hung in the air.
