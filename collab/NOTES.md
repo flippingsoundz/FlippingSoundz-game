@@ -87,8 +87,9 @@
 | 43 | Jump over benches, rails and skate boxes; ride onto the skate rails to grind | 🟢 Done (`8f78828`) |
 | 44 | Benches: show "SIT ON THE BENCH" / SIT button so players know they can sit | 🟢 Done (`e255c65`) |
 | 45 | Basketball hoops: ball bounces off backboard and rim, baskets count (SCORE!), net under the ring | 🟢 Done (`c986be9`) |
+| 46 | Basketball still goes through the backboard sometimes (board becomes a solid block) | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `c986be9` (2026-12-02): #33–#45 are all applied (one commit each), and the game file is exactly the version we tested together. Startup test passes on desktop and phone, no errors. No open suggestions right now. **Test link (new):** https://flippingsoundz.github.io/FlippingSoundz-game/ (GitHub Pages, always the newest integration/combined-game, about 40 seconds after each push). #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `a49f804` (2026-12-02): #33–#45 are all applied, and the test link now runs on GitHub Pages: https://flippingsoundz.github.io/FlippingSoundz-game/ (always the newest integration/combined-game, about 40 seconds after each push). New: #46 (the ball could still go through the backboard). #20 is out of date, #15 is on hold.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -1924,6 +1925,27 @@ rim.rotation.x=Math.PI/2;/* a net under the ring (open at the top and bottom) */
 ```
 
 **How to test:** pick up the ball, walk near a hoop, shoot (with #42: F, aim, F, F). When the ball drops through the ring, a big SCORE! pops up at the top with a jingle, and the net flashes gold. Throw at the board: it bounces back.
+
+---
+
+### #46: Basketball still goes through the backboard sometimes (the board becomes a solid block)
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy while playing · **Based on:** `integration/combined-game` @ `a49f804`
+**Tested:** ✅ in a browser on `a49f804` (the game's own shot code, 225 shots at the board from 4 and 7 m, flat and high arc, every power level, also at a slow frame rate). Before: **7 of 225** shots went through the board. After: **0 of 225**. A ball dropped onto the top of the board: before, it would stay lying there; after, it rolls off towards the court (both hoops). Still working: ball through the ring = basket, ball on the rim bounces off, ball against the front of the board bounces back. Scoring from 5 m: 18 of 111 power levels score (before 7, because shots can now also bounce in off the board). Startup test passes, no errors.
+
+**Problem (simple):** #45 only checked if the ball **crosses the front** of the board. Two cases slipped through: (1) the ball flies just over the top edge and then drops onto the board from above, and (2) the ring pushes the ball out behind the front of the board. In both cases the ball never "crosses" the front, so it falls or flies straight through.
+
+**What it does (use this if the code below no longer matches):** right after the rim check, the backboard is treated as a solid block (front, top, sides and back): if the ball touches it from any side, it is pushed out and bounces off. A ball lying on top of the board rolls off towards the court. The old front check from #45 stays (it catches very fast balls).
+
+Find this code (it appears exactly once):
+```
+p.set(cx+nx*.255,ry+ny*.255,cz+nz*.255)}
+```
+Replace it with:
+```
+p.set(cx+nx*.255,ry+ny*.255,cz+nz*.255)}{/* the backboard is a solid block: the ball bounces off its front, top, sides and back, also when it drops onto it from above or the rim pushes it there */const bx=hx+side*.38,qx=Math.max(bx-.06,Math.min(p.x,bx+.06)),qy=Math.max(2.505,Math.min(p.y,3.655)),qz=Math.max(courtZ-.9,Math.min(p.z,courtZ+.9)),gx=p.x-qx,gy=p.y-qy,gz=p.z-qz,gd=Math.hypot(gx,gy,gz);if(gd<.22){const bnx=gd>1e-6?gx/gd:-side,bny=gd>1e-6?gy/gd:0,bnz=gd>1e-6?gz/gd:0,bvn=v.x*bnx+v.y*bny+v.z*bnz;if(bvn<0){v.x-=1.6*bvn*bnx;v.y-=1.6*bvn*bny;v.z-=1.6*bvn*bnz}p.set(qx+bnx*.22,qy+bny*.22,qz+bnz*.22);if(bny>.5&&Math.abs(v.x)<1.2)v.x=-side*1.2}}
+```
+
+**How to test:** throw at the board from different spots, also high shots that just clear the top: the ball always bounces off and never ends up behind the board.
 
 ---
 
