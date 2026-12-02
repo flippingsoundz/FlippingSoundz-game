@@ -591,7 +591,7 @@ const gardenSampleTrader={name:'Sol · Garden Producer',x:55,z:58,stock:[['Boom 
 streetTraders.push(gardenSampleTrader);
 const gardenProducerNpc=npcs.find(n=>n.userData.name==='Sol · Garden Producer');
 if(gardenProducerNpc)gardenProducerNpc.userData.trader=gardenSampleTrader;
-streetTraders.forEach((t,i)=>{if(t===gardenSampleTrader)return;npc(t.x,t.z,[0xd19a54,0x5a9a91,0x9b668e][i],t.name);const n=npcs[npcs.length-1];n.userData.trader=t;n.userData.walking=false;if(t.role==='illegal_street_dealer'){n.userData.role='illegal_street_dealer';n.userData.illegalDealer=true;n.userData.routine='evening';n.userData.discreetSeller=true;return;}
+streetTraders.forEach((t,i)=>{if(t===gardenSampleTrader)return;npc(t.x,t.z,[0xd19a54,0x5a9a91,0x9b668e][i%3],t.name);const n=npcs[npcs.length-1];n.userData.trader=t;n.userData.walking=false;if(t.role==='illegal_street_dealer'){n.userData.role='illegal_street_dealer';n.userData.illegalDealer=true;n.userData.routine='evening';n.userData.discreetSeller=true;return;}
  // Legitimate street traders use an open boot display; illegal sellers keep stock concealed. raised hinged lid, lined cargo bed and mixed merchandise.
  const boot=new THREE.Group();boot.position.set(t.x-1.65,0,t.z);city.add(boot);worldBlockers.push({x:t.x-1.65,z:t.z,halfW:.88,halfD:.92,kind:'dealer table'});
  box(boot,0,.92,0,.72,.12,1.22,M.dark);box(boot,0,.99,0,.62,.06,1.1,M.wood);
