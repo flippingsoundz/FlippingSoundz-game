@@ -70,8 +70,10 @@
 | 26 | Better-looking cars (wheels were turned the wrong way) | 🟢 Done (`85d5f1a`) |
 | 27 | Remove the useless posts (bollards) along the main-street sidewalks | 🟢 Done (`09e2254`) |
 | 28 | 10 street traders wear plain white (their shirt colour is missing) | 🟡 Open |
+| 29 | 🚨 Playing your own imported music freezes the whole game (`boomboxAudioOwnerIndex is not defined`) | 🟡 Open |
+| 30 | New cars: the wheels face forward again (same problem #26 fixed) | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `09e2254` (2026-12-02, full debug session): the game starts with no errors on desktop and phone. No timers or animation loops pile up after opening every menu. One new small bug: #28. #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `7a0145d` (2026-12-02 03:52, 9 new commits: new cars, NPC boombox beats, inventory tabs, mixers, sequencer pads). Startup test passes on desktop and phone. Two new bugs: #29 (serious: game freezes while your own music plays) and #30 (car wheels). #28 is still open and its find text still matches. #20 is out of date, #15 is on hold.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -931,7 +933,7 @@ Delete it (replace it with nothing).
 ---
 
 ### #28: 10 street traders wear plain white (their shirt colour is missing)
-**Status:** 🟡 Open · **Severity:** Low (looks only) · **Found by:** full debug session · **Based on:** `integration/combined-game` @ `09e2254`
+**Status:** 🟡 Open · **Severity:** Low (looks only) · **Found by:** full debug session · **Based on:** `integration/combined-game` @ `09e2254` (rechecked on `7a0145d`: still needed, find text still matches once)
 **Tested:** ✅ in a browser on `09e2254`. Before: 10 traders had no shirt colour, and the browser console showed `THREE.Material: parameter 'color' has value of undefined.` 10 times at startup. After: 0 white traders and no warning. The startup test and the full menu sweep pass, with no new errors.
 
 **Problem (simple):** street traders get their shirt colour from a list of only **3** colours (`[...][i]`), but there are 13 traders. Trader 4 and up get "nothing", so three.js falls back to plain white. These are Riff, Echo, Skitz, D-Low, Moxie, Rex, Vex, Nox, Sly and Juno.
@@ -948,6 +950,54 @@ npc(t.x,t.z,[0xd19a54,0x5a9a91,0x9b668e][i%3],t.name)
 ```
 
 **How to test:** open the browser console (F12) and reload. The `'color' has value of undefined` warning is gone. Walk to a trader like Echo · Sample Dealer or Juno · Night Market Paint: their shirt is now coloured, not white.
+
+---
+
+### #29: 🚨 Playing your own imported music freezes the whole game
+**Status:** 🟡 Open · **Severity:** High (the game stops while the music plays) · **Based on:** `integration/combined-game` @ `7a0145d`
+**Tested:** ✅ in a browser on `7a0145d`. Test: import a WAV at the Home Jukebox, press PLAY, then hold W. Before: the player moves **0 m**, the "GAME UPDATE ERROR · SEE BROWSER CONSOLE" banner appears, and the console shows `ReferenceError: boomboxAudioOwnerIndex is not defined`. After: the player walks normally (5.6 m in 1.5 s), with no banner and no errors. The startup test passes with all open fixes (#28, #29, #30) applied together.
+
+**Problem (simple):** commit `6dbb448` ("Restrict NPC boomboxes to built-in beats") deleted the line `let boomboxAudioOwnerIndex=null;` together with `playNpcBoomboxTrack`. But the very first line of `update()` (the code that runs every frame) still reads `boomboxAudioOwnerIndex` whenever an imported track is playing. The name no longer exists, so `update()` crashes on every frame: the player, the NPCs and the camera all stop for as long as the song plays. This happens with the Home Jukebox and "▶ PLAY CURRENT TRACK".
+
+**What it does (use this if the code below no longer matches):** declare the variable again (with the value `null`), next to the other imported-track variables. Then `update()` works again. Because NPCs no longer play imported music, it simply stays `null`.
+
+Find this code (it appears exactly once):
+```
+let importedTrackGain=null,importedTrackSource=null;
+```
+Replace it with:
+```
+let importedTrackGain=null,importedTrackSource=null,boomboxAudioOwnerIndex=null;
+```
+
+**How to test:** open the Home Jukebox, add any WAV/MP3, press play, close the window and walk around. You can move, and no "GAME UPDATE ERROR" banner appears at the top.
+
+---
+
+### #30: New cars: the wheels face forward again
+**Status:** 🟡 Open · **Severity:** Low (looks only) · **Based on:** `integration/combined-game` @ `7a0145d`
+**Tested:** ✅ in a browser on `7a0145d`, with screenshots from the side and the front. Before: from the side the wheels are thin upright ovals (we see their edge), and from the front they look round. After: from the side the wheels are round with a hubcap and 5 wheel nuts, and from the front they look thin, the way real wheels do. No errors.
+
+**Problem (simple):** the nicer new car model (`d3ae479` / `531817e`) turns the tyre, hubcap and centre cap so they face the front of the car instead of the side. This is the same problem #26 fixed for the old car. The wheel nuts are also placed on the wrong side.
+
+**What it does (use this if the code below no longer matches):** inside `car()`, in the `// Wheels:` loop: remove `wheel.rotation.y=Math.PI/2;` (a torus already faces sideways), change `rotation.z` to `rotation.x` for `hub` and `centre`, and place the 5 wheel nuts in a circle around x/y instead of y/z.
+
+Find this code (these 4 lines appear exactly once):
+```
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.29,.105,12,28),rubber);wheel.rotation.y=Math.PI/2;wheel.position.set(px,.39,side*.87);g.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.075,24),chrome);hub.rotation.z=Math.PI/2;hub.position.set(px,.39,side*.88);g.add(hub);
+  const centre=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.085,18),trim);centre.rotation.z=Math.PI/2;centre.position.set(px,.39,side*.91);g.add(centre);
+  for(let k=0;k<5;k++){const a=k*Math.PI*2/5;const lug=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),trim);lug.position.set(px,.39+Math.cos(a)*.13,side*.925+Math.sin(a)*.13);g.add(lug)}
+```
+Replace it with:
+```
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.29,.105,12,28),rubber);wheel.position.set(px,.39,side*.87);g.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.075,24),chrome);hub.rotation.x=Math.PI/2;hub.position.set(px,.39,side*.88);g.add(hub);
+  const centre=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.085,18),trim);centre.rotation.x=Math.PI/2;centre.position.set(px,.39,side*.91);g.add(centre);
+  for(let k=0;k<5;k++){const a=k*Math.PI*2/5;const lug=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),trim);lug.position.set(px+Math.sin(a)*.13,.39+Math.cos(a)*.13,side*.925);g.add(lug)}
+```
+
+**How to test:** walk to one of the 3 parked trunk-dealer cars and look at it from the side. You see round wheels with silver hubcaps. From the front, the wheels look thin.
 
 ---
 
