@@ -89,8 +89,9 @@
 | 45 | Basketball hoops: ball bounces off backboard and rim, baskets count (SCORE!), net under the ring | 🟢 Done (`c986be9`) |
 | 46 | Basketball still goes through the backboard sometimes (board becomes a solid block) | 🟢 Done (`f06c5b5`) |
 | 47 | Clothing and accessories fit the new character (tops, hats, hair, penguin suit, pants, shoes) | 🟢 Done (`9292499`) |
+| 48 | RESET ACCOUNT in the menu (Escape) with a warning; new players see $400 instead of $120 | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `6fc7a82` (2026-12-02): #47 is applied (exactly as tested, `9292499`). The owner also fixed the Three.js path for GitHub Pages (`72ad3b0`) and hid the human face under the penguin hood (`6fc7a82`); both checked, startup test passes, switching back from the penguin suit restores the face. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . No open suggestions right now. #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `6fc7a82` (2026-12-02): #47 is applied (exactly as tested, `9292499`). The owner also fixed the Three.js path for GitHub Pages (`72ad3b0`) and hid the human face under the penguin hood (`6fc7a82`); both checked, startup test passes, switching back from the penguin suit restores the face. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . New: #48 (reset account + $400 starting cash shown). #20 is out of date, #15 is on hold.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -2034,6 +2035,65 @@ Object.entries(wardrobeMeshes.chain).forEach(([k,v])=>v.visible=s.chain===k);fsW
 ```
 
 **How to test:** open the wardrobe (clothing shop → OPEN MY WARDROBE, or the apartment) and try different tops, hats, hairstyles, the penguin suit, pants and shoes: the player keeps the new cartoon look, hats sit over the hair, and the penguin hood fits around the head.
+
+---
+
+### #48: RESET ACCOUNT in the menu (Escape), with a warning + new players see their $400 starting cash
+**Status:** 🟡 Open · **Severity:** Low (a testing/player option; the $120 is a small display bug) · **Found by:** gitDlaZy (wants to test things again as a new player) · **Based on:** `integration/combined-game` @ `6fc7a82`
+**Tested:** ✅ in a browser on `6fc7a82`: startup test passes on desktop and phone, no errors. Escape opens the menu with a RESET ACCOUNT card; clicking it turns the card red with a warning and YES / NO buttons. A test player with 5000 XP and $9999 pressed YES: the game restarted as a new player with 0 XP and $400 on screen. Language, graphics and volume stayed. A non-game key in the same browser was not touched. Before: a brand-new player saw "$120" at the top even though the real money was $400; after: $400.
+
+**Problem (simple):** there is no way to start over, so testing the game as a new player means clearing the browser data by hand. Also, the cash number at the top starts as "120" written in the page, and the $400 starter fund only updated the number if the money was below $400 (which it never is for a new player), so new players saw $120 until they earned or spent something.
+
+**What it does (use this if the code below no longer matches):**
+- The menu (Escape or MISSIONS / MENU) gets a **RESET ACCOUNT** card. Clicking it does not delete anything yet: the card turns red, says "⚠️ ARE YOU SURE? … It cannot be undone." and shows **YES, DELETE EVERYTHING** and **NO, KEEP MY ACCOUNT**.
+- YES deletes every FlippingSoundz save in this browser (all localStorage keys starting with `FS_` or `flippingsoundz`), except `FS_GAME_SETTINGS_V1` (language, graphics, volume), and reloads the page.
+- Because the game saves when the page closes, saving is blocked just before the reload, so the old save is not written back.
+- The cash number starts at 400 in the page, and the starter fund always updates it on screen.
+- Note: imported music in the browser's audio library (IndexedDB) is not deleted.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+<button onclick="window.openChatTab()">OPEN CHAT</button></div></div>'+(inRoom?
+```
+Replace it with:
+```
+<button onclick="window.openChatTab()">OPEN CHAT</button></div><div class="card" id="resetAccountCard"><h3>RESET ACCOUNT</h3><p>Start over as a new player. Language, graphics and volume stay.</p><button onclick="window.askResetAccount()">RESET ACCOUNT</button></div></div>'+(inRoom?
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+window.openGameSettings=()=>{
+```
+Replace it with:
+```
+// Reset account (in the menu, Escape): asks once more with a warning, then deletes every FlippingSoundz save in this browser
+// (keys starting with FS_ or flippingsoundz, except the settings) and restarts the game as a new player.
+window.askResetAccount=()=>{const c=document.querySelector('#resetAccountCard');if(!c)return;c.style.border='2px solid #ff4d5e';c.innerHTML='<h3>⚠️ ARE YOU SURE?</h3><p>This deletes <b>all your progress</b> in this browser: XP, cash, missions, clothes, rides, beats, friends and chat. It cannot be undone.</p><div class="seqActions"><button onclick="window.resetAccount()" style="background:#8b1e2a;color:#fff">YES, DELETE EVERYTHING</button><button onclick="window.openMainMenu()">NO, KEEP MY ACCOUNT</button></div>'};
+window.resetAccount=()=>{for(const k of Object.keys(localStorage))if((k.startsWith('FS_')||k.startsWith('flippingsoundz'))&&k!==GAME_SETTINGS_KEY)localStorage.removeItem(k);
+ // the game saves when the page closes: block that, so the old save is not written back during the restart
+ try{Storage.prototype.setItem=function(){}}catch(e){}location.reload()};
+window.openGameSettings=()=>{
+```
+
+**Fix C.** Find this code (it appears exactly once):
+```
+Cash $<b id="cash">120</b>
+```
+Replace it with:
+```
+Cash $<b id="cash">400</b>
+```
+
+**Fix D.** Find this code (it appears exactly once):
+```
+if(!localStorage.getItem(STARTER_STUDIO_GRANT_KEY)){if(cash<400){cash=400;document.querySelector('#cash').textContent=cash}
+```
+Replace it with:
+```
+if(!localStorage.getItem(STARTER_STUDIO_GRANT_KEY)){if(cash<400)cash=400;document.querySelector('#cash').textContent=cash;
+```
+
+**How to test:** play a bit (earn XP or money), press Escape → RESET ACCOUNT → YES, DELETE EVERYTHING. The game restarts with 0 XP and $400. Press NO instead: nothing changes.
 
 ---
 
