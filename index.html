@@ -365,10 +365,10 @@ function car(x,z,c){
  }
  // Wheels: torus tyres with metallic hubs, lug details and dark arches.
  for(const px of [-1.28,1.28])for(const side of [-1,1]){
-  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.29,.105,12,28),rubber);wheel.rotation.y=Math.PI/2;wheel.position.set(px,.39,side*.87);g.add(wheel);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.075,24),chrome);hub.rotation.z=Math.PI/2;hub.position.set(px,.39,side*.88);g.add(hub);
-  const centre=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.085,18),trim);centre.rotation.z=Math.PI/2;centre.position.set(px,.39,side*.91);g.add(centre);
-  for(let k=0;k<5;k++){const a=k*Math.PI*2/5;const lug=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),trim);lug.position.set(px,.39+Math.cos(a)*.13,side*.925+Math.sin(a)*.13);g.add(lug)}
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.29,.105,12,28),rubber);wheel.position.set(px,.39,side*.87);g.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.075,24),chrome);hub.rotation.x=Math.PI/2;hub.position.set(px,.39,side*.88);g.add(hub);
+  const centre=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.085,18),trim);centre.rotation.x=Math.PI/2;centre.position.set(px,.39,side*.91);g.add(centre);
+  for(let k=0;k<5;k++){const a=k*Math.PI*2/5;const lug=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),trim);lug.position.set(px+Math.sin(a)*.13,.39+Math.cos(a)*.13,side*.925);g.add(lug)}
  }
  const lamp=new THREE.MeshStandardMaterial({color:0xfff0ce,emissive:0xffdca0,emissiveIntensity:.75,roughness:.22});
  const tail=new THREE.MeshStandardMaterial({color:0xa51f1b,emissive:0xe32920,emissiveIntensity:.65,roughness:.3});
