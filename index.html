@@ -1128,6 +1128,10 @@ const fsWardrobeFit=(()=>{
   for(const d of g.children)if(d.position.z>.2&&d.geometry.type==='BoxGeometry'){d.position.z=id==='puffer'?.345:.322;d.position.y=Math.min(d.position.y,1.47)}}
  // Penguin suit: body in the new shape, black flippers = sleeves, the hood/face/beak on the (bigger) head, orange feet on the real feet.
  const penguinTop=W.top.penguin,penguinHead=new THREE.Group(),penguinFeet=[];fsHead.add(penguinHead);penguinHead.visible=false;
+// Keep the mascot face clean: hide the human head, eyes, brows, nose, smile and facial hair while the penguin hood is worn.
+// Wardrobe groups remain available, and the original face is restored when another outfit is selected.
+const wardrobeHeadGroups=new Set([...Object.values(W.hair),...Object.values(W.hat),...Object.values(W.headphones),...Object.values(W.glasses)]);
+const humanFaceParts=fsHead.children.filter(o=>o!==characterParts.hair&&o!==hairLock&&o!==penguinHead&&!wardrobeHeadGroups.has(o));
  if(penguinTop){const kids=[...penguinTop.children];const body=kids[0];penguinTop.remove(body);penguinTop.userData.sleeve=bodyShape(penguinTop,0x171d24,.37);
   penguinBelly.position.set(0,1.1,.27);penguinBelly.scale.set(.25,.36,.09);
   for(const k of kids){if(k===body||k===penguinBelly)continue;const geo=k.geometry.type;
@@ -1160,7 +1164,7 @@ const fsWardrobeFit=(()=>{
  for(const g of [...Object.values(W.top),...Object.values(W.hat),...Object.values(W.hair),...Object.values(W.headphones),...Object.values(W.glasses),...Object.values(W.chain),...Object.values(W.boombox),penguinHead,...pockets,...penguinFeet,playerChain]){toonify(g);outline(g)}
  return (s,isPenguin)=>{
   const top=W.top[s.top];const sleeve=s.top!=='hoodie'&&top?.userData.sleeve||shirtMat;armParts.forEach(a=>a.material=sleeve);
-  penguinHead.visible=isPenguin;penguinFeet.forEach(f=>f.visible=isPenguin);shoeGroups.forEach(g=>{if(g)g.visible=!isPenguin});nose.visible=!isPenguin;
+  penguinHead.visible=isPenguin;humanFaceParts.forEach(p=>p.visible=!isPenguin);penguinFeet.forEach(f=>f.visible=isPenguin);shoeGroups.forEach(g=>{if(g)g.visible=!isPenguin});nose.visible=!isPenguin;
   const hatOn=!isPenguin&&s.hat!=='none'&&!!W.hat[s.hat];hairTop.forEach(t=>t.visible=!hatOn);if(hatOn)characterParts.hair.visible=false;
   pantsMats.forEach(m=>m.color.setHex(pantsColor[s.bottom]??characterStyle.pants));stripes.forEach(t=>t.visible=s.bottom!=='cargo');pockets.forEach(p=>p.visible=s.bottom==='cargo');
   shoeMats.forEach(m=>m.color.setHex(shoeColor[s.shoes]??characterStyle.shoes));
