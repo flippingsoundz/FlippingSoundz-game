@@ -72,8 +72,9 @@
 | 28 | 10 street traders wear plain white (their shirt colour is missing) | 🟡 Open |
 | 29 | 🚨 Playing your own imported music freezes the whole game (`boomboxAudioOwnerIndex is not defined`) | 🟡 Open |
 | 30 | New cars: the wheels face forward again (same problem #26 fixed) | 🟡 Open |
+| 31 | Inventory tabs: records, CDs and packs end up in the wrong tab, and you can't see which tab is open | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `7a0145d` (2026-12-02 03:52, 9 new commits: new cars, NPC boombox beats, inventory tabs, mixers, sequencer pads). Startup test passes on desktop and phone. Two new bugs: #29 (serious: game freezes while your own music plays) and #30 (car wheels). #28 is still open and its find text still matches. #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `7a0145d` (2026-12-02 03:52, 9 new commits: new cars, NPC boombox beats, inventory tabs, mixers, sequencer pads). Startup test passes on desktop and phone. Two new bugs: #29 (serious: game freezes while your own music plays) and #30 (car wheels). A debug session of the new features found #31 (inventory tabs). Beat pads (mouse, touch, Enter/Space), play/stop, "stop collectible audio", boombox beats, Create the Sound pads and the new mixers all work, with no errors. #28 is still open and its find text still matches. #20 is out of date, #15 is on hold.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -1001,7 +1002,73 @@ Replace it with:
 
 ---
 
+### #31: Inventory tabs: records, CDs and packs end up in the wrong tab
+**Status:** 🟡 Open · **Severity:** Medium (items look "lost" in the wrong tab) · **Found by:** debug session of the new features · **Based on:** `integration/combined-game` @ `7a0145d`
+**Tested:** ✅ in a browser on `7a0145d` with a test save of 20 real game items. Before: 7 of 20 were in the wrong tab, and in a screenshot all tab buttons looked the same. After: all 20 are in the right tab, and the open tab is highlighted. The startup test passes with all open fixes (#28–#31) applied together, with no errors.
+
+**Problem (simple):** the new tabs guess the tab from the item's **name**. Many names don't contain the words it looks for, or contain misleading ones:
+- Records like *Midnight Soul 7-inch Single*, *Concrete Jungle 12-inch* and *Neon City Soundtrack* go to **Other** instead of **Vinyl**.
+- *Chrome Record-Club Pin* and *Gold Record Sleeve* go to **Vinyl** because their names contain "record".
+- *Mixtape Memories CD* goes to **Mixtapes**, and *Full Album* (made from 2 Single CDs) goes to **Other**, instead of **CDs**.
+- *Basement Breaks · Drum Pack* goes to **Other**, and *Unreleased Garden Tapes · Hidden Pack* goes to **Mixtapes**, instead of **Sample Packs**.
+- *Keyboard Pro Gloves* (a mission reward) goes to **Studio Equipment**.
+- Also: the tabs that aren't open get the class `secondary`, but that class has no style, so every tab button looks the same.
+
+**What it does (use this if the code below no longer matches):** `fsInventoryCategory()` first looks the item up in the game's own crate list `storeDigLoot`, where every record, CD, tape and pack already has a `type` (for example `'Vinyl record'`, `'CD Single'`, `'Sound pack'`), and uses that. Only items that aren't in that list fall back to name guessing, which is improved: CD before tape, pins and sleeves aren't vinyl, and gloves and unlocks aren't equipment. The tab buttons get a colour for the open tab.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+function fsInventoryCategory(name){
+ const n=String(name||'').toLowerCase();
+ if(/sample pack|sound pack|fx pack|breaks pack|soul chops|vocal texture/.test(n))return 'Sample Packs';
+ if(/mixtape|cassette|tape/.test(n))return 'Mixtapes';
+ if(/\bcd\b|compact disc|minidisc/.test(n))return 'CDs';
+ if(/vinyl|\b45\b|record|\blp\b|pressing|picture disc/.test(n))return 'Vinyl';
+ if(/mixer|drum machine|drum computer|keyboard|sampler|mpc|controller|studio cable|audio interface|microphone|monitor|turntable|headphones|production computer|production desk|synth|equipment|midi/.test(n))return 'Studio Equipment';
+ return 'Other';
+}
+```
+Replace it with:
+```
+function fsInventoryCategory(name){
+ const n=String(name||'').toLowerCase();
+ // Items from the crate-digging lists already know their own type: use that first.
+ const known=Object.values(typeof storeDigLoot==='object'&&storeDigLoot?storeDigLoot:{}).flat().find(x=>String(x?.name||'').toLowerCase()===n);
+ if(known){
+  const t=String(known.type||'').toLowerCase();
+  if(known.pack||/sound pack/.test(t))return 'Sample Packs';
+  if(/\bcd\b|minidisc/.test(t))return 'CDs';
+  if(/cassette|tape|mixtape/.test(t))return 'Mixtapes';
+  if(/vinyl|record|\blp\b|\bep\b|pressing|picture disc|white label|album|box set/.test(t))return 'Vinyl';
+  if(/production gear/.test(t))return 'Studio Equipment';
+  return 'Other';
+ }
+ if(/sample pack|sound pack|fx pack|breaks pack|drum pack|hidden pack|soul chops|vocal texture/.test(n))return 'Sample Packs';
+ if(/\bcd\b|compact disc|minidisc|full album/.test(n))return 'CDs';
+ if(/mixtape|cassette|tape/.test(n))return 'Mixtapes';
+ if(/\bpin\b|sleeve|sticker|patch|charm|badge/.test(n))return 'Other';
+ if(/vinyl|\b45\b|record|\blp\b|pressing|picture disc/.test(n))return 'Vinyl';
+ if(/gloves|unlock/.test(n))return 'Other';
+ if(/mixer|drum machine|drum computer|keyboard|sampler|mpc|controller|studio cable|audio interface|microphone|monitor|turntable|headphones|production computer|production desk|synth|equipment|midi/.test(n))return 'Studio Equipment';
+ return 'Other';
+}
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+'<button class="'+(fsInventoryActiveTab===t?'':'secondary')+'" style="margin:4px 5px 4px 0;padding:9px 12px" onclick=
+```
+Replace it with:
+```
+'<button class="'+(fsInventoryActiveTab===t?'':'secondary')+'" style="margin:4px 5px 4px 0;padding:9px 12px;'+(fsInventoryActiveTab===t?'background:#20d6c7;color:#071014;border-color:#20d6c7':'opacity:.72')+'" onclick=
+```
+
+**How to test:** collect or buy some records, CDs and packs (for example by crate digging at Corner Records), then open INVENTORY and click each tab. Each item is in the tab you'd expect, and the open tab is coloured.
+
+---
+
 ## 4. Notes for the owner (no fix yet)
+- **Flip the Kit PLAY also starts the street boomboxes (since `7a0145d`):** pressing ▶ PLAY LOOP also starts the drum loops of up to 3 nearby boombox NPCs, each in its own style and tempo, and STOP stops them. The code comment says this is on purpose. We could only check it with a muted test browser, so we haven't heard it. If it sounds messy on top of your own beat, ask and we can write a fix.
 - **Benches and trash cans in front of doors:** after #7, some street furniture stands right in front of doors (for example Bedroom Studio and Producer Hangout). You may want to move it a bit to the side.
 - **Lampposts can block the camera outside:** when the camera is right behind a lamppost, it covers the middle of the screen (seen in a test screenshot). It could get the same see-through treatment as the walls in #12. No fix written yet. Ask if you want one.
 - **Left/right controls and walking through buildings** are fixed on your branch `phase1/building-collision`, which isn't in the sprint branch yet.
