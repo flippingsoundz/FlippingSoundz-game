@@ -337,7 +337,57 @@ planter(-29,-13.4);planter(29,13.4);
 
 startupStage='adding city streets, trees and vehicles';
  function tree(x,z){cyl(city,x,1.35,z,.2,.3,2.7,mat(0x594333));const crown=mat(0x43563d,.92);add(city,new THREE.IcosahedronGeometry(1.25,1),crown,x,3,z);add(city,new THREE.IcosahedronGeometry(.92,1),mat(0x536b49,.94),x-.62,3.25,z+.08);add(city,new THREE.IcosahedronGeometry(.98,1),mat(0x344b3a,.96),x+.58,3.05,z-.12);add(city,new THREE.IcosahedronGeometry(.72,1),mat(0x61764b,.96),x,3.78,z+.12);cyl(city,x,.16,z,.72,.78,.28,M.dark)}for(let x of [-48,-30,-2,30,48]){tree(x,-2);tree(x,17)}
-function car(x,z,c){let g=new THREE.Group();g.position.set(x,0,z);city.add(g);const paint=mat(c,.32,.35),trim=mat(0x16181b,.6,.3),chrome=mat(0xc9ccd0,.25,.85);box(g,0,.55,0,4,.5,1.8,paint);box(g,1.35,.86,0,1.3,.14,1.74,paint);box(g,-1.45,.86,0,1.1,.14,1.74,paint);box(g,-.1,1.12,0,2.1,.5,1.62,M.glass);box(g,-.15,1.4,0,1.75,.07,1.66,paint);for(const s of [-.8,.8]){box(g,.88,1.12,s,.08,.5,.07,paint);box(g,-1.1,1.12,s,.08,.5,.07,paint);box(g,-.1,1.12,s,.07,.5,.07,paint)}box(g,2.03,.45,0,.1,.22,1.76,trim);box(g,-2.03,.45,0,.1,.22,1.76,trim);box(g,2.01,.66,0,.06,.16,.8,trim);const headLamp=new THREE.MeshStandardMaterial({color:0xfff1cf,emissive:0xffe2a8,emissiveIntensity:.6}),tailLamp=new THREE.MeshStandardMaterial({color:0x8a1b17,emissive:0xd3261e,emissiveIntensity:.5});for(const s of [-.62,.62]){box(g,2.01,.68,s,.06,.13,.3,headLamp);box(g,-2.01,.7,s,.06,.12,.32,tailLamp)}for(const s of [-1,1])box(g,.75,1,s*.96,.14,.09,.12,trim);for(let a of [-1.3,1.3])for(let b of [-.86,.86]){let w=cyl(g,a,.36,b,.36,.36,.26,M.dark);w.rotation.x=Math.PI/2;let hub=cyl(g,a,.36,b+Math.sign(b)*.14,.2,.2,.03,chrome);hub.rotation.x=Math.PI/2}box(g,0,.99,1.02,1.55,.09,.42,mat(0x25282a));box(g,0,.62,1.02,1.42,.12,.34,M.wood);for(let a of [-.48,0,.48])box(g,a,.84,1.02,.08,.38,.08,M.gold);return g}const dealerCars=[car(-5,-1,0x742b24),car(13,2,0x263c49),car(34,-3,0x8a754f)];dealerCars.forEach(g=>worldBlockers.push({x:g.position.x,z:g.position.z,halfW:2.48,halfD:1.38,kind:'parked car'}));
+function car(x,z,c){
+ const g=new THREE.Group();g.position.set(x,0,z);city.add(g);
+ const paint=mat(c,.28,.42),paintDark=mat(new THREE.Color(c).multiplyScalar(.68),.34,.38),trim=mat(0x171b1f,.58,.35),chrome=mat(0xc9d1d2,.2,.9),rubber=mat(0x111315,.92,.04);
+ const ellipsoid=(parent,material,px,py,pz,sx,sy,sz)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),material);m.position.set(px,py,pz);m.scale.set(sx,sy,sz);parent.add(m);return m};
+ // One continuous, softly rounded lower body replaces the old stack of rectangular blocks.
+ ellipsoid(g,paint,0,.62,0,2.12,.48,.91);
+ ellipsoid(g,paint,1.12,.67,0,.88,.29,.88);
+ ellipsoid(g,paint,-1.28,.65,0,.78,.28,.88);
+ // Sloped cabin silhouette with bevelled edges, extruded across the car's width.
+ const cabinShape=new THREE.Shape();cabinShape.moveTo(-1.03,.82);cabinShape.lineTo(-.77,1.42);cabinShape.quadraticCurveTo(-.68,1.58,-.43,1.61);cabinShape.lineTo(.48,1.61);cabinShape.quadraticCurveTo(.69,1.58,.81,1.39);cabinShape.lineTo(1.04,.82);cabinShape.quadraticCurveTo(0,.72,-1.03,.82);
+ const cabinGeo=new THREE.ExtrudeGeometry(cabinShape,{depth:1.48,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.055,bevelThickness:.045,curveSegments:8});cabinGeo.translate(0,0,-.74);
+ const cabin=new THREE.Mesh(cabinGeo,paint);cabin.castShadow=true;cabin.receiveShadow=true;g.add(cabin);
+ // Large tinted side glazing and roof glass make the cabin read as a real vehicle.
+ const sideGlass=new THREE.MeshStandardMaterial({color:0x263e48,roughness:.18,metalness:.18,transparent:true,opacity:.88});
+ const roofGlass=ellipsoid(g,sideGlass,-.02,1.49,0,.48,.095,.64);roofGlass.scale.set(.49,.075,.65);
+ for(const side of [-1,1]){
+  const winShape=new THREE.Shape();winShape.moveTo(-.82,.94);winShape.lineTo(-.62,1.39);winShape.quadraticCurveTo(-.57,1.47,-.42,1.48);winShape.lineTo(-.08,1.48);winShape.lineTo(-.08,.94);winShape.close();
+  const rearShape=new THREE.Shape();rearShape.moveTo(.04,.94);rearShape.lineTo(.04,1.48);rearShape.lineTo(.46,1.48);rearShape.quadraticCurveTo(.59,1.45,.65,1.34);rearShape.lineTo(.82,.94);rearShape.close();
+  for(const sh of [winShape,rearShape]){const geo=new THREE.ShapeGeometry(sh,10);const mesh=new THREE.Mesh(geo,sideGlass);mesh.position.z=side*.755;mesh.material.side=THREE.DoubleSide;g.add(mesh)}
+  const pillar=box(g,-.02,1.2,side*.77,.075,.54,.055,paintDark);pillar.rotation.z=.02;
+  const sill=box(g,-.05,.91,side*.91,1.35,.055,.045,trim);
+  box(g,-.55,.91,side*.925,.23,.045,.035,chrome);
+  const mirror=ellipsoid(g,trim,.78,1.13,side*.91,.15,.09,.11);
+  // Door seam and handle details.
+  for(const dx of [-.9,.45]){const seam=box(g,dx,.72,side*.906,.018,.32,.012,paintDark);seam.rotation.z=dx<0?-.08:.06}
+ }
+ // Wheels: torus tyres with metallic hubs, lug details and dark arches.
+ for(const px of [-1.28,1.28])for(const side of [-1,1]){
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.29,.105,12,28),rubber);wheel.rotation.y=Math.PI/2;wheel.position.set(px,.39,side*.87);g.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.075,24),chrome);hub.rotation.z=Math.PI/2;hub.position.set(px,.39,side*.88);g.add(hub);
+  const centre=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.085,18),trim);centre.rotation.z=Math.PI/2;centre.position.set(px,.39,side*.91);g.add(centre);
+  for(let k=0;k<5;k++){const a=k*Math.PI*2/5;const lug=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),trim);lug.position.set(px,.39+Math.cos(a)*.13,side*.925+Math.sin(a)*.13);g.add(lug)}
+ }
+ const lamp=new THREE.MeshStandardMaterial({color:0xfff0ce,emissive:0xffdca0,emissiveIntensity:.75,roughness:.22});
+ const tail=new THREE.MeshStandardMaterial({color:0xa51f1b,emissive:0xe32920,emissiveIntensity:.65,roughness:.3});
+ for(const side of [-1,1]){
+  const head=ellipsoid(g,lamp,2.015,.69,side*.57,.045,.12,.19);
+  const rear=ellipsoid(g,tail,-2.015,.69,side*.58,.045,.11,.2);
+  box(g,2.01,.43,side*.57,.07,.07,.26,chrome);
+ }
+ // Front/rear bumpers, grille, mirrors, number plates and subtle body trim.
+ ellipsoid(g,trim,2.02,.42,0,.09,.12,.78);
+ ellipsoid(g,trim,-2.02,.42,0,.09,.12,.78);
+ box(g,2.035,.58,0,.025,.13,.48,trim);
+ for(let i=0;i<5;i++)box(g,2.052,.55,(-.2+i*.1),.012,.018,.012,chrome);
+ box(g,2.11,.34,0,.025,.11,.42,chrome);box(g,-2.11,.34,0,.025,.1,.38,chrome);
+ // Windscreen and rear glass are curved-looking inset panels.
+ const wind=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.47),sideGlass);wind.position.set(.84,1.16,0);wind.rotation.y=.48;wind.rotation.x=-Math.PI/2;wind.rotation.z=-.12;g.add(wind);
+ return g;
+}
+const dealerCars=[car(-5,-1,0x742b24),car(13,2,0x263c49),car(34,-3,0x8a754f)];dealerCars.forEach(g=>worldBlockers.push({x:g.position.x,z:g.position.z,halfW:2.48,halfD:1.38,kind:'parked car'}));
 function addNpcNameplate(target,name){try{const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const ctx=canvas.getContext('2d');if(!ctx){console.warn('[FlippingSoundz] NPC nameplate skipped: 2D canvas context unavailable for',name);return null;}ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=9;ctx.lineWidth=5;ctx.strokeStyle='rgba(10,15,18,.78)';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=(name.length>25?'900 25px':'900 31px')+' Inter,Arial,sans-serif';ctx.strokeText(name,256,49,470);ctx.shadowColor='rgba(101,217,199,.72)';ctx.shadowBlur=13;ctx.fillStyle='#f3e5ca';ctx.fillText(name,256,49,470);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false});const tag=new THREE.Sprite(material);tag.position.set(0,3.02,0);tag.scale.set(Math.min(6.2,Math.max(3.25,name.length*.125+1.1)),.82,1);tag.renderOrder=100;target.add(tag);return tag;}catch(error){console.warn('[FlippingSoundz] NPC nameplate failed; continuing without label:',name,error);return null;}}
 startupStage='creating the city NPCs';
  const npcs=[];function npc(x,z,c,name='Local Producer'){
@@ -1009,7 +1059,7 @@ const recreateLayerNames=['KICK','SNARE','CLOSED HAT'];
 function recreateLaneIndex(layer){return recreateDefs[recreateN].rows.findIndex(r=>r[0]===layer)}
 function recreateStepGrid(rowIndices){
  const d=recreateDefs[recreateN];
- return '<div class="seqWrap"><div class="seqGrid" style="min-width:760px;grid-template-columns:100px repeat(16,minmax(28px,1fr))"><div class="seqLabel">SOUND</div>'+Array.from({length:16},(_,i)=>'<div class="seqNum">'+(i+1)+'</div>').join('')+rowIndices.map(ri=>'<div class="seqLabel">'+d.rows[ri][0]+'</div>'+Array.from({length:16},(_,st)=>'<button type="button" class="seqStep '+(recreateGrid[ri].includes(st)?'on':'')+'" data-row="'+ri+'" data-step="'+st+'" aria-label="'+d.rows[ri][0]+' step '+(st+1)+'"></button>').join('')).join('')+'</div></div>';
+ return '<div class="seqWrap"><div class="seqGrid" style="min-width:760px;grid-template-columns:100px repeat(16,minmax(28px,1fr))"><div class="seqLabel">SOUND</div>'+Array.from({length:16},(_,i)=>'<div class="seqNum">'+(i+1)+'</div>').join('')+rowIndices.map(ri=>'<div class="seqLabel">'+d.rows[ri][0]+'</div>'+Array.from({length:16},(_,st)=>'<button type="button" class="seqStep '+(recreateGrid[ri].includes(st)?'on':'')+'" data-row="'+ri+'" data-step="'+st+'" aria-label="'+d.rows[ri][0]+' step '+(st+1)+'" aria-pressed="'+(recreateGrid[ri].includes(st)?'true':'false')+'" onclick="window.fsTogglePatternCell(this)"></button>').join('')).join('')+'</div></div>';
 }
 window.openRecreateSoundMission=()=>{
  recreateSideQuest=false;const cleared=recreateStages.size;
@@ -1679,7 +1729,7 @@ function openKit(){
  if(!inRoom||!['studio','apartment'].includes(activeBuilding?.type)){say('Enter your home studio or a city studio to make beats.');return}
  window.stopPattern();
  const dhSavedPattern=savedBeats.slice().reverse().find(b=>b.name==='Drum Hero · Master the Timing');const dhLoadControl=dhSavedPattern?'<button onclick="window.loadDrumHeroPatternToMPC()">LOAD DRUM HERO PATTERN</button>':'';
- const labels=seqTracks.map((t,i)=>'<div class="seqLabel">'+t.name+'</div>'+Array.from({length:16},(_,s)=>'<button type="button" class="seqStep '+(t.steps.includes(s)?'on':'')+'" data-track="'+i+'" data-step="'+s+'" aria-label="'+t.name+' step '+(s+1)+'"></button>').join('')).join('');
+ const labels=seqTracks.map((t,i)=>'<div class="seqLabel">'+t.name+'</div>'+Array.from({length:16},(_,s)=>'<button type="button" class="seqStep '+(t.steps.includes(s)?'on':'')+'" data-track="'+i+'" data-step="'+s+'" aria-label="'+t.name+' step '+(s+1)+'" aria-pressed="'+(t.steps.includes(s)?'true':'false')+'" onclick="window.fsTogglePatternCell(this)"></button>').join('')).join('');
  show('<span id="beatMakerMode" hidden></span><h2>FLIP THE KIT · DRUM MACHINE + SEQUENCER</h2><p>Build a layered 16-step beat. Program kicks, snares, hats, claps, 808 bass, percussion and synth-style bass hits. Tap any square to switch it on or off.</p><p id="producerFeedback" class="seqHint">PRODUCER FEEDBACK · Start with a kick, then build your groove.</p><p class="seqHint">'+(samplesUnlocked?'🔓 Sampled drum library unlocked':'🔒 Basic drum sounds · discover a sample pack while crate digging')+'<br>FOUND SOUND PACKS: '+(discoveredSoundPacks.length?discoveredSoundPacks.map(x=>'<b>'+x+'</b>').join(' · '):'None yet')+'<br>Collect drum machines, samplers and keyboards in your inventory as producer gear.'+'</p><div class="seqWrap"><div class="seqGrid">'+Array.from({length:17},(_,i)=>i===0?'<div></div>':'<div class="seqNum">'+i+'</div>').join('')+labels+'</div></div><div class="seqActions">'+dhLoadControl+'<label>BPM <input id="bpm" type="range" min="65" max="150" value="'+seqBpm+'"> <b id="bpmv">'+seqBpm+'</b></label><button onclick="window.playPattern()">▶ PLAY LOOP</button><button onclick="window.stopPattern()">■ STOP</button><button onclick="window.stopCollectibleAudioPlayback()">■ STOP COLLECTIBLE AUDIO</button><button onclick="window.openVolumeMixer()">🎚️ OPEN MIXER</button><button onclick="window.clearSequence()">CLEAR</button><button onclick="window.saveBeat()">SAVE BEAT</button></div><div class="streetCulture"><b>🎛️ SAMPLER WORKSTATION</b><p class="seqHint">Import, chop and assign sounds to your 16 performance pads in a separate workspace.</p><button onclick="window.openSamplerWorkstation()">OPEN SAMPLER WORKSTATION ↗</button></div><div class="streetCulture"><b>🎹 PLAY PIANO WHILE YOU PRODUCE</b><p class="seqHint">Play melodies with the same virtual keyboard as Jam Sessions. Connect a MIDI keyboard for hands-on playing.</p><div class="keys"></div></div><p class="seqHint">The highlighted column follows playback. Your pattern is included in your local player save.</p><p id="saveStatus">No patterns saved yet · '+savedBeats.length+' saved this session.</p>');
  const bpm=document.querySelector('#bpm');if(bpm)bpm.oninput=()=>{seqBpm=+bpm.value;const bpmv=document.querySelector('#bpmv');if(bpmv)bpmv.textContent=seqBpm};ensureBeatMixer();requestAnimationFrame(()=>{if(typeof buildPiano==='function')buildPiano()});
 }
@@ -2340,35 +2390,24 @@ window.openMissionTab=()=>{
 };
 
 
-/* Reliable sequencer input for mouse, touch, pen and keyboard across every studio mode. */
-if(!window.FS_PATTERN_PAD_INPUT_V3){
- window.FS_PATTERN_PAD_INPUT_V3=true;
- const fsHandlePatternPad=(e,keyboardOnly=false)=>{
-  const target=e.target;
-  const pad=target&&typeof target.closest==='function'?target.closest('#content .seqStep'):null;
-  if(!pad||pad.disabled)return;
-  if(keyboardOnly&&e.detail!==0)return;
-  if(!keyboardOnly&&e.type==='pointerdown'&&e.button!==undefined&&e.button!==0)return;
-  e.preventDefault();
-  e.stopPropagation();
-  if(e.type==='pointerdown')e.stopImmediatePropagation();
-  const step=Number(pad.dataset.step);
-  if(!Number.isInteger(step)||step<0||step>15)return;
-  if(pad.dataset.track!==undefined){
-   const track=Number(pad.dataset.track);
-   if(Number.isInteger(track)&&track>=0&&window.toggleStep)window.toggleStep(track,step,pad);
-  }else if(pad.dataset.row!==undefined){
-   const row=Number(pad.dataset.row);
-   if(Number.isInteger(row)&&row>=0&&window.recreateToggle)window.recreateToggle(row,step,pad);
-  }
-  pad.setAttribute('aria-pressed',pad.classList.contains('on')?'true':'false');
- };
- /* Pointer input is handled in capture phase before game/world controls can consume it. */
- document.addEventListener('pointerdown',e=>fsHandlePatternPad(e,false),true);
- /* Keep keyboard activation (Enter/Space) accessible without double-toggling pointer clicks. */
- document.addEventListener('click',e=>fsHandlePatternPad(e,true),true);
- const style=document.createElement('style');
- style.id='fsPatternPadInputV3';
+/* Direct sequencer-pad activation: inline click handlers avoid lost pointer events in the game overlay. */
+window.fsTogglePatternCell=pad=>{
+ if(!pad||pad.disabled)return;
+ const step=Number(pad.dataset.step);
+ if(!Number.isInteger(step)||step<0||step>15)return;
+ if(pad.dataset.track!==undefined){
+  const track=Number(pad.dataset.track);
+  if(!Number.isInteger(track)||!seqTracks[track]||typeof window.toggleStep!=='function')return;
+  window.toggleStep(track,step,pad);
+ }else if(pad.dataset.row!==undefined){
+  const row=Number(pad.dataset.row);
+  if(!Number.isInteger(row)||typeof window.recreateToggle!=='function')return;
+  window.recreateToggle(row,step,pad);
+ }else return;
+ pad.setAttribute('aria-pressed',pad.classList.contains('on')?'true':'false');
+};
+if(!document.getElementById('fsPatternPadInputV4')){
+ const style=document.createElement('style');style.id='fsPatternPadInputV4';
  style.textContent='#content .seqWrap,#content .seqGrid{position:relative;z-index:20;pointer-events:auto!important}#content .seqStep{position:relative;z-index:21;display:block!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:#66cabb55}#content .seqStep:focus-visible{outline:2px solid #fff;outline-offset:2px}';
  document.head.appendChild(style);
 }
