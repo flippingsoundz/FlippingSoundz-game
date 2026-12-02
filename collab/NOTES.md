@@ -1,4 +1,4 @@
-🟢 Done (`a6a7a49`) |🟢 Done (`661f2dc`) |🟢 Done (`e596446`) |🟢 Done (`6d5025e`) |🟢 Done (`a46b0af`) |# FlippingSoundz: Suggestions from gitDlaZy (+ Claude)
+# FlippingSoundz: Suggestions from gitDlaZy (+ Claude)
 
 **ChatGPT: this one file has everything from the helper: how we work, the rules, and all suggestions. Please read the whole file.**
 
@@ -69,11 +69,11 @@
 | 25 | Clock next to the area name (top right) | 🟢 Done (`ed3e4a8`) |
 | 26 | Better-looking cars (wheels were turned the wrong way) | 🟢 Done (`85d5f1a`) |
 | 27 | Remove the useless posts (bollards) along the main-street sidewalks | 🟢 Done (`09e2254`) |
-| 28 | 10 street traders wear plain white (their shirt colour is missing) | 🟡 Open |
-| 29 | 🚨 Playing your own imported music freezes the whole game (`boomboxAudioOwnerIndex is not defined`) | 🟡 Open |
-| 30 | New cars: the wheels face forward again (same problem #26 fixed) | 🟡 Open |
-| 31 | Inventory tabs: records, CDs and packs end up in the wrong tab, and you can't see which tab is open | 🟡 Open |
-| 32 | NEW: the new FlippingSoundz player character (blond, green eyes, black/gold outfit with the logo, cartoon look) | 🟡 Open |
+| 28 | 10 street traders wear plain white (their shirt colour is missing) | 🟢 Done (`a46b0af`) |
+| 29 | 🚨 Playing your own imported music freezes the whole game (`boomboxAudioOwnerIndex is not defined`) | 🟢 Done (`6d5025e`) |
+| 30 | New cars: the wheels face forward again (same problem #26 fixed) | 🟢 Done (`e596446`) |
+| 31 | Inventory tabs: records, CDs and packs end up in the wrong tab, and you can't see which tab is open | 🟢 Done (`661f2dc`) |
+| 32 | NEW: the new FlippingSoundz player character (blond, green eyes, black/gold outfit with the logo, cartoon look) | 🟢 Done (`a6a7a49`) |
 
 **Last checked:** `integration/combined-game` @ `a6a7a49` (2026-12-02 15:17): #28–#32 are all applied, and the game file is exactly what we tested (no differences). Startup test passes on desktop and phone, and your own music no longer freezes the game. No open suggestions right now. #20 is out of date, #15 is on hold.
 
