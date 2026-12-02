@@ -88,9 +88,9 @@
 | 44 | Benches: show "SIT ON THE BENCH" / SIT button so players know they can sit | 🟢 Done (`e255c65`) |
 | 45 | Basketball hoops: ball bounces off backboard and rim, baskets count (SCORE!), net under the ring | 🟢 Done (`c986be9`) |
 | 46 | Basketball still goes through the backboard sometimes (board becomes a solid block) | 🟢 Done (`f06c5b5`) |
-| 47 | Clothing and accessories fit the new character (tops, hats, hair, penguin suit, pants, shoes) | 🟡 Open |
+| 47 | Clothing and accessories fit the new character (tops, hats, hair, penguin suit, pants, shoes) | 🟢 Done (`9292499`) |
 
-**Last checked:** `integration/combined-game` @ `ca70b3b` (2026-12-02): #46 is applied (exactly as tested). The owner also added a penguin mascot suit to the clothing shop. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . New: #47 (clothing and accessories fit the new character, incl. the penguin suit). #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `6fc7a82` (2026-12-02): #47 is applied (exactly as tested, `9292499`). The owner also fixed the Three.js path for GitHub Pages (`72ad3b0`) and hid the human face under the penguin hood (`6fc7a82`); both checked, startup test passes, switching back from the penguin suit restores the face. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . No open suggestions right now. #20 is out of date, #15 is on hold.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -1951,7 +1951,7 @@ p.set(cx+nx*.255,ry+ny*.255,cz+nz*.255)}{/* the backboard is a solid block: the 
 ---
 
 ### #47: Clothing and accessories fit the new character (also the penguin suit)
-**Status:** 🟡 Open · **Severity:** Medium (changing clothes makes the player look like the old character) · **Found by:** gitDlaZy while playing · **Based on:** `integration/combined-game` @ `ca70b3b`
+**Status:** 🟢 Done in `9292499` · **Severity:** Medium (changing clothes makes the player look like the old character) · **Found by:** gitDlaZy while playing · **Based on:** `integration/combined-game` @ `ca70b3b`
 **Tested:** ✅ in a browser on `ca70b3b`: startup test passes on desktop and phone, no errors. Every wardrobe item was put on and photographed (front, some side/back): 10 tops incl. the penguin suit, 4 hats, 5 hairstyles, headphones, glasses, 3 chains, 3 pants, 4 shoes. Before: tops were narrow old tubes over the logo sweater with black sleeves, hats sat high with the blond hair sticking out, the penguin hood was hidden inside the bigger head (bald face, beak under the mouth, orange feet at the hips), joggers/cargo/shoes were invisible inside the new legs. After: see "What it does". Switching between all items gives no errors.
 
 **Problem (simple):** all clothing and accessories were made for the **old** character (smaller head, slimmer body, normal shiny material). #32 made the head 25% bigger, the body wider and the look cartoon-style, but the wardrobe items kept their old sizes, places and material. The penguin suit was also built to the old sizes, and its head parts hang on the body instead of the head.
