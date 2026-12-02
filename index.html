@@ -2080,8 +2080,8 @@ function fsInventoryCategory(name){
  const n=String(name||'').toLowerCase();
  if(/sample pack|sound pack|fx pack|breaks pack|soul chops|vocal texture/.test(n))return 'Sample Packs';
  if(/mixtape|cassette|tape/.test(n))return 'Mixtapes';
- if(/\\bcd\\b|compact disc|minidisc/.test(n))return 'CDs';
- if(/vinyl|\\b45\\b|record|\\blp\\b|pressing|picture disc/.test(n))return 'Vinyl';
+ if(/\bcd\b|compact disc|minidisc/.test(n))return 'CDs';
+ if(/vinyl|\b45\b|record|\blp\b|pressing|picture disc/.test(n))return 'Vinyl';
  if(/mixer|drum machine|drum computer|keyboard|sampler|mpc|controller|studio cable|audio interface|microphone|monitor|turntable|headphones|production computer|production desk|synth|equipment|midi/.test(n))return 'Studio Equipment';
  return 'Other';
 }
