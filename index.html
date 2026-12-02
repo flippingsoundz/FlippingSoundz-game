@@ -1115,7 +1115,57 @@ const tour=wardrobeGroup('top','tour-jacket');add(tour,new THREE.CapsuleGeometry
 const high=wardrobeGroup('shoes','high-tops');for(const fp of footPivots)box(high,fp.parent.parent.position.x,-.78,.2,.34,.055,.5,mat(0xe4e0d4));const chunky=wardrobeGroup('shoes','chunky');for(const fp of footPivots)box(chunky,fp.parent.parent.position.x,-.79,.2,.38,.09,.55,mat(0x75b9ad));const skateShoes=wardrobeGroup('shoes','skate');for(const fp of footPivots)box(skateShoes,fp.parent.parent.position.x,-.78,.2,.36,.065,.52,mat(0x9b593c));
 const phones=wardrobeGroup('headphones','studio');const band=add(phones,new THREE.TorusGeometry(.32,.035,8,28,Math.PI),mat(0x20262b),0,2.02,0);band.rotation.z=Math.PI;for(const side of [-1,1])box(phones,side*.29,1.91,.015,.11,.22,.12,mat(0x65cdbd));
 const ice=wardrobeGroup('chain','ice');const silver=add(ice,new THREE.TorusGeometry(.205,.022,7,28),mat(0xdce5e8,.25,.85),0,1.48,.025);silver.rotation.x=Math.PI/2;
-function applyWardrobe(){const s=wardrobeState,isPenguin=s.top==='penguin';characterParts.hair.visible=!isPenguin&&s.hair==='classic';hairLock.visible=!isPenguin&&s.hair==='classic';Object.entries(wardrobeMeshes.hair).forEach(([k,v])=>v.visible=!isPenguin&&s.hair===k);hoodiePocket.visible=s.top==='hoodie';hoodieSeam.visible=s.top==='hoodie';Object.entries(wardrobeMeshes.top).forEach(([k,v])=>v.visible=s.top===k);Object.entries(wardrobeMeshes.bottom).forEach(([k,v])=>v.visible=s.bottom===k);Object.entries(wardrobeMeshes.hat).forEach(([k,v])=>v.visible=!isPenguin&&s.hat===k);Object.entries(wardrobeMeshes.shoes).forEach(([k,v])=>v.visible=s.shoes===k);Object.entries(wardrobeMeshes.headphones).forEach(([k,v])=>v.visible=!isPenguin&&s.headphones===k);Object.entries(wardrobeMeshes.glasses).forEach(([k,v])=>v.visible=!isPenguin&&s.glasses===k);Object.entries(wardrobeMeshes.boombox).forEach(([k,v])=>v.visible=s.boombox===k);playerChain.visible=s.chain==='gold';Object.entries(wardrobeMeshes.chain).forEach(([k,v])=>v.visible=s.chain===k)}
+// Wardrobe fit for the new cartoon character: the clothing and accessories were made for the old, smaller character.
+// This block refits them once: cartoon (toon) look + outlines, tops in the new body shape (with sleeves), hats sit on the bigger head
+// and tuck the hair in, pants and shoes recolour the new legs and sneakers, chains lie on the chest, the penguin hood fits the head.
+const fsWardrobeFit=(()=>{
+ const outlineMat=new THREE.MeshBasicMaterial({color:0x0b0b0c,side:THREE.BackSide});
+ const toonify=root=>root.traverse(o=>{if(o.isMesh&&o.material&&!o.material.isMeshToonMaterial&&!o.material.isMeshBasicMaterial&&o.material.color)o.material=tmat(o.material.color.getHex())});
+ const outline=root=>{const list=[];root.traverse(o=>{if(o.isMesh&&!o.userData.noOutline&&!o.material.transparent)list.push(o)});for(const o of list){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const r=o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z);if(r<.045)continue;const line=new THREE.Mesh(o.geometry,outlineMat);line.scale.setScalar(Math.min(1.12,1+.014/r));line.castShadow=false;line.receiveShadow=false;line.userData.noOutline=true;o.add(line)}};
+ const W=wardrobeMeshes,bodyShape=(g,color,r)=>{const m=tmat(color);const body=add(g,new THREE.CapsuleGeometry(r,.34,8,24),m,0,1.1,0);body.scale.z=.88;for(const side of [-1,1]){const sh=add(g,new THREE.SphereGeometry(.185,18,12),m,side*.28,1.34,0);sh.scale.set(1,.85,.88)}const hem=add(g,new THREE.CylinderGeometry(r-.005,r-.015,.12,28),fsDarkTrim,0,.74,0);hem.scale.z=.88;const collar=add(g,new THREE.TorusGeometry(.135,.045,10,24),fsDarkTrim,0,1.555,.01);collar.rotation.x=Math.PI/2;return m};
+ // Tops: the old narrow tube becomes the same shape as the logo sweater; stripes, buttons and prints move onto its front.
+ for(const [id,g] of Object.entries(W.top)){if(id==='penguin')continue;const old=g.children[0];const color=old.material.color.getHex();g.remove(old);const m=bodyShape(g,color,id==='puffer'?.39:.36);g.userData.sleeve=m;
+  for(const d of g.children)if(d.position.z>.2&&d.geometry.type==='BoxGeometry'){d.position.z=id==='puffer'?.345:.322;d.position.y=Math.min(d.position.y,1.47)}}
+ // Penguin suit: body in the new shape, black flippers = sleeves, the hood/face/beak on the (bigger) head, orange feet on the real feet.
+ const penguinTop=W.top.penguin,penguinHead=new THREE.Group(),penguinFeet=[];fsHead.add(penguinHead);penguinHead.visible=false;
+ if(penguinTop){const kids=[...penguinTop.children];const body=kids[0];penguinTop.remove(body);penguinTop.userData.sleeve=bodyShape(penguinTop,0x171d24,.37);
+  penguinBelly.position.set(0,1.1,.27);penguinBelly.scale.set(.25,.36,.09);
+  for(const k of kids){if(k===body||k===penguinBelly)continue;const geo=k.geometry.type;
+   if(geo==='CapsuleGeometry'){k.visible=false;continue} // old wings (the sleeves are the flippers now)
+   if(k.position.y<.9){penguinTop.remove(k);continue} // old feet at hip height
+   penguinHead.add(k)} // hood, face patch, eyes, beak: same coordinates, now inside the head group
+  penguinHood.scale.setScalar(1.08);facePatch.position.z=.25;for(const k of penguinHead.children){if(k.geometry.type==='SphereGeometry'&&k!==penguinHood&&k!==facePatch)k.position.z=.355}beak.position.set(0,1.82,.37);
+  for(const fp of footPivots){const foot=add(fp,new THREE.SphereGeometry(.17,16,10),tmat(0xf39a24),0,-.03,.12);foot.scale.set(1.05,.5,1.55);foot.visible=false;penguinFeet.push(foot)}}
+ // Hats sit on top of the bigger head, just above the eyebrows; the top of the hair is tucked in under them.
+ const hatFit={cap:[1.06,-.24],snapback:[1.06,-.24],beanie:[1.12,-.35],bucket:[1.27,-.565]};
+ for(const [id,[s,ty]] of Object.entries(hatFit)){const g=W.hat[id];if(!g)continue;g.scale.setScalar(s);g.position.y=ty}
+ if(W.hat.beanie&&W.hat.beanie.children[1])W.hat.beanie.children[1].position.y=2.1;
+ const hairTop=hairLock.children.filter(t=>t!==hairSides&&t.position.y>1.97);
+ // Other hairstyles follow the chosen hair colour and sit a bit lower on the head.
+ for(const [id,g] of Object.entries(W.hair)){g.position.y=id==='curls'?-.03:-.06;g.traverse(o=>{if(o.isMesh)o.material=o.geometry.type==='BoxGeometry'?hairSideMat:hairMat});
+  if(id==='fade')for(const c of g.children)if(c.geometry.type==='BoxGeometry')c.visible=false; // the old front block covered the eyebrows
+  if(id==='locs')for(const c of g.children)if(c.geometry.type==='CylinderGeometry'){c.position.x*=1.42;c.position.z*=1.42;c.scale.set(.9,1.1,.9);if(c.position.z>.1)c.visible=false}} // thin strands at the sides and back, outside the bigger head
+ // Headphones: a slightly wider band over the hair.
+ if(W.headphones.studio){const b=W.headphones.studio.children[0];if(b)b.scale.setScalar(1.13);for(const c of W.headphones.studio.children)if(c.geometry.type==='BoxGeometry')c.position.x=Math.sign(c.position.x)*.31}
+ // Chains lie on the chest instead of inside the sweater.
+ for(const c of [playerChain,W.chain.pendant?.children[0],W.chain.ice?.children[0]]){if(!c)continue;c.position.set(0,1.5,.1);c.rotation.x=Math.PI/2-.5;c.scale.set(1.3,1.3,1)}
+ if(W.chain.pendant?.children[1])W.chain.pendant.children[1].position.set(0,1.37,.355);
+ // Pants and shoes: the old ones were separate shapes that did not move with the legs; now they recolour the new legs and sneakers.
+ for(const g of [...Object.values(W.bottom),...Object.values(W.shoes)])g.traverse(o=>{if(o.isMesh)o.visible=false});
+ const pantsMats=[...new Set(legParts.map(p=>p.material))],shoeMats=[...new Set(characterParts.shoes.map(p=>p.material))];
+ const stripes=[];for(const p of [...legPivots,...kneePivots])for(const c of p.children)if(c.material===fsGold)stripes.push(c);
+ const pockets=legPivots.map((lp,i)=>{const p=box(lp,(i?1:-1)*.17,-.24,.03,.04,.14,.13,tmat(0x777e61));p.visible=false;return p});
+ const shoeGroups=footPivots.map(fp=>fp.children[0]);
+ const pantsColor={joggers:0x343b42,cargo:0x59604a},shoeColor={'high-tops':0xe4e0d4,chunky:0x75b9ad,skate:0x9b593c};
+ for(const g of [...Object.values(W.top),...Object.values(W.hat),...Object.values(W.hair),...Object.values(W.headphones),...Object.values(W.glasses),...Object.values(W.chain),...Object.values(W.boombox),penguinHead,...pockets,...penguinFeet,playerChain]){toonify(g);outline(g)}
+ return (s,isPenguin)=>{
+  const top=W.top[s.top];const sleeve=s.top!=='hoodie'&&top?.userData.sleeve||shirtMat;armParts.forEach(a=>a.material=sleeve);
+  penguinHead.visible=isPenguin;penguinFeet.forEach(f=>f.visible=isPenguin);shoeGroups.forEach(g=>{if(g)g.visible=!isPenguin});nose.visible=!isPenguin;
+  const hatOn=!isPenguin&&s.hat!=='none'&&!!W.hat[s.hat];hairTop.forEach(t=>t.visible=!hatOn);if(hatOn)characterParts.hair.visible=false;
+  pantsMats.forEach(m=>m.color.setHex(pantsColor[s.bottom]??characterStyle.pants));stripes.forEach(t=>t.visible=s.bottom!=='cargo');pockets.forEach(p=>p.visible=s.bottom==='cargo');
+  shoeMats.forEach(m=>m.color.setHex(shoeColor[s.shoes]??characterStyle.shoes));
+ }})();
+function applyWardrobe(){const s=wardrobeState,isPenguin=s.top==='penguin';characterParts.hair.visible=!isPenguin&&s.hair==='classic';hairLock.visible=!isPenguin&&s.hair==='classic';Object.entries(wardrobeMeshes.hair).forEach(([k,v])=>v.visible=!isPenguin&&s.hair===k);hoodiePocket.visible=s.top==='hoodie';hoodieSeam.visible=s.top==='hoodie';Object.entries(wardrobeMeshes.top).forEach(([k,v])=>v.visible=s.top===k);Object.entries(wardrobeMeshes.bottom).forEach(([k,v])=>v.visible=s.bottom===k);Object.entries(wardrobeMeshes.hat).forEach(([k,v])=>v.visible=!isPenguin&&s.hat===k);Object.entries(wardrobeMeshes.shoes).forEach(([k,v])=>v.visible=s.shoes===k);Object.entries(wardrobeMeshes.headphones).forEach(([k,v])=>v.visible=!isPenguin&&s.headphones===k);Object.entries(wardrobeMeshes.glasses).forEach(([k,v])=>v.visible=!isPenguin&&s.glasses===k);Object.entries(wardrobeMeshes.boombox).forEach(([k,v])=>v.visible=s.boombox===k);playerChain.visible=s.chain==='gold';Object.entries(wardrobeMeshes.chain).forEach(([k,v])=>v.visible=s.chain===k);fsWardrobeFit(s,isPenguin)}
 
 function applyCharacterDetails(){const st=characterStyle;eyeIrisParts.forEach(p=>p.material.color.setHex(Number(st.eyeColor)||0x4b8f79));eyePupilParts.forEach(p=>p.material.color.setHex(Number(st.eyeColor)||0x4b8f79));freckleParts.forEach(p=>p.visible=!!st.freckles);const facial=st.facialHair||'none';beardShape.visible=facial==='beard'||facial==='stubble';moustacheLeft.visible=facial==='mustache'||facial==='beard';moustacheRight.visible=facial==='mustache'||facial==='beard';beardShape.material.color.setHex(st.hair);moustacheLeft.material.color.setHex(st.hair);moustacheRight.material.color.setHex(st.hair);const broad=st.bodyType==='broad',slim=st.bodyType==='slim';characterParts.torso.scale.set(broad?1.18:slim?.88:1,1,broad?1.08:1);armParts.forEach(p=>p.scale.set(broad?1.12:slim?.9:1,1,1));beardShape.scale.set(1,facial==='stubble'?.28:.58,facial==='stubble'?.22:.42)}applyCharacterDetails();
 startupStage='creating mission markers';startupDetail='Creating mission definitions';
