@@ -83,7 +83,7 @@
 | 39 | Apartment couch: after sitting down you are stuck and can't walk away | 🟡 Open |
 | 40 | The basketball flies through the court fence and walls | 🟡 Open |
 | 41 | Court wall: the sign shows "FLIPPING S" and you can walk through the wall | 🟡 Open |
-| 42 | Basketball: a power meter that goes up and down; press again to stop it and shoot | 🟡 Open |
+| 42 | Basketball: walk with the ball, then set up the shot with an aim circle (dot) and a power bar, on PC and phone | 🟡 Open |
 
 **Last checked:** `integration/combined-game` @ `a6a7a49` (2026-12-02 15:17): #28–#32 are all applied. New: #33–#42, the owner's requests and bugs from playing (Milo stop, jam beat button, count-in + metronome, saved jam on count 1, STOP MUSIC button, spray layers + own drawing, couch stuck, basketball through fence, court wall sign + collision, basketball power meter). All tested together in a browser. #20 is out of date, #15 is on hold.
 
@@ -1600,13 +1600,17 @@ box(city,courtX,2.55,courtZ-courtD/2-.65,courtW+.8,5.1,.35,mat(0x596166,.95));wo
 
 ---
 
-### #42: Basketball: power meter (press once to start, again to shoot)
+### #42: Basketball: walk with the ball, then set up the shot: aim circle with a dot + power bar (the owner's design)
 **Status:** 🟡 Open · **Severity:** New feature (requested by the owner) · **Found by:** request from the owner · **Based on:** `integration/combined-game` @ `a6a7a49`
-**Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#42) applied together (startup test passes on desktop and phone, no errors). Test: pick up the ball, press F: the POWER bar appears and the marker keeps moving. Press F again: the ball is thrown and the bar hides. No errors.
+**Tested:** ✅ in a browser on `a6a7a49`, with all open fixes (#33–#42) applied together (startup test passes on desktop and phone, no errors). PC: you can walk with the ball; after F the player stays in place and W moves the dot instead; E cancels and you can walk again; F, F shoots. With the dot a little to the right the ball flew at −8° (expected −8.6°). Phone: touch the pad, slide right, let go → the power bar starts, tap → shot. Straight throw −1°, dot far right −55° (expected about −59°). Screenshots of the aim circle and power bar on PC and phone.
 
-**Problem (simple):** Power was set with W/S (one step per press, and W/S also make you walk) and wasn't shown anywhere.
+**Problem (simple):** power was set with W/S (one step per press, and W/S also make you walk), and aiming with A/D also made you walk sideways. On the phone, the AIM/POWER buttons were rebuilt about 5 times a second, so you couldn't hold them.
 
-**What it does (use this if the code below no longer matches):** first F (or THROW / SHOOT on the phone) shows a POWER bar with a marker that slides from low to high and back (about 1 second each way). The second press stops it and shoots with that power. W/S and the POWER −/+ buttons no longer change the power. Holding F down doesn't shoot right away. Aiming stays as it is (A/D or the AIM buttons).
+**What it does (use this if the code below no longer matches):**
+- **Pick up the ball:** walk around with it normally.
+- **PC:** **F** = set up the shot: you stop walking and a round **aim circle with a dot** appears. **WASD/arrows move the dot** (left/right = direction, up to 66° from where the camera looks; up/down = higher or flatter arc). A **dotted line** shows where the ball will fly. **F** = lock the aim, and the **POWER bar** starts sliding up and down. **F** = lock the power and shoot. **E** = cancel (walk again with the ball).
+- **Phone:** a round pad appears while you hold the ball (the arrow buttons still walk). **Touch and slide** on the pad to move the dot, **let go** = lock the aim, and the power bar starts. **Tap the pad** = lock the power and shoot. ACTION = cancel.
+- W/S no longer change the power and A/D no longer aim. The old AIM/POWER/THROW buttons on the phone are replaced by the pad.
 
 **Fix A.** Find this code (it appears exactly once):
 ```
@@ -1614,53 +1618,109 @@ window.throwBasketball=()=>{if(!basketballHeld){say('Pick up the ball with E fir
 ```
 Replace it with:
 ```
-let basketballMeter=null;const ballMeterEl=document.createElement('div');ballMeterEl.id='ballPowerMeter';ballMeterEl.style.cssText='position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:7;display:none;width:min(320px,70vw);padding:9px 12px;border-radius:10px;background:#0d1214e6;border:1px solid #e4ad6d;color:#fff1df;font:900 11px system-ui,sans-serif;letter-spacing:.1em;text-align:center;pointer-events:none';ballMeterEl.innerHTML='POWER<div style="margin:7px 0 5px;height:16px;border-radius:8px;background:linear-gradient(90deg,#3c8f5a,#e7c14b 60%,#d9573f);position:relative"><i id="ballPowerNeedle" style="position:absolute;top:-3px;bottom:-3px;width:6px;border-radius:3px;background:#fff;box-shadow:0 0 6px #000;left:0"></i></div><small>PRESS F / SHOOT AGAIN TO STOP IT</small>';document.body.appendChild(ballMeterEl);
-// Power meter: the power keeps sliding from low to high and back; the player stops it with the second press.
+// Basketball shot in 3 steps (owner's design):
+// PC: F = start aiming (a round aim circle with a dot appears; WASD/arrows move the dot and the player stops walking), F = lock the aim
+// (the power bar starts sliding up and down), F = lock the power and shoot.
+// Phone: slide the thumb on the round pad to move the dot, let go = lock the aim, tap the pad = lock the power and shoot.
+// Dot left/right = throw direction (up to 66 degrees from where the camera looked), dot up/down = higher or flatter arc. A dotted line shows the flight path.
+let ballAimPhase=null,ballAimDot={x:0,y:0},ballAimBaseYaw=0,basketballMeter=null,ballLoopRunning=false,ballLoopLast=0;
+const ballMeterEl=document.createElement('div');ballMeterEl.id='ballPowerMeter';ballMeterEl.style.cssText='position:fixed;left:50%;bottom:168px;transform:translateX(-50%);z-index:7;display:none;width:min(320px,70vw);padding:9px 12px;border-radius:10px;background:#0d1214e6;border:1px solid #e4ad6d;color:#fff1df;font:900 11px system-ui,sans-serif;letter-spacing:.1em;text-align:center;pointer-events:none';ballMeterEl.innerHTML='POWER<div style="margin:7px 0 5px;height:16px;border-radius:8px;background:linear-gradient(90deg,#3c8f5a,#e7c14b 60%,#d9573f);position:relative"><i id="ballPowerNeedle" style="position:absolute;top:-3px;bottom:-3px;width:6px;border-radius:3px;background:#fff;box-shadow:0 0 6px #000;left:0"></i></div><small id="ballPowerHint">PRESS F TO SHOOT</small>';document.body.appendChild(ballMeterEl);
+const ballPad=document.createElement('div');ballPad.id='ballAimPad';ballPad.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:7;display:none;width:126px;height:126px;border-radius:50%;background:radial-gradient(circle,#e4ad6d44,#171311e6 70%);border:2px solid #e4ad6d;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 5px 20px #000b';ballPad.innerHTML='<i style="position:absolute;left:50%;top:8px;bottom:8px;width:1px;background:#e4ad6d55"></i><i style="position:absolute;top:50%;left:8px;right:8px;height:1px;background:#e4ad6d55"></i><b id="ballAimDot" style="position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#ffc35a;box-shadow:0 0 10px #ffc35a;left:50%;top:50%"></b><small id="ballAimLabel" style="position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:4px;white-space:nowrap;color:#fff1df;font:900 10px system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 1px 3px #000"></small>';document.body.appendChild(ballPad);
+const ballPathGeo=new THREE.BufferGeometry();ballPathGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(40*3),3));const ballPath=new THREE.Points(ballPathGeo,new THREE.PointsMaterial({color:0xffc35a,size:.16,transparent:true,opacity:.9,depthWrite:false}));ballPath.visible=false;ballPath.frustumCulled=false;city.add(ballPath);
+function ballTouchUI(){return (typeof mobileDevice!=='undefined'&&!!mobileDevice)||matchMedia('(pointer:coarse)').matches}
 function ballMeterPower(){const p=((performance.now()-basketballMeter.start)/1100)%2,t=p<1?p:2-p;return 5+11*t}
-function runBallMeter(){if(!basketballMeter)return;if(!basketballHeld){basketballMeter=null;ballMeterEl.style.display='none';return}const needle=document.querySelector('#ballPowerNeedle');if(needle)needle.style.left='calc('+((ballMeterPower()-5)/11*100).toFixed(1)+'% - 3px)';requestAnimationFrame(runBallMeter)}
-window.throwBasketball=()=>{if(!basketballHeld){say('Pick up the ball with E first.');return}if(!basketballMeter){basketballMeter={start:performance.now()};ballMeterEl.style.display='block';runBallMeter();say('POWER METER · press F / SHOOT again to stop it and shoot');return}basketballPower=ballMeterPower();basketballMeter=null;ballMeterEl.style.display='none';
+function ballShotVelocity(power){const ang=(ballAimPhase?ballAimBaseYaw:yaw)-ballAimDot.x*1.15,flat=power*(1-.15*ballAimDot.y);return new THREE.Vector3(Math.sin(ang)*flat,(5.2+power*.23)*(1+.35*ballAimDot.y),Math.cos(ang)*flat)}
+function resetBallAim(){ballAimPhase=null;ballAimDot={x:0,y:0};basketballMeter=null;ballMeterEl.style.display='none'}
+function runBallAim(){if(!basketballHeld||inRoom){resetBallAim();ballPath.visible=false;ballPad.style.display='none';ballLoopRunning=false;return}const now=performance.now(),dt=Math.min(.05,(now-ballLoopLast)/1000);ballLoopLast=now;const touch=ballTouchUI();ballPad.style.display=!panel&&(touch||ballAimPhase)?'block':'none';
+ if(ballAimPhase==='aim'&&!panel&&!touch){const dx=((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),dy=((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0);ballAimDot.x+=dx*1.3*dt;ballAimDot.y+=dy*1.3*dt;const r=Math.hypot(ballAimDot.x,ballAimDot.y);if(r>1){ballAimDot.x/=r;ballAimDot.y/=r}}
+ const dot=document.querySelector('#ballAimDot');if(dot){dot.style.left=(50+ballAimDot.x*40)+'%';dot.style.top=(50-ballAimDot.y*40)+'%'}const label=document.querySelector('#ballAimLabel');if(label)label.textContent=ballAimPhase==='aim'?(touch?'LET GO = LOCK AIM':'WASD MOVES THE DOT · F = LOCK AIM'):ballAimPhase==='power'?(touch?'TAP = SHOOT':'F = SHOOT'):(touch?'TOUCH = SET UP SHOT':'F = SET UP SHOT');
+ const power=basketballMeter?ballMeterPower():10;if(basketballMeter){const needle=document.querySelector('#ballPowerNeedle');if(needle)needle.style.left='calc('+((power-5)/11*100).toFixed(1)+'% - 3px)'}
+ const p=new THREE.Vector3();basketball.getWorldPosition(p);const v=ballShotVelocity(power);let x=p.x,y=p.y,z=p.z,vy=v.y;const arr=ballPathGeo.attributes.position.array;for(let i=0;i<40;i++){if(y>.22){x+=v.x*.045;z+=v.z*.045;vy-=12*.045;y+=vy*.045}arr[i*3]=x;arr[i*3+1]=Math.max(.22,y);arr[i*3+2]=z}ballPathGeo.attributes.position.needsUpdate=true;ballPath.visible=!panel&&!!ballAimPhase;requestAnimationFrame(runBallAim)}
+function startBallAimLoop(){if(ballLoopRunning)return;ballLoopRunning=true;ballLoopLast=performance.now();requestAnimationFrame(runBallAim)}
+window.ballAimStep=()=>{if(!basketballHeld){say('Pick up the ball with E first.');return}startBallAimLoop();if(!ballAimPhase){ballAimPhase='aim';ballAimBaseYaw=yaw;ballAimDot={x:0,y:0};say(ballTouchUI()?'SHOT SET UP · slide to aim, let go to lock · ACTION = cancel':'SHOT SET UP · WASD moves the dot · F = lock aim · E = cancel');return}if(ballAimPhase==='aim'){ballAimPhase='power';basketballMeter={start:performance.now()};const hint=document.querySelector('#ballPowerHint');if(hint)hint.textContent=ballTouchUI()?'TAP THE PAD TO SHOOT':'PRESS F TO SHOOT';ballMeterEl.style.display='block';say('AIM LOCKED · now lock the power');return}window.throwBasketball()};
+{let padTouch=null;const padDot=e=>{const b=ballPad.getBoundingClientRect();let x=(e.clientX-(b.left+b.width/2))/(b.width*.4),y=-(e.clientY-(b.top+b.height/2))/(b.height*.4);const r=Math.hypot(x,y);if(r>1){x/=r;y/=r}ballAimDot={x,y}};
+ ballPad.addEventListener('pointerdown',e=>{if(!basketballHeld)return;e.preventDefault();e.stopPropagation();ballPad.setPointerCapture?.(e.pointerId);padTouch={id:e.pointerId,phase:ballAimPhase};if(!ballAimPhase){window.ballAimStep()}if(ballAimPhase==='aim')padDot(e)});
+ ballPad.addEventListener('pointermove',e=>{if(!padTouch||padTouch.id!==e.pointerId||ballAimPhase!=='aim')return;e.preventDefault();padDot(e)});
+ const padEnd=e=>{if(!padTouch||padTouch.id!==e.pointerId)return;const started=padTouch.phase;padTouch=null;if(ballAimPhase==='aim'||(ballAimPhase==='power'&&started==='power'))window.ballAimStep()};ballPad.addEventListener('pointerup',padEnd);ballPad.addEventListener('pointercancel',e=>{padTouch=null})}
+window.throwBasketball=()=>{if(!basketballHeld){say('Pick up the ball with E first.');return}if(ballAimPhase!=='power'){window.ballAimStep();return}basketballPower=ballMeterPower();
 ```
 
 **Fix B.** Find this code (it appears exactly once):
+```
+const angle=yaw+basketballAim;basketballVelocity.set(Math.sin(angle)*basketballPower,5.2+basketballPower*.23,Math.cos(angle)*basketballPower);basketballHeld=false;basketballAim=0;
+```
+Replace it with:
+```
+basketballVelocity.copy(ballShotVelocity(basketballPower));resetBallAim();basketballHeld=false;basketballAim=0;
+```
+
+**Fix C.** Find this code (it appears exactly once):
+```
+say('BASKETBALL PICKED UP · Press F to throw or shoot.')
+```
+Replace it with:
+```
+startBallAimLoop();say(ballTouchUI()?'BASKETBALL PICKED UP · walk to your spot, then touch the round pad to set up the shot':'BASKETBALL PICKED UP · walk to your spot, then F = set up shot (WASD moves the dot) · F = lock aim · F = lock power and shoot · E = cancel')
+```
+
+**Fix D.** Find this code (it appears exactly once):
 ```
 if(basketballHeld&&!panel&&e.key.toLowerCase()==='w')basketballPower=Math.min(16,basketballPower+1);if(basketballHeld&&!panel&&e.key.toLowerCase()==='s')basketballPower=Math.max(5,basketballPower-1);
 ```
 Delete it (replace it with nothing).
 
-**Fix C.** Find this code (it appears exactly once):
+**Fix E.** Find this code (it appears exactly once):
 ```
-['POWER −',()=>basketballPower=Math.max(5,basketballPower-1)],['POWER +',()=>basketballPower=Math.min(16,basketballPower+1)],
+if(basketballHeld&&!panel&&['arrowleft','a'].includes(e.key.toLowerCase()))window.aimBasketball(-1);if(basketballHeld&&!panel&&['arrowright','d'].includes(e.key.toLowerCase()))window.aimBasketball(1);
 ```
 Delete it (replace it with nothing).
 
-**Fix D.** Find this code (it appears exactly once):
+**Fix F.** Find this code (it appears exactly once):
 ```
 if(e.key.toLowerCase()==='f'&&!panel)window.throwBasketball();
 ```
 Replace it with:
 ```
-if(e.key.toLowerCase()==='f'&&!panel&&!e.repeat)window.throwBasketball();
+if(e.key.toLowerCase()==='f'&&!panel&&!e.repeat)window.ballAimStep();
 ```
 
-**Fix E.** Find this code (it appears exactly once):
+**Fix G.** Find this code (it appears exactly once):
 ```
-· A/D to adjust · W/S power · F shoot
+let f=avatar.userData.isSitting?0:
 ```
 Replace it with:
 ```
-· A/D to adjust · F starts the power meter, F again shoots
+let f=(avatar.userData.isSitting||ballAimPhase)?0:
 ```
 
-**Fix F.** Find this code (it appears exactly once):
+**Fix H.** Find this code (it appears exactly once):
 ```
-BASKETBALL PICKED UP · Press F to throw or shoot.
+,s=avatar.userData.isSitting?0:
 ```
 Replace it with:
 ```
-BASKETBALL PICKED UP · Press F to start the power meter, F again to shoot.
+,s=(avatar.userData.isSitting||ballAimPhase)?0:
 ```
 
-**How to test:** Pick up the basketball, press F, watch the bar, press F again at the moment you like.
+**Fix I.** Find this code (it appears exactly once):
+```
+function interact(){if(panel)return;
+```
+Replace it with:
+```
+function interact(){if(panel)return;if(ballAimPhase){resetBallAim();say('SHOT CANCELLED · walk with the ball, set up again when ready');return}
+```
+
+**Fix J.** Find this code (it appears exactly once):
+```
+if(basketballHeld){buttons.push(['AIM ◀',()=>window.aimBasketball(-1)],['AIM ▶',()=>window.aimBasketball(1)],['POWER −',()=>basketballPower=Math.max(5,basketballPower-1)],['POWER +',()=>basketballPower=Math.min(16,basketballPower+1)],['THROW / SHOOT',()=>window.throwBasketball(),'primary']);actionDock.style.display='flex';actionDock.innerHTML='';for(const [label,fn,cls] of buttons){const b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.addEventListener('pointerdown',e=>{e.preventDefault();fn()});actionDock.appendChild(b)}return}
+```
+Replace it with:
+```
+if(basketballHeld){actionDock.style.display='none';actionDock.innerHTML='';return}
+```
+
+**How to test:** pick up the basketball and walk to a spot. PC: press F, move the dot with WASD (you don't walk), press F, watch the power bar, press F. Phone: touch the round pad, slide, let go, then tap the pad. The dotted line shows where the ball goes.
 
 ---
 
