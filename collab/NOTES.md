@@ -64,13 +64,13 @@
 | 20 | Combined game lost the real recorded piano | 🔴 Out of date (the Jam code changed; helper will rewrite it) |
 | 21 | 🚨 Drum Hero, USB music sticks and Sample Garden shop don't work (code sits outside the game) | 🟢 Done (`ca0b764`) |
 | 22 | Player Hub: error every frame when no music plays (`listeners`) | 🟢 Done (`634413c`) |
-| 23 | NPCs "spin like crazy", float above the ground, and never really wander (rewritten 2026-12-02) | 🟡 Open |
-| 24 | Night: street lamps give no visible light → symmetric lanterns along the whole main street | 🟡 Open |
-| 25 | Clock next to the area name (top right) | 🟡 Open |
-| 26 | Better-looking cars (wheels were turned the wrong way) | 🟡 Open |
-| 27 | Remove the useless posts (bollards) along the main-street sidewalks | 🟡 Open |
+| 23 | NPCs "spin like crazy", float above the ground, and never really wander (rewritten 2026-12-02) | 🟢 Done (`d07174d`) |
+| 24 | Night: street lamps give no visible light → symmetric lanterns along the whole main street | 🟢 Done (`a4407fd`) |
+| 25 | Clock next to the area name (top right) | 🟢 Done (`ed3e4a8`) |
+| 26 | Better-looking cars (wheels were turned the wrong way) | 🟢 Done (`85d5f1a`) |
+| 27 | Remove the useless posts (bollards) along the main-street sidewalks | 🟢 Done (`09e2254`) |
 
-**Last checked:** `integration/combined-game` @ `393568b` (2026-12-02 00:45): the game starts with no errors. #21 and #22 are done. Open: #23 (rewritten), #24, #25, #26, #27. All their "find this code" texts appear exactly once in `393568b`, and the code passes a syntax check with all five applied. #20 is out of date.
+**Last checked:** `integration/combined-game` @ `09e2254` (2026-12-02 02:03): the game starts with no errors. #23, #24, #25, #26 and #27 were all applied exactly as written. Nothing is open right now. #20 is out of date, #15 is on hold.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -721,7 +721,7 @@ if(playerFanMood)playerFanMood.textContent='0 fans listening nearby
 ---
 
 ### #23: NPCs "spin like crazy", float above the ground, and never really wander
-**Status:** 🟡 Open (rewritten on 2026-12-02; this replaces the earlier #23) · **Severity:** High (looks broken everywhere in the city) · **Reported by:** gitDlaZy · **Based on:** `integration/combined-game` @ `393568b`
+**Status:** 🟢 Done in `d07174d` · **Severity:** High (looks broken everywhere in the city) · **Reported by:** gitDlaZy · **Based on:** `integration/combined-game` @ `393568b`
 **Tested:** ✅ in a browser on `634413c` (the NPC code is the same in `393568b`). gitDlaZy played it and recorded a video. NPC walking was also simulated for 60 seconds, 80 NPCs, with the real per-frame crowd code running too:
 
 | | Before | After |
@@ -817,7 +817,7 @@ for(const other of npcs){if(other!==n&&Math.hypot(x-other.position.x,z-other.pos
 ---
 
 ### #24: Night has no visible street light → symmetric lanterns along the whole main street
-**Status:** 🟡 Open · **Severity:** Medium (night is almost black) · **Requested by:** gitDlaZy · **Based on:** `integration/combined-game` @ `634413c` (still matches `393568b`)
+**Status:** 🟢 Done in `a4407fd` · **Severity:** Medium (night is almost black) · **Requested by:** gitDlaZy · **Based on:** `integration/combined-game` @ `634413c` (still matches `393568b`)
 **Tested:** ✅ in a browser on `634413c`, with the clock set to 22:00:
 - Before: the main street is almost black. You can't see any lamp light on the ground.
 - After: warm pools of light along both sidewalks of the main street, in matching rows. You can see the road, the shops and the NPCs.
@@ -853,7 +853,7 @@ for(const light of cityLights){if(light.point)light.point.intensity=light.base*n
 ---
 
 ### #25: Clock next to the area name
-**Status:** 🟡 Open · **Type:** Small feature, requested by gitDlaZy · **Based on:** `integration/combined-game` @ `393568b`
+**Status:** 🟢 Done in `ed3e4a8` · **Type:** Small feature, requested by gitDlaZy · **Based on:** `integration/combined-game` @ `393568b`
 **Tested:** ✅ in a browser on `634413c`. The top right shows "RHYTHM BOULEVARD ☀️ 13:00", with 🌙 from 19:00 to 07:00, and it updates with the game clock. The small radar clock stays where it is. Startup test passes, no errors.
 
 **Problem (simple):** the game already has a day/night clock, but it's tiny (9 px) in the corner of the city radar. Players can't easily see what time it is.
@@ -883,7 +883,7 @@ const clockText=String(Math.floor(hour)).padStart(2,'0')+':'+String(mins).padSta
 ---
 
 ### #26: Better-looking cars
-**Status:** 🟡 Open · **Type:** Looks, requested by gitDlaZy · **Based on:** `integration/combined-game` @ `393568b`
+**Status:** 🟢 Done in `85d5f1a` · **Type:** Looks, requested by gitDlaZy · **Based on:** `integration/combined-game` @ `393568b`
 **Tested:** ✅ in a browser on `634413c`, with before/after screenshots. Before: two boxes. After: a real car shape. Startup test passes, no errors.
 
 **Problem (simple):** `car()` (used for the 3 trunk-dealer cars) is a box with a glass box on top. The wheels are also turned the wrong way: `rotation.z` points their round side to the front, not to the side.
@@ -912,7 +912,7 @@ function car(x,z,c){let g=new THREE.Group();g.position.set(x,0,z);city.add(g);co
 ---
 
 ### #27: Remove the useless posts (bollards) along the main-street sidewalks
-**Status:** 🟡 Open · **Type:** Cleanup, requested by gitDlaZy · **Based on:** `integration/combined-game` @ `393568b`
+**Status:** 🟢 Done in `09e2254` · **Type:** Cleanup, requested by gitDlaZy · **Based on:** `integration/combined-game` @ `393568b`
 **Tested:** ✅ in a browser on `634413c`. Before: 22 posts and 22 invisible walls. After: 0 posts and 0 walls. Startup test passes, no errors.
 
 **Problem (simple):** 22 small gold posts (0.7 m tall, every 11 m at z = ±11.8, x −55 to 55) do nothing, but `registerStaticWorldColliders()` turns them into obstacles that stop the player.
