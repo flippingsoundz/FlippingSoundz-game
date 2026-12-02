@@ -353,8 +353,8 @@ function car(x,z,c){
  const sideGlass=new THREE.MeshStandardMaterial({color:0x263e48,roughness:.18,metalness:.18,transparent:true,opacity:.88});
  const roofGlass=ellipsoid(g,sideGlass,-.02,1.49,0,.48,.095,.64);roofGlass.scale.set(.49,.075,.65);
  for(const side of [-1,1]){
-  const winShape=new THREE.Shape();winShape.moveTo(-.82,.94);winShape.lineTo(-.62,1.39);winShape.quadraticCurveTo(-.57,1.47,-.42,1.48);winShape.lineTo(-.08,1.48);winShape.lineTo(-.08,.94);winShape.close();
-  const rearShape=new THREE.Shape();rearShape.moveTo(.04,.94);rearShape.lineTo(.04,1.48);rearShape.lineTo(.46,1.48);rearShape.quadraticCurveTo(.59,1.45,.65,1.34);rearShape.lineTo(.82,.94);rearShape.close();
+  const winShape=new THREE.Shape();winShape.moveTo(-.82,.94);winShape.lineTo(-.62,1.39);winShape.quadraticCurveTo(-.57,1.47,-.42,1.48);winShape.lineTo(-.08,1.48);winShape.lineTo(-.08,.94);winShape.closePath();
+  const rearShape=new THREE.Shape();rearShape.moveTo(.04,.94);rearShape.lineTo(.04,1.48);rearShape.lineTo(.46,1.48);rearShape.quadraticCurveTo(.59,1.45,.65,1.34);rearShape.lineTo(.82,.94);rearShape.closePath();
   for(const sh of [winShape,rearShape]){const geo=new THREE.ShapeGeometry(sh,10);const mesh=new THREE.Mesh(geo,sideGlass);mesh.position.z=side*.755;mesh.material.side=THREE.DoubleSide;g.add(mesh)}
   const pillar=box(g,-.02,1.2,side*.77,.075,.54,.055,paintDark);pillar.rotation.z=.02;
   const sill=box(g,-.05,.91,side*.91,1.35,.055,.045,trim);
