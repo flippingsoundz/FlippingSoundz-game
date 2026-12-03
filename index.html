@@ -441,7 +441,7 @@ function car(x,z,c){
  const wind=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.47),sideGlass);wind.position.set(.84,1.16,0);wind.rotation.y=.48;wind.rotation.x=-Math.PI/2;wind.rotation.z=-.12;g.add(wind);
  return g;
 }
-const dealerCars=[car(-5,-1,0x742b24),car(13,2,0x263c49),car(34,-3,0x8a754f)];dealerCars.forEach(g=>worldBlockers.push({x:g.position.x,z:g.position.z,halfW:2.48,halfD:1.38,kind:'parked car'}));
+const dealerCars=[car(-5,-1,0x742b24),car(13,2,0x263c49),car(34,-3,0x8a754f)];dealerCars.forEach((g,i)=>{g.name='Parked car '+(i+1);g.userData.trunkDealer=false;worldBlockers.push({x:g.position.x,z:g.position.z,halfW:2.48,halfD:1.38,kind:'parked car'});});
 function addNpcNameplate(target,name){try{const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const ctx=canvas.getContext('2d');if(!ctx){console.warn('[FlippingSoundz] NPC nameplate skipped: 2D canvas context unavailable for',name);return null;}ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=9;ctx.lineWidth=5;ctx.strokeStyle='rgba(10,15,18,.78)';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=(name.length>25?'900 25px':'900 31px')+' Inter,Arial,sans-serif';ctx.strokeText(name,256,49,470);ctx.shadowColor='rgba(101,217,199,.72)';ctx.shadowBlur=13;ctx.fillStyle='#f3e5ca';ctx.fillText(name,256,49,470);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false});const tag=new THREE.Sprite(material);tag.position.set(0,3.02,0);tag.scale.set(Math.min(6.2,Math.max(3.25,name.length*.125+1.1)),.82,1);tag.renderOrder=100;target.add(tag);return tag;}catch(error){console.warn('[FlippingSoundz] NPC nameplate failed; continuing without label:',name,error);return null;}}
 startupStage='creating the city NPCs';
  const npcs=[];function npc(x,z,c,name='Local Producer'){
@@ -655,7 +655,7 @@ const gardenProducerNpc=npcs.find(n=>n.userData.name==='Sol · Garden Producer')
 if(gardenProducerNpc)gardenProducerNpc.userData.trader=gardenSampleTrader;
 streetTraders.forEach((t,i)=>{if(t===gardenSampleTrader)return;npc(t.x,t.z,[0xd19a54,0x5a9a91,0x9b668e][i%3],t.name);const n=npcs[npcs.length-1];n.userData.trader=t;n.userData.walking=false;if(t.role==='illegal_street_dealer'){n.userData.role='illegal_street_dealer';n.userData.illegalDealer=true;n.userData.routine='evening';n.userData.discreetSeller=true;}
  // Every street dealer sells visibly from the car boot: open hinged lid, lined cargo bed and displayed stock.
- const dealerCar=car(t.x+3.0,t.z,[0x263c49,0x742b24,0x4c554d,0x8a754f,0x343b55][i%5]);worldBlockers.push({x:dealerCar.position.x,z:dealerCar.position.z,halfW:2.48,halfD:1.38,kind:'dealer trunk car'});
+ const dealerCar=car(t.x+3.0,t.z,[0x263c49,0x742b24,0x4c554d,0x8a754f,0x343b55][i%5]);dealerCar.name=t.name+' · Trunk Dealer Car';dealerCar.userData.trunkDealer=true;worldBlockers.push({x:dealerCar.position.x,z:dealerCar.position.z,halfW:2.48,halfD:1.38,kind:'dealer trunk car'});
  const boot=new THREE.Group();boot.position.set(-1.3,.78,0);dealerCar.add(boot);
  // The seller's stock is displayed in the open rear cargo boot of their parked car.
  box(boot,-.18,.08,0,1.18,.16,1.28,M.dark);box(boot,-.18,.17,0,1.08,.06,1.16,M.wood);box(boot,-.18,.31,-.57,1.12,.34,.1,M.dark);box(boot,-.18,.31,.57,1.12,.34,.1,M.dark);
