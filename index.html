@@ -363,8 +363,13 @@ for(let iz=0;iz<=halfPipeLengthSegments;iz++){const z=-halfPipeLength/2+halfPipe
 for(let iz=0;iz<halfPipeLengthSegments;iz++)for(let ix=0;ix<halfPipeSegments;ix++){const a=iz*(halfPipeSegments+1)+ix,b=a+1,c=a+halfPipeSegments+1,d=c+1;hpIndices.push(a,c,b,b,c,d);}
 const hpGeo=new THREE.BufferGeometry();hpGeo.setAttribute('position',new THREE.Float32BufferAttribute(hpVertices,3));hpGeo.setIndex(hpIndices);hpGeo.computeVertexNormals();
 const hpSurface=new THREE.Mesh(hpGeo,new THREE.MeshStandardMaterial({color:0x9aa5a6,roughness:.72,metalness:.12,side:THREE.DoubleSide}));hpSurface.receiveShadow=true;hpSurface.castShadow=true;halfPipeGroup.add(hpSurface);
-for(const side of [-1,1]){box(halfPipeGroup,side*9,1.32,0,.24,2.7,18,mat(0x59666a,.76,.35));const coping=cyl(halfPipeGroup,side*8.92,2.68,0,.105,.105,18,mat(0xc5c9c4,.28,.8));coping.rotation.x=Math.PI/2;}
-worldBlockers.push({x:halfPipeX-9.3,z:halfPipeZ,halfW:.25,halfD:9,rotation:0,kind:'BMX half-pipe wall',top:2.8},{x:halfPipeX+9.3,z:halfPipeZ,halfW:.25,halfD:9,rotation:0,kind:'BMX half-pipe wall',top:2.8});
+for(const side of [-1,1]){box(halfPipeGroup,side*9,1.32,0,.24,2.7,18,mat(0x59666a,.76,.35));const coping=cyl(halfPipeGroup,side*8.92,2.68,0,.105,.105,18,mat(0xc5c9c4,.28,.8));coping.rotation.x=Math.PI/2;
+ // Raised safety rail follows the full coping line, with sturdy uprights and two horizontal bars.
+ const railX=side*9.12,railMat=mat(0xd0d5d6,.24,.82),railDark=mat(0x59666a,.42,.55);
+ for(const rz of [-8.35,-4.2,0,4.2,8.35]){const post=cyl(halfPipeGroup,railX,3.35,rz,.075,.075,1.35,railDark);post.castShadow=true;}
+ for(const ry of [3.18,3.82]){const bar=cyl(halfPipeGroup,railX,ry,0,.065,.065,18,railMat);bar.rotation.x=Math.PI/2;bar.castShadow=true;}
+}
+worldBlockers.push({x:halfPipeX-9.3,z:halfPipeZ,halfW:.25,halfD:9,rotation:0,kind:'BMX half-pipe wall',top:2.8},{x:halfPipeX+9.3,z:halfPipeZ,halfW:.25,halfD:9,rotation:0,kind:'BMX half-pipe wall',top:2.8},{x:halfPipeX-9.12,z:halfPipeZ,halfW:.16,halfD:9,rotation:0,kind:'BMX half-pipe guardrail',top:4.45},{x:halfPipeX+9.12,z:halfPipeZ,halfW:.16,halfD:9,rotation:0,kind:'BMX half-pipe guardrail',top:4.45});
 // Seating and bins around the BMX course and half-pipe, kept outside the riding surfaces.
 for(const [sx,sz,rot] of [[30,-64,0],[50,-64,0],[30,-42,Math.PI],[50,-42,Math.PI]])bench(sx,sz,rot);
 for(const [tx,tz] of [[28,-60],[52,-46],[28,-46],[52,-60]])bin(tx,tz);
