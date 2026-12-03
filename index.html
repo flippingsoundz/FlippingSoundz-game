@@ -2736,12 +2736,21 @@ window.openMissionTab=()=>{
 };
 
 
-/* V9: direct per-button input. Touchstart handles Android taps and suppresses the
-   synthetic click; click remains available for mouse/keyboard activation. */
+/* V10: touch-first sequencer input. Android emits a synthetic click after touchstart;
+   ignore that click so one physical tap can only toggle a pad once. */
 window.fsTogglePatternCell=(pad,e)=>{
- if(e&&e.type==='touchstart')e.preventDefault();
- if(!pad||pad.disabled||pad.dataset.fsLastToggle&&Date.now()-Number(pad.dataset.fsLastToggle)<120)return;
- pad.dataset.fsLastToggle=String(Date.now());
+ if(!pad||pad.disabled)return;
+ const now=Date.now();
+ if(e&&e.type==='touchstart'){
+  e.preventDefault();
+  pad.dataset.fsLastTouch=String(now);
+ }else if(e&&e.type==='click'){
+  const lastTouch=Number(pad.dataset.fsLastTouch||0);
+  if(lastTouch&&now-lastTouch<1000){e.preventDefault();e.stopPropagation();return}
+ }
+ const lastToggle=Number(pad.dataset.fsLastToggle||0);
+ if(lastToggle&&now-lastToggle<100)return;
+ pad.dataset.fsLastToggle=String(now);
  const step=Number(pad.dataset.step);
  if(!Number.isInteger(step)||step<0||step>15)return;
  if(pad.dataset.track!==undefined){
