@@ -378,9 +378,11 @@ for(const side of [-1,1]){box(halfPipeGroup,side*9,1.32,0,.24,2.7,18,mat(0x59666
  for(const ry of [3.18,3.82]){const bar=cyl(halfPipeGroup,railX,ry,0,.065,.065,18,railMat);bar.rotation.x=Math.PI/2;bar.castShadow=true;}
 }
 worldBlockers.push({x:halfPipeX-9.3,z:halfPipeZ,halfW:.25,halfD:9,rotation:0,kind:'BMX half-pipe wall',top:2.8},{x:halfPipeX+9.3,z:halfPipeZ,halfW:.25,halfD:9,rotation:0,kind:'BMX half-pipe wall',top:2.8},{x:halfPipeX-9.12,z:halfPipeZ,halfW:.16,halfD:9,rotation:0,kind:'BMX half-pipe guardrail',top:4.45},{x:halfPipeX+9.12,z:halfPipeZ,halfW:.16,halfD:9,rotation:0,kind:'BMX half-pipe guardrail',top:4.45});
-// Seating and bins around the BMX course and half-pipe, kept outside the riding surfaces.
-for(const [sx,sz,rot] of [[58,-91,0],[86,-91,0],[58,-69,Math.PI],[86,-69,Math.PI]])bench(sx,sz,rot);
-for(const [tx,tz] of [[58,-87],[86,-73],[58,-73],[86,-87]])bin(tx,tz);
+// Hangout strip between the BMX course and half-pipe, clear of the riding surfaces.
+for(const [sx,sz,rot] of [[58,-60,0],[86,-60,0],[58,-45,Math.PI],[86,-45,Math.PI]])bench(sx,sz,rot);
+for(const [tx,tz] of [[54,-58],[90,-58],[54,-47],[90,-47]])bin(tx,tz);
+// Bright central streetlight between the two bench pairs.
+lamp(72,-52,true);
 
 // Extra streetlights connect the court, skatepark and BMX area. Emissive lamps keep mobile rendering light.
 for(const [lx,lz] of [[51,-33],[91,-35],[116,-20],[116,1],[52,2],[72,-39],[91,-48],[54,-56],[91,-60]])lamp(lx,lz,false);
