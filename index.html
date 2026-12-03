@@ -614,7 +614,7 @@ window.paintGraffiti=id=>{
   }
   entry.art.position.z=zone.z+.17;entry.backArt.position.z=zone.z-.17;
   entry.art.visible=true;entry.backArt.visible=true;
-  graffitiTags++;careerProgress('graffiti_created');if(isLegalZone){policeAttentionUntil=0;policeAlerted=false;}else{policeBusted=false;policeAttentionUntil=performance.now()+22000;policeAlerted=false;}const usedCan=inventory.indexOf('Spray Can Set');if(usedCan>=0)inventory.splice(usedCan,1);award(isLegalZone?55:85,isLegalZone?12:0);
+  graffitiTags++;careerProgress('graffiti_created',1,zone.id);if(isLegalZone){policeAttentionUntil=0;policeAlerted=false;}else{policeBusted=false;policeAttentionUntil=performance.now()+22000;policeAlerted=false;}const usedCan=inventory.indexOf('Spray Can Set');if(usedCan>=0)inventory.splice(usedCan,1);award(isLegalZone?55:85,isLegalZone?12:0);
   if(isLegalZone){if(!inventory.includes('Custom Player Tag'))inventory.push('Custom Player Tag')}else if(!inventory.includes('Street Art Sticker'))inventory.push('Street Art Sticker');
   window.savePlayer?.();close();say((isLegalZone?'LEGAL ART COMPLETE':'STREET ART COMPLETE')+' · '+name+' IS NOW ON THE WALL'+(zone.legal?' · CUSTOM PLAYER TAG UNLOCKED':' · STICKER UNLOCKED'));
  }catch(err){console.error('Graffiti spray failed',err);say('SPRAY FAILED · Try this wall again. Your spray can was not consumed.')}
@@ -1399,7 +1399,7 @@ const careerMissions=[
  {id:'secret_studio_career',cat:'WORLD EXPLORATION',title:'Secret Studio',desc:'Find the hidden production space and unlock a new place to create.',objective:'Discover the underground studio location.',event:'underground_found',target:1,reward:200,item:'Secret Studio Keycard',action:'explore',requiredRank:'Sound Master',difficulty:'Advanced',startingNpc:'DJ Grandmaster Sol',startLocation:'The Underground'},
  {id:'missing_vinyl_career',cat:'WORLD EXPLORATION',title:'Missing Vinyl',desc:'Track down a rare record that disappeared from the neighbourhood collection.',objective:'Locate the missing record.',event:'missing_record',target:1,reward:220,item:'Lost Frequencies Vinyl',action:'explore',requiredRank:'Sound Master',difficulty:'Advanced',startingNpc:'Mara',startLocation:'City Record Trail'},
  {id:'producer_release',cat:'COMPETITIVE',title:'Your First Release',desc:'Present a finished beat and establish your name as a producer.',objective:'Save 3 finished beat variations.',event:'style_saved',target:3,reward:260,item:'First Release Gold Disc',action:'kit',requiredRank:'DJ Legend',difficulty:'Expert',startingNpc:'Nova Club Groove',startLocation:'Southside Sound Lab',prerequisite:'producer_signature'},
- {id:'street_art_identity',cat:'GRAFFITI',title:'Street Art Identity',desc:'Create your own signature tag and leave a mark on an approved wall.',objective:'Complete a graffiti artwork at a legal art wall.',event:'graffiti_created',target:1,reward:120,item:'Signature Tag Design',action:'explore',requiredRank:'Newcomer',difficulty:'Beginner',startingNpc:'Rae Funk Break',startLocation:'Legal Art Wall'},
+ {id:'street_art_identity',cat:'GRAFFITI',title:'Street Art Identity',desc:'Create your own signature tag and leave a mark across the city.',objective:'Spray your signature on 3 different legal art walls.',event:'graffiti_created',target:3,reward:180,item:'Signature Tag Design',action:'explore',requiredRank:'Newcomer',difficulty:'Beginner',startingNpc:'Rae Funk Break',startLocation:'Legal Art Wall'},
  {id:'city_explorer',storyOrder:1,cat:'WORLD EXPLORATION',title:'Explore & Collect',desc:'Explore three music districts, collect five street collectables, and search all three hidden studios: Attic, Basement and Backyard.',objective:'Collect 5 street collectables. Search the Attic Studio, Basement Studio and Backyard Studio. Visit Southside Sessions, Vinyl Heights and Sample Gardens.',optionalObjective:'Search the studios for extra crates and rare records.',event:'exploration_found',target:10,reward:300,cashReward:120,repReward:30,item:'Explorer Equipment Case',action:'explore',requiredRank:'Newcomer',difficulty:'Beginner',startingNpc:'Jax Dusty Break',startLocation:'The Neighbourhood'},
  {id:'sound_tuning',cat:'PRODUCTION',title:'Tune the Sound',desc:'Match a reference groove to its target tempo.',objective:'Tune the groove to 92 BPM.',optionalObjective:'Listen to the reference twice before locking the tempo.',event:'tuning_complete',target:1,reward:65,cashReward:25,repReward:8,item:'Tempo Tuner Badge',action:'explore',requiredRank:'Newcomer',difficulty:'Beginner',startingNpc:'Rae Funk Break',startLocation:'Rhythm Boulevard'},
  {id:'sound_recreation',storyOrder:2,cat:'PRODUCTION',title:'Create the Sound',desc:'Recreate five Boom Bap grooves by building the kick, snare and hi-hat layers separately, then combine them into the full rhythm.',objective:'Complete all five 16-step Boom Bap levels. Each level awards XP and coins.',optionalObjective:'Reach 95% accuracy on every full groove.',event:'drum_recreated',target:1,reward:400,cashReward:160,repReward:35,item:'Sound Recreation Badge',action:'explore',requiredRank:'Newcomer',difficulty:'Intermediate',startingNpc:'Milo Boom Bap',startLocation:'Starter Block',prerequisite:'city_explorer'}
@@ -1471,12 +1471,18 @@ function refreshMissionTabObjectives(){
 }
 window.refreshMissionTabObjectives=refreshMissionTabObjectives;
 window.refreshMissionProgressHud=refreshMissionProgressHud;
-function trackPassiveSideMissionEvent(event,amount=1){
+function trackPassiveSideMissionEvent(event,amount=1,detail=''){
  const mainIds=['city_explorer','sound_recreation','rhythm_hero'];let changed=false;
  careerMissions.forEach(sm=>{
   if(mainIds.includes(sm.id)||sm.id===activeCareerMission||sm.event!==event||careerDone.has(sm.id))return;
   if(!careerRankMeets(sm.requiredRank)||(sm.prerequisite&&!careerDone.has(sm.prerequisite)))return;
-  const target=Math.max(1,sm.target||1),value=Math.min(target,(careerCounts[sm.id]||0)+amount);
+  const target=Math.max(1,sm.target||1);let value;
+  if(event==='graffiti_created'){
+   const wallId=String(detail||'').trim();if(!wallId)return;
+   const key=sm.id+'_wallIds',wallIds=Array.isArray(careerCounts[key])?careerCounts[key]:[];
+   if(wallIds.includes(wallId))return;
+   wallIds.push(wallId);careerCounts[key]=wallIds;value=Math.min(target,wallIds.length);
+  }else value=Math.min(target,(careerCounts[sm.id]||0)+amount);
   careerCounts[sm.id]=value;changed=true;
   if(value>=target){
    careerDone.add(sm.id);const index=careerMissions.findIndex(x=>x.id===sm.id);done.add(100+index);window.syncMissionRings?.();
@@ -1490,7 +1496,7 @@ function trackPassiveSideMissionEvent(event,amount=1){
 function syncPassiveMissionEvidence(){
  const evidenceByEvent={
   beat_saved:savedBeats.length,
-  graffiti_created:(inventory.includes('Custom Player Tag')||inventory.includes('Street Art Sticker'))?1:0,
+  graffiti_created:Array.isArray(careerCounts.street_art_identity_wallIds)?careerCounts.street_art_identity_wallIds.length:Math.max(0,Number(careerCounts.street_art_identity)||0),
   gear_found:studioOwnedGear().length
  };
  const mainIds=['city_explorer','sound_recreation','rhythm_hero'];let changed=false;
@@ -1510,7 +1516,7 @@ function syncPassiveMissionEvidence(){
  if(changed){window.refreshMissionProgressHud?.();window.savePlayer?.();}
 }
 function careerProgress(event,amount=1,detail=''){
- const passiveChanged=trackPassiveSideMissionEvent(event,amount);
+ const passiveChanged=trackPassiveSideMissionEvent(event,amount,detail);
  const m=careerMissionById(activeCareerMission);if(!m)return passiveChanged;
  if(m.id==='city_explorer'){
   const req={exploration_found:3,collectible_found:5,studio_searched:3};if(!Object.prototype.hasOwnProperty.call(req,event))return false;
@@ -1523,7 +1529,11 @@ function careerProgress(event,amount=1,detail=''){
  }
  if(m.event!==event)return passiveChanged;
  if(event==='studio_visit'){if(!detail||studioVisits.has(detail))return false;studioVisits.add(detail);careerCounts[m.id]=studioVisits.size}
- else careerCounts[m.id]=(careerCounts[m.id]||0)+amount;
+ else if(event==='graffiti_created'){
+  const wallId=String(detail||'').trim();if(!wallId)return passiveChanged;
+  const key=m.id+'_wallIds',wallIds=Array.isArray(careerCounts[key])?careerCounts[key]:[];if(wallIds.includes(wallId))return passiveChanged;
+  wallIds.push(wallId);careerCounts[key]=wallIds;careerCounts[m.id]=Math.min(m.target,wallIds.length);
+ }else careerCounts[m.id]=(careerCounts[m.id]||0)+amount;
  const value=careerCounts[m.id]||0;
  window.refreshMissionProgressHud?.();if(value>=m.target){
   careerDone.add(m.id);if(['city_explorer','sound_recreation','rhythm_hero'].includes(m.id))careerCounts.lastCompletedMainMission=m.id;const index=careerMissions.findIndex(x=>x.id===m.id);done.add(100+index);window.syncMissionRings?.();
