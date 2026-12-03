@@ -2736,43 +2736,18 @@ window.openMissionTab=()=>{
 };
 
 
-/* Reliable sequencer input V5: capture touch/mouse gestures and resolve the pad by screen coordinates, even if an overlay layer steals the event target. */
-if(!window.FS_PATTERN_PAD_POINTER_V5){
- window.FS_PATTERN_PAD_POINTER_V5=true;
- const activePointers=new Map();
- const padAt=(x,y)=>{
-  const root=document.querySelector('#content');
-  if(!root)return null;
-  const overlayEl=document.querySelector('#overlay');
-  if(!overlayEl||getComputedStyle(overlayEl).display==='none')return null;
-  const target=document.elementFromPoint(x,y);
-  let pad=target?.closest?.('#content .seqStep');
-  if(pad)return pad;
-  for(const candidate of root.querySelectorAll('.seqStep')){
-   const r=candidate.getBoundingClientRect();
-   if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return candidate;
-  }
-  return null;
- };
- document.addEventListener('pointerdown',e=>{
-  const pad=padAt(e.clientX,e.clientY);
+/* Reliable sequencer input V6: use the browser's synthesized click for both touch and mouse.
+   Do not cancel pointerdown: mobile browsers may then suppress the click event entirely. */
+if(!window.FS_PATTERN_PAD_CLICK_V6){
+ window.FS_PATTERN_PAD_CLICK_V6=true;
+ document.addEventListener('click',e=>{
+  const pad=e.target?.closest?.('#content button.seqStep');
   if(!pad||pad.disabled)return;
-  activePointers.set(e.pointerId,pad);
   e.preventDefault();
   e.stopPropagation();
   e.stopImmediatePropagation();
+  window.fsTogglePatternCell?.(pad);
  },true);
- document.addEventListener('pointerup',e=>{
-  const started=activePointers.get(e.pointerId);
-  activePointers.delete(e.pointerId);
-  if(!started)return;
-  const ended=padAt(e.clientX,e.clientY);
-  e.preventDefault();
-  e.stopPropagation();
-  e.stopImmediatePropagation();
-  if(ended===started)window.fsTogglePatternCell?.(started);
- },true);
- document.addEventListener('pointercancel',e=>activePointers.delete(e.pointerId),true);
 }
 /* Direct sequencer-pad activation: inline click handlers avoid lost pointer events in the game overlay. */
 window.fsTogglePatternCell=pad=>{
