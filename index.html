@@ -2736,19 +2736,8 @@ window.openMissionTab=()=>{
 };
 
 
-/* Reliable sequencer input V6: use the browser's synthesized click for both touch and mouse.
-   Do not cancel pointerdown: mobile browsers may then suppress the click event entirely. */
-if(!window.FS_PATTERN_PAD_CLICK_V6){
- window.FS_PATTERN_PAD_CLICK_V6=true;
- document.addEventListener('click',e=>{
-  const pad=e.target?.closest?.('#content button.seqStep');
-  if(!pad||pad.disabled)return;
-  e.preventDefault();
-  e.stopPropagation();
-  e.stopImmediatePropagation();
-  window.fsTogglePatternCell?.(pad);
- },true);
-}
+/* V7: sequencer squares use their own inline click handler only.
+   A document-level click handler caused each tap to toggle twice (on, then straight back off). */
 /* Direct sequencer-pad activation: inline click handlers avoid lost pointer events in the game overlay. */
 window.fsTogglePatternCell=pad=>{
  if(!pad||pad.disabled)return;
