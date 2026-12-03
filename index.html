@@ -2752,11 +2752,12 @@ window.fsTogglePatternCell=pad=>{
  }else return;
  pad.setAttribute('aria-pressed',pad.classList.contains('on')?'true':'false');
 };
-if(!window.FS_PATTERN_PAD_CAPTURE_V12){
- window.FS_PATTERN_PAD_CAPTURE_V12=true;
- document.addEventListener('pointerdown',e=>{
-  const pad=e.target&&e.target.closest?e.target.closest('#content button.seqStep'):null;
-  if(!pad||pad.disabled)return;
+/* V13: use the native click activation path for mouse, touch and keyboard. */
+if(!window.FS_PATTERN_PAD_CLICK_V13){
+ window.FS_PATTERN_PAD_CLICK_V13=true;
+ document.addEventListener('click',e=>{
+  const pad=e.target&&e.target.closest?e.target.closest('button.seqStep'):null;
+  if(!pad||pad.disabled||!pad.closest('.seqWrap'))return;
   e.preventDefault();
   e.stopPropagation();
   e.stopImmediatePropagation();
