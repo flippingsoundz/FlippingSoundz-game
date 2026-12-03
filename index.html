@@ -1447,7 +1447,20 @@ function refreshMissionProgressHud(){
  // Mission objectives are intentionally shown only in the Missions menu tab.
  const el=document.querySelector('#missionProgressHud');if(el){el.style.display='none';el.innerHTML='';}
  refreshMissionTabObjectives();
+ refreshSideMissionProgressHud();
 }
+function refreshSideMissionProgressHud(){
+ const hosts=['sideMissionLiveTracker','sideMissionLiveTrackerTab'].map(id=>document.getElementById(id)).filter(Boolean);
+ if(!hosts.length)return;
+ const mainIds=['city_explorer','sound_recreation','rhythm_hero'];
+ const visible=careerMissions.filter(m=>!mainIds.includes(m.id)&&(careerDone.has(m.id)||(careerRankMeets(m.requiredRank)&&(!m.prerequisite||careerDone.has(m.prerequisite)))));
+ const html=visible.length?'<div class="careerMissionGrid">'+visible.map(m=>{
+  const target=Math.max(1,m.target||1),count=Math.min(target,Math.max(0,Number(careerCounts[m.id])||0)),complete=careerDone.has(m.id)||count>=target,pct=Math.round((complete?target:count)/target*100);
+  return '<div class="careerMission"><div class="careerTag">SIDE MISSION · '+(complete?'COMPLETED':'LIVE PROGRESS')+'</div><h3>'+m.title+'</h3><p>'+(complete?'✓ COMPLETE':'IN PROGRESS')+' · '+(complete?target:count)+' / '+target+'</p><div class="mphTrack"><i style="width:'+pct+'%"></i></div></div>';
+ }).join('')+'</div>':'<p class="seqHint">Side missions will appear here as they become available.</p>';
+ hosts.forEach(el=>{el.innerHTML='<div class="careerTag">SIDE MISSION LIVE TRACKER</div><p class="seqHint">Progress updates as you discover music, build beats and collect studio gear.</p>'+html;});
+}
+window.refreshSideMissionProgressHud=refreshSideMissionProgressHud;
 function refreshMissionTabObjectives(){
  const hosts=['activeMissionObjectivesTab','activeMissionObjectivesMainTab'].map(id=>document.getElementById(id)).filter(Boolean);if(!hosts.length)return;
  const story=['city_explorer','sound_recreation','rhythm_hero'],current=story.find(id=>!careerDone.has(id));if(!activeCareerMission&&careerDone.has('city_explorer')&&current)activeCareerMission=current;const m=careerMissionById(activeCareerMission)||(current?careerMissionById(current):null);
@@ -1475,16 +1488,26 @@ function trackPassiveSideMissionEvent(event,amount=1){
  return changed;
 }
 function syncPassiveMissionEvidence(){
- const evidence={first_flip:savedBeats.length>0,street_art_identity:inventory.includes('Custom Player Tag')||inventory.includes('Street Art Sticker')};
- let changed=false;
- Object.entries(evidence).forEach(([id,earned])=>{
-  const sm=careerMissionById(id);if(!earned||!sm||careerDone.has(id))return;
-  careerCounts[id]=Math.max(1,careerCounts[id]||0);careerDone.add(id);
-  const index=careerMissions.findIndex(x=>x.id===id);done.add(100+index);window.syncMissionRings?.();
-  award(sm.reward,sm.cashReward||18);careerRep+=sm.repReward||10;if(sm.item&&!inventory.includes(sm.item))inventory.push(sm.item);
-  changed=true;
+ const evidenceByEvent={
+  beat_saved:savedBeats.length,
+  graffiti_created:(inventory.includes('Custom Player Tag')||inventory.includes('Street Art Sticker'))?1:0,
+  gear_found:studioOwnedGear().length
+ };
+ const mainIds=['city_explorer','sound_recreation','rhythm_hero'];let changed=false;
+ careerMissions.forEach(sm=>{
+  if(mainIds.includes(sm.id)||careerDone.has(sm.id)||!Object.prototype.hasOwnProperty.call(evidenceByEvent,sm.event))return;
+  if(!careerRankMeets(sm.requiredRank)||(sm.prerequisite&&!careerDone.has(sm.prerequisite)))return;
+  const target=Math.max(1,sm.target||1),evidence=Math.min(target,Math.max(0,Number(evidenceByEvent[sm.event])||0));
+  const previous=Math.min(target,Math.max(0,Number(careerCounts[sm.id])||0));
+  if(evidence<=previous)return;
+  careerCounts[sm.id]=evidence;changed=true;
+  if(evidence>=target){
+   careerDone.add(sm.id);const index=careerMissions.findIndex(x=>x.id===sm.id);done.add(100+index);window.syncMissionRings?.();
+   award(sm.reward,sm.cashReward||18);careerRep+=sm.repReward||10;if(sm.item&&!inventory.includes(sm.item))inventory.push(sm.item);
+   say('SIDE MISSION COMPLETE · '+sm.title+' · '+sm.reward+' XP');
+  }
  });
- if(changed)window.savePlayer?.();
+ if(changed){window.refreshMissionProgressHud?.();window.savePlayer?.();}
 }
 function careerProgress(event,amount=1,detail=''){
  const passiveChanged=trackPassiveSideMissionEvent(event,amount);
@@ -2758,11 +2781,11 @@ window.openMissionTab=()=>{
  const mentorCards=careerMentors.map(m=>'<div class="careerMission"><div class="careerTag">'+m.role+'</div><h3>'+m.name+'</h3><p>'+m.specialty+'</p><small>'+m.unlock+'</small></div>').join('');
  const mentorHtml='<h3>CAREER MENTORS</h3><div class="careerMissionGrid">'+mentorCards+'</div>';
  const nav='<div class="mixTabs fsMissionTabs" role="tablist"><button data-fs-mission-tab="overview" aria-selected="true" onclick="window.fsMissionSection(\'overview\')">OVERVIEW</button><button data-fs-mission-tab="main" aria-selected="false" onclick="window.fsMissionSection(\'main\')">MAIN CAREER MISSIONS</button><button data-fs-mission-tab="side" aria-selected="false" onclick="window.fsMissionSection(\'side\')">SIDE MISSIONS</button><button data-fs-mission-tab="achievements" aria-selected="false" onclick="window.fsMissionSection(\'achievements\')">PRODUCTION ACHIEVEMENTS</button><button data-fs-mission-tab="mentors" aria-selected="false" onclick="window.fsMissionSection(\'mentors\')">MENTORS</button></div>';
- const overview='<div data-fs-mission-panel="overview">'+trackerHtml+stats+'</div>';
+ const overview='<div data-fs-mission-panel="overview">'+trackerHtml+'<section id="sideMissionLiveTracker" class="missionObjectivesPanel"></section>'+stats+'</div>';
  const mainTrackerHtml='<section id="activeMissionObjectivesMainTab" class="missionObjectivesPanel"><div class="careerTag">LIVE MISSION TRACKER</div><p class="seqHint">Current story mission · three objectives with live progress.</p></section>';
- const tabs='<div data-fs-mission-panel="main" style="display:none">'+mainTrackerHtml+main+'</div><div data-fs-mission-panel="side" style="display:none">'+sideHtml+'</div><div data-fs-mission-panel="achievements" style="display:none">'+achievements+'</div><div data-fs-mission-panel="mentors" style="display:none">'+mentorHtml+'</div>';
+ const tabs='<div data-fs-mission-panel="main" style="display:none">'+mainTrackerHtml+main+'</div><div data-fs-mission-panel="side" style="display:none"><section id="sideMissionLiveTrackerTab" class="missionObjectivesPanel"></section>'+sideHtml+'</div><div data-fs-mission-panel="achievements" style="display:none">'+achievements+'</div><div data-fs-mission-panel="mentors" style="display:none">'+mentorHtml+'</div>';
  el.innerHTML='<h2>MISSIONS · YOUR PROGRESS</h2>'+profileHtml+nav+overview+tabs; window.fsMissionSection('overview');
- window.refreshMissionTabObjectives?.();
+ window.refreshMissionTabObjectives?.();window.refreshSideMissionProgressHud?.();
 };
 
 
