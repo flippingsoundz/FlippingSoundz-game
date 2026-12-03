@@ -2147,30 +2147,12 @@ window.setRideStyle=n=>{if(!inRoom||activeBuilding?.type!=='rental'){say('CUSTOM
 window.saveRideCustomization=id=>{say('CUSTOMIZATION IS ONLY AVAILABLE BEFORE PURCHASE.');return;if(!inRoom||activeBuilding?.type!=='rental'){say('SAVE YOUR CUSTOM BUILD AT BLOCK HUT.');return}const v=parkRideCatalog.find(x=>x.id===id);if(!v||!ownedParkRides.includes(id))return;rideCustomById[id]={...rideCustom};try{localStorage.setItem('FS_RIDE_CUSTOM_V1',JSON.stringify(rideCustomById))}catch(e){}window.savePlayer?.();say(v.name+' CUSTOM BUILD SAVED · You can change it again any time at Block Hut.');window.openParkHire()};window.confirmRidePurchase=id=>window.rideParkVehicle(id);
 window.hydrateOwnedParkRides=()=>{try{const sources=[JSON.parse(localStorage.getItem('FS_RIDE_OWNED_V1')||'[]'),JSON.parse(localStorage.getItem('FS_PLAYER_SAVE_V1')||'{}')?.progress?.ownedParkRides||[]];sources.forEach(list=>{if(Array.isArray(list))list.forEach(rideId=>{if(typeof rideId==='string'&&parkRideCatalog.some(v=>v.id===rideId)&&!ownedParkRides.includes(rideId))ownedParkRides.push(rideId)})})}catch(e){}return ownedParkRides};window.rideParkVehicle=id=>{if(!avatar||!window.THREE){say('RIDE SYSTEM NOT READY · Wait for the city to finish loading.');return}avatar.userData.isSitting=false;avatar.userData.sitPose='';if(ballAimPhase){resetBallAim?.()}window.hydrateOwnedParkRides();const v=parkRideCatalog.find(x=>x.id===id);if(!v){say('VEHICLE NOT FOUND · Open your ride inventory again.');return}if(ownedParkRides.includes(id))rideCustom={...(rideCustomById[id]||{color:v.paint,style:'CLASSIC'})};if(!ownedParkRides.includes(id)){rideCustomById[id]={...rideCustom};try{localStorage.setItem('FS_RIDE_CUSTOM_V1',JSON.stringify(rideCustomById))}catch(e){}if(cash<v.price){say('NOT ENOUGH COINS · '+v.price+' coins needed to buy '+v.name+'.');return}cash-=v.price;ownedParkRides.push(id);const cashNode=document.querySelector('#cash');if(cashNode)cashNode.textContent=cash;try{localStorage.setItem('FS_RIDE_OWNED_V1',JSON.stringify(ownedParkRides));}catch(e){}window.savePlayer?.();transactionNotice('BOUGHT',v.name,v.price);say(v.name+' PURCHASED · It is yours permanently!')}if(parkRideMesh)avatar.remove(parkRideMesh);activeParkRide=v.kind;activeParkRideItem=id;parkRideMesh=new THREE.Group();parkRideMesh.position.set(0,.08,0);avatar.add(parkRideMesh);parkRideMesh.position.set(0,.12,.02);avatar.userData.isRidingParkRide=true;const metal=mat(rideCustom.color||v.paint,.3,.72),rubber=mat(0x101214,.96,.02),dark=mat(0x171b1d,.42,.3);if(v.kind==='skate'){box(parkRideMesh,0,0,0,.42,.09,.98,mat(0x282b30,.4,.3));box(parkRideMesh,0,.052,0,.34,.018,.82,metal);box(parkRideMesh,0,.066,0,.035,.008,.7,mat(rideCustom.style==='FLAME'?0xff633b:rideCustom.style==='NEON'?0x53ffe2:0xe8bd70,.4,.2));for(const wx of [-.2,.2])for(const wz of [-.31,.31]){const w=cyl(parkRideMesh,wx,-.105,wz,.075,.075,.065,rubber);w.rotation.z=Math.PI/2;}}else{for(const z of [-.48,.48]){const wheel=add(parkRideMesh,new THREE.TorusGeometry(.34,.055,7,20),rubber,0,.38,z);wheel.rotation.y=Math.PI/2;const hub=cyl(parkRideMesh,0,.38,z,.08,.08,.12,metal);hub.rotation.x=Math.PI/2;}box(parkRideMesh,0,.43,0,.08,.08,.78,metal);box(parkRideMesh,0,.66,-.16,.07,.07,.38,metal);box(parkRideMesh,0,.72,.34,.12,.08,.22,dark);box(parkRideMesh,0,.88,.48,.5,.055,.06,metal);}avatar.userData.isRidingParkRide=true;window.savePlayer?.();const rideMenu=document.querySelector('#menuBtn'),rideInventory=document.querySelector('#inventoryBtn');if(rideMenu)rideMenu.style.display='none';if(rideInventory)rideInventory.style.display='none';if(panel||overlay?.style.display==='block')close();say(v.name+' EQUIPPED · Your purchased build is locked. Use movement to ride and JUMP for tricks.');};
 window.dismountParkRide=()=>{if(!activeParkRide)return;if(parkRideMesh)avatar.remove(parkRideMesh);parkRideMesh=null;activeParkRide=null;activeParkRideItem=null;if(avatar.userData)avatar.userData.isRidingParkRide=false;const menu=document.querySelector('#menuBtn'),inventoryMenu=document.querySelector('#inventoryBtn');if(menu)menu.style.display='';if(inventoryMenu)inventoryMenu.style.display='';say('DISMOUNTED · Your vehicle is still yours. Find it in the Block Hut shop any time.');};window.returnParkRide=window.dismountParkRide;window.rentParkRide=window.rideParkVehicle;window.mountOwnedRide=id=>{
- window.hydrateOwnedParkRides?.();const v=parkRideCatalog.find(x=>x.id===id);
+ window.hydrateOwnedParkRides?.();
+ const v=parkRideCatalog.find(x=>x.id===id);
  if(!v||!ownedParkRides.includes(id)){say('THIS RIDE IS NOT IN YOUR OWNED INVENTORY.');return}
- if(!avatar||!window.THREE){say('RIDE SYSTEM NOT READY · Wait for the city to finish loading.');return}
- try{if(parkRideMesh)avatar.remove(parkRideMesh)}catch(e){}
- parkRideMesh=null;activeParkRide=v.kind;activeParkRideItem=id;
- rideCustom={...(rideCustomById[id]||{color:v.paint,style:'CLASSIC'})};
- avatar.userData.isSitting=false;avatar.userData.sitPose='';avatar.userData.isRidingParkRide=true;
- if(ballAimPhase)resetBallAim?.();
- if(rideGrindState)rideGrindState=null;rideGrindBlend=0;rideAirTime=0;rideBailTimer=0;jumpV=0;
- playerVelX=0;playerVelZ=0;
- Object.keys(keys).forEach(k=>keys[k]=false);
- parkRideMesh=new THREE.Group();parkRideMesh.position.set(0,.12,.02);avatar.add(parkRideMesh);
- const metal=mat(rideCustom.color||v.paint,.3,.72),rubber=mat(0x101214,.96,.02),dark=mat(0x171b1d,.42,.3);
- if(v.kind==='skate'){
-  box(parkRideMesh,0,0,0,.42,.09,.98,mat(0x282b30,.4,.3));box(parkRideMesh,0,.052,0,.34,.018,.82,metal);
-  box(parkRideMesh,0,.066,0,.035,.008,.7,mat(rideCustom.style==='FLAME'?0xff633b:rideCustom.style==='NEON'?0x53ffe2:0xe8bd70,.4,.2));
-  for(const wx of [-.2,.2])for(const wz of [-.31,.31]){const w=cyl(parkRideMesh,wx,-.105,wz,.075,.075,.065,rubber);w.rotation.z=Math.PI/2}
- }else{
-  for(const z of [-.48,.48]){const wheel=add(parkRideMesh,new THREE.TorusGeometry(.34,.055,7,20),rubber,0,.38,z);wheel.rotation.y=Math.PI/2;const hub=cyl(parkRideMesh,0,.38,z,.08,.08,.12,metal);hub.rotation.x=Math.PI/2}
-  box(parkRideMesh,0,.43,0,.08,.08,.78,metal);box(parkRideMesh,0,.66,-.16,.07,.07,.38,metal);box(parkRideMesh,0,.72,.34,.12,.08,.22,dark);box(parkRideMesh,0,.88,.48,.5,.055,.06,metal);
- }
- const menu=document.querySelector('#menuBtn'),inventoryMenu=document.querySelector('#inventoryBtn');if(menu)menu.style.display='none';if(inventoryMenu)inventoryMenu.style.display='none';
- if(panel||overlay?.style.display==='block')close();
- window.savePlayer?.();say(v.name+' MOUNTED · Hold FORWARD to ride · LEFT / RIGHT to steer · JUMP for tricks.');
+ // Use the same canonical mount routine as the ride shop. Keeping one mount
+ // path prevents the inventory mount from missing ride setup or control state.
+ window.rideParkVehicle(id);
 };
 
 
