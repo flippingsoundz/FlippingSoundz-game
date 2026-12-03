@@ -2481,6 +2481,7 @@ let f=(avatar.userData.isSitting||ballAimPhase)?0:(keys.w||keys.arrowup||keys.fo
 let nextX=THREE.MathUtils.clamp(avatar.position.x+playerVelX*dt,inRoom?-7.8:-108,inRoom?7.8:108),nextZ=THREE.MathUtils.clamp(avatar.position.z+playerVelZ*dt,inRoom?-5.8:-93,inRoom?8.5:93);const bodyRadius=.48,inCypherYard=!inRoom&&avatar.position.x>4&&avatar.position.x<29&&avatar.position.z>59&&avatar.position.z<85;if(!inRoom&&!inCypherYard)for(const b of buildings){const bx=b.position.x,bz=b.position.z,halfW=b.userData.width/2+bodyRadius,halfD=b.userData.depth/2+bodyRadius,front=b.userData.front;const doorZone=Math.abs(nextX-bx)<1.35&&(front<0?nextZ>=bz-halfD&&nextZ<=bz-halfD+2.8:nextZ<=bz+halfD&&nextZ>=bz+halfD-2.8);if(!doorZone){if(Math.abs(avatar.position.z-bz)<halfD&&nextX>bx-halfW&&nextX<bx+halfW){nextX=avatar.position.x;playerVelX=0}if(Math.abs(nextX-bx)<halfW&&nextZ>bz-halfD&&nextZ<bz+halfD){nextZ=avatar.position.z;playerVelZ=0}}}if(!inRoom&&!inCypherYard){const resolved=resolveWorldMotion(avatar.position.x,avatar.position.z,nextX,nextZ,bodyRadius);nextX=resolved.x;nextZ=resolved.z;if(resolved.blockedX)playerVelX=0;if(resolved.blockedZ)playerVelZ=0}if(inRoom){if(interiorBlocked(nextX,avatar.position.z)){nextX=avatar.position.x;playerVelX=0}if(interiorBlocked(nextX,nextZ)){nextZ=avatar.position.z;playerVelZ=0}}avatar.position.x=nextX;avatar.position.z=nextZ;
 const horizontalSpeed=Math.hypot(playerVelX,playerVelZ),gait=THREE.MathUtils.clamp(horizontalSpeed/topSpeed,0,1);
 const body=avatar.userData.upperBody,hips=avatar.userData.hipPivot,legs=avatar.userData.legPivots,knees=avatar.userData.kneePivots,feet=avatar.userData.footPivots,arms=avatar.userData.armPivots;
+rideGrindBlend+=((rideGrindState?1:0)-rideGrindBlend)*(1-Math.exp(-dt*11));
 if(avatar.userData.isSitting){hips.position.y+=(.53-hips.position.y)*Math.min(1,dt*10);hips.rotation.x+=(-.72-hips.rotation.x)*Math.min(1,dt*10);legs[0].rotation.x+=(-1.12-legs[0].rotation.x)*Math.min(1,dt*10);legs[1].rotation.x+=(-1.12-legs[1].rotation.x)*Math.min(1,dt*10);arms[0].rotation.x+=(.18-arms[0].rotation.x)*Math.min(1,dt*8);arms[1].rotation.x+=(.18-arms[1].rotation.x)*Math.min(1,dt*8);}else if(activeParkRide){
  // Riding stance: keep feet planted on the deck/pedals and hands forward, never use the walking gait.
  const bmx=activeParkRide==='bmx',lean=bmx?-.12:-.035,legPose=bmx?-.42:-.16;
@@ -2492,8 +2493,7 @@ if(avatar.userData.isSitting){hips.position.y+=(.53-hips.position.y)*Math.min(1,
  hips.position.y+=(.78-hips.position.y)*Math.min(1,dt*12);hips.rotation.x+=(lean-hips.rotation.x)*Math.min(1,dt*12);hips.rotation.z+=(0-hips.rotation.z)*Math.min(1,dt*12);
  body.position.y+=(0-body.position.y)*Math.min(1,dt*12);body.rotation.x+=((bmx?-.1:-.025)-body.rotation.x)*Math.min(1,dt*12);body.rotation.z+=(0-body.rotation.z)*Math.min(1,dt*12);
  if(horizontalSpeed>.12){const desiredFacing=Math.atan2(playerVelX,playerVelZ);let turnDelta=Math.atan2(Math.sin(desiredFacing-playerFacing),Math.cos(desiredFacing-playerFacing));playerFacing+=turnDelta*(1-Math.exp(-12*dt));avatar.rotation.y=playerFacing;}
- rideGrindBlend += ((rideGrindState?1:0)-rideGrindBlend)*(1-Math.exp(-dt*11));
-const grindMix=THREE.MathUtils.clamp(rideGrindBlend,0,1),baseLean=bmx?-.1:-.025,grindLean=bmx?-.2:-.14;
+ const grindMix=THREE.MathUtils.clamp(rideGrindBlend,0,1),baseLean=bmx?-.1:-.025,grindLean=bmx?-.2:-.14;
 const pose=(part,axis,target)=>{part.rotation[axis]+=(target-part.rotation[axis])*Math.min(1,dt*14);};
 if(grindMix>.001){
  const legTarget=(bmx?-.42:-.16)+((bmx?-.58:-.43)-(bmx?-.42:-.16))*grindMix;
