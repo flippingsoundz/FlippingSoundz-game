@@ -1823,7 +1823,7 @@ function createStudioGearMesh(item,index){
 }
 function rebuildHomeStudio(){
  studioGearMeshes.forEach(g=>interiorRoom.remove(g));studioGearMeshes=[];
- const stands=studioEquipment.filter(x=>/keyboard stand/i.test(x)),keyboardItems=studioEquipment.filter(x=>/keyboard|synth|midi/i.test(x)),standAssignments=new Map();
+ const stands=studioEquipment.filter(x=>/keyboard stand/i.test(x)),keyboardItems=studioEquipment.filter(x=>/keyboard|synth|midi/i.test(x)&&!/keyboard stand/i.test(x)),standAssignments=new Map();
  keyboardItems.forEach((item,index)=>{const stand=stands[Math.floor(index/3)];if(stand)standAssignments.set(item,{stand,tier:index%3});});
  const standLocations=new Map(stands.map((item,index)=>[item,{x:4.15+(index%2)*1.5,z:-2.65+Math.floor(index/2)*1.45}]));
  const tableRoles=[
