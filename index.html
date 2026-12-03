@@ -1823,16 +1823,29 @@ function createStudioGearMesh(item,index){
 }
 function rebuildHomeStudio(){
  studioGearMeshes.forEach(g=>interiorRoom.remove(g));studioGearMeshes=[];
- const deskItem=studioEquipment.find(x=>/production desk/i.test(x)),deskSlot=deskItem?(Number.isInteger(studioGearSlots[deskItem])?studioGearSlots[deskItem]:studioEquipment.indexOf(deskItem)): -1,deskPos=deskSlot>=0?studioPositions[deskSlot]:null;
  const stands=studioEquipment.filter(x=>/keyboard stand/i.test(x)),keyboardItems=studioEquipment.filter(x=>/keyboard|synth|midi/i.test(x)),standAssignments=new Map();
- keyboardItems.forEach((item,index)=>{const stand=stands[Math.floor(index/3)];if(stand&&index%3<3)standAssignments.set(item,{stand,tier:index%3});});
+ keyboardItems.forEach((item,index)=>{const stand=stands[Math.floor(index/3)];if(stand)standAssignments.set(item,{stand,tier:index%3});});
+ const standLocations=new Map(stands.map((item,index)=>[item,{x:4.15+(index%2)*1.5,z:-2.65+Math.floor(index/2)*1.45}]));
+ const tableRoles=[
+  {test:/production computer|desktop computer/i,x:-1.35,z:-4.2,scale:.82},
+  {test:/mixer|mixing console/i,x:1.35,z:-4.2,scale:.78},
+  {test:/keyboard|synth|midi/i,x:0,z:-3.78,scale:.82},
+  {test:/sampler|mpc|pad controller|drum machine|drum pad kit|808/i,x:-1.65,z:-3.78,scale:.72},
+  {test:/audio interface/i,x:2.05,z:-3.78,scale:.62},
+  {test:/monitor speakers/i,x:-2.35,z:-4.18,scale:.62},
+  {test:/turntable/i,x:2.35,z:-4.18,scale:.62}
+ ];
+ const tableExtras=[[-2.25,-3.78],[-.9,-4.2],[.85,-4.2],[1.55,-3.78],[2.35,-3.78],[-2.35,-4.18],[-.8,-3.78],[.8,-3.78]];
+ let extraIndex=0;
  studioEquipment.forEach((item,i)=>{
-  const slot=Number.isInteger(studioGearSlots[item])?studioGearSlots[item]:i,pos=studioPositions[slot];if(!pos)return;
-  const lower=item.toLowerCase(),onDesk=!!deskPos&&item!==deskItem&&(/production computer|desktop computer|mixer|mixing console|keyboard|synth|midi|sampler|mpc|pad controller|drum machine|drum pad kit|808/.test(lower));
-  const g=createStudioGearMesh(item,i),rack=standAssignments.get(item);
-  if(rack){const standSlot=Number.isInteger(studioGearSlots[rack.stand])?studioGearSlots[rack.stand]:studioEquipment.indexOf(rack.stand),standPos=studioPositions[standSlot],tier=rack.tier;if(standPos){g.scale.setScalar(.78);g.position.set(standPos[0],.16+tier*.43,standPos[1]+.18-tier*.12);}else g.position.set(pos[0],0,pos[1]);}
-  else if(onDesk){const offset=/production computer|desktop computer/.test(lower)?[-1.42,-.43]:/mixer|mixing console/.test(lower)?[-.08,-.43]:/keyboard|synth|midi/.test(lower)?[-.92,.48]:[.98,.48];g.position.set(deskPos[0]+offset[0],.36,deskPos[1]+offset[1]);}
-  else g.position.set(pos[0],0,pos[1]);
+  const lower=item.toLowerCase(),g=createStudioGearMesh(item,i),rack=standAssignments.get(item);
+  if(rack){const standPos=standLocations.get(rack.stand),tier=rack.tier;if(standPos){g.scale.setScalar(.78);g.position.set(standPos.x,.02+tier*.43,standPos.z+.08-tier*.12);}else g.position.set(4.15,0,-2.65);}
+  else if(/keyboard stand/i.test(lower)){const p=standLocations.get(item)||{x:4.15,z:-2.65};g.position.set(p.x,0,p.z);}
+  else{
+   const role=tableRoles.find(x=>x.test.test(lower));
+   if(role){g.scale.setScalar(role.scale);g.position.set(role.x,.12,role.z);}
+   else{const p=tableExtras[extraIndex++%tableExtras.length];g.scale.setScalar(.48);g.position.set(p[0],.12,p[1]);}
+  }
   interiorRoom.add(g);studioGearMeshes.push(g);
  });
 }
@@ -1841,8 +1854,8 @@ let studioWorkflow='DAW';try{studioWorkflow=localStorage.getItem('FS_STUDIO_WORK
  const owned=studioOwnedGear(),installed=studioEquipment;
  const available=owned.filter(x=>!installed.includes(x));
  const slotOptions=(selected,used)=>studioPositions.map((p,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+' '+(used.includes(i)&&i!==selected?'disabled':'')+'>Station '+(i+1)+' · '+p[0]+', '+p[1]+'</option>').join('');
- const list=(items,installedMode)=>items.map((item,i)=>{const slot=Number.isInteger(studioGearSlots[item])?studioGearSlots[item]:(installedMode?studioEquipment.indexOf(item):-1),used=studioEquipment.filter(x=>x!==item).map(x=>Number.isInteger(studioGearSlots[x])?studioGearSlots[x]:studioEquipment.indexOf(x)),id='studio-slot-'+(installedMode?'installed':'owned')+'-'+i;return '<div class="card"><h3>'+item+'</h3><p>'+(installedMode?'Placed in your studio':'Owned · ready to place')+'</p><label for="'+id+'">CHOOSE STUDIO POSITION</label><select id="'+id+'">'+slotOptions(slot,used)+'</select><button onclick="window.'+(installedMode?'moveStudioGear':'placeStudioGear')+'('+JSON.stringify(item).replace(/"/g,'&quot;')+',Number(document.getElementById(\''+id+'\').value))">'+(installedMode?'MOVE GEAR':'PLACE IN STUDIO')+'</button>'+(installedMode?'<button onclick="window.removeStudioGear('+JSON.stringify(item).replace(/"/g,'&quot;')+')">REMOVE FROM STUDIO</button>':'')+'</div>'}).join('');
- show('<h2>MY PERSONAL STUDIO</h2><p>Build your own production setup using any equipment you collect or buy. There is no fixed DAW or Analog mode — your available tools depend on the gear you discover and own.</p><button onclick="window.kit()">🎹 MAKE BEATS AT HOME</button><button onclick="window.openApartmentJukebox()">🎵 OPEN HOME JUKEBOX</button><div class="card"><b>'+installed.length+'</b> / '+studioPositions.length+' equipment stations in use · <b>'+owned.length+'</b> owned production items</div><h3>INSTALLED EQUIPMENT</h3><div class="cards">'+(installed.length?list(installed,true):'<p>No equipment placed yet. Visit Beat Supplies, the street dealers or dig through the gear crates.</p>')+'</div><h3>YOUR EQUIPMENT INVENTORY</h3><div class="cards">'+(available.length?list(available,false):'<p>No unused production gear available.</p>')+'</div><p class="seqHint">Use your inventory gear here to build your own studio. For full production sessions, visit a city studio and speak to its producer.</p><button onclick="window.openCrafting()">CRAFT STUDIO GEAR</button><button onclick="window.jam()">JAM IN MY STUDIO</button><button onclick="window.openBeatLibrary()">MY BEATS LIBRARY</button>');
+ const list=(items,installedMode)=>items.map(item=>'<div class="card"><h3>'+item+'</h3><p>'+(installedMode?(/keyboard stand/i.test(item)?'Stand beside your production table':'Arranged on your production table'):'Owned · ready to place')+'</p>'+(installedMode?'<button onclick="window.removeStudioGear('+JSON.stringify(item).replace(/"/g,'&quot;')+')">RETURN TO INVENTORY</button>':'<button onclick="window.placeStudioGear('+JSON.stringify(item).replace(/"/g,'&quot;')+')">PLACE IN STUDIO</button>')+'</div>').join('');
+ show('<h2>MY PERSONAL STUDIO</h2><p>Build your own production setup using any equipment you collect or buy. There is no fixed DAW or Analog mode — your available tools depend on the gear you discover and own.</p><button onclick="window.kit()">🎹 MAKE BEATS AT HOME</button><button onclick="window.openApartmentJukebox()">🎵 OPEN HOME JUKEBOX</button><div class="card"><b>'+installed.length+'</b> pieces of gear set up · <b>'+owned.length+'</b> owned production items</div><h3>INSTALLED EQUIPMENT</h3><div class="cards">'+(installed.length?list(installed,true):'<p>No equipment placed yet. Visit Beat Supplies, the street dealers or dig through the gear crates.</p>')+'</div><h3>YOUR EQUIPMENT INVENTORY</h3><div class="cards">'+(available.length?list(available,false):'<p>No unused production gear available.</p>')+'</div><p class="seqHint">Use your inventory gear here to build your own studio. For full production sessions, visit a city studio and speak to its producer.</p><button onclick="window.openCrafting()">CRAFT STUDIO GEAR</button><button onclick="window.jam()">JAM IN MY STUDIO</button><button onclick="window.openBeatLibrary()">MY BEATS LIBRARY</button>');
 };
 window.placeStudioGear=(item,slotIndex)=>{
  if(!inRoom||activeBuilding?.type!=='apartment')return;
