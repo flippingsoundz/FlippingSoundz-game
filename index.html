@@ -321,7 +321,7 @@ window.throwBasketball=()=>{if(!basketballHeld){say('Pick up the ball with E fir
 const skateX=97,skateZ=-19;
 box(city,skateX,.005,skateZ,27,.02,20,mat(0x59666a,.94));
 box(city,skateX,.018,skateZ,25,.006,18,mat(0x39464b,.9));
-for(const side of [-1,1]){const ramp=box(city,skateX+side*8,.52,skateZ,5.2,1.05,7.2,mat(0x788184,.88));ramp.rotation.z=side*.16;worldBlockers.push({x:skateX+side*8,z:skateZ,halfW:2.9,halfD:3.9,rotation:0,kind:'skatepark half-pipe'});}
+for(const side of [-1,1]){const ramp=box(city,skateX+side*8,.52,skateZ,5.2,1.05,7.2,mat(0x788184,.88));ramp.rotation.z=side*.16;worldBlockers.push({x:skateX+side*8,z:skateZ,halfW:2.9,halfD:3.9,rotation:0,kind:'skatepark ramp'});}
 for(const z of [skateZ-5,skateZ+5]){const rail=cyl(city,skateX,.72,z,.075,.075,10,mat(0xc0c6c3,.3,.7));rail.rotation.z=Math.PI/2;worldBlockers.push({x:skateX,z,halfW:5,halfD:.2,rotation:0,kind:'skate rail',top:.82});}
 box(city,skateX,.48,skateZ-1.5,5,.9,1.4,mat(0x6d7778,.9));worldBlockers.push({x:skateX,z:skateZ-1.5,halfW:2.8,halfD:1.0,rotation:0,kind:'skate obstacle',top:.95});
 // Tall ball-stop fence between the basketball court and skatepark.
