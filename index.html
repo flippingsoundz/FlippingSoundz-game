@@ -1758,17 +1758,22 @@ addEventListener('pagehide',()=>{if(importedTrack){importedTrack.pause();if(impo
 
 
 /* HOME STUDIO EQUIPMENT SYSTEM */
-const studioGearPattern=/(production computer|desktop computer|analog drum machine|production desk|drum machine|drum computer|drum pad kit|mixer|mixing console|mpc|sampler|keyboard|synth|pad controller|midi|studio cable|808 drum kit|monitor speakers|turntable|audio interface|studio headphones|studio microphone|microphone stand|acoustic foam)/i;
+const studioGearPattern=/(production computer|desktop computer|analog drum machine|production desk|drum machine|drum computer|drum pad kit|mixer|mixing console|mpc|sampler|keyboard|synth|pad controller|midi|keyboard stand|studio cable|808 drum kit|monitor speakers|turntable|audio interface|studio headphones|studio microphone|microphone stand|acoustic foam)/i;
 const studioPositions=[[-5.1,-4.7],[-2.5,-4.7],[0,-4.7],[2.5,-4.7],[5.1,-4.7],[-5.1,-1.5],[-2.5,-1.5],[0,-1.5],[2.5,-1.5],[5.1,-1.5],[-5.1,2.1],[-2.5,2.1],[0,2.1],[2.5,2.1],[5.1,2.1],[-5.1,4.7],[-2.5,4.7],[0,4.7],[2.5,4.7],[5.1,4.7]];
-let studioGearMeshes=[];
+let studioGearMeshes=[];let studioGearSlots={};try{studioGearSlots=JSON.parse(localStorage.getItem('FS_STUDIO_GEAR_SLOTS')||'{}')}catch(e){}function saveStudioGearSlots(){try{localStorage.setItem('FS_STUDIO_GEAR_SLOTS',JSON.stringify(studioGearSlots))}catch(e){}}
 function studioOwnedGear(){return inventory.filter((name,index)=>studioGearPattern.test(name)&&inventory.indexOf(name)===index)}
 function createStudioGearMesh(item,index){
  const g=new THREE.Group(),dark=mat(0x151b20,.45,.45),metal=mat(0x718187,.35,.72),gold=mat(0xd3a15c,.35,.55),screen=mat(0x4bd5c4,.28,.25),white=mat(0xe9e6d9,.55,.12);
  const lower=item.toLowerCase();
- const mixer=/mixer|mixing console/.test(lower),keyboard=/keyboard|synth|midi/.test(lower),sampler=/sampler|mpc|pad controller/.test(lower),cable=/cable/.test(lower),drum=/drum|808|909/.test(lower);
+ const mixer=/mixer|mixing console/.test(lower),keyboard=/keyboard|synth|midi/.test(lower),keyboardStand=/keyboard stand/.test(lower),sampler=/sampler|mpc|pad controller/.test(lower),cable=/cable/.test(lower),drum=/drum|808|909/.test(lower);
  const microphone=/studio microphone/.test(lower),audioInterface=/audio interface/.test(lower),speakers=/monitor speakers/.test(lower);
- const computer=/production computer|desktop computer/i.test(lower),desk=/production desk/i.test(lower);const base=box(g,0,.58,0,keyboard?1.65:desk?2.1:computer?1.3:1.15,.2,keyboard?.48:desk?1.05:.9,dark);if(desk){box(g,0,.78,0,2.18,.12,1.12,metal);for(const x of [-.88,.88])box(g,x,.34,0,.09,.78,.09,dark)}else if(computer){box(g,0,1.22,-.28,1.05,.78,.12,dark);box(g,0,1.22,-.205,.9,.61,.025,screen);box(g,0,.8,.05,.22,.07,.35,metal);box(g,0,.7,-.02,.9,.06,.55,metal);box(g,.7,.42,.18,.18,.7,.28,dark)}
- if(mixer){
+ const computer=/production computer|desktop computer/i.test(lower),desk=/production desk/i.test(lower);const base=box(g,0,.58,0,keyboard?1.65:desk?4.7:computer?1.3:1.15,.2,keyboard?.48:desk?1.9:.9,dark);if(desk){box(g,0,.78,0,4.85,.12,1.98,metal);for(const x of [-2.05,2.05])for(const z of [-.72,.72])box(g,x,.34,z,.09,.78,.09,dark)}else if(computer){box(g,0,1.22,-.28,1.05,.78,.12,dark);box(g,0,1.22,-.205,.9,.61,.025,screen);box(g,0,.8,.05,.22,.07,.35,metal);box(g,0,.7,-.02,.9,.06,.55,metal);box(g,.7,.42,.18,.18,.7,.28,dark)}
+ if(keyboardStand){
+  // Adjustable double-braced X-frame keyboard stand with padded upper rails.
+  for(const x of [-.62,.62]){const leg=box(g,x,.48,0,.09,.88,.09,metal);leg.rotation.z=x<0?-.62:.62}
+  box(g,0,.91,0,1.55,.09,.16,dark);box(g,0,.99,0,1.42,.045,.12,gold);
+  for(const x of [-.55,.55])box(g,x,.18,0,.18,.07,.5,dark);
+ }else if(mixer){
   // Dedicated studio mixer console with channel strips, faders, knobs and illuminated meters.
   box(g,0,.72,-.12,1.72,.16,.92,metal);
   box(g,0,.815,-.12,1.58,.035,.78,dark);
@@ -1813,32 +1818,47 @@ function createStudioGearMesh(item,index){
   box(g,0,.86,-.42,.45,.13,.09,screen);
   for(let n=0;n<3;n++){const knob=cyl(g,-.34+n*.34,.86,-.48,.055,.055,.07,gold);knob.rotation.x=Math.PI/2}
  }
- const stand=box(g,0,.25,0,keyboard?1.75:1.25,.48,keyboard?.55:1,M.dark);
+ if(!keyboardStand&&!desk)box(g,0,.25,0,keyboard?1.75:1.25,.48,keyboard?.55:1,M.dark);
  g.userData={studioItem:item};return g;
 }
 function rebuildHomeStudio(){
  studioGearMeshes.forEach(g=>interiorRoom.remove(g));studioGearMeshes=[];
+ const deskItem=studioEquipment.find(x=>/production desk/i.test(x)),deskSlot=deskItem?(Number.isInteger(studioGearSlots[deskItem])?studioGearSlots[deskItem]:studioEquipment.indexOf(deskItem)): -1,deskPos=deskSlot>=0?studioPositions[deskSlot]:null;
  studioEquipment.forEach((item,i)=>{
-  const pos=studioPositions[i];if(!pos)return;
-  const g=createStudioGearMesh(item,i);g.position.set(pos[0],0,pos[1]);interiorRoom.add(g);studioGearMeshes.push(g);
+  const slot=Number.isInteger(studioGearSlots[item])?studioGearSlots[item]:i,pos=studioPositions[slot];if(!pos)return;
+  const lower=item.toLowerCase(),onDesk=!!deskPos&&item!==deskItem&&(/production computer|desktop computer|mixer|mixing console|keyboard|synth|midi|sampler|mpc|pad controller|drum machine|drum pad kit|808/.test(lower));
+  const g=createStudioGearMesh(item,i);
+  if(onDesk){const offset=/production computer|desktop computer/.test(lower)?[-1.42,-.43]:/mixer|mixing console/.test(lower)?[.92,-.43]:/keyboard|synth|midi/.test(lower)?[-.92,.48]:[.98,.48];g.position.set(deskPos[0]+offset[0],.36,deskPos[1]+offset[1]);}
+  else g.position.set(pos[0],0,pos[1]);
+  interiorRoom.add(g);studioGearMeshes.push(g);
  });
 }
 let studioWorkflow='DAW';try{studioWorkflow=localStorage.getItem('FS_STUDIO_WORKFLOW')==='ANALOG'?'ANALOG':'DAW'}catch(e){}window.setStudioWorkflow=mode=>{if(!['DAW','ANALOG'].includes(mode))return;studioWorkflow=mode;try{localStorage.setItem('FS_STUDIO_WORKFLOW',mode)}catch(e){}window.openMyStudio()};window.openMyStudio=()=>{
  if(!inRoom||activeBuilding?.type!=='apartment'){say('Visit your Apartment Block to set up your personal studio.');return}
  const owned=studioOwnedGear(),installed=studioEquipment;
  const available=owned.filter(x=>!installed.includes(x));
- const list=(items,installedMode)=>items.map((item,i)=>'<div class="card"><h3>'+item+'</h3><p>'+(installedMode?'Placed in your studio':'Owned · ready to place')+'</p><button onclick="window.'+(installedMode?'removeStudioGear':'placeStudioGear')+'('+JSON.stringify(item).replace(/"/g,'&quot;')+')">'+(installedMode?'REMOVE FROM STUDIO':'PLACE IN STUDIO')+'</button></div>').join('');
+ const slotOptions=(selected,used)=>studioPositions.map((p,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+' '+(used.includes(i)&&i!==selected?'disabled':'')+'>Station '+(i+1)+' · '+p[0]+', '+p[1]+'</option>').join('');
+ const list=(items,installedMode)=>items.map((item,i)=>{const slot=Number.isInteger(studioGearSlots[item])?studioGearSlots[item]:(installedMode?studioEquipment.indexOf(item):-1),used=studioEquipment.filter(x=>x!==item).map(x=>Number.isInteger(studioGearSlots[x])?studioGearSlots[x]:studioEquipment.indexOf(x)),id='studio-slot-'+(installedMode?'installed':'owned')+'-'+i;return '<div class="card"><h3>'+item+'</h3><p>'+(installedMode?'Placed in your studio':'Owned · ready to place')+'</p><label for="'+id+'">CHOOSE STUDIO POSITION</label><select id="'+id+'">'+slotOptions(slot,used)+'</select><button onclick="window.'+(installedMode?'moveStudioGear':'placeStudioGear')+'('+JSON.stringify(item).replace(/"/g,'&quot;')+',Number(document.getElementById(\''+id+'\').value))">'+(installedMode?'MOVE GEAR':'PLACE IN STUDIO')+'</button>'+(installedMode?'<button onclick="window.removeStudioGear('+JSON.stringify(item).replace(/"/g,'&quot;')+')">REMOVE FROM STUDIO</button>':'')+'</div>'}).join('');
  show('<h2>MY PERSONAL STUDIO</h2><p>Build your own production setup using any equipment you collect or buy. There is no fixed DAW or Analog mode — your available tools depend on the gear you discover and own.</p><button onclick="window.kit()">🎹 MAKE BEATS AT HOME</button><button onclick="window.openApartmentJukebox()">🎵 OPEN HOME JUKEBOX</button><div class="card"><b>'+installed.length+'</b> / '+studioPositions.length+' equipment stations in use · <b>'+owned.length+'</b> owned production items</div><h3>INSTALLED EQUIPMENT</h3><div class="cards">'+(installed.length?list(installed,true):'<p>No equipment placed yet. Visit Beat Supplies, the street dealers or dig through the gear crates.</p>')+'</div><h3>YOUR EQUIPMENT INVENTORY</h3><div class="cards">'+(available.length?list(available,false):'<p>No unused production gear available.</p>')+'</div><p class="seqHint">Use your inventory gear here to build your own studio. For full production sessions, visit a city studio and speak to its producer.</p><button onclick="window.openCrafting()">CRAFT STUDIO GEAR</button><button onclick="window.jam()">JAM IN MY STUDIO</button><button onclick="window.openBeatLibrary()">MY BEATS LIBRARY</button>');
 };
-window.placeStudioGear=item=>{
+window.placeStudioGear=(item,slotIndex)=>{
  if(!inRoom||activeBuilding?.type!=='apartment')return;
  if(!studioOwnedGear().includes(item)||studioEquipment.includes(item))return;
  if(studioEquipment.length>=studioPositions.length){say('Your studio is full · remove a piece of gear first.');return}
- studioEquipment.push(item);rebuildHomeStudio();window.savePlayer?.();window.openMyStudio();say(item+' placed in your studio.');
+ const slot=Number.isInteger(Number(slotIndex))?Number(slotIndex):studioEquipment.length;
+ const occupied=studioEquipment.some(x=>(Number.isInteger(studioGearSlots[x])?studioGearSlots[x]:studioEquipment.indexOf(x))===slot);
+ if(slot<0||slot>=studioPositions.length||occupied){say('That studio position is already occupied. Choose another station.');return}
+ studioEquipment.push(item);studioGearSlots[item]=slot;saveStudioGearSlots();rebuildHomeStudio();window.savePlayer?.();window.openMyStudio();say(item+' placed in your studio.');
+};
+window.moveStudioGear=(item,slotIndex)=>{
+ if(!studioEquipment.includes(item))return;
+ const slot=Number(slotIndex),occupied=studioEquipment.some(x=>x!==item&&(Number.isInteger(studioGearSlots[x])?studioGearSlots[x]:studioEquipment.indexOf(x))===slot);
+ if(slot<0||slot>=studioPositions.length||occupied){say('That studio position is already occupied. Choose another station.');return}
+ studioGearSlots[item]=slot;saveStudioGearSlots();rebuildHomeStudio();window.savePlayer?.();window.openMyStudio();say(item+' moved to station '+(slot+1)+'.');
 };
 window.removeStudioGear=item=>{
  const i=studioEquipment.indexOf(item);if(i<0)return;
- studioEquipment.splice(i,1);rebuildHomeStudio();window.savePlayer?.();window.openMyStudio();say(item+' returned to your inventory.');
+ studioEquipment.splice(i,1);delete studioGearSlots[item];saveStudioGearSlots();rebuildHomeStudio();window.savePlayer?.();window.openMyStudio();say(item+' returned to your inventory.');
 };
 
 /* Beat studio audio import + five-page mixer */
@@ -2132,7 +2152,7 @@ const collectibleBuyback={
  'Underground Radio Cassette':13,'Chrome Record-Club Pin':20,
  'Gold Edition Mini Mixer':95,'Vintage DJ Battle Mixer':65
 };
-const studioShopStock=[{name:'Studio Production Computer',price:180,desc:'A desktop computer with a full DAW for digital beatmaking.'},{name:'Analog Drum Machine',price:145,desc:'A hands-on analog rhythm workstation for making beats.'},{name:'Production Desk',price:95,desc:'A sturdy desk for your home studio setup.'},{name:'Starter Drum Machine',price:55,desc:'A dependable 4-track rhythm workstation.'},{name:'Portable Drum Machine',price:85,desc:'A compact drum computer for your home studio.'},{name:'Compact Sampler',price:75,desc:'Chop and trigger your own sound palette.'},{name:'Studio Keyboard',price:90,desc:'A melody instrument for production sessions.'},{name:'49-Key MIDI Keyboard',price:95,desc:'A compact controller. Craft two into a full 88-key keyboard.'},{name:'61-Key MIDI Keyboard',price:125,desc:'A full-size controller for melodies and chords.'},{name:'Studio Microphone',price:65,desc:'A vocal microphone for beatboxing, recording and studio sessions.'},{name:'Monitor Speakers',price:110,desc:'A clearer reference for your mixes.'},{name:'MPC Pad Controller',price:135,desc:'A hands-on performance controller.'},{name:'Pro Turntable',price:160,desc:'A classic deck for crate-inspired sessions.'},{name:'Studio Audio Interface',price:95,desc:'Connect microphones and instruments to your setup.'},{name:'Pocket 4-Channel Mixer',price:75,desc:'A compact starter mixer for balancing drum machines, samplers and synths.'},{name:'Vintage 8-Channel Analogue Mixer',price:145,desc:'A warm classic-style mixer with hands-on channel controls.'},{name:'Pro 16-Channel Studio Mixer',price:240,desc:'A larger studio console for routing a full production setup.'}];
+const studioShopStock=[{name:'Studio Production Computer',price:180,desc:'A desktop computer with a full DAW for digital beatmaking.'},{name:'Analog Drum Machine',price:145,desc:'A hands-on analog rhythm workstation for making beats.'},{name:'Production Desk',price:95,desc:'A sturdy desk for your home studio setup.'},{name:'Starter Drum Machine',price:55,desc:'A dependable 4-track rhythm workstation.'},{name:'Portable Drum Machine',price:85,desc:'A compact drum computer for your home studio.'},{name:'Compact Sampler',price:75,desc:'Chop and trigger your own sound palette.'},{name:'Studio Keyboard',price:90,desc:'A melody instrument for production sessions.'},{name:'49-Key MIDI Keyboard',price:95,desc:'A compact controller. Craft two into a full 88-key keyboard.'},{name:'61-Key MIDI Keyboard',price:125,desc:'A full-size controller for melodies and chords.'},{name:'Studio Microphone',price:65,desc:'A vocal microphone for beatboxing, recording and studio sessions.'},{name:'Monitor Speakers',price:110,desc:'A clearer reference for your mixes.'},{name:'MPC Pad Controller',price:135,desc:'A hands-on performance controller.'},{name:'Pro Turntable',price:160,desc:'A classic deck for crate-inspired sessions.'},{name:'Studio Audio Interface',price:95,desc:'Connect microphones and instruments to your setup.'},{name:'Pocket 4-Channel Mixer',price:75,desc:'A compact starter mixer for balancing drum machines, samplers and synths.'},{name:'Vintage 8-Channel Analogue Mixer',price:145,desc:'A warm classic-style mixer with hands-on channel controls.'},{name:'Pro 16-Channel Studio Mixer',price:240,desc:'A larger studio console for routing a full production setup.'},{name:'Adjustable Keyboard Stand',price:48,desc:'A sturdy double-braced stand. Buy one and choose its position in your home studio.'}];
 const studioSupplyStock=[{name:'Studio Production Computer',price:180,desc:'A desktop computer with a full DAW for digital beatmaking.'},{name:'Analog Drum Machine',price:145,desc:'A hands-on analog rhythm workstation for making beats.'},{name:'Production Desk',price:95,desc:'A sturdy desk for your home studio setup.'},{name:'Studio Cable Bundle',price:22,desc:'A starter bundle of audio and MIDI cables.'},{name:'XLR Microphone Cable',price:12,desc:'Balanced cable for microphones.'},{name:'MIDI Cable',price:10,desc:'Connect keyboards and controllers.'},{name:'Audio Jack Adapter Set',price:9,desc:'Useful 3.5 mm and 6.3 mm adapters.'},{name:'Studio Headphones',price:38,desc:'Closed-back headphones for checking your mix.'},{name:'Microphone Stand',price:28,desc:'A stable stand for recording vocals.'},{name:'Pop Filter',price:14,desc:'Reduce plosives while recording.'},{name:'Acoustic Foam Panels',price:32,desc:'Basic room-treatment materials.'},{name:'External Sample Drive',price:45,desc:'Keep your sound library organised.'},{name:'Copper Wire',price:8,desc:'Crafting material for studio builds.'},{name:'Scrap Metal',price:6,desc:'Crafting material for DIY gear.'},{name:'Blank Cassette',price:7,desc:'A blank tape for sample-pack crafting.'},{name:'Raw Soul Sample',price:12,desc:'A crate-ready source for sample chopping.'},{name:'Circuit Board',price:15,desc:'An essential electronics crafting part.'},{name:'Rubber Drum Pads',price:10,desc:'Raw pads for a DIY controller.'}];
 window.openGearStore=()=>{shuffleStock(studioShopStock);shuffleStock(studioSupplyStock);const rows=studioShopStock.map((it,i)=>{const qty=inventory.filter(x=>x===it.name).length,limit=it.name==='49-Key MIDI Keyboard'?2:1,owned=qty>=limit;return '<div class="card"><h3>'+it.name+'</h3><p>'+it.desc+'</p><p><b>'+it.price+' coins</b> · '+(qty?('OWNED '+qty+'/'+limit):'EQUIPMENT')+'</p><button '+(owned||cash<it.price?'disabled':'')+' onclick="window.buyStudioEquipment('+i+')">'+(owned?'OWNED':cash<it.price?'NEED MORE COINS':'BUY EQUIPMENT')+'</button></div>'}).join('');const supplies=studioSupplyStock.map((it,i)=>'<div class="card"><h3>'+it.name+'</h3><p>'+it.desc+'</p><p><b>'+it.price+' coins</b> · STUDIO SUPPLY</p><button '+(cash<it.price?'disabled':'')+' onclick="window.buyStudioSupply('+i+')">'+(cash<it.price?'NEED MORE COINS':'BUY SUPPLY')+'</button></div>').join('');show('<h2>STUDIO EQUIPMENT STORE</h2><p>Browse the complete equipment catalogue. You do not need to choose a production style — build your setup from whatever gear you discover or buy. Purchased gear goes into your inventory and can be installed in your apartment studio. Wallet: <b>'+cash+' coins</b></p><h3>ALL EQUIPMENT</h3><div class="cards">'+rows+'</div><h3>SALESMAN · CABLES & STUDIO ESSENTIALS</h3><div class="cards">'+supplies+'</div><button onclick="window.openMyStudio()">MANAGE MY STUDIO</button>')};
 window.buyStudioSupply=i=>{const it=studioSupplyStock[Number(i)];if(!it)return;const alreadyOwned=inventory.includes(it.name);if(cash<it.price){say('Not enough coins · you need '+(it.price-cash)+' more.');return}cash-=it.price;inventory.push(it.name);const earned=purchaseReward(it.name,it.price,alreadyOwned);if(earned)award(earned,0);else window.savePlayer?.();document.querySelector('#cash').textContent=cash;window.openGearStore();transactionNotice('BOUGHT',it.name,it.price);if(earned)say('FIRST-TIME PURCHASE · +'+earned+' XP')};
