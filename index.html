@@ -2478,7 +2478,7 @@ let nextX=THREE.MathUtils.clamp(avatar.position.x+playerVelX*dt,inRoom?-7.8:-108
 const horizontalSpeed=Math.hypot(playerVelX,playerVelZ),gait=THREE.MathUtils.clamp(horizontalSpeed/topSpeed,0,1);
 const body=avatar.userData.upperBody,hips=avatar.userData.hipPivot,legs=avatar.userData.legPivots,knees=avatar.userData.kneePivots,feet=avatar.userData.footPivots,arms=avatar.userData.armPivots;
 rideGrindBlend+=((rideGrindState?1:0)-rideGrindBlend)*(1-Math.exp(-dt*11));
-if(avatar.userData.isSitting){hips.position.y+=(.53-hips.position.y)*Math.min(1,dt*10);hips.rotation.x+=(-.72-hips.rotation.x)*Math.min(1,dt*10);legs[0].rotation.x+=(-1.12-legs[0].rotation.x)*Math.min(1,dt*10);legs[1].rotation.x+=(-1.12-legs[1].rotation.x)*Math.min(1,dt*10);arms[0].rotation.x+=(.18-arms[0].rotation.x)*Math.min(1,dt*8);arms[1].rotation.x+=(.18-arms[1].rotation.x)*Math.min(1,dt*8);}else if(activeParkRide&&body&&hips&&legs?.[0]&&legs?.[1]&&knees?.[0]&&knees?.[1]&&feet?.[0]&&feet?.[1]&&arms?.[0]&&arms?.[1]){
+if(avatar.userData.isSitting){hips.position.y+=(.53-hips.position.y)*Math.min(1,dt*10);hips.rotation.x+=(-.72-hips.rotation.x)*Math.min(1,dt*10);legs[0].rotation.x+=(-1.12-legs[0].rotation.x)*Math.min(1,dt*10);legs[1].rotation.x+=(-1.12-legs[1].rotation.x)*Math.min(1,dt*10);arms[0].rotation.x+=(.18-arms[0].rotation.x)*Math.min(1,dt*8);arms[1].rotation.x+=(.18-arms[1].rotation.x)*Math.min(1,dt*8);}else if(activeParkRide){if(body&&hips&&legs?.[0]&&legs?.[1]&&knees?.[0]&&knees?.[1]&&feet?.[0]&&feet?.[1]&&arms?.[0]&&arms?.[1]){
  // Riding stance: keep feet planted on the deck/pedals and hands forward, never use the walking gait.
  const bmx=activeParkRide==='bmx',lean=bmx?-.12:-.035,legPose=bmx?-.42:-.16;
  legs[0].rotation.x+=(legPose-legs[0].rotation.x)*Math.min(1,dt*12);legs[1].rotation.x+=(legPose-legs[1].rotation.x)*Math.min(1,dt*12);
@@ -2514,7 +2514,8 @@ if(parkRideMesh){
  parkRideMesh.position.y+=(.12-.04*grindMix-parkRideMesh.position.y)*Math.min(1,dt*12);
  parkRideMesh.traverse(o=>{if(o.isMesh&&o.geometry?.type==='TorusGeometry')o.rotation.x+=horizontalSpeed*dt*2.8;});
 }
-}else if(horizontalSpeed>.12){
+}}
+else if(horizontalSpeed>.12){
  const desiredFacing=Math.atan2(playerVelX,playerVelZ);let turnDelta=Math.atan2(Math.sin(desiredFacing-playerFacing),Math.cos(desiredFacing-playerFacing));playerFacing+=turnDelta*(1-Math.exp(-(running?11:14)*dt));avatar.rotation.y=playerFacing;
  movePhase+=dt*(crouch?5.4:running?13.2:8.1)*gait;
  const phase=Math.sin(movePhase),opposite=Math.sin(movePhase+Math.PI),swing=phase*(crouch?.2:running?.72:.52)*gait;
