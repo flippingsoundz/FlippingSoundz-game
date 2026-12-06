@@ -90,8 +90,37 @@
 | 46 | Basketball still goes through the backboard sometimes (board becomes a solid block) | 🟢 Done (`f06c5b5`) |
 | 47 | Clothing and accessories fit the new character (tops, hats, hair, penguin suit, pants, shoes) | 🟢 Done (`9292499`) |
 | 48 | RESET ACCOUNT in the menu (Escape) with a warning; new players see $400 instead of $120 | 🟡 Open |
+| 49 | 🚨 `fix/skateboard-grind-animation` doesn't start (quote mistake in the MOUNT RIDE button) | 🟡 Open |
+| 50 | Mounting a ride gives an error every time ("Assignment to constant variable") | 🟡 Open |
+| 51 | 🚨 Riding a bike or skateboard freezes the game ("GAME UPDATE ERROR") | 🟡 Open |
+| 52 | Starter clothes are locked (can't put the hoodie/jeans back on, can't take a hat off) + "No Chain / No Glasses / No Boombox" | 🟡 Open |
+| 53 | Crate digging: buy a record cheap and sell it back for more = endless money | 🟡 Open |
+| 54 | SAVE BEAT can be pressed again and again: free XP, coins, rep and mission progress; double beat names | 🟡 Open |
+| 55 | EXIT BUILDING button sits on top of menus (pressing it throws you out) | 🟡 Open |
+| 56 | You can walk through the walls of Second Spin Market and The Listening Lounge (the open yard between them) | 🟡 Open |
+| 57 | Skate park ramps are solid: you can't walk or ride up them | 🟡 Open |
+| 58 | Tee and Byte (dealers) stand outside the map: you can't reach them | 🟡 Open |
+| 59 | The Neon Exchange, Midnight Warehouse and Sublevel 09: doors are outside the map | 🟡 Open |
+| 60 | Riding: you can jump again and again in the air on ramps (flying) | 🟡 Open |
+| 61 | The stats box (XP, cash) covers the mini map | 🟡 Open |
+| 62 | Mara's record shop: the RECORD FORMATS GUIDE button does nothing (error) | 🟡 Open |
+| 63 | Loop Exchange trade can take your only studio gear (e.g. your MIDI keyboard) | 🟡 Open |
+| 64 | MIDI keyboard: the ALLOW MIDI ACCESS button makes every note play twice | 🟡 Open |
+| 65 | BMX half-pipe: you walk straight through its walls and guardrails | 🟡 Open |
+| 66 | Officer Knox doesn't really patrol (stops after one step, gets stuck) | 🟡 Open |
+| 67 | BMX park: street lamps stand on the dirt course | 🟡 Open |
+| 68 | Missions tab: wrong texts ("/3 objectives", "Complete the previous chapter" on a mission that is free) | 🟡 Open |
+| 69 | Home studio: several pieces of gear stand on the same spot | 🟡 Open |
+| 70 | Keyboard stands: you can buy 4, but only one is used | 🟡 Open |
+| 71 | Typing a name for a jam plays piano notes | 🟡 Open |
+| 72 | Player name with a quote (") breaks the name box; SAVE NAME doesn't save right away | 🟡 Open |
+| 73 | 3 small placement fixes: parked car in the Sleeve Archive, Big Mike's car blocks a door, June stands inside a building | 🟡 Open |
+| 74 | OPTIONAL (owner's choice): mission rank requirements are ignored | 🟡 Open |
+| 75 | NEW: Ride tricks (skateboard flips, grabs, grinds, manuals, combos; BMX air tricks + wheelie; phone trick pad; 4 missions). Needs #50 + #51 | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `6fc7a82` (2026-12-02): #47 is applied (exactly as tested, `9292499`). The owner also fixed the Three.js path for GitHub Pages (`72ad3b0`) and hid the human face under the penguin hood (`6fc7a82`); both checked, startup test passes, switching back from the penguin suit restores the face. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . New: #48 (reset account + $400 starting cash shown). #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `bd23e2d` (2026-12-06): #48 is still open and still fits. A big bug hunt of the newest version found #50 to #74 (most important: **#51**, riding freezes the game). All of #48 and #50 to #74 were applied together on one test copy: startup test passes, no errors. Also checked: `fix/skateboard-grind-animation` @ `b8a89df` **doesn't start** (black screen, #49); with #49 + #50 + #51 it starts and riding works, and all other suggestions (#48, #52 to #74) fit that branch too. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
+
+> **Suggested order:** first fix #49 on `fix/skateboard-grind-animation` (or bring that branch into `integration/combined-game` first and fix it there). Then apply the rest on `integration/combined-game`, most important first: #51 and #50 (riding), then the High ones (#52 to #59), then the others. #74 is optional: only if you want missions locked by rank. #75 (the new ride tricks) comes last, after the fixes: it needs #50 and #51. Each suggestion also works alone, in any order.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -2094,6 +2123,1012 @@ if(!localStorage.getItem(STARTER_STUDIO_GRANT_KEY)){if(cash<400)cash=400;documen
 ```
 
 **How to test:** play a bit (earn XP or money), press Escape → RESET ACCOUNT → YES, DELETE EVERYTHING. The game restarts with 0 XP and $400. Press NO instead: nothing changes.
+
+---
+
+### #49: 🚨 `fix/skateboard-grind-animation` doesn't start at all (quote mistake in the MOUNT RIDE button)
+**Status:** 🟡 Open · **Severity:** Critical on that branch (black screen) · only on `fix/skateboard-grind-animation`, not on `integration/combined-game` · **Found by:** bug hunt of the newest version · **Based on:** `fix/skateboard-grind-animation` @ `b8a89df`
+**Tested:** ✅ in a browser on `b8a89df`. Before: the page stays empty, the whole game script fails to load (syntax error). After #49: the game starts, no errors. But mounting a ride from the inventory then fails with "Assignment to constant variable", so that branch also needs #50 and #51 (with #49 + #50 + #51 the bike and the skateboard mount and ride with W, no errors).
+
+**Problem (simple):** In the inventory, the MOUNT RIDE button is built inside a piece of code that already uses single quotes `'`. The last commit (`b8a89df`) put more single quotes inside it (`getAttribute('data-ride')`), so the text ends too early and the browser can't read the game code at all. Nothing starts.
+
+**What it does (use this if the code below no longer matches):** The button reads the ride name with `this.dataset.ride` instead, which needs no quotes. This is exactly what `integration/combined-game` already has.
+
+Find this code (it appears exactly once):
+```
+onclick="window.mountOwnedRide(this.getAttribute('data-ride'))"
+```
+Replace it with:
+```
+onclick="window.mountOwnedRide(this.dataset.ride)"
+```
+
+**How to test:** Open the game on that branch: it starts. Buy a ride, open INVENTORY and press MOUNT RIDE.
+
+---
+
+### #50: Mounting a bike or skateboard gives an error every time ("Assignment to constant variable")
+**Status:** 🟡 Open · **Severity:** High (the ride code stops halfway; on the skateboard branch the ride doesn't mount at all) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d` (since `471e03d`; also on `fix/skateboard-grind-animation` @ `b8a89df`)
+**Tested:** ✅ in a browser. Before, on `bd23e2d`: every MOUNT RIDE logs "Ride mount fallback TypeError: Assignment to constant variable" (a backup code path still puts you on the ride). On the skateboard branch (with #49) the ride doesn't mount at all. After: no error, bike and skateboard mount on both branches. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The ride colour and style are stored in a box called `rideCustom` that was made "constant" (`const`), so it can never change. But the mount code changes it every time you get on a ride, which the browser doesn't allow, so it throws an error and the rest of the mount code is skipped.
+
+**What it does (use this if the code below no longer matches):** Change `const` to `let` so the ride colour/style can be updated. Nothing else changes.
+
+Find this code (it appears exactly once):
+```
+const rideCustom={color:0x42a6df,style:'CLASSIC'}
+```
+Replace it with:
+```
+let rideCustom={color:0x42a6df,style:'CLASSIC'}
+```
+
+**How to test:** Buy a bike or skateboard, open INVENTORY → MOUNT RIDE: you sit on it, and the browser console (F12) shows no red error.
+
+---
+
+### #51: 🚨 Riding a bike or skateboard freezes the game ("GAME UPDATE ERROR · SEE BROWSER CONSOLE")
+**Status:** 🟡 Open · **Severity:** Critical (as soon as you ride, the game stops updating) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d` (since `646c520`; also on `fix/skateboard-grind-animation` @ `b8a89df`)
+**Tested:** ✅ in a browser. Before: mount the bike or skateboard and hold W: you don't move, the red "GAME UPDATE ERROR" box appears and the console says "Cannot access 'rampHeight' before initialization" (every frame). After: the bike and skateboard both drive forward with W, no error box, no errors. Same result on the skateboard branch (with #49 + #50). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** While riding, the game uses a number called `rampHeight` (how high you are on a ramp) a few lines **before** the line that creates it. In JavaScript that is an error, so the whole game update stops every frame while you are on a ride: you can't move and the game looks frozen.
+
+**What it does (use this if the code below no longer matches):** `rampHeight` is created once, just before the game's `update` function, and the line inside only resets it to 0 (instead of creating it again). Two small edits; do both.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+function update(dt){updateGameClock(dt);
+```
+Replace it with:
+```
+let rampHeight=0;function update(dt){updateGameClock(dt);
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+jumpV-=18*dt;let rampHeight=0;
+```
+Replace it with:
+```
+jumpV-=18*dt;rampHeight=0;
+```
+
+**How to test:** Mount a bike, then a skateboard, and ride around with W (also over the ramps): you move, and no red GAME UPDATE ERROR box appears.
+
+---
+
+### #52: Starter clothes are locked: you can't put your hoodie back on or take a hat off (+ "No Chain", "No Glasses", "No Boombox")
+**Status:** 🟡 Open · **Severity:** High (once you change clothes you can't go back without paying) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser. Before: the shop asks money for the clothes you start with (Signature Hoodie 45, Classic Jeans 60, Classic Sneakers 30, Classic Cut 60) and even for "No Hat" / "No Headphones" (60); after buying a cap, "No Hat" is LOCKED, so the cap can never come off. After: the 4 starter items show OWNED, No Hat / No Chain / No Glasses can be equipped (the cap comes off and stays off after a reload), all bought clothes are still kept, and the "No …" items are not sold in the shop. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Commit `e1ee87f` ("Unlock all clothing") made every item need to be bought, which is fine, but it also locked the clothes you start the game with, and the "No Hat" / "No Headphones" choices. So if you put on something else, you have to pay to get your own hoodie back, and you can't take off a hat at all. There is also no way to take off a chain, glasses or a boombox.
+
+**What it does (use this if the code below no longer matches):** (A) The 4 starter items (Classic Cut, Signature Hoodie, Classic Jeans, Classic Sneakers) and every "No …" item always count as owned. Everything else still has to be bought, as the owner wanted. (B) Adds "No Chain", "No Glasses" and "No Boombox" to the wardrobe. (C + D) The "No …" items are hidden in the shop (nothing to buy there).
+
+*Note:* Two bug hunters found this. We kept this version (not the one that unlocks clothes by XP level), because the owner removed the XP unlocks on purpose in `e1ee87f`.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+function wardrobeUnlocked(i){return inventory.includes('Clothing: '+i.c+':'+i.id)}
+```
+Replace it with:
+```
+function wardrobeUnlocked(i){return i.id==='none'||['hair:classic','top:hoodie','bottom:jeans','shoes:classic'].includes(i.c+':'+i.id)||inventory.includes('Clothing: '+i.c+':'+i.id)}
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+{c:'glasses',id:'frames',n:'Street Frames',
+```
+Replace it with:
+```
+{c:'chain',id:'none',n:'No Chain',d:'Keep it clean',x:0,m:0},{c:'glasses',id:'none',n:'No Glasses',d:'Keep it clean',x:0,m:0},{c:'boombox',id:'none',n:'No Boombox',d:'Hands free',x:0,m:0},{c:'glasses',id:'frames',n:'Street Frames',
+```
+
+**Fix C.** Find this code (it appears exactly once):
+```
+const inTab=i=>freshFitsTab==='all'||
+```
+Replace it with:
+```
+const inTab=i=>i.id!=='none'&&(freshFitsTab==='all'||
+```
+
+**Fix D.** Find this code (it appears exactly once):
+```
+(freshFitsTab==='accessories'&&['hat','glasses','chain','headphones','boombox'].includes(i.c));
+```
+Replace it with:
+```
+(freshFitsTab==='accessories'&&['hat','glasses','chain','headphones','boombox'].includes(i.c)));
+```
+
+**How to test:** Open the wardrobe: put on a cap, then pick "No Hat" → the cap comes off. Put on another top, then the Signature Hoodie → it goes back on for free. Try No Chain / No Glasses.
+
+---
+
+### #53: Crate digging: buy a find cheap at Mara's and sell it back for more (endless money)
+**Status:** 🟡 Open · **Severity:** High (money and XP can be farmed without limit) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser. Before: some crate finds cost less than they sell for (e.g. MPC Pad Controller: buy 32, sell 61; 61-Key MIDI Keyboard: 32 → 56); digging all crates, buying and selling back over 3 store visits made **+1232 coins**. After: no find is cheaper than its sell price; the same loop makes +99 (normal rewards from digging). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** When you dig a record or gear out of a crate, Mara's price only depends on its rarity (Common 12, Rare 32 …). But the sell price depends on the item itself and is often higher. So you can buy a find and sell it straight back for profit, again and again.
+
+**What it does (use this if the code below no longer matches):** The crate price is now always at least a bit more (×1.25) than what the item sells for, so buying and selling back never makes money. Prices of finds that are already on your list get the same check, also when you buy them.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+function crateOfferPrice(item){const base={COMMON:12,UNCOMMON:20,RARE:32,EPIC:48,LEGENDARY:75};return base[item.rarity]||18}
+```
+Replace it with:
+```
+function crateOfferPrice(item){const base={COMMON:12,UNCOMMON:20,RARE:32,EPIC:48,LEGENDARY:75};const resale=Number(window.recordSellValue?.(item?.name))||0;return Math.max(base[item?.rarity]||18,Math.ceil(resale*1.25))}
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+const discovered=discoveredRecordOffers.map((it,i)=>
+```
+Replace it with:
+```
+discoveredRecordOffers.forEach(it=>{it.price=Math.max(Number(it.price)||0,crateOfferPrice(it))});
+ const discovered=discoveredRecordOffers.map((it,i)=>
+```
+
+**Fix C.** Find this code (it appears exactly once):
+```
+const price=Math.max(0,Number(it.price)||0),alreadyOwned=inventory.includes(it.name);
+```
+Replace it with:
+```
+const price=Math.max(0,Number(it.price)||0,crateOfferPrice(it)),alreadyOwned=inventory.includes(it.name);
+```
+
+**How to test:** Dig a crate in the record store, look at the price of a find, buy it and sell it in the inventory: you get back less than you paid.
+
+---
+
+### #54: SAVE BEAT can be pressed again and again for free XP, coins and missions (+ two beats get the same name)
+**Status:** 🟡 Open · **Severity:** High (rewards can be farmed) + Low (double names) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser. Before: pressing SAVE BEAT 4× on the same beat saved 4 copies, gave +140 producer rep, raised XP from 245 to 635 and counted 3 mission steps; after deleting a beat, the next one got a name that already existed ("Beat 4, Beat 4"). After: the second press says "This beat is already saved", only 1 copy, +35 rep, XP stays 245, and new names never repeat. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Each press on SAVE BEAT stores the same beat again and pays out the reward each time (rep, XP, coins and mission progress). Also, new beats are named "Beat" + (number of saved beats + 1), so after deleting one, a new beat can get the same name as an old one.
+
+**What it does (use this if the code below no longer matches):** Before saving, the game checks if exactly the same beat (same BPM, same steps, same sounds) is already saved. If yes, it says so and gives no reward. New names count up until a free name is found.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+const snapshot={name:'Beat '+(savedBeats.length+1),bpm:seqBpm,
+```
+Replace it with:
+```
+const fsBeatSig=b=>JSON.stringify([b.bpm,(b.tracks||[]).map(t=>[t.name,[...(t.steps||[])].sort((x,y)=>x-y),t.sampleId||null,t.sampleStart||0,t.sampleEnd||null])]);let fsBeatNo=savedBeats.length+1;while(savedBeats.some(b=>b.name==='Beat '+fsBeatNo))fsBeatNo++;
+ const snapshot={name:'Beat '+fsBeatNo,bpm:seqBpm,
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+savedBeats.push(snapshot);persistSavedBeats();producerRep+=35;
+```
+Replace it with:
+```
+if(savedBeats.some(b=>fsBeatSig(b)===fsBeatSig(snapshot))){say('This beat is already saved. Change some steps or the BPM to save a new beat.');return}
+ savedBeats.push(snapshot);persistSavedBeats();producerRep+=35;
+```
+
+**How to test:** In the studio, make a beat and press SAVE BEAT twice: the second time it says "already saved". Change a step, save again: it saves as a new beat. Delete one and save: no two beats have the same name.
+
+---
+
+### #55: The EXIT BUILDING button sits on top of open menus
+**Status:** 🟡 Open · **Severity:** High (on phones you tap it by accident and get thrown out of the studio) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser (desktop + phone size). Before: inside the Attic Studio with Flip the Kit open, the EXIT BUILDING button is drawn over the menu; tapping that spot closes the menu and puts you outside. After: the open menu covers the button, the tap hits the menu, you stay inside. The button is still visible and works when no menu is open. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The EXIT BUILDING button has a higher layer number (`z-index:12`) than the menus, so it floats on top of them, right over menu buttons at the bottom of the screen.
+
+**What it does (use this if the code below no longer matches):** The button gets layer 7: still above the 3D world and the normal buttons, but below open menus.
+
+Find this code (it appears exactly once):
+```
+b.style.cssText='position:fixed;z-index:12;left:50%;bottom:18px;
+```
+Replace it with:
+```
+b.style.cssText='position:fixed;z-index:7;left:50%;bottom:18px;
+```
+
+**How to test:** Enter a studio, open Flip the Kit (or any menu): the EXIT BUILDING button is hidden behind the menu. Close the menu: the button is back and works.
+
+---
+
+### #56: You can walk through the walls of Second Spin Market and The Listening Lounge
+**Status:** 🟡 Open · **Severity:** High (walk into and through buildings) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser. Before: standing in the open yard between the two buildings and walking east, you walk into The Listening Lounge (x 21.5 and further); walking west, into Second Spin Market (x 5.3). After: you are stopped at both walls (x 20.4 and 7.6). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** For the open yard between Second Spin Market and The Listening Lounge (the area x 4 to 29, z 59 to 85), the game turns off **all** building walls while you stand there. But both buildings reach into that area, so their walls do not stop you and you walk right into them.
+
+**What it does (use this if the code below no longer matches):** Building walls are checked everywhere again. The yard itself is not a building, so you can still walk around in it freely; doors still work.
+
+Find this code (it appears exactly once):
+```
+if(!inRoom&&!inCypherYard)for(const b of buildings){
+```
+Replace it with:
+```
+if(!inRoom)for(const b of buildings){
+```
+
+**How to test:** Walk into the open yard between Second Spin Market and The Listening Lounge, then walk into the walls of both buildings: you are stopped. Their doors still work.
+
+---
+
+### #57: Skate park ramps are solid walls: you can't walk or ride up them
+**Status:** 🟡 Open · **Severity:** High (the ramps are the point of the skate park) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser. Before: walking at the skate ramp you stop at its edge (x 92.27 and 86.6, you never get on it). After: you walk up and over it (height goes up to 1, then down again). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The game automatically turns big objects into walls. It skips the half-pipe and the rails (so you can ride them), but it forgot the skate park **ramps**. So the ramps act like walls.
+
+**What it does (use this if the code below no longer matches):** Adds "skatepark ramp" to the list of things that are not turned into walls (the ramp's own slope already works).
+
+Find this code (it appears exactly once):
+```
+(b.kind==='skatepark half-pipe'||b.kind==='skate rail')
+```
+Replace it with:
+```
+(b.kind==='skatepark half-pipe'||b.kind==='skatepark ramp'||b.kind==='skate rail')
+```
+
+**How to test:** Walk or ride onto a skate park ramp: you go up the slope instead of bumping into it.
+
+---
+
+### #58: The dealers Tee and Byte stand outside the map, so you can't reach them
+**Status:** 🟡 Open · **Severity:** High (two shops can't be used) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser: before, Tee (z 112) and Byte (z 105) are beyond the edge of the map (you can only walk to z 93). After: both stand at z 90, inside the map, on free ground, you can walk up and talk to them. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The player can only walk up to 93 steps from the middle of the map. Tee · Sound Dealer and Byte · USB Music Dealer were placed further out (112 and 105), so they are impossible to reach.
+
+**What it does (use this if the code below no longer matches):** Moves both dealers (and their cars) a bit inside the map, at z 90, on free ground.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+name:'Tee · Sound Dealer',x:14,z:112
+```
+Replace it with:
+```
+name:'Tee · Sound Dealer',x:14,z:90
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+name:'Byte · USB Music Dealer',x:25,z:105
+```
+Replace it with:
+```
+name:'Byte · USB Music Dealer',x:40,z:90
+```
+
+**How to test:** Walk to the north edge of the map, behind Second Spin Market and The Listening Lounge: Tee and Byte are there and you can talk to them.
+
+---
+
+### #59: The Neon Exchange, Midnight Warehouse and Sublevel 09: their doors are outside the map
+**Status:** 🟡 Open · **Severity:** High (three venues can't be entered) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser: before, the three buildings stand at x ±119, so their doors are past the edge of the map (x 93) and can't be reached. After: at x ±103/−105 the doors are inside the walkable area with free space in front of them. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** You can walk only up to 93 steps from the middle. These three buildings were placed at 119, so you can't get to their doors.
+
+**What it does (use this if the code below no longer matches):** Moves the three buildings closer to the middle (103 / −103 / −105), same direction and size.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+building('The Neon Exchange',119,-76,
+```
+Replace it with:
+```
+building('The Neon Exchange',103,-76,
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+building('Midnight Warehouse',-119,-76,
+```
+Replace it with:
+```
+building('Midnight Warehouse',-103,-76,
+```
+
+**Fix C.** Find this code (it appears exactly once):
+```
+building('Sublevel 09 · Hidden Access',-119,23,
+```
+Replace it with:
+```
+building('Sublevel 09 · Hidden Access',-105,23,
+```
+
+**How to test:** Walk to the far east and west of the map: you can reach the doors of The Neon Exchange, Midnight Warehouse and Sublevel 09 and go in.
+
+---
+
+### #60: Riding: on ramps you can jump again in the air and fly up endlessly
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser. Before: on the half-pipe pressing jump again while falling reached a height of **10.3** (normal jump: 1.0). After: 1.0 everywhere; normal jumps and jumps off the kicker ramp are unchanged. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The game allows a jump when you are on a ramp and "not going up". But that is also true while you are **falling** onto the ramp, so you can press jump again in mid-air and keep climbing.
+
+**What it does (use this if the code below no longer matches):** A jump is only allowed when you are not moving up or down at all (standing or rolling on the ground/ramp).
+
+Find this code (it appears exactly once):
+```
+if(!panel&&rideBailTimer<=0&&!rideGrindState&&jumpV<=0&&(avatar.position.y<=.08||onRideRamp))
+```
+Replace it with:
+```
+if(!panel&&rideBailTimer<=0&&!rideGrindState&&jumpV===0&&(avatar.position.y<=.08||onRideRamp))
+```
+
+**How to test:** Ride the half-pipe and press jump many times quickly: you only jump once each time you land.
+
+---
+
+### #61: The stats box (XP, cash …) covers the top of the mini map
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser. Before (desktop 1280×800): the stats box covers 49 pixels of the mini map. After: the stats box sits left of the mini map, nothing overlaps, on desktop and on a sideways phone (844×390: stats box on the left under INVENTORY, smaller mini map top right, MENU under it, nothing overlapping). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The stats box and the mini map are both in the top-right corner, and the stats box is drawn over the top of the map.
+
+**What it does (use this if the code below no longer matches):** (A) On normal screens the stats box moves to the left of the mini map. (B) On short screens (sideways phones) the stats box goes to the top left under the INVENTORY button, and the mini map and MENU button get a bit smaller and move to the top right.
+
+*Note:* Two bug hunters found this. We kept this version because it also works on sideways phones (the other one still overlapped the action button there).
+
+**Fix A.** Find this code (it appears exactly once):
+```
+#stats,.panel#stats{position:fixed;right:12px;top:12px;
+```
+Replace it with:
+```
+#stats,.panel#stats{position:fixed;right:206px;top:12px;
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+backdrop-filter:blur(8px)}#miniMapHead{
+```
+Replace it with:
+```
+backdrop-filter:blur(8px)}@media (max-height:500px){#stats,.panel#stats{left:15px!important;right:auto!important;top:66px!important}#miniMapWrap{top:12px!important;right:12px!important;width:136px!important;padding:5px!important;gap:2px!important}#miniMap{width:112px!important;height:112px!important}#menuBtn{top:166px!important;right:12px!important}}#miniMapHead{
+```
+
+**How to test:** Look at the top right on PC and on a sideways phone: the stats box and the mini map are next to each other, not on top of each other.
+
+---
+
+### #62: Mara's record shop: the RECORD FORMATS GUIDE button does nothing
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser. Before: clicking the button gives "window.showRecordGuide is not a function". After: a short guide opens (vinyl, CD, cassette, MiniDisc, sample packs) with a BACK button, no errors. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The button calls a function `showRecordGuide` that doesn't exist in the game, so nothing happens.
+
+**What it does (use this if the code below no longer matches):** Adds that small function: a page explaining the record formats, with a button back to Mara's shop.
+
+Find this code (it appears exactly once):
+```
+window.sellRecordCollectible=i=>window.sellInventoryItem(i);
+```
+Replace it with:
+```
+window.sellRecordCollectible=i=>window.sellInventoryItem(i);
+window.showRecordGuide=()=>show('<h2>RECORD FORMATS GUIDE</h2><div class="cards"><div class="card"><h3>VINYL · LP · 12-INCH · 7-INCH · 45</h3><p>Big sleeves and warm sound. First presses, picture discs and white labels are the rare ones.</p></div><div class="card"><h3>CD · SINGLE · ALBUM</h3><p>Two Single CDs can be crafted into a Full Album at your apartment workbench.</p></div><div class="card"><h3>CASSETTE · MIXTAPE · BEAT TAPE</h3><p>Street tapes and mixtapes, often hidden in the crates.</p></div><div class="card"><h3>MINIDISC</h3><p>A rare digital-era format for collectors.</p></div><div class="card"><h3>SAMPLE PACKS</h3><p>Unlock new sounds for your studio and sampler.</p></div></div><button onclick="window.openRecordStore()">BACK TO MARA’S SHOP</button>');
+```
+
+**How to test:** Go into the record store, open Mara's shop and press RECORD FORMATS GUIDE: the guide opens. Press BACK: you are in the shop again.
+
+---
+
+### #63: Loop Exchange trade can take your only piece of studio gear
+**Status:** 🟡 Open · **Severity:** Medium (you lose your keyboard or drum machine without warning) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser. Before: with only a 61-Key MIDI Keyboard in the inventory, a trade swapped it away for a sample pack. After: the trade skips it (gear is only traded if you have 2 or more of the same). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The trade picks any item of yours that is worth enough, including your only production computer, keyboard, drum machine and so on. Those are needed for the studio.
+
+**What it does (use this if the code below no longer matches):** Studio gear (computer, drum machine, keyboard, sampler, MPC, controller, turntable, speakers, audio interface) is only used in a trade if you own more than one of it.
+
+Find this code (it appears exactly once):
+```
+const candidate=inventory.map((name,i)=>({name,index:i,value:window.recordSellValue(name)})).filter(x=>x.value>=offer.value)
+```
+Replace it with:
+```
+const candidate=inventory.map((name,i)=>({name,index:i,value:window.recordSellValue(name)})).filter(x=>x.value>=offer.value&&!(/production computer|analog drum machine|production desk|drum machine|drum computer|keyboard|sampler|mpc|controller|turntable|monitor speakers|audio interface/i.test(x.name)&&inventory.filter(y=>y===x.name).length<=1))
+```
+
+**How to test:** Have just one MIDI keyboard and try a Loop Exchange trade: it doesn't take the keyboard.
+
+---
+
+### #64: MIDI keyboard: the ALLOW MIDI ACCESS button in the Jam Section makes every note play twice
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ⚠️ Tested by the bug hunter in a browser with a simulated MIDI keyboard (before: 2 sounds per key; after: 1). In the combined check the button works without errors, but our test browser has no MIDI keyboard, so the double note itself was not checked again.
+
+**Problem (simple):** The Jam Section's MIDI button calls an older MIDI start-up function. The newer one (`window.initMidi`) is also connected, so each key on a real MIDI keyboard is heard twice.
+
+**What it does (use this if the code below no longer matches):** The button calls the newer `window.initMidi()` only.
+
+Find this code (it appears exactly once):
+```
+midiConnect.onclick=()=>initMidi();
+```
+Replace it with:
+```
+midiConnect.onclick=()=>window.initMidi();
+```
+
+**How to test:** Connect a MIDI keyboard, open the Jam Section, press ALLOW MIDI ACCESS and play: each key plays one note.
+
+---
+
+### #65: BMX half-pipe: you can walk through its side walls and guardrails
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser. Before: walking at the half-pipe guardrail you climb over and through it and come out at the other side (x 52). After: you are stopped at the guardrail (x 70). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** One line lets you pass the half-pipe walls and guardrails whenever you are anywhere near the half-pipe, so they never block you.
+
+**What it does (use this if the code below no longer matches):** Delete that one line. The walls and guardrails then block like normal walls. (Riding inside the half-pipe was not tested again after this change, so please try it.)
+
+Find this code (it appears exactly once) and **delete it** (replace it with nothing):
+```
+if(b.kind==='BMX half-pipe wall'||b.kind==='BMX half-pipe guardrail')return Math.abs(px-halfPipeX)<9.65&&Math.abs(pz-halfPipeZ)<9.2;
+```
+
+**How to test:** Walk into the side of the BMX half-pipe: you are stopped. Then ride the half-pipe and check you can still get in and ride it.
+
+---
+
+### #66: Officer Knox doesn't really walk his patrol route
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser (400 simulated seconds): before, after a short walk Knox keeps circling in one small area (x −3 to 13, z −15 to −5); after, he walks his whole route around the city (x −44 to 57, z −73 to 10). He never walks into buildings (0 frames inside, before and after). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Knox only walks for 1 second towards the next point of his route, then already picks the next point, so he never gets anywhere. And when something is in his way, he just stops.
+
+**What it does (use this if the code below no longer matches):** (A) He walks until he reaches the point (time based on the distance, plus 3 seconds extra). (B) If something is in his way, he tries a few side steps around it before giving up.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+u.targetX=wp[0];u.targetZ=wp[1];u.walkTimer=1;}
+```
+Replace it with:
+```
+u.targetX=wp[0];u.targetZ=wp[1];u.walkTimer=Math.hypot(wp[0]-n.position.x,wp[1]-n.position.z)/(u.patrolSpeed||1.25)+3;}
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+if(!npcSpotBlocked(nx,nz,n)||npcSpotBlocked(n.position.x,n.position.z,n)){n.position.x=nx;n.position.z=nz;n.rotation.y=Math.atan2(pdx,pdz);u.walkPhase=(u.walkPhase||0)+dt*8;}else{u.walkTimer=0;}
+```
+Replace it with:
+```
+let mx=nx-n.position.x,mz=nz-n.position.z,free=!npcSpotBlocked(nx,nz,n)||npcSpotBlocked(n.position.x,n.position.z,n);if(!free){for(const a of [.7,-.7,1.4,-1.4]){const c=Math.cos(a),s=Math.sin(a),sx=mx*c-mz*s,sz=mx*s+mz*c;if(!npcSpotBlocked(n.position.x+sx,n.position.z+sz,n)){mx=sx;mz=sz;free=true;break}}}if(free){n.position.x+=mx;n.position.z+=mz;n.rotation.y=Math.atan2(mx,mz);u.walkPhase=(u.walkPhase||0)+dt*8;}else{u.walkTimer=0;}
+```
+
+**How to test:** Follow Officer Knox for a few minutes: he walks a long route through the city and goes around benches and cars.
+
+---
+
+### #67: BMX park: street lamps stand in the middle of the dirt course
+**Status:** 🟡 Open · **Severity:** Medium (you crash into them or ride on top of them) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser. Before: 7 lamps stand on the BMX sand/berm (for example at 72,−52 you even climb on top of one). After: none on the course; the lights are around the edge. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Some street lamps and park lights were placed on the BMX course itself, so you hit them while riding.
+
+**What it does (use this if the code below no longer matches):** (A) Moves one lamp off the course. (B) Moves the 4 park lights to the corners. (C) Removes 2 lamps from the row that crosses the course (the first one stays).
+
+**Fix A.** Find this code (it appears exactly once):
+```
+lamp(72,-52,true);
+```
+Replace it with:
+```
+lamp(72,-36.5,true);
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+[72,-39],[91,-48],[54,-56],[91,-60]
+```
+Replace it with:
+```
+[99,-46],[45,-46],[45,-62],[99,-62]
+```
+
+**Fix C.** Find this code (it appears exactly once):
+```
+[28,-55],[58,-55],[88,-55]
+```
+Replace it with:
+```
+[28,-55]
+```
+
+**How to test:** Ride around the BMX course: no lamps in the way, the course is still lit.
+
+---
+
+### #68: Missions tab shows wrong texts
+**Status:** 🟡 Open · **Severity:** Low (texts only) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser: the counter now uses the real number of objectives, the not-started mission says how to start it, no errors. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** (1) The objectives counter always says "/3", even when a mission has more or fewer objectives. (2) A mission you haven't started says "Complete the previous chapter to unlock this mission", which isn't true. (3) A hint talks about "three live objective bars" that no longer exist.
+
+**What it does (use this if the code below no longer matches):** Three text fixes: the real number of objectives, a hint how to start the mission, and a correct hint about where progress is shown.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+' · '+done+'/3 OBJECTIVES COMPLETE</div>
+```
+Replace it with:
+```
+' · '+done+'/'+items.length+' OBJECTIVES COMPLETE</div>
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+'Complete the previous chapter to unlock this mission.'
+```
+Replace it with:
+```
+'Not started yet · open MAIN CAREER MISSIONS and press OPEN MISSION, or walk into its ring.'
+```
+
+**Fix C.** Find this code (it appears exactly once):
+```
+Three live objective bars are available in MENU → MISSIONS.
+```
+Replace it with:
+```
+Live objective progress is shown in MENU → MISSIONS.
+```
+
+**How to test:** Open MENU → MISSIONS: the texts match what you see.
+
+---
+
+### #69: Home studio: several pieces of gear stand on top of each other
+**Status:** 🟡 Open · **Severity:** Low (looks) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser: with 20 pieces of gear, before 14 different spots (gear stacked inside each other), after 17. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Each type of gear has one place on the desk. If you own two things of the same type (for example two samplers), both are put on exactly the same place.
+
+**What it does (use this if the code below no longer matches):** Each desk place is used once; the second item of the same type goes to one of the free extra places.
+
+Find this code (it appears exactly once):
+```
+const role=tableRoles.find(x=>x.test.test(lower));
+```
+Replace it with:
+```
+const role=tableRoles.find(x=>!x.used&&x.test.test(lower));if(role)role.used=true;
+```
+
+**How to test:** Buy two pieces of the same type of gear and look at your home studio desk: they stand next to each other.
+
+---
+
+### #70: Keyboard stands: you can buy 4, but only one is ever used
+**Status:** 🟡 Open · **Severity:** Low (wasted coins) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser: after buying one stand, the shop now says you already own one (before you could buy up to 4, and all extra stands ended up on the same spot). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** One stand holds 3 keyboards, and you can own at most 2 MIDI keyboards, so you never need more than one stand. Extra stands also all stand on the same spot. So the 2nd to 4th stand are wasted money.
+
+**What it does (use this if the code below no longer matches):** You can buy only one keyboard stand, and the message says it holds three keyboards.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+limit=it.name==='49-Key MIDI Keyboard'?2:it.name==='Adjustable Keyboard Stand'?4:1,owned
+```
+Replace it with:
+```
+limit=it.name==='49-Key MIDI Keyboard'?2:1,owned
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+limit=it.name==='49-Key MIDI Keyboard'?2:it.name==='Adjustable Keyboard Stand'?4:1;if(ownedCount>=limit)
+```
+Replace it with:
+```
+limit=it.name==='49-Key MIDI Keyboard'?2:1;if(ownedCount>=limit)
+```
+
+**Fix C.** Find this code (it appears exactly once):
+```
+'You already own the maximum of four keyboard stands.'
+```
+Replace it with:
+```
+'You already own a keyboard stand · it holds three keyboards.'
+```
+
+**How to test:** Buy a keyboard stand, try to buy another: the shop says you already own one.
+
+---
+
+### #71: Typing a name for your jam plays piano notes
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser. Before: typing "sad jams" into the name box played 6 piano notes. After: 0 notes; the piano keys still play when you are not typing. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The computer keys A, S, D … play the piano in the Jam Section, also while you are typing in a text box.
+
+**What it does (use this if the code below no longer matches):** Keys don't play notes while you are typing in a text box.
+
+Find this code (it appears exactly once):
+```
+if(n>=0&&!e.repeat&&panel&&document.querySelector('#content .key'))window.note(n)
+```
+Replace it with:
+```
+if(n>=0&&!e.repeat&&panel&&!(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))&&document.querySelector('#content .key'))window.note(n)
+```
+
+**How to test:** In the Jam Section, type a name for a recording: no notes play. Click outside the box and press A/S/D: the piano plays.
+
+---
+
+### #72: Player name with a quote mark breaks the name box (and SAVE NAME doesn't save right away)
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser. Before: the name DJ "Q" Test showed as "DJ " in the name box. After: it is saved as DJ Q Test, shows correctly and is still there after a reload. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The name is put into the page as text inside quotes, so a `"` in the name cuts it off (and `<` or `>` could break the page). Also SAVE NAME only changes the name; it is written to the save only by the auto-save a few seconds later.
+
+**What it does (use this if the code below no longer matches):** The characters < > " & are removed from the name, and the game saves right away.
+
+Find this code (it appears exactly once):
+```
+window.playerNick=String(name||'').trim().slice(0,18);
+```
+Replace it with:
+```
+window.playerNick=String(name||'').replace(/[<>"&]/g,'').trim().slice(0,18);window.savePlayer?.();
+```
+
+**How to test:** Type DJ "Q" Test as your name and press SAVE NAME, reload: the name is DJ Q Test.
+
+---
+
+### #73: Three small placement fixes: a parked car inside the Sleeve Archive, Big Mike's car in the way, June inside a building
+**Status:** 🟡 Open · **Severity:** Low (looks / small blockers) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser: before, parked car 4 overlaps the Sleeve Archive building, a bench and its door; Big Mike's trunk car overlaps a trash can next to the studio door; June’s start spot (46, 4) is inside the Backstreet Storage building (x 37 to 49). After: the car and Big Mike’s car no longer overlap anything, and June starts outside the building (52, 4). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** (A) One parked car stands half inside the Sleeve Archive, in front of its door. (B) Big Mike's car blocks the way next to a studio door. (C) June (skate fan) stands inside the Backstreet Storage building.
+
+**What it does (use this if the code below no longer matches):** Moves the car, Big Mike and June a few steps to free ground. Three tiny edits; each can be done alone.
+
+**Fix A.** Find this code (it appears exactly once):
+```
+car(27,-70,0x53616b)
+```
+Replace it with:
+```
+car(14,-63,0x53616b)
+```
+
+**Fix B.** Find this code (it appears exactly once):
+```
+name:'Big Mike · Vinyl Dealer',x:-12,z:-12
+```
+Replace it with:
+```
+name:'Big Mike · Vinyl Dealer',x:-21,z:-12
+```
+
+**Fix C.** Find this code (it appears exactly once):
+```
+[46,4,0x5c887e,'June · Skate Fan']
+```
+Replace it with:
+```
+[52,4,0x5c887e,'June · Skate Fan']
+```
+
+**How to test:** Look at the Sleeve Archive door, Big Mike, and June: all stand on free ground.
+
+---
+
+### #74: OPTIONAL (owner's choice): mission rank requirements are ignored
+**Status:** 🟡 Open · **Severity:** Low · a design decision for the owner, not a crash · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Tested:** ✅ in a browser: before, a side quest that needs a higher rank shows AVAILABLE for a brand-new player; after, it shows LOCKED until you reach that rank. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Some missions say they need a rank (like "Producer"). But the rank check always says yes, because it also accepts the first rank (Newcomer) for every mission. So every mission is open from the start.
+
+**What it does (use this if the code below no longer matches):** The check really compares your rank with the needed rank. Missions without a needed rank stay open. **Note:** this locks missions that new players can play now. Only apply it if you want rank locks.
+
+Find this code (it appears exactly once):
+```
+function careerRankMeets(required){return careerRanks.findIndex(r=>r.name===careerRankForXP().name)>=careerRanks.findIndex(r=>r.name===required||r.name==='Newcomer')}
+```
+Replace it with:
+```
+function careerRankMeets(required){return careerRanks.findIndex(r=>r.name===careerRankForXP().name)>=careerRanks.findIndex(r=>r.name===(required||'Newcomer'))}
+```
+
+**How to test:** As a new player open MENU → MISSIONS: missions that need a higher rank show LOCKED.
+
+---
+
+### #75: NEW FEATURE: Ride tricks (skateboard flips, grabs, grinds, manuals, combos + BMX air tricks and wheelies)
+**Status:** 🟡 Open · **Severity:** New feature, requested by gitDlaZy · **Needs #50 and #51 first** (without them you can't mount or ride, so there is nothing to do tricks with) · **Based on:** `fix/skateboard-grind-animation` @ `b8a89df` and `integration/combined-game` @ `bd23e2d` (both with #48 and #49 to #74 applied)
+**Tested:** ✅ in a headless browser, built on `b8a89df` and tested again on `bd23e2d` (both with #48 + #49 to #74 applied; both find texts appear exactly once in each):
+- Skateboard: all flips, all grabs, all grind styles (switching with G), manual with balance and falling off, a 4-trick combo (+1816), bails (landing mid-flip, landing while grabbing, losing balance).
+- BMX: air tricks, an 11.1-second wheelie, looping out backwards, the front wheel dropping.
+- The 4 new side missions are saved and still there after a reload. The XP limit (40 per minute) works.
+- Phone size: the trick pad sits left of JUMP and overlaps nothing; it only shows while riding.
+- Nothing else broke: walking, jumping, mounting, riding, the old grind and getting off all still work. No errors.
+- ⚠️ **Not tested:** timing on a real phone (the test browser runs at about 1 frame per second, so the tests stepped the game forward by hand). The big-combo mission and the XP limit were tested with made-up combos. The poses (how the board/bike/character look during tricks) were only roughly checked in screenshots.
+
+**What it does:** When you ride a skateboard or BMX, you can now do tricks and collect points in combos.
+- **Skateboard (PC):** SPACE = ollie, Q = flip trick, hold R = grab, G = switch grind style on a rail, M = manual on/off, A / D = keep your balance. The direction you hold picks the trick:
+  - Flips: Kickflip (forward / nothing), Heelflip (left), Pop shove-it (right), 360 flip (back). The number keys 1, 2, 3 still work, and 4 is new (1 Kickflip, 2 Heelflip, 3 360 shove-it, 4 360 flip).
+  - Grabs: Indy, Melon (left), Method (right), Tail grab (back). Hold longer for more points, and **let go before you land**.
+  - Grinds: 50-50, Nosegrind (left), Boardslide (right), 5-0 (back). Points grow while you grind.
+  - Manuals: Manual, or Nose manual (hold back). A bar shows your balance; keep it in the green part with A / D.
+- **BMX (PC):** SPACE = hop, Q = air trick (Tailwhip, Barspin with left, Tabletop with right or back), hold M = wheelie. Lean too far back and you loop out and fall.
+- **Phone:** a small 2×2 trick pad appears left of the JUMP button, only while you ride (FLIP / GRAB / GRIND / MANUAL on the skateboard, TRICK / WHEELIE on the BMX).
+- The first time you ride, a short help card explains the controls (tap it to close).
+- **Points:** combo score = all trick points added up × the number of tricks. The same trick again in one combo is worth less (70%, then 45%, then 25%). A clean landing **banks** the combo; a bail (bad landing, falling off a rail or out of a manual) loses it. Best combo and best wheelie are saved.
+- **Rewards:** banked combos of 300+ points give a little XP (up to 30, at most 40 XP per minute from tricks). A combo of 2,000+ can turn a nearby person into a fan (at most one every 90 seconds).
+- **4 new side missions:** Big Combo (a 5,000-point combo), Ten-Second Wheelie, Flip Collection (5 different flips), Rail Link (a 3+ trick combo with a grind in it).
+
+**Notes for the owner:**
+- Fans from tricks raise the fanbase number, so they may also count toward the Street Crowd mission.
+- This replaces the old 1 / 2 / 3 trick handling while riding, and it hides the old ride messages while you ride (the trick popup shows instead).
+
+**Why it's built this way (for ChatGPT):** one self-contained block of plain JavaScript (no new files, no libraries, it adds its own small CSS and buttons). It reads the game's ride state (`activeParkRide`, `jumpV`, `rideGrindState`, `rideBailTimer` …) and runs once per frame through `window.fsTrk.tick(dt)`. It is wrapped in its own try/catch, so if something goes wrong it switches itself off instead of stopping the game.
+
+**Where to apply:** on `integration/combined-game`, **after #50 and #51** (and best after all the other fixes). On `fix/skateboard-grind-animation`, #49 is needed first too.
+
+In `index.html`, 2 changes. **Apply both together.**
+
+**Change 1** (one small hook in the game's update). Find this code (it appears exactly once):
+```
+if(activeParkRide&&rideGrindState&&parkRideMesh){parkRideMesh.rotation.z+=(keys.a?-.35:keys.d?.35:0)*dt;}
+```
+Replace it with:
+```
+if(activeParkRide&&rideGrindState&&parkRideMesh){parkRideMesh.rotation.z+=(keys.a?-.35:keys.d?.35:0)*dt;}window.fsTrk?.tick(dt);
+```
+
+**Change 2** (the trick system, added near the end of the game code, just before the MIDI part). Find this line (it appears exactly once; it is a comment line, copy it whole):
+```
+/* Universal MIDI layer: one browser permission grant, automatic reconnect, all standard MIDI gear. */
+```
+Replace it with (long; copy all of it; it ends with the same comment line, so the MIDI code below stays unchanged):
+```
+try{
+/* FS_TRICKS_V1 · skateboard tricks, grinds, manuals, combos + BMX wheelie.
+   Self-contained: it reads the ride state of the main game (activeParkRide, jumpV, rideGrindState, rideBailTimer ...)
+   and runs once per frame from update() through window.fsTrk.tick(dt). */
+(()=>{
+if(window.fsTrk||typeof activeParkRide==='undefined')return;
+const TAU=Math.PI*2;
+// [name, points, seconds, flip turns (board long axis), spin turns (board up axis)]
+const FLIPS={N:['KICKFLIP',100,.42,1,0],L:['HEELFLIP',100,.42,-1,0],R:['POP SHOVE-IT',80,.38,0,.5],B:['360 FLIP',250,.6,1,1],S3:['360 SHOVE-IT',150,.5,0,1]};
+const BMX={N:['TAILWHIP',150,.55,'whip'],L:['BARSPIN',120,.45,'bar'],R:['TABLETOP',130,.6,'table'],B:['TABLETOP',130,.6,'table']};
+const GRABS={N:['INDY',120],L:['MELON',120],R:['METHOD',150],B:['TAIL GRAB',100]};
+const GRINDS=['50-50','5-0','NOSEGRIND','BOARDSLIDE'],GRIND_PTS={'50-50':60,'5-0':80,'NOSEGRIND':90,'BOARDSLIDE':100,'PEG GRIND':60};
+const REPEAT=[1,.7,.45,.25];
+const st={ride:null,air:false,flip:null,grab:null,grind:null,man:null,queued:false,combo:[],prevBail:0,bailWhy:'',hud:0,lastSwitch:0,recent:[],xpLog:[],lastFan:-1e9,btn:{grab:false,man:false},manualPose:0,yawPose:0};
+const now=()=>performance.now()/1000;
+const save=()=>{if(!careerCounts.fsTricks||typeof careerCounts.fsTricks!=='object')careerCounts.fsTricks={bestCombo:0,bestComboTricks:'',bestWheelie:0,bestWheelieDist:0,flips:[],seen:{}};const s=careerCounts.fsTricks;if(!Array.isArray(s.flips))s.flips=[];if(!s.seen||typeof s.seen!=='object')s.seen={};return s};
+const held=(...k)=>k.some(x=>keys[x]);
+const dir=()=>held('a','arrowleft','left')?'L':held('d','arrowright','right')?'R':held('s','arrowdown','back')?'B':'N';
+const speed=()=>Math.hypot(playerVelX,playerVelZ);
+const grounded=()=>!rideGrindState&&avatar.position.y<=rampHeight+.03&&jumpV<=0;
+const airborne=()=>!rideGrindState&&avatar.position.y>rampHeight+.06;
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+
+/* ---------- UI ---------- */
+const css=document.createElement('style');css.textContent=`
+#fsTrkHud{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:6;pointer-events:none;display:none;text-align:center;font:800 13px/1.25 system-ui,Arial,sans-serif;color:#fff3dc;background:#0b1114d9;border:1px solid #e8bd7066;border-radius:12px;padding:6px 14px;min-width:170px;max-width:min(520px,56vw);text-shadow:0 1px 2px #000;transition:opacity .25s}
+#fsTrkHud .fsL1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em}
+#fsTrkHud .fsL2{font-size:20px;color:#ffd27a;letter-spacing:.03em}
+#fsTrkHud.fsBank .fsL2{color:#7dffb0}#fsTrkHud.fsBail .fsL2{color:#ff8a78}
+#fsTrkHud .fsL3{font-size:10px;font-weight:700;color:#bfe9df}
+#fsTrkHud .fsMtr{position:relative;height:9px;margin:5px auto 1px;width:170px;border-radius:9px;background:linear-gradient(90deg,#b8473b,#d9b45a 28%,#47c486 42%,#47c486 58%,#d9b45a 72%,#b8473b);display:none}
+#fsTrkHud .fsMtr i{position:absolute;top:-3px;width:4px;height:15px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #000}
+#fsTrkPad{position:absolute;right:205px;bottom:16px;display:none;grid-template-columns:repeat(2,54px);gap:6px;pointer-events:auto;z-index:2}
+#fsTrkPad button{width:54px;min-width:0;height:40px;margin:0;padding:0;border-radius:10px;font:800 10px/1 system-ui,Arial,sans-serif;letter-spacing:.04em;color:#eafff9;background:#16252acc;border:1.5px solid #79d3c3;box-shadow:0 2px 8px #0008;touch-action:none}
+#fsTrkPad button.on{background:#9b6c36;border-color:#f1c17c}
+#fsTrkHelp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;display:none;max-width:min(440px,86vw);max-height:80vh;overflow:auto;padding:12px 16px;border-radius:14px;background:#0b1114f2;border:1px solid #e8bd70;color:#fff3dc;font:600 12px/1.45 system-ui,Arial,sans-serif;box-shadow:0 10px 30px #000c;pointer-events:auto}
+#fsTrkHelp b{color:#ffd27a}#fsTrkHelp h4{margin:0 0 6px;font-size:13px;letter-spacing:.06em;color:#7dffb0}#fsTrkHelp small{display:block;margin-top:6px;color:#9fc9c0}
+@media (max-height:500px){#fsTrkHud{top:4px;font-size:11px;padding:4px 10px;min-width:140px}#fsTrkHud .fsL2{font-size:16px}#fsTrkHud .fsMtr{width:140px}#fsTrkHelp{font-size:11px;padding:9px 12px}}
+@media (max-width:500px){#fsTrkPad{right:12px;bottom:212px}}`;
+document.head.appendChild(css);
+const hud=document.createElement('div');hud.id='fsTrkHud';hud.innerHTML='<div class="fsL1"></div><div class="fsL2"></div><div class="fsMtr"><i></i></div><div class="fsL3"></div>';document.body.appendChild(hud);
+const [l1,l2,mtr,l3]=hud.children,needle=mtr.firstChild;
+const help=document.createElement('div');help.id='fsTrkHelp';document.body.appendChild(help);help.addEventListener('click',()=>{help.style.display='none'});
+const pad=document.createElement('div');pad.id='fsTrkPad';(document.querySelector('#mobile')||document.body).appendChild(pad);
+const mkBtn=(id,label)=>{const b=document.createElement('button');b.id=id;b.textContent=label;pad.appendChild(b);return b};
+const bFlip=mkBtn('fsBtnFlip','FLIP'),bGrab=mkBtn('fsBtnGrab','GRAB'),bGrind=mkBtn('fsBtnGrind','GRIND'),bMan=mkBtn('fsBtnMan','MANUAL');
+const tapBtn=(b,fn)=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()});
+const holdBtn=(b,key,onDown)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();st.btn[key]=true;b.classList.add('on');b.setPointerCapture?.(e.pointerId);onDown()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{st.btn[key]=false;b.classList.remove('on')}))};
+tapBtn(bFlip,()=>flip());holdBtn(bGrab,'grab',()=>grab());tapBtn(bGrind,()=>grindKey());holdBtn(bMan,'man',()=>manualKey());
+let hudTimer=0,hudMode='';
+const show=(a,b,c='',mode='',hold=0)=>{l1.textContent=a;l2.textContent=b;l3.textContent=c;hud.className=mode;hud.style.display='block';hud.style.opacity='1';hudMode=mode;hudTimer=hold};
+const helpHtml=kind=>{const phone=mobileDevice;if(kind==='bmx')return '<h4>BMX TRICKS</h4>'+(phone?'<b>JUMP</b> hop · <b>FLIP</b> in the air: Tailwhip (◀ Barspin, ▶/▼ Tabletop)<br><b>Hold WHEELIE</b> to lift the front wheel. Let go a little to lean forward, hold to pull back. ▼ brakes the front down.':'<b>SPACE</b> hop · <b>Q</b> in the air: Tailwhip (A+Q Barspin, D+Q / S+Q Tabletop) · 1 / 2 / 3 also work<br><b>Hold M</b> = wheelie. Hold to pull back, let go to lean forward. W pedals (lifts a bit), S brakes the front down.')+'<br>Too far back = you fall. Too far forward = the wheel drops and your wheelie is scored.<small>Tap to close · best wheelie and missions are saved</small>';
+ return '<h4>SKATE TRICKS</h4>'+(phone?'<b>FLIP</b>: Kickflip · with ◀ Heelflip · ▶ Pop shove-it · ▼ 360 flip<br><b>GRAB</b> (hold): Indy · ◀ Melon · ▶ Method · ▼ Tail grab · let go before you land!<br><b>GRIND</b>: ride onto a rail, tap to switch 50-50 → 5-0 → Nosegrind → Boardslide<br><b>MANUAL</b>: tap on the ground (▼ = nose manual), balance with ◀ ▶. Tap in the air to land in a manual.':'<b>SPACE</b> ollie · <b>Q</b> flip: Kickflip · A+Q Heelflip · D+Q Pop shove-it · S+Q 360 flip (1 / 2 / 3 / 4 too)<br><b>R</b> (hold) grab: Indy · A+R Melon · D+R Method · S+R Tail grab · let go before you land!<br><b>G</b> on a rail: switch 50-50 → 5-0 → Nosegrind → Boardslide (hold A / S / D when you lock on to pick one)<br><b>M</b> manual on the ground (S+M = nose manual), balance with A / D. Press M in the air to land in a manual.')+'<br>Chain tricks for a bigger multiplier. A clean landing banks the points; landing mid-trick = bail, combo lost.<small>Tap to close</small>'};
+
+/* ---------- combo ---------- */
+const add=(name,pts,kind)=>{const n=st.combo.filter(t=>t.name===name).length,f=REPEAT[Math.min(n,3)],t={name,pts:pts*f,f,kind};st.combo.push(t);hudCombo();return t};
+const comboBase=()=>st.combo.reduce((s,t)=>s+t.pts,0);
+const comboTotal=()=>Math.round(comboBase()*st.combo.length);
+function hudCombo(){if(!st.combo.length)return;const names=st.combo.map(t=>t.name),list=names.length>5?'… '+names.slice(-5).join(' + '):names.join(' + ');show(list,fmt(comboBase())+' × '+st.combo.length,st.queued?'MANUAL READY':'','',0)}
+function resetPose(){if(parkRideMesh){parkRideMesh.rotation.set(0,0,0)}const bar=st.bar;if(bar)bar.rotation.y=0;st.bar=null;const h=avatar.userData.hipPivot;if(h)h.rotation.y=0;st.yawPose=0}
+function clearTricks(){st.flip=null;st.grab=null;st.grind=null;st.man=null;st.queued=false;st.air=false}
+function lose(reason){const had=st.combo.length;st.combo=[];clearTricks();resetPose();if(had)show('BAIL · '+reason,'COMBO LOST','','fsBail',1.6);else show('BAIL · '+reason,'TRY AGAIN','','fsBail',1.2)}
+function bail(reason){st.bailWhy=reason;rideBail(reason)}
+function rewards(total,names,label){
+ const t=now(),s=save();st.recent=st.recent.filter(r=>t-r.t<180);st.xpLog=st.xpLog.filter(r=>t-r.t<60);
+ if(total<300){names.forEach(n=>st.recent.push({t,name:n}));return 0}
+ const fresh=names.reduce((a,n)=>a+1/(1+.5*st.recent.filter(r=>r.name===n).length),0)/Math.max(1,names.length);
+ names.forEach(n=>st.recent.push({t,name:n}));
+ const used=st.xpLog.reduce((a,r)=>a+r.xp,0);
+ let gain=Math.min(Math.round(Math.min(30,total/150)*fresh),Math.max(0,40-used));
+ if(gain>0){st.xpLog.push({t,xp:gain});award(gain,0)}
+ // a nearby person who watched a big trick becomes a fan (max one per 90 s, never the same person twice)
+ if(total>=2000&&t-st.lastFan>90&&typeof fanNames!=='undefined'){const n=npcs.filter(n=>n.userData?.name&&!fanNames.has(n.userData.name)&&n.position.distanceTo(avatar.position)<35).sort((a,b)=>a.position.distanceTo(avatar.position)-b.position.distanceTo(avatar.position))[0];if(n){st.lastFan=t;fanNames.add(n.userData.name);n.userData.everFanned=true;fanbase++;if(crowdHud?.fans)crowdHud.fans.textContent=fanbase;st.fanMsg=n.userData.name}}
+ return gain;
+}
+function bank(){
+ if(!st.combo.length)return;const total=comboTotal(),names=st.combo.map(t=>t.name),n=names.length,s=save();
+ parkRideScore+=total;parkRideTricks+=n;st.fanMsg='';
+ const xpGain=rewards(total,names);let best='';
+ if(total>s.bestCombo){s.bestCombo=total;s.bestComboTricks=names.slice(0,12).join(' + ');best=' · NEW BEST!'}
+ const newFlips=[...new Set(st.combo.filter(t=>t.kind==='flip').map(t=>t.name))].filter(x=>!s.flips.includes(x));
+ newFlips.forEach(x=>{s.flips.push(x);careerProgress('skate_new_flip',1)});
+ const skate=activeParkRide==='skate';
+ if(skate&&total>=5000)careerProgress('skate_combo_5000',1);
+ if(skate&&n>=3&&st.combo.some(t=>t.kind==='grind'))careerProgress('skate_grind_combo3',1);
+ st.combo=[];
+ show(names.length>5?'… '+names.slice(-5).join(' + '):names.join(' + '),'+'+fmt(total)+(n>1?'  ('+n+'× COMBO)':''),(xpGain?'+'+xpGain+' XP · ':'')+(st.fanMsg?st.fanMsg+' IS NOW A FAN · ':'')+'BEST '+fmt(s.bestCombo)+best,'fsBank',1.8);
+ window.savePlayer?.();
+}
+
+/* ---------- inputs ---------- */
+function canAct(){return !!activeParkRide&&!panel&&rideBailTimer<=0}
+function flip(key){
+ if(!canAct()||st.flip||st.grab)return;
+ if(rideGrindState){show('ON THE RAIL','TAP GRIND TO SWITCH STYLE','','',1);return}
+ if(!airborne()){window.jump();if(jumpV<=0)return}
+ const bmx=activeParkRide==='bmx',d=key==='1'?'N':key==='2'?'L':key==='3'?(bmx?'R':'S3'):key==='4'?'B':dir();
+ const def=bmx?BMX[d==='S3'?'R':d]:FLIPS[d];if(!def)return;
+ st.flip={name:def[0],t:0,dur:def[2],rz:bmx?0:def[3],ry:bmx?0:def[4],bmx:bmx?def[3]:'',entry:add(def[0],def[1],'flip')};st.air=true;
+ if(bmx&&def[3]==='bar')st.bar=parkRideMesh?.children[parkRideMesh.children.length-1]||null;
+}
+function grab(){
+ if(!canAct()||st.flip||st.grab||activeParkRide==='bmx')return;
+ if(rideGrindState)return;
+ if(!airborne()){window.jump();if(jumpV<=0)return}
+ const def=GRABS[dir()];st.grab={name:def[0],t:0,entry:add(def[0],def[1],'grab')};st.air=true;
+}
+function grindKey(){
+ if(!canAct())return;
+ if(!st.grind||!rideGrindState){show('GRIND','RIDE ONTO A RAIL','','',1);return}
+ if(activeParkRide==='bmx'||now()-st.lastSwitch<.35)return;
+ st.lastSwitch=now();const next=GRINDS[(GRINDS.indexOf(st.grind.name)+1)%GRINDS.length];startGrind(next);
+}
+function startGrind(name){st.grind={name,t:0,entry:add(name,GRIND_PTS[name]||60,'grind')}}
+function manualKey(){
+ if(!canAct())return;const bmx=activeParkRide==='bmx';
+ if(rideGrindState){if(!bmx){st.queued=!st.queued;hudCombo()}return}
+ if(st.man&&!bmx){endMan(true);return}
+ if(airborne()||jumpV>0){st.queued=bmx?true:!st.queued;hudCombo();if(!st.combo.length)show(bmx?'WHEELIE':'MANUAL',st.queued?'READY FOR LANDING':'CANCELLED','','',1);return}
+ if(!st.man)startMan(bmx);
+}
+function startMan(bmx){
+ if(speed()<1.5){show(bmx?'WHEELIE':'MANUAL','ROLL FASTER FIRST','','',1);return}
+ const nose=!bmx&&dir()==='B',name=bmx?'WHEELIE':nose?'NOSE MANUAL':'MANUAL';
+ st.man={bmx,nose,name,t:0,d:0,b:(Math.random()-.5)*.2,v:0,n:0,a:bmx?.14:0,av:bmx?1.1:0,entry:add(name,bmx?40:nose?60:50,'manual')};st.queued=false;
+}
+function wheelieDone(m){const s=save(),best=m.t>s.bestWheelie;if(best){s.bestWheelie=+m.t.toFixed(2);s.bestWheelieDist=Math.round(m.d)}if(m.t>=10)careerProgress('bike_wheelie_10s',1);return best}
+function endMan(doBank){const m=st.man;if(!m)return;st.man=null;const best=m.bmx&&wheelieDone(m);if(doBank&&grounded())bank();if(m.bmx){show(l1.textContent||'WHEELIE',l2.textContent,(best?'NEW BEST WHEELIE · ':'')+m.t.toFixed(1)+' s · '+Math.round(m.d)+' m · BEST '+save().bestWheelie.toFixed(1)+' s'+(l3.textContent&&hudMode==='fsBank'?' · '+l3.textContent:''),'fsBank',2)}}
+addEventListener('keydown',e=>{if(!activeParkRide||panel||e.repeat||(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))return;const k=e.key.toLowerCase();if(k==='q')flip();else if(k==='r')grab();else if(k==='g')grindKey();else if(k==='m')manualKey();else if(k==='4')flip('4')});
+window.doRideTrick=k=>{if(!activeParkRide){say('Mount your BMX or skateboard first.');return}flip(String(k))};
+const jump0=window.jump;window.jump=()=>{const m=st.man;jump0();if(jumpV>0&&m&&st.man===m){st.man=null;st.air=true;if(m.bmx)wheelieDone(m)}};
+// the old ride messages are replaced by the trick HUD while riding
+const say0=say;say=function(s,low){if(activeParkRide&&typeof s==='string'&&/^(OLLIE · |BMX HOP · |LOCKED IN · |GRIND COMPLETE · |BAIL! |TRICK LINK · |STOMPED LANDING · |SKETCHY LANDING · |Build speed, jump)/.test(s))return;return say0.apply(this,arguments)};
+
+/* ---------- per frame ---------- */
+const P=(o,ax,v,w)=>{if(o)o.rotation[ax]+=(v-o.rotation[ax])*w};
+function poses(dt){
+ const u=avatar.userData,body=u.upperBody,hips=u.hipPivot,legs=u.legPivots||[],knees=u.kneePivots||[],arms=u.armPivots||[],m=parkRideMesh;if(!m||!hips)return;
+ const crouch=(k)=>{for(let i=0;i<2;i++){P(legs[i],'x',-.55-.4*k,1);P(knees[i],'x',.75+.55*k,1)}hips.position.y=.78-.14-.06*k};
+ let yaw=0;
+ if(st.flip){const f=st.flip,p=Math.min(1,f.t/f.dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  if(f.bmx==='whip'){m.rotation.y=e*TAU}else if(f.bmx==='bar'){if(st.bar)st.bar.rotation.y=e*TAU}else if(f.bmx==='table'){m.rotation.z=Math.sin(p*Math.PI)*1.1;P(body,'z',-Math.sin(p*Math.PI)*.35,1)}
+  else{m.rotation.z=-f.rz*e*TAU;m.rotation.y=f.ry*e*TAU;m.position.y=.12+Math.sin(p*Math.PI)*.2;crouch(.5)}}
+ else if(st.grab){const g=st.grab,k=Math.min(1,g.t/.18);crouch(k);m.position.y=.12+.22*k;
+  const tilt={INDY:[0,.35],MELON:[0,-.35],METHOD:[-.3,.6],'TAIL GRAB':[-.45,0]}[g.name]||[0,0];m.rotation.x=tilt[0]*k;m.rotation.z=tilt[1]*k;
+  const arm=g.name==='MELON'?arms[0]:arms[1];P(arm,'x',.55*k,1);P(arm,'z',(g.name==='MELON'?-.5:.5)*k,1);P(body,'x',-.35*k,1)}
+ else if(st.grind&&activeParkRide==='skate'){const n=st.grind.name;
+  if(n==='5-0')m.rotation.x=-.28;else if(n==='NOSEGRIND')m.rotation.x=.28;else if(n==='BOARDSLIDE'){m.rotation.y=Math.PI/2;yaw=1.15;crouch(.3)}}
+ else if(st.man){const a=st.man;
+  if(a.bmx){const th=-a.a,c=Math.cos(th),s=Math.sin(th);m.rotation.x=th;m.position.y=.12+(.04-(.04*c+.48*s));m.position.z=.02+(-.48-(.04*s-.48*c));P(hips,'x',a.a*.55,1);P(body,'x',a.a*.25,1);P(arms[0],'x',-.95,1);P(arms[1],'x',-.95,1)}
+  else{m.rotation.x=a.nose?.2:-.2;m.position.y=.12+.05;P(body,'x',(a.nose?-.22:.16)+a.b*.18,1);P(body,'z',a.b*.25,1);P(arms[0],'z',-.6,1);P(arms[1],'z',.6,1)}}
+ else if(m.position.z!==.02&&activeParkRide==='bmx')m.position.z+=(.02-m.position.z)*Math.min(1,dt*10);
+ // sideways rider for boardslides; ease back afterwards (the main ride code does not touch these)
+ st.yawPose+=(yaw-st.yawPose)*Math.min(1,dt*12);if(Math.abs(st.yawPose)>1e-3||yaw)hips.rotation.y=st.yawPose;else if(hips.rotation.y)hips.rotation.y=0;
+ if(!st.grind&&!st.flip&&Math.abs(m.rotation.y)>1e-3){m.rotation.y+=(0-m.rotation.y)*Math.min(1,dt*14)}
+}
+function meter(v){mtr.style.display='block';needle.style.left=(50+Math.max(-1,Math.min(1,v))*50)+'%'}
+function tick(dt){try{tick0(dt)}catch(e){if(!st.err){st.err=1;console.warn('fsTrk tick',e)}}}
+function tick0(dt){
+ if(!(dt>0))return;
+ if(activeParkRide!==st.ride){st.combo=[];clearTricks();st.prevBail=0;st.ride=activeParkRide;hud.style.display='none';pad.style.display='none';
+  if(activeParkRide){const s=save(),bmx=activeParkRide==='bmx';bGrab.style.display=bGrind.style.display=bmx?'none':'';bFlip.textContent=bmx?'TRICK':'FLIP';bMan.textContent=bmx?'WHEELIE':'MANUAL';pad.style.gridTemplateColumns=bmx?'repeat(2,54px)':'';if(!s.seen[activeParkRide]){s.seen[activeParkRide]=1;help.innerHTML=helpHtml(activeParkRide);help.style.display='block';clearTimeout(st.helpT);st.helpT=setTimeout(()=>{help.style.display='none'},12000);window.savePlayer?.()}}
+  else help.style.display='none'}
+ if(!activeParkRide)return;
+ pad.style.display='grid';
+ if(rideBailTimer>st.prevBail+1e-4){lose(st.bailWhy||'WIPEOUT');st.bailWhy=''}
+ st.prevBail=rideBailTimer;
+ if(hudTimer>0){hudTimer-=dt;if(hudTimer<=0){if(st.combo.length)hudCombo();else hud.style.opacity='0'}}
+ mtr.style.display='none';
+ if(rideBailTimer>0){return}
+ const bmx=activeParkRide==='bmx',sp=speed();
+ // grinds (the main ride code locks onto rails; this only names and scores them)
+ if(rideGrindState&&!st.grind){if(st.flip){st.flip=null;resetPose()}if(st.grab)st.grab=null;if(st.man)st.man=null;st.air=false;startGrind(bmx?'PEG GRIND':({N:'50-50',B:'5-0',L:'NOSEGRIND',R:'BOARDSLIDE'})[dir()])}
+ if(st.grind){if(rideGrindState){st.grind.t+=dt;st.grind.entry.pts+=dt*70*st.grind.entry.f*(st.grind.name==='BOARDSLIDE'?1.2:1);hudCombo()}else{st.grind=null;st.air=true}}
+ if(airborne())st.air=true;
+ if(st.flip){st.flip.t+=dt;if(st.flip.t>=st.flip.dur){st.flip=null;resetPose()}}
+ if(st.grab){const g=st.grab;g.t+=dt;const on=keys.r||st.btn.grab;if(on&&g.t>.3&&g.t<2.3){g.entry.pts+=dt*60*g.entry.f;hudCombo()}if(!on&&g.t>=.3){st.grab=null;resetPose()}}
+ // landing
+ if(st.air&&grounded()){st.air=false;
+  if(st.flip&&st.flip.t/st.flip.dur<.8){bail('LANDED MID-FLIP');return}
+  if(st.flip){st.flip=null;resetPose()}
+  if(st.grab){bail('STILL GRABBING');return}
+  const wantMan=st.queued||(bmx&&(keys.m||st.btn.man));st.queued=false;
+  if(wantMan&&sp>1.5)startMan(bmx);else bank();
+ }
+ // manual / wheelie balance
+ if(st.man){const a=st.man;
+  if(airborne()){if(a.bmx)wheelieDone(a);st.man=null;st.air=true}
+  else if(sp<1){endMan(true)}
+  else{a.t+=dt;a.d+=sp*dt;a.entry.pts+=dt*(a.bmx?35:a.nose?50:40)*a.entry.f;
+   if(a.bmx){const hold=keys.m||st.btn.man,acc=(hold?3.4:-2.2)+(held('w','arrowup','forward')?.6:0)+(held('s','arrowdown','back')?-2.4:0)+2*(a.a-.62)-1.2*a.av;a.av+=acc*dt;a.a+=a.av*dt;
+    if(a.a>1.2){a.a=1.2;st.man=null;bail('LOOPED OUT');return}
+    if(a.a<=0){endMan(true);return}
+    meter((a.a-.62)/.6);show(st.combo.length>1?st.combo.map(t=>t.name).join(' + '):'WHEELIE',a.t.toFixed(1)+' s · '+Math.round(a.d)+' m','BEST '+save().bestWheelie.toFixed(1)+' s · HOLD = PULL BACK · LET GO = LEAN FORWARD','',0)}
+   else{a.n=Math.max(-.9,Math.min(.9,a.n+(Math.random()-.5)*4*dt));const push=(held('a','arrowleft','left')?-1:0)+(held('d','arrowright','right')?1:0);a.v+=(2.6*a.b+a.n*(1.2+a.t*.08)+push*3)*dt;a.v*=1-Math.min(1,1.5*dt);a.b+=a.v*dt;
+    if(Math.abs(a.b)>=1){st.man=null;bail('LOST BALANCE');return}
+    meter(a.b);hudCombo()}
+  }}
+ // safety: a finished combo on flat ground with nothing going on is banked
+ if(st.combo.length&&!st.man&&!st.grind&&!st.flip&&!st.grab&&!st.air&&!rideGrindState&&grounded()&&jumpV<=0)bank();
+ poses(dt);
+}
+// side missions (tracked like the other side missions; progress lives in careerCounts, which the player save keeps)
+const base={cat:'SKATE & BIKE',item:'',action:'explore',requiredRank:'Newcomer',startingNpc:'Block Hut crew',startLocation:'Skate Park',optionalObjective:'Try it on both the skateboard and the BMX.',followUp:''};
+[{id:'fs_big_combo',title:'Big Combo',desc:'Chain flips, grabs, grinds and manuals into one long line and land it clean.',objective:'Land a 5,000-point skateboard combo.',event:'skate_combo_5000',target:1,reward:140,cashReward:45,repReward:15,difficulty:'Intermediate'},
+ {id:'fs_ten_wheelie',title:'Ten-Second Wheelie',desc:'Lift the front wheel of your BMX and keep it up. Not too far back, not too far forward.',objective:'Hold a BMX wheelie for 10 seconds.',event:'bike_wheelie_10s',target:1,reward:110,cashReward:35,repReward:12,difficulty:'Intermediate'},
+ {id:'fs_flip_variety',title:'Flip Collection',desc:'Show the park your whole flip catalogue.',objective:'Land 5 different flip tricks (kickflip, heelflip, pop shove-it, 360 flip, 360 shove-it).',event:'skate_new_flip',target:5,reward:120,cashReward:40,repReward:12,difficulty:'Beginner'},
+ {id:'fs_rail_link',title:'Rail Link',desc:'Link a grind into a real combo instead of a single trick.',objective:'Land a combo of 3 or more tricks that includes a grind.',event:'skate_grind_combo3',target:1,reward:100,cashReward:30,repReward:10,difficulty:'Beginner'}
+].forEach(m=>{if(!careerMissionById(m.id))careerMissions.push({...base,...m})});
+// progress already saved (5 different flips) is kept in sync, and an active skate/bike mission survives a reload
+try{const s=careerCounts.fsTricks;if(s&&Array.isArray(s.flips)&&!careerDone.has('fs_flip_variety'))careerCounts.fs_flip_variety=Math.max(Number(careerCounts.fs_flip_variety)||0,Math.min(5,s.flips.length));
+ const d=JSON.parse(localStorage.getItem(PLAYER_SAVE_KEY)||'null'),a=d?.progress?.activeCareerMission;if(!activeCareerMission&&typeof a==='string'&&a.startsWith('fs_')&&careerMissionById(a)&&!careerDone.has(a))activeCareerMission=a}catch(e){}
+window.fsTrk={tick,st,bank,flip,grab,grindKey,manualKey,total:comboTotal};
+})();
+}catch(fsTrkError){console.warn('Trick system disabled:',fsTrkError)}
+/* Universal MIDI layer: one browser permission grant, automatic reconnect, all standard MIDI gear. */
+```
+
+**How to test:**
+1. Mount the skateboard and ride. The help card shows once. Press SPACE (ollie), then Q in the air: "Kickflip" shows. Land: the points are banked.
+2. Hold A / D / S while pressing Q or R to get the other flips and grabs. Land while still holding R: bail, the combo is lost.
+3. Jump onto a skate rail: it grinds; press G to switch style. Press M to land into a manual and balance with A / D.
+4. Mount the BMX: Q in the air = Tailwhip; hold M = wheelie (lean too far back and you fall).
+5. On a phone: the trick pad shows next to JUMP only while riding, and nothing overlaps.
+6. Open MENU → MISSIONS: the 4 new side quests are there.
 
 ---
 
