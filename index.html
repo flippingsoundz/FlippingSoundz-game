@@ -2537,7 +2537,7 @@ if(Math.abs(avatar.position.z-skateZ)<3.8){
  if(Math.abs(fx)<=2.65)rampHeight=Math.max(rampHeight,1.0);
  for(const side of [-1,1]){const local=avatar.position.x-(skateX+side*5.15);if(Math.abs(local)<2.8)rampHeight=Math.max(rampHeight,Math.max(0,.42-side*local*.15));}
 }
-let onSkateRamp=false;if(Math.abs(avatar.position.z-skateZ)<3.9){for(const side of [-1,1]){const localX=avatar.position.x-(skateX+side*8);if(Math.abs(localX)<2.9){onSkateRamp=true;rampHeight=Math.max(rampHeight,Math.max(0,.52+side*localX*.16));const speed=Math.hypot(playerVelX,playerVelZ),movingOut=side*playerVelX>0;if(activeParkRide&&side*localX>2.35&&movingOut&&jumpV<0&&speed>2.5){jumpV=Math.max(jumpV,THREE.MathUtils.clamp(speed*.52,4.8,8.4));rideAirTime=0;rideBalance=Math.max(rideBalance,.88);}}}}const railZ=[skateZ-5,skateZ+5].find(z=>Math.abs(avatar.position.z-z)<.62&&Math.abs(avatar.position.x-skateX)<5.25);if(activeParkRide&&(avatar.position.y<.2||(jumpV<=0&&avatar.position.y<1.05))&&railZ!==undefined&&Math.hypot(playerVelX,playerVelZ)>3){if(!rideGrindState){rideGrindState={z:railZ,score:0};rideBalance=.82;say('LOCKED IN · RAIL GRIND · A / D TO HOLD BALANCE');}avatar.position.z+=(railZ-avatar.position.z)*Math.min(1,dt*18);avatar.position.y=.58;rideGrindState.score+=dt*Math.hypot(playerVelX,playerVelZ);rideBalance-=dt*.045;if(rideBalance<.2||Math.abs(avatar.position.x-skateX)>5.2){rideGrindState=null;rideBail('GRIND SLIP-OUT');}}else if(rideGrindState){const grindPoints=Math.round(rideGrindState.score*18);if(grindPoints>0){parkRideScore+=grindPoints;say('GRIND COMPLETE · +'+grindPoints+' PARK POINTS');}rideGrindState=null;rideBalance=1;}if(rideBailTimer<=0){avatar.position.y=Math.max(0,avatar.position.y+jumpV*dt,rampHeight);if(avatar.position.y<=rampHeight+.015&&jumpV<0)jumpV=0;if(avatar.position.y===0)jumpV=0;}else avatar.position.y=0;if(activeParkRide&&rideGrindState&&parkRideMesh){parkRideMesh.rotation.z+=(keys.a?-.35:keys.d?.35:0)*dt;}
+let onSkateRamp=false;if(Math.abs(avatar.position.z-skateZ)<3.9){for(const side of [-1,1]){const localX=avatar.position.x-(skateX+side*8);if(Math.abs(localX)<2.9){onSkateRamp=true;rampHeight=Math.max(rampHeight,Math.max(0,.52+side*localX*.16));const speed=Math.hypot(playerVelX,playerVelZ),movingOut=side*playerVelX>0;if(activeParkRide&&side*localX>2.35&&movingOut&&jumpV<0&&speed>2.5){jumpV=Math.max(jumpV,THREE.MathUtils.clamp(speed*.52,4.8,8.4));rideAirTime=0;rideBalance=Math.max(rideBalance,.88);}}}}const railZ=[skateZ-5,skateZ+5].find(z=>Math.abs(avatar.position.z-z)<.62&&Math.abs(avatar.position.x-skateX)<5.25);if(activeParkRide&&(avatar.position.y<.2||(jumpV<=0&&avatar.position.y<1.05))&&railZ!==undefined&&Math.hypot(playerVelX,playerVelZ)>3){if(!rideGrindState){rideGrindState={z:railZ,score:0};rideBalance=.82;say('LOCKED IN · RAIL GRIND · A / D TO HOLD BALANCE');}avatar.position.z+=(railZ-avatar.position.z)*Math.min(1,dt*18);avatar.position.y=.58;rideGrindState.score+=dt*Math.hypot(playerVelX,playerVelZ);rideBalance-=dt*.045;if(rideBalance<.2||Math.abs(avatar.position.x-skateX)>5.2){rideGrindState=null;rideBail('GRIND SLIP-OUT');}}else if(rideGrindState){const grindPoints=Math.round(rideGrindState.score*18);if(grindPoints>0){parkRideScore+=grindPoints;say('GRIND COMPLETE · +'+grindPoints+' PARK POINTS');}rideGrindState=null;rideBalance=1;}if(rideBailTimer<=0){avatar.position.y=Math.max(0,avatar.position.y+jumpV*dt,rampHeight);if(avatar.position.y<=rampHeight+.015&&jumpV<0)jumpV=0;if(avatar.position.y===0)jumpV=0;}else avatar.position.y=0;if(activeParkRide&&rideGrindState&&parkRideMesh){parkRideMesh.rotation.z+=(keys.a?-.35:keys.d?.35:0)*dt;}window.fsTrk?.tick(dt);
 const cameraDistance=running?8.7:8.1,cameraHeight=crouch?4.15:4.8,cameraTarget=new THREE.Vector3(avatar.position.x-Math.sin(yaw)*cameraDistance+playerVelX*.12,cameraHeight,avatar.position.z-Math.cos(yaw)*cameraDistance+playerVelZ*.12);camera.position.lerp(cameraTarget,1-Math.exp(-7.5*dt));camera.lookAt(avatar.position.x+playerVelX*.08,crouch?.95:1.2,avatar.position.z+playerVelZ*.08);if(inRoom)for(const w of interiorWalls){const p=w.geometry.parameters,ax=p.width<p.depth,c=ax?w.position.x:w.position.z,cp=ax?camera.position.x:camera.position.z,ap=ax?avatar.position.x:avatar.position.z,o=(cp-c)*(ap-c)<0?.15:1;w.material.opacity+=(o-w.material.opacity)*Math.min(1,dt*8)}let near=null,dist=99;if(!inRoom){markers.forEach((marker,i)=>{const label=marker.children.find(o=>o.isMesh&&o.geometry?.type==='PlaneGeometry');if(label){const d=avatar.position.distanceTo(marker.position);label.visible=d<8.5;}});for(let p of pickups)if(p.visible){let d=avatar.position.distanceTo(p.position);if(d<dist){near=p;dist=d}}for(let m of missions){let d=avatar.position.distanceTo(new THREE.Vector3(m[3],0,m[4]));if(d<dist){near=m;dist=d}}for(let n of npcs){let d=avatar.position.distanceTo(n.position);if(d<dist){near=n;dist=d}}for(let b of buildings){let d=avatar.position.distanceTo(b.userData.door);if(d<dist){near=b;dist=d}}if(near&&near.userData?.door&&dist<1.65&&Math.abs(avatar.position.x-near.position.x)<1.2){if(near.userData.type==='apartment'&&!apartmentOwned){prompt.style.display='block';prompt.textContent='PRESS E · BUY APARTMENT · 85 COINS';if(actionBtn)actionBtn.textContent='BUY HOME'}else{window.enterBuilding(near.userData.type,near.userData.name);return}}}prompt.style.display=near&&dist<4.5?'block':'none';if(inRoom){const hostNear=studioHost&&avatar.position.distanceTo(studioHost.position)<4.1;const jukeboxNear=interiorJukeboxPos&&avatar.position.distanceTo(interiorJukeboxPos)<2.6;const hiddenLPnear=interiorHiddenCollectibles.some(lp=>lp.visible&&avatar.position.distanceTo(lp.position)<1.75);const clerkNear=activeBuilding?.type==='record'&&storeClerkPos&&avatar.position.distanceTo(storeClerkPos)<2.25;const clothingNear=activeBuilding?.type==='clothing'&&clothingClerkPos&&avatar.position.distanceTo(clothingClerkPos)<2.25;const rentalNear=activeBuilding?.type==='rental'&&rentalClerkPos&&avatar.position.distanceTo(rentalClerkPos)<1.35;const sampleClerkNear=activeBuilding?.name==='Bassline Bunker'&&sampleShopClerkPos&&avatar.position.distanceTo(sampleShopClerkPos)<3.15;const nearestDig=activeBuilding?.type==='record'?storeDigSpots.filter(x=>!x.used&&avatar.position.distanceTo(x.position)<2.85).sort((a,b)=>avatar.position.distanceTo(a.position)-avatar.position.distanceTo(b.position))[0]:null;const digNear=!!nearestDig;const atExit=avatar.position.z>5.35;const counterNear=activeBuilding?.type==='record'&&(Math.abs(avatar.position.x)<2.25&&avatar.position.z>1.65&&avatar.position.z<2.75);prompt.style.display=hostNear||jukeboxNear||hiddenLPnear||digNear||counterNear||clerkNear||clothingNear||rentalNear||sampleClerkNear||atExit?'block':'none';prompt.textContent=hostNear?'PRESS E · TALK TO THE PRODUCER':jukeboxNear?'PRESS E · USE JUKEBOX':hiddenLPnear?'PRESS E · COLLECT HIDDEN ITEM':digNear?'PRESS E · SEARCH '+nearestDig.label:counterNear||clerkNear?'PRESS E · TALK TO MARA':clothingNear?'PRESS E · TALK TO THE STYLE ADVISOR':rentalNear?'PRESS E · SHOP / BUY A RIDE':sampleClerkNear?'PRESS E · BUY / SELL SAMPLE PACKS':atExit?'PRESS E · EXIT':''}else{prompt.textContent=near&&dist<4.5?(near.userData?.type==='apartment'&&!apartmentOwned?'PRESS E · BUY APARTMENT · 85 COINS':near.userData?.door?'WALK THROUGH DOOR · ENTER':'TAP ACTION · INTERACT'):''}if(actionBtn){actionBtn.textContent=inRoom?(avatar.position.z>5.35?'EXIT':(interiorJukeboxPos&&avatar.position.distanceTo(interiorJukeboxPos)<2.6?'JUKEBOX':(interiorHiddenCollectibles.some(lp=>lp.visible&&avatar.position.distanceTo(lp.position)<1.75)?'COLLECT':(activeBuilding?.type==='record'&&storeDigSpots.some(x=>!x.used&&avatar.position.distanceTo(x.position)<2.85)?'SEARCH':(activeBuilding?.type==='record'?'MARA SHOP':activeBuilding?.type==='rental'?'BUY RIDE':'ACTION'))))):(near&&dist<4.5?(near.userData?.type==='apartment'&&!apartmentOwned?'BUY HOME':near.userData?.door?'WALK IN':'INTERACT'):'ACTION');actionBtn.style.opacity=(!inRoom&&(!near||dist>=4.5))?'.72':'1'}if(!inRoom&&!panel&&!activeParkRide&&!basketballHeld){/* benches: show that you can sit down (E / ACTION), and how to stand up */const sitting=!!avatar.userData.isSitting,seatNear=sitting||sitSpots.some(p=>Math.hypot(avatar.position.x-p.x,avatar.position.z-p.z)<2.05),ballNear=Math.hypot(avatar.position.x-basketball.position.x,avatar.position.z-basketball.position.z)<2.1;if(seatNear&&!ballNear){prompt.style.display='block';prompt.textContent=sitting?'PRESS E · STAND UP':'PRESS E · SIT ON THE BENCH';if(actionBtn){actionBtn.textContent=sitting?'STAND UP':'SIT';actionBtn.style.opacity='1'}}}let x=avatar.position.x,z=avatar.position.z;document.querySelector('#district').textContent=inRoom?activeBuilding.name.toUpperCase():z<-50?'VINYL HEIGHTS':x>52&&z>18?'SAMPLE GARDENS':x<-52&&z>18?'THE UNDERGROUND':z>56&&x>-44&&x<44?'SOUTHSIDE SESSIONS':x>25?'THE FOUNDRY':z>14?'BEAT STREET':x<-25?'THE NEIGHBOURHOOD':'RHYTHM BOULEVARD';if(!inRoom)markers.forEach((m,i)=>{m.position.y=.2+Math.sin(performance.now()*.002+i)*.12;m.rotation.y=performance.now()*.0005})}
 let lastTime=performance.now(),lastMobileFrame=0,fsUpdateErrorShown=false;function loop(t){if(document.hidden){lastTime=t;lastMobileFrame=t;requestAnimationFrame(loop);return}if(mobileDevice&&t-lastMobileFrame<33){requestAnimationFrame(loop);return}let dt=Math.min((t-lastTime)/1000,.05);lastTime=t;lastMobileFrame=t;try{update(dt)}catch(frameError){if(!fsUpdateErrorShown){fsUpdateErrorShown=true;console.error('FlippingSoundz update error:',frameError);const notice=document.createElement('div');notice.id='fsRuntimeNotice';notice.textContent='GAME UPDATE ERROR · SEE BROWSER CONSOLE';notice.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:20;padding:7px 10px;border:1px solid #e8b66e88;border-radius:8px;background:#111b;color:#f5d49c;font:700 10px system-ui';document.body.appendChild(notice)}}if(mapWaypoint&&avatar){const waypointDistance=Math.hypot(avatar.position.x-mapWaypoint.x,avatar.position.z-mapWaypoint.z);if(waypointDistance<=2.6){mapWaypointGroup.clear();mapWaypoint=null;waypointRouteLine=null;try{localStorage.removeItem('FS_MAP_WAYPOINT_V1')}catch(e){}say('DESTINATION REACHED · ROUTE TRACKER COMPLETE');}else if(waypointRouteLine){const pos=waypointRouteLine.geometry.attributes.position;pos.setXYZ(0,avatar.position.x,.16,avatar.position.z);pos.setXYZ(1,mapWaypoint.x,.16,mapWaypoint.z);pos.needsUpdate=true;waypointRouteLine.geometry.computeBoundingSphere()}}try{renderer.render(scene,camera)}catch(renderError){if(!fsUpdateErrorShown){fsUpdateErrorShown=true;console.error('FlippingSoundz render error:',renderError)}}requestAnimationFrame(loop)}
 startupStage='finishing city atmosphere and render objects';startupDetail='Creating city atmosphere effects';
@@ -2916,6 +2916,221 @@ window.fsRefreshUsbShop=null;
 /* MIDI controllers only connect after the player explicitly grants browser access. */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&/CONNECT MIDI|ALLOW MIDI ACCESS/i.test(b.textContent||'')){const el=document.querySelector('#content [id$="MidiStatus"],#content #midiStatus');if(el)el.textContent='MIDI PERMISSION · approve the browser access prompt to use your controller.'}},true);
 
+try{
+/* FS_TRICKS_V1 · skateboard tricks, grinds, manuals, combos + BMX wheelie.
+   Self-contained: it reads the ride state of the main game (activeParkRide, jumpV, rideGrindState, rideBailTimer ...)
+   and runs once per frame from update() through window.fsTrk.tick(dt). */
+(()=>{
+if(window.fsTrk||typeof activeParkRide==='undefined')return;
+const TAU=Math.PI*2;
+// [name, points, seconds, flip turns (board long axis), spin turns (board up axis)]
+const FLIPS={N:['KICKFLIP',100,.42,1,0],L:['HEELFLIP',100,.42,-1,0],R:['POP SHOVE-IT',80,.38,0,.5],B:['360 FLIP',250,.6,1,1],S3:['360 SHOVE-IT',150,.5,0,1]};
+const BMX={N:['TAILWHIP',150,.55,'whip'],L:['BARSPIN',120,.45,'bar'],R:['TABLETOP',130,.6,'table'],B:['TABLETOP',130,.6,'table']};
+const GRABS={N:['INDY',120],L:['MELON',120],R:['METHOD',150],B:['TAIL GRAB',100]};
+const GRINDS=['50-50','5-0','NOSEGRIND','BOARDSLIDE'],GRIND_PTS={'50-50':60,'5-0':80,'NOSEGRIND':90,'BOARDSLIDE':100,'PEG GRIND':60};
+const REPEAT=[1,.7,.45,.25];
+const st={ride:null,air:false,flip:null,grab:null,grind:null,man:null,queued:false,combo:[],prevBail:0,bailWhy:'',hud:0,lastSwitch:0,recent:[],xpLog:[],lastFan:-1e9,btn:{grab:false,man:false},manualPose:0,yawPose:0};
+const now=()=>performance.now()/1000;
+const save=()=>{if(!careerCounts.fsTricks||typeof careerCounts.fsTricks!=='object')careerCounts.fsTricks={bestCombo:0,bestComboTricks:'',bestWheelie:0,bestWheelieDist:0,flips:[],seen:{}};const s=careerCounts.fsTricks;if(!Array.isArray(s.flips))s.flips=[];if(!s.seen||typeof s.seen!=='object')s.seen={};return s};
+const held=(...k)=>k.some(x=>keys[x]);
+const dir=()=>held('a','arrowleft','left')?'L':held('d','arrowright','right')?'R':held('s','arrowdown','back')?'B':'N';
+const speed=()=>Math.hypot(playerVelX,playerVelZ);
+const grounded=()=>!rideGrindState&&avatar.position.y<=rampHeight+.03&&jumpV<=0;
+const airborne=()=>!rideGrindState&&avatar.position.y>rampHeight+.06;
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+
+/* ---------- UI ---------- */
+const css=document.createElement('style');css.textContent=`
+#fsTrkHud{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:6;pointer-events:none;display:none;text-align:center;font:800 13px/1.25 system-ui,Arial,sans-serif;color:#fff3dc;background:#0b1114d9;border:1px solid #e8bd7066;border-radius:12px;padding:6px 14px;min-width:170px;max-width:min(520px,56vw);text-shadow:0 1px 2px #000;transition:opacity .25s}
+#fsTrkHud .fsL1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em}
+#fsTrkHud .fsL2{font-size:20px;color:#ffd27a;letter-spacing:.03em}
+#fsTrkHud.fsBank .fsL2{color:#7dffb0}#fsTrkHud.fsBail .fsL2{color:#ff8a78}
+#fsTrkHud .fsL3{font-size:10px;font-weight:700;color:#bfe9df}
+#fsTrkHud .fsMtr{position:relative;height:9px;margin:5px auto 1px;width:170px;border-radius:9px;background:linear-gradient(90deg,#b8473b,#d9b45a 28%,#47c486 42%,#47c486 58%,#d9b45a 72%,#b8473b);display:none}
+#fsTrkHud .fsMtr i{position:absolute;top:-3px;width:4px;height:15px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #000}
+#fsTrkPad{position:absolute;right:205px;bottom:16px;display:none;grid-template-columns:repeat(2,54px);gap:6px;pointer-events:auto;z-index:2}
+#fsTrkPad button{width:54px;min-width:0;height:40px;margin:0;padding:0;border-radius:10px;font:800 10px/1 system-ui,Arial,sans-serif;letter-spacing:.04em;color:#eafff9;background:#16252acc;border:1.5px solid #79d3c3;box-shadow:0 2px 8px #0008;touch-action:none}
+#fsTrkPad button.on{background:#9b6c36;border-color:#f1c17c}
+#fsTrkHelp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;display:none;max-width:min(440px,86vw);max-height:80vh;overflow:auto;padding:12px 16px;border-radius:14px;background:#0b1114f2;border:1px solid #e8bd70;color:#fff3dc;font:600 12px/1.45 system-ui,Arial,sans-serif;box-shadow:0 10px 30px #000c;pointer-events:auto}
+#fsTrkHelp b{color:#ffd27a}#fsTrkHelp h4{margin:0 0 6px;font-size:13px;letter-spacing:.06em;color:#7dffb0}#fsTrkHelp small{display:block;margin-top:6px;color:#9fc9c0}
+@media (max-height:500px){#fsTrkHud{top:4px;font-size:11px;padding:4px 10px;min-width:140px}#fsTrkHud .fsL2{font-size:16px}#fsTrkHud .fsMtr{width:140px}#fsTrkHelp{font-size:11px;padding:9px 12px}}
+@media (max-width:500px){#fsTrkPad{right:12px;bottom:212px}}`;
+document.head.appendChild(css);
+const hud=document.createElement('div');hud.id='fsTrkHud';hud.innerHTML='<div class="fsL1"></div><div class="fsL2"></div><div class="fsMtr"><i></i></div><div class="fsL3"></div>';document.body.appendChild(hud);
+const [l1,l2,mtr,l3]=hud.children,needle=mtr.firstChild;
+const help=document.createElement('div');help.id='fsTrkHelp';document.body.appendChild(help);help.addEventListener('click',()=>{help.style.display='none'});
+const pad=document.createElement('div');pad.id='fsTrkPad';(document.querySelector('#mobile')||document.body).appendChild(pad);
+const mkBtn=(id,label)=>{const b=document.createElement('button');b.id=id;b.textContent=label;pad.appendChild(b);return b};
+const bFlip=mkBtn('fsBtnFlip','FLIP'),bGrab=mkBtn('fsBtnGrab','GRAB'),bGrind=mkBtn('fsBtnGrind','GRIND'),bMan=mkBtn('fsBtnMan','MANUAL');
+const tapBtn=(b,fn)=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()});
+const holdBtn=(b,key,onDown)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();st.btn[key]=true;b.classList.add('on');b.setPointerCapture?.(e.pointerId);onDown()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{st.btn[key]=false;b.classList.remove('on')}))};
+tapBtn(bFlip,()=>flip());holdBtn(bGrab,'grab',()=>grab());tapBtn(bGrind,()=>grindKey());holdBtn(bMan,'man',()=>manualKey());
+let hudTimer=0,hudMode='';
+const show=(a,b,c='',mode='',hold=0)=>{l1.textContent=a;l2.textContent=b;l3.textContent=c;hud.className=mode;hud.style.display='block';hud.style.opacity='1';hudMode=mode;hudTimer=hold};
+const helpHtml=kind=>{const phone=mobileDevice;if(kind==='bmx')return '<h4>BMX TRICKS</h4>'+(phone?'<b>JUMP</b> hop · <b>FLIP</b> in the air: Tailwhip (◀ Barspin, ▶/▼ Tabletop)<br><b>Hold WHEELIE</b> to lift the front wheel. Let go a little to lean forward, hold to pull back. ▼ brakes the front down.':'<b>SPACE</b> hop · <b>Q</b> in the air: Tailwhip (A+Q Barspin, D+Q / S+Q Tabletop) · 1 / 2 / 3 also work<br><b>Hold M</b> = wheelie. Hold to pull back, let go to lean forward. W pedals (lifts a bit), S brakes the front down.')+'<br>Too far back = you fall. Too far forward = the wheel drops and your wheelie is scored.<small>Tap to close · best wheelie and missions are saved</small>';
+ return '<h4>SKATE TRICKS</h4>'+(phone?'<b>FLIP</b>: Kickflip · with ◀ Heelflip · ▶ Pop shove-it · ▼ 360 flip<br><b>GRAB</b> (hold): Indy · ◀ Melon · ▶ Method · ▼ Tail grab · let go before you land!<br><b>GRIND</b>: ride onto a rail, tap to switch 50-50 → 5-0 → Nosegrind → Boardslide<br><b>MANUAL</b>: tap on the ground (▼ = nose manual), balance with ◀ ▶. Tap in the air to land in a manual.':'<b>SPACE</b> ollie · <b>Q</b> flip: Kickflip · A+Q Heelflip · D+Q Pop shove-it · S+Q 360 flip (1 / 2 / 3 / 4 too)<br><b>R</b> (hold) grab: Indy · A+R Melon · D+R Method · S+R Tail grab · let go before you land!<br><b>G</b> on a rail: switch 50-50 → 5-0 → Nosegrind → Boardslide (hold A / S / D when you lock on to pick one)<br><b>M</b> manual on the ground (S+M = nose manual), balance with A / D. Press M in the air to land in a manual.')+'<br>Chain tricks for a bigger multiplier. A clean landing banks the points; landing mid-trick = bail, combo lost.<small>Tap to close</small>'};
+
+/* ---------- combo ---------- */
+const add=(name,pts,kind)=>{const n=st.combo.filter(t=>t.name===name).length,f=REPEAT[Math.min(n,3)],t={name,pts:pts*f,f,kind};st.combo.push(t);hudCombo();return t};
+const comboBase=()=>st.combo.reduce((s,t)=>s+t.pts,0);
+const comboTotal=()=>Math.round(comboBase()*st.combo.length);
+function hudCombo(){if(!st.combo.length)return;const names=st.combo.map(t=>t.name),list=names.length>5?'… '+names.slice(-5).join(' + '):names.join(' + ');show(list,fmt(comboBase())+' × '+st.combo.length,st.queued?'MANUAL READY':'','',0)}
+function resetPose(){if(parkRideMesh){parkRideMesh.rotation.set(0,0,0)}const bar=st.bar;if(bar)bar.rotation.y=0;st.bar=null;const h=avatar.userData.hipPivot;if(h)h.rotation.y=0;st.yawPose=0}
+function clearTricks(){st.flip=null;st.grab=null;st.grind=null;st.man=null;st.queued=false;st.air=false}
+function lose(reason){const had=st.combo.length;st.combo=[];clearTricks();resetPose();if(had)show('BAIL · '+reason,'COMBO LOST','','fsBail',1.6);else show('BAIL · '+reason,'TRY AGAIN','','fsBail',1.2)}
+function bail(reason){st.bailWhy=reason;rideBail(reason)}
+function rewards(total,names,label){
+ const t=now(),s=save();st.recent=st.recent.filter(r=>t-r.t<180);st.xpLog=st.xpLog.filter(r=>t-r.t<60);
+ if(total<300){names.forEach(n=>st.recent.push({t,name:n}));return 0}
+ const fresh=names.reduce((a,n)=>a+1/(1+.5*st.recent.filter(r=>r.name===n).length),0)/Math.max(1,names.length);
+ names.forEach(n=>st.recent.push({t,name:n}));
+ const used=st.xpLog.reduce((a,r)=>a+r.xp,0);
+ let gain=Math.min(Math.round(Math.min(30,total/150)*fresh),Math.max(0,40-used));
+ if(gain>0){st.xpLog.push({t,xp:gain});award(gain,0)}
+ // a nearby person who watched a big trick becomes a fan (max one per 90 s, never the same person twice)
+ if(total>=2000&&t-st.lastFan>90&&typeof fanNames!=='undefined'){const n=npcs.filter(n=>n.userData?.name&&!fanNames.has(n.userData.name)&&n.position.distanceTo(avatar.position)<35).sort((a,b)=>a.position.distanceTo(avatar.position)-b.position.distanceTo(avatar.position))[0];if(n){st.lastFan=t;fanNames.add(n.userData.name);n.userData.everFanned=true;fanbase++;if(crowdHud?.fans)crowdHud.fans.textContent=fanbase;st.fanMsg=n.userData.name}}
+ return gain;
+}
+function bank(){
+ if(!st.combo.length)return;const total=comboTotal(),names=st.combo.map(t=>t.name),n=names.length,s=save();
+ parkRideScore+=total;parkRideTricks+=n;st.fanMsg='';
+ const xpGain=rewards(total,names);let best='';
+ if(total>s.bestCombo){s.bestCombo=total;s.bestComboTricks=names.slice(0,12).join(' + ');best=' · NEW BEST!'}
+ const newFlips=[...new Set(st.combo.filter(t=>t.kind==='flip').map(t=>t.name))].filter(x=>!s.flips.includes(x));
+ newFlips.forEach(x=>{s.flips.push(x);careerProgress('skate_new_flip',1)});
+ const skate=activeParkRide==='skate';
+ if(skate&&total>=5000)careerProgress('skate_combo_5000',1);
+ if(skate&&n>=3&&st.combo.some(t=>t.kind==='grind'))careerProgress('skate_grind_combo3',1);
+ st.combo=[];
+ show(names.length>5?'… '+names.slice(-5).join(' + '):names.join(' + '),'+'+fmt(total)+(n>1?'  ('+n+'× COMBO)':''),(xpGain?'+'+xpGain+' XP · ':'')+(st.fanMsg?st.fanMsg+' IS NOW A FAN · ':'')+'BEST '+fmt(s.bestCombo)+best,'fsBank',1.8);
+ window.savePlayer?.();
+}
+
+/* ---------- inputs ---------- */
+function canAct(){return !!activeParkRide&&!panel&&rideBailTimer<=0}
+function flip(key){
+ if(!canAct()||st.flip||st.grab)return;
+ if(rideGrindState){show('ON THE RAIL','TAP GRIND TO SWITCH STYLE','','',1);return}
+ if(!airborne()){window.jump();if(jumpV<=0)return}
+ const bmx=activeParkRide==='bmx',d=key==='1'?'N':key==='2'?'L':key==='3'?(bmx?'R':'S3'):key==='4'?'B':dir();
+ const def=bmx?BMX[d==='S3'?'R':d]:FLIPS[d];if(!def)return;
+ st.flip={name:def[0],t:0,dur:def[2],rz:bmx?0:def[3],ry:bmx?0:def[4],bmx:bmx?def[3]:'',entry:add(def[0],def[1],'flip')};st.air=true;
+ if(bmx&&def[3]==='bar')st.bar=parkRideMesh?.children[parkRideMesh.children.length-1]||null;
+}
+function grab(){
+ if(!canAct()||st.flip||st.grab||activeParkRide==='bmx')return;
+ if(rideGrindState)return;
+ if(!airborne()){window.jump();if(jumpV<=0)return}
+ const def=GRABS[dir()];st.grab={name:def[0],t:0,entry:add(def[0],def[1],'grab')};st.air=true;
+}
+function grindKey(){
+ if(!canAct())return;
+ if(!st.grind||!rideGrindState){show('GRIND','RIDE ONTO A RAIL','','',1);return}
+ if(activeParkRide==='bmx'||now()-st.lastSwitch<.35)return;
+ st.lastSwitch=now();const next=GRINDS[(GRINDS.indexOf(st.grind.name)+1)%GRINDS.length];startGrind(next);
+}
+function startGrind(name){st.grind={name,t:0,entry:add(name,GRIND_PTS[name]||60,'grind')}}
+function manualKey(){
+ if(!canAct())return;const bmx=activeParkRide==='bmx';
+ if(rideGrindState){if(!bmx){st.queued=!st.queued;hudCombo()}return}
+ if(st.man&&!bmx){endMan(true);return}
+ if(airborne()||jumpV>0){st.queued=bmx?true:!st.queued;hudCombo();if(!st.combo.length)show(bmx?'WHEELIE':'MANUAL',st.queued?'READY FOR LANDING':'CANCELLED','','',1);return}
+ if(!st.man)startMan(bmx);
+}
+function startMan(bmx){
+ if(speed()<1.5){show(bmx?'WHEELIE':'MANUAL','ROLL FASTER FIRST','','',1);return}
+ const nose=!bmx&&dir()==='B',name=bmx?'WHEELIE':nose?'NOSE MANUAL':'MANUAL';
+ st.man={bmx,nose,name,t:0,d:0,b:(Math.random()-.5)*.2,v:0,n:0,a:bmx?.14:0,av:bmx?1.1:0,entry:add(name,bmx?40:nose?60:50,'manual')};st.queued=false;
+}
+function wheelieDone(m){const s=save(),best=m.t>s.bestWheelie;if(best){s.bestWheelie=+m.t.toFixed(2);s.bestWheelieDist=Math.round(m.d)}if(m.t>=10)careerProgress('bike_wheelie_10s',1);return best}
+function endMan(doBank){const m=st.man;if(!m)return;st.man=null;const best=m.bmx&&wheelieDone(m);if(doBank&&grounded())bank();if(m.bmx){show(l1.textContent||'WHEELIE',l2.textContent,(best?'NEW BEST WHEELIE · ':'')+m.t.toFixed(1)+' s · '+Math.round(m.d)+' m · BEST '+save().bestWheelie.toFixed(1)+' s'+(l3.textContent&&hudMode==='fsBank'?' · '+l3.textContent:''),'fsBank',2)}}
+addEventListener('keydown',e=>{if(!activeParkRide||panel||e.repeat||(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))return;const k=e.key.toLowerCase();if(k==='q')flip();else if(k==='r')grab();else if(k==='g')grindKey();else if(k==='m')manualKey();else if(k==='4')flip('4')});
+window.doRideTrick=k=>{if(!activeParkRide){say('Mount your BMX or skateboard first.');return}flip(String(k))};
+const jump0=window.jump;window.jump=()=>{const m=st.man;jump0();if(jumpV>0&&m&&st.man===m){st.man=null;st.air=true;if(m.bmx)wheelieDone(m)}};
+// the old ride messages are replaced by the trick HUD while riding
+const say0=say;say=function(s,low){if(activeParkRide&&typeof s==='string'&&/^(OLLIE · |BMX HOP · |LOCKED IN · |GRIND COMPLETE · |BAIL! |TRICK LINK · |STOMPED LANDING · |SKETCHY LANDING · |Build speed, jump)/.test(s))return;return say0.apply(this,arguments)};
+
+/* ---------- per frame ---------- */
+const P=(o,ax,v,w)=>{if(o)o.rotation[ax]+=(v-o.rotation[ax])*w};
+function poses(dt){
+ const u=avatar.userData,body=u.upperBody,hips=u.hipPivot,legs=u.legPivots||[],knees=u.kneePivots||[],arms=u.armPivots||[],m=parkRideMesh;if(!m||!hips)return;
+ const crouch=(k)=>{for(let i=0;i<2;i++){P(legs[i],'x',-.55-.4*k,1);P(knees[i],'x',.75+.55*k,1)}hips.position.y=.78-.14-.06*k};
+ let yaw=0;
+ if(st.flip){const f=st.flip,p=Math.min(1,f.t/f.dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  if(f.bmx==='whip'){m.rotation.y=e*TAU}else if(f.bmx==='bar'){if(st.bar)st.bar.rotation.y=e*TAU}else if(f.bmx==='table'){m.rotation.z=Math.sin(p*Math.PI)*1.1;P(body,'z',-Math.sin(p*Math.PI)*.35,1)}
+  else{m.rotation.z=-f.rz*e*TAU;m.rotation.y=f.ry*e*TAU;m.position.y=.12+Math.sin(p*Math.PI)*.2;crouch(.5)}}
+ else if(st.grab){const g=st.grab,k=Math.min(1,g.t/.18);crouch(k);m.position.y=.12+.22*k;
+  const tilt={INDY:[0,.35],MELON:[0,-.35],METHOD:[-.3,.6],'TAIL GRAB':[-.45,0]}[g.name]||[0,0];m.rotation.x=tilt[0]*k;m.rotation.z=tilt[1]*k;
+  const arm=g.name==='MELON'?arms[0]:arms[1];P(arm,'x',.55*k,1);P(arm,'z',(g.name==='MELON'?-.5:.5)*k,1);P(body,'x',-.35*k,1)}
+ else if(st.grind&&activeParkRide==='skate'){const n=st.grind.name;
+  if(n==='5-0')m.rotation.x=-.28;else if(n==='NOSEGRIND')m.rotation.x=.28;else if(n==='BOARDSLIDE'){m.rotation.y=Math.PI/2;yaw=1.15;crouch(.3)}}
+ else if(st.man){const a=st.man;
+  if(a.bmx){const th=-a.a,c=Math.cos(th),s=Math.sin(th);m.rotation.x=th;m.position.y=.12+(.04-(.04*c+.48*s));m.position.z=.02+(-.48-(.04*s-.48*c));P(hips,'x',a.a*.55,1);P(body,'x',a.a*.25,1);P(arms[0],'x',-.95,1);P(arms[1],'x',-.95,1)}
+  else{m.rotation.x=a.nose?.2:-.2;m.position.y=.12+.05;P(body,'x',(a.nose?-.22:.16)+a.b*.18,1);P(body,'z',a.b*.25,1);P(arms[0],'z',-.6,1);P(arms[1],'z',.6,1)}}
+ else if(m.position.z!==.02&&activeParkRide==='bmx')m.position.z+=(.02-m.position.z)*Math.min(1,dt*10);
+ // sideways rider for boardslides; ease back afterwards (the main ride code does not touch these)
+ st.yawPose+=(yaw-st.yawPose)*Math.min(1,dt*12);if(Math.abs(st.yawPose)>1e-3||yaw)hips.rotation.y=st.yawPose;else if(hips.rotation.y)hips.rotation.y=0;
+ if(!st.grind&&!st.flip&&Math.abs(m.rotation.y)>1e-3){m.rotation.y+=(0-m.rotation.y)*Math.min(1,dt*14)}
+}
+function meter(v){mtr.style.display='block';needle.style.left=(50+Math.max(-1,Math.min(1,v))*50)+'%'}
+function tick(dt){try{tick0(dt)}catch(e){if(!st.err){st.err=1;console.warn('fsTrk tick',e)}}}
+function tick0(dt){
+ if(!(dt>0))return;
+ if(activeParkRide!==st.ride){st.combo=[];clearTricks();st.prevBail=0;st.ride=activeParkRide;hud.style.display='none';pad.style.display='none';
+  if(activeParkRide){const s=save(),bmx=activeParkRide==='bmx';bGrab.style.display=bGrind.style.display=bmx?'none':'';bFlip.textContent=bmx?'TRICK':'FLIP';bMan.textContent=bmx?'WHEELIE':'MANUAL';pad.style.gridTemplateColumns=bmx?'repeat(2,54px)':'';if(!s.seen[activeParkRide]){s.seen[activeParkRide]=1;help.innerHTML=helpHtml(activeParkRide);help.style.display='block';clearTimeout(st.helpT);st.helpT=setTimeout(()=>{help.style.display='none'},12000);window.savePlayer?.()}}
+  else help.style.display='none'}
+ if(!activeParkRide)return;
+ pad.style.display='grid';
+ if(rideBailTimer>st.prevBail+1e-4){lose(st.bailWhy||'WIPEOUT');st.bailWhy=''}
+ st.prevBail=rideBailTimer;
+ if(hudTimer>0){hudTimer-=dt;if(hudTimer<=0){if(st.combo.length)hudCombo();else hud.style.opacity='0'}}
+ mtr.style.display='none';
+ if(rideBailTimer>0){return}
+ const bmx=activeParkRide==='bmx',sp=speed();
+ // grinds (the main ride code locks onto rails; this only names and scores them)
+ if(rideGrindState&&!st.grind){if(st.flip){st.flip=null;resetPose()}if(st.grab)st.grab=null;if(st.man)st.man=null;st.air=false;startGrind(bmx?'PEG GRIND':({N:'50-50',B:'5-0',L:'NOSEGRIND',R:'BOARDSLIDE'})[dir()])}
+ if(st.grind){if(rideGrindState){st.grind.t+=dt;st.grind.entry.pts+=dt*70*st.grind.entry.f*(st.grind.name==='BOARDSLIDE'?1.2:1);hudCombo()}else{st.grind=null;st.air=true}}
+ if(airborne())st.air=true;
+ if(st.flip){st.flip.t+=dt;if(st.flip.t>=st.flip.dur){st.flip=null;resetPose()}}
+ if(st.grab){const g=st.grab;g.t+=dt;const on=keys.r||st.btn.grab;if(on&&g.t>.3&&g.t<2.3){g.entry.pts+=dt*60*g.entry.f;hudCombo()}if(!on&&g.t>=.3){st.grab=null;resetPose()}}
+ // landing
+ if(st.air&&grounded()){st.air=false;
+  if(st.flip&&st.flip.t/st.flip.dur<.8){bail('LANDED MID-FLIP');return}
+  if(st.flip){st.flip=null;resetPose()}
+  if(st.grab){bail('STILL GRABBING');return}
+  const wantMan=st.queued||(bmx&&(keys.m||st.btn.man));st.queued=false;
+  if(wantMan&&sp>1.5)startMan(bmx);else bank();
+ }
+ // manual / wheelie balance
+ if(st.man){const a=st.man;
+  if(airborne()){if(a.bmx)wheelieDone(a);st.man=null;st.air=true}
+  else if(sp<1){endMan(true)}
+  else{a.t+=dt;a.d+=sp*dt;a.entry.pts+=dt*(a.bmx?35:a.nose?50:40)*a.entry.f;
+   if(a.bmx){const hold=keys.m||st.btn.man,acc=(hold?3.4:-2.2)+(held('w','arrowup','forward')?.6:0)+(held('s','arrowdown','back')?-2.4:0)+2*(a.a-.62)-1.2*a.av;a.av+=acc*dt;a.a+=a.av*dt;
+    if(a.a>1.2){a.a=1.2;st.man=null;bail('LOOPED OUT');return}
+    if(a.a<=0){endMan(true);return}
+    meter((a.a-.62)/.6);show(st.combo.length>1?st.combo.map(t=>t.name).join(' + '):'WHEELIE',a.t.toFixed(1)+' s · '+Math.round(a.d)+' m','BEST '+save().bestWheelie.toFixed(1)+' s · HOLD = PULL BACK · LET GO = LEAN FORWARD','',0)}
+   else{a.n=Math.max(-.9,Math.min(.9,a.n+(Math.random()-.5)*4*dt));const push=(held('a','arrowleft','left')?-1:0)+(held('d','arrowright','right')?1:0);a.v+=(2.6*a.b+a.n*(1.2+a.t*.08)+push*3)*dt;a.v*=1-Math.min(1,1.5*dt);a.b+=a.v*dt;
+    if(Math.abs(a.b)>=1){st.man=null;bail('LOST BALANCE');return}
+    meter(a.b);hudCombo()}
+  }}
+ // safety: a finished combo on flat ground with nothing going on is banked
+ if(st.combo.length&&!st.man&&!st.grind&&!st.flip&&!st.grab&&!st.air&&!rideGrindState&&grounded()&&jumpV<=0)bank();
+ poses(dt);
+}
+// side missions (tracked like the other side missions; progress lives in careerCounts, which the player save keeps)
+const base={cat:'SKATE & BIKE',item:'',action:'explore',requiredRank:'Newcomer',startingNpc:'Block Hut crew',startLocation:'Skate Park',optionalObjective:'Try it on both the skateboard and the BMX.',followUp:''};
+[{id:'fs_big_combo',title:'Big Combo',desc:'Chain flips, grabs, grinds and manuals into one long line and land it clean.',objective:'Land a 5,000-point skateboard combo.',event:'skate_combo_5000',target:1,reward:140,cashReward:45,repReward:15,difficulty:'Intermediate'},
+ {id:'fs_ten_wheelie',title:'Ten-Second Wheelie',desc:'Lift the front wheel of your BMX and keep it up. Not too far back, not too far forward.',objective:'Hold a BMX wheelie for 10 seconds.',event:'bike_wheelie_10s',target:1,reward:110,cashReward:35,repReward:12,difficulty:'Intermediate'},
+ {id:'fs_flip_variety',title:'Flip Collection',desc:'Show the park your whole flip catalogue.',objective:'Land 5 different flip tricks (kickflip, heelflip, pop shove-it, 360 flip, 360 shove-it).',event:'skate_new_flip',target:5,reward:120,cashReward:40,repReward:12,difficulty:'Beginner'},
+ {id:'fs_rail_link',title:'Rail Link',desc:'Link a grind into a real combo instead of a single trick.',objective:'Land a combo of 3 or more tricks that includes a grind.',event:'skate_grind_combo3',target:1,reward:100,cashReward:30,repReward:10,difficulty:'Beginner'}
+].forEach(m=>{if(!careerMissionById(m.id))careerMissions.push({...base,...m})});
+// progress already saved (5 different flips) is kept in sync, and an active skate/bike mission survives a reload
+try{const s=careerCounts.fsTricks;if(s&&Array.isArray(s.flips)&&!careerDone.has('fs_flip_variety'))careerCounts.fs_flip_variety=Math.max(Number(careerCounts.fs_flip_variety)||0,Math.min(5,s.flips.length));
+ const d=JSON.parse(localStorage.getItem(PLAYER_SAVE_KEY)||'null'),a=d?.progress?.activeCareerMission;if(!activeCareerMission&&typeof a==='string'&&a.startsWith('fs_')&&careerMissionById(a)&&!careerDone.has(a))activeCareerMission=a}catch(e){}
+window.fsTrk={tick,st,bank,flip,grab,grindKey,manualKey,total:comboTotal};
+})();
+}catch(fsTrkError){console.warn('Trick system disabled:',fsTrkError)}
 /* Universal MIDI layer: one browser permission grant, automatic reconnect, all standard MIDI gear. */
 (()=>{
  const FLAG='FS_MIDI_PERMISSION_GRANTED_V1';
