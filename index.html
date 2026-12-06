@@ -2187,7 +2187,7 @@ window.sellAtLoopExchange=index=>{
 };
 window.tradeAtLoopExchange=index=>{
  const offer=loopTradeOffers[Number(index)];if(!offer){say('That listing is no longer available.');return}
- const candidate=inventory.map((name,i)=>({name,index:i,value:window.recordSellValue(name)})).filter(x=>x.value>=offer.value).sort((a,b)=>a.value-b.value)[0];
+ const candidate=inventory.map((name,i)=>({name,index:i,value:window.recordSellValue(name)})).filter(x=>x.value>=offer.value&&!(/production computer|analog drum machine|production desk|drum machine|drum computer|keyboard|sampler|mpc|controller|turntable|monitor speakers|audio interface/i.test(x.name)&&inventory.filter(y=>y===x.name).length<=1)).sort((a,b)=>a.value-b.value)[0];
  if(!candidate){say('You do not have an item of enough trade value.');return}
  if(inventory.includes(offer.name)){say('You already own that item.');return}
  inventory.splice(candidate.index,1);inventory.push(offer.name);
