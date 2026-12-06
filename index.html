@@ -1967,7 +1967,7 @@ function rebuildHomeStudio(){
   if(rack){const standPos=standLocations.get(rack.stand),tier=rack.tier;if(standPos){g.scale.setScalar(.78);g.position.set(standPos.x,.02+tier*.43,standPos.z+.08-tier*.12);}else g.position.set(4.15,0,-2.65);}
   else if(/keyboard stand/i.test(lower)){const p=standLocations.get(item)||{x:4.15,z:-2.65};g.position.set(p.x,0,p.z);}
   else{
-   const role=tableRoles.find(x=>x.test.test(lower));
+   const role=tableRoles.find(x=>!x.used&&x.test.test(lower));if(role)role.used=true;
    if(role){g.scale.setScalar(role.scale);g.position.set(role.x,.12,role.z);}
    else{const p=tableExtras[extraIndex++%tableExtras.length];g.scale.setScalar(.48);g.position.set(p[0],.12,p[1]);}
   }
