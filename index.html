@@ -1025,6 +1025,8 @@ function rebuildInteriorColliders(){
   interiorColliders.push({minX:-4.62,maxX:-2.28,minZ:1.48,maxZ:2.86}); // crafting bench
   interiorColliders.push({minX:3.45,maxX:6.85,minZ:.48,maxZ:3.08}); // sofa and coffee table
   interiorColliders.push({minX:5.55,maxX:6.95,minZ:-4.95,maxZ:-3.72}); // jukebox
+  // The bedroom/home-studio desk is installed dynamically after the apartment is built.
+  for(const desk of studioGearMeshes){if(!/production desk/i.test(String(desk.userData.studioItem||'')))continue;const b=new THREE.Box3().setFromObject(desk);if(b.max.y<.25||b.min.y>1.9)continue;interiorColliders.push({minX:b.min.x,maxX:b.max.x,minZ:b.min.z,maxZ:b.max.z});}
   return;
  }
  interiorRoom.traverse(o=>{if(!o.isMesh||o.userData.noInteriorCollision)return;const b=new THREE.Box3().setFromObject(o);if(b.max.y<.25||b.min.y>1.9)return;if(b.max.x-b.min.x<.12||b.max.z-b.min.z<.12)return;interiorColliders.push({minX:b.min.x,maxX:b.max.x,minZ:b.min.z,maxZ:b.max.z})});
@@ -1989,6 +1991,8 @@ function rebuildHomeStudio(){
   }
   interiorRoom.add(g);studioGearMeshes.push(g);
  });
+ interiorRoom.updateMatrixWorld(true);
+ if(inRoom&&activeBuilding?.type==='apartment')rebuildInteriorColliders();
 }
 let studioWorkflow='DAW';try{studioWorkflow=localStorage.getItem('FS_STUDIO_WORKFLOW')==='ANALOG'?'ANALOG':'DAW'}catch(e){}window.setStudioWorkflow=mode=>{if(!['DAW','ANALOG'].includes(mode))return;studioWorkflow=mode;try{localStorage.setItem('FS_STUDIO_WORKFLOW',mode)}catch(e){}window.openMyStudio()};window.openMyStudio=()=>{
  if(!inRoom||activeBuilding?.type!=='apartment'){say('Visit your Apartment Block to set up your personal studio.');return}
