@@ -89,38 +89,43 @@
 | 45 | Basketball hoops: ball bounces off backboard and rim, baskets count (SCORE!), net under the ring | 🟢 Done (`c986be9`) |
 | 46 | Basketball still goes through the backboard sometimes (board becomes a solid block) | 🟢 Done (`f06c5b5`) |
 | 47 | Clothing and accessories fit the new character (tops, hats, hair, penguin suit, pants, shoes) | 🟢 Done (`9292499`) |
-| 48 | RESET ACCOUNT in the menu (Escape) with a warning; new players see $400 instead of $120 | 🟡 Open |
-| 49 | 🚨 `fix/skateboard-grind-animation` doesn't start (quote mistake in the MOUNT RIDE button) | 🟡 Open |
-| 50 | Mounting a ride gives an error every time ("Assignment to constant variable") | 🟡 Open |
-| 51 | 🚨 Riding a bike or skateboard freezes the game ("GAME UPDATE ERROR") | 🟡 Open |
-| 52 | Starter clothes are locked (can't put the hoodie/jeans back on, can't take a hat off) + "No Chain / No Glasses / No Boombox" | 🟡 Open |
-| 53 | Crate digging: buy a record cheap and sell it back for more = endless money | 🟡 Open |
-| 54 | SAVE BEAT can be pressed again and again: free XP, coins, rep and mission progress; double beat names | 🟡 Open |
-| 55 | EXIT BUILDING button sits on top of menus (pressing it throws you out) | 🟡 Open |
-| 56 | You can walk through the walls of Second Spin Market and The Listening Lounge (the open yard between them) | 🟡 Open |
-| 57 | Skate park ramps are solid: you can't walk or ride up them | 🟡 Open |
-| 58 | Tee and Byte (dealers) stand outside the map: you can't reach them | 🟡 Open |
-| 59 | The Neon Exchange, Midnight Warehouse and Sublevel 09: doors are outside the map | 🟡 Open |
-| 60 | Riding: you can jump again and again in the air on ramps (flying) | 🟡 Open |
-| 61 | The stats box (XP, cash) covers the mini map | 🟡 Open |
-| 62 | Mara's record shop: the RECORD FORMATS GUIDE button does nothing (error) | 🟡 Open |
-| 63 | Loop Exchange trade can take your only studio gear (e.g. your MIDI keyboard) | 🟡 Open |
-| 64 | MIDI keyboard: the ALLOW MIDI ACCESS button makes every note play twice | 🟡 Open |
-| 65 | BMX half-pipe: you walk straight through its walls and guardrails | 🟡 Open |
-| 66 | Officer Knox doesn't really patrol (stops after one step, gets stuck) | 🟡 Open |
-| 67 | BMX park: street lamps stand on the dirt course | 🟡 Open |
-| 68 | Missions tab: wrong texts ("/3 objectives", "Complete the previous chapter" on a mission that is free) | 🟡 Open |
-| 69 | Home studio: several pieces of gear stand on the same spot | 🟡 Open |
-| 70 | Keyboard stands: you can buy 4, but only one is used | 🟡 Open |
-| 71 | Typing a name for a jam plays piano notes | 🟡 Open |
-| 72 | Player name with a quote (") breaks the name box; SAVE NAME doesn't save right away | 🟡 Open |
-| 73 | 3 small placement fixes: parked car in the Sleeve Archive, Big Mike's car blocks a door, June stands inside a building | 🟡 Open |
-| 74 | OPTIONAL (owner's choice): mission rank requirements are ignored | 🟡 Open |
-| 75 | NEW: Ride tricks (skateboard flips, grabs, grinds, manuals, combos; BMX air tricks + wheelie; phone trick pad; 4 missions). Needs #50 + #51 | 🟡 Open |
+| 48 | RESET ACCOUNT in the menu (Escape) with a warning; new players see $400 instead of $120 | 🟢 Done (`e57b45d`) |
+| 49 | 🚨 `fix/skateboard-grind-animation` doesn't start (quote mistake in the MOUNT RIDE button) | ⚪ Not needed (only for the old `fix/skateboard-grind-animation` branch; `integration/combined-game` already had the right code) |
+| 50 | Mounting a ride gives an error every time ("Assignment to constant variable") | 🟢 Done (`748f674`) |
+| 51 | 🚨 Riding a bike or skateboard freezes the game ("GAME UPDATE ERROR") | 🟢 Done (`964dc86`) |
+| 52 | Starter clothes are locked (can't put the hoodie/jeans back on, can't take a hat off) + "No Chain / No Glasses / No Boombox" | 🟢 Done (`76d2fc1`) |
+| 53 | Crate digging: buy a record cheap and sell it back for more = endless money | 🟢 Done (`081c51f`) |
+| 54 | SAVE BEAT can be pressed again and again: free XP, coins, rep and mission progress; double beat names | 🟢 Done (`3441a8d`) |
+| 55 | EXIT BUILDING button sits on top of menus (pressing it throws you out) | 🟢 Done (`b1e4554`) |
+| 56 | You can walk through the walls of Second Spin Market and The Listening Lounge (the open yard between them) | 🟢 Done (`3546ec0`) |
+| 57 | Skate park ramps are solid: you can't walk or ride up them | 🟢 Done (`0991dbc`) |
+| 58 | Tee and Byte (dealers) stand outside the map: you can't reach them | 🟢 Done (`9417772`) |
+| 59 | The Neon Exchange, Midnight Warehouse and Sublevel 09: doors are outside the map | 🟢 Done (`bff94ab`) |
+| 60 | Riding: you can jump again and again in the air on ramps (flying) | 🟢 Done (`b4a4de1`) |
+| 61 | The stats box (XP, cash) covers the mini map | 🟢 Done (`961b934`) |
+| 62 | Mara's record shop: the RECORD FORMATS GUIDE button does nothing (error) | 🟢 Done (`7ab30b1`) |
+| 63 | Loop Exchange trade can take your only studio gear (e.g. your MIDI keyboard) | 🟢 Done (`cbb3ab1`) |
+| 64 | MIDI keyboard: the ALLOW MIDI ACCESS button makes every note play twice | 🟢 Done (`d7b45be`) |
+| 65 | BMX half-pipe: you walk straight through its walls and guardrails | 🟢 Done (`628ec4e`) |
+| 66 | Officer Knox doesn't really patrol (stops after one step, gets stuck) | 🟢 Done (`37722b9`) |
+| 67 | BMX park: street lamps stand on the dirt course | 🟢 Done (`590df8b`) |
+| 68 | Missions tab: wrong texts ("/3 objectives", "Complete the previous chapter" on a mission that is free) | 🟢 Done (`68783fa`) |
+| 69 | Home studio: several pieces of gear stand on the same spot | 🟢 Done (`62632cf`) |
+| 70 | Keyboard stands: you can buy 4, but only one is used | 🟢 Done (`3361e15`) |
+| 71 | Typing a name for a jam plays piano notes | 🟢 Done (`07997f4`) |
+| 72 | Player name with a quote (") breaks the name box; SAVE NAME doesn't save right away | 🟢 Done (`8456a75`) |
+| 73 | 3 small placement fixes: parked car in the Sleeve Archive, Big Mike's car blocks a door, June stands inside a building | 🟢 Done (`2821ae4`) |
+| 74 | OPTIONAL (owner's choice): mission rank requirements are ignored | 🟢 Done (`1e6e8a4`) |
+| 75 | NEW: Ride tricks (skateboard flips, grabs, grinds, manuals, combos; BMX air tricks + wheelie; phone trick pad; 4 missions). Needs #50 + #51 | 🟢 Done (`3b251a7`) |
+| 76 | Lag that gets worse over time: old building rooms are never freed from memory | 🟡 Open |
+| 77 | Street lamps: 8 shared lights that follow you instead of 37 separate lights (biggest speed-up) | 🟡 Open |
+| 78 | Short freeze when you pick up a street collectible (or a new one appears) | 🟡 Open |
+| 79 | OPTIONAL: sun shadows follow the player (smaller shadow area, small speed-up) | 🟡 Open |
+| 80 | Free the old skateboard/BMX from memory when you get off | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `bd23e2d` (2026-12-06): #48 is still open and still fits. A big bug hunt of the newest version found #50 to #74 (most important: **#51**, riding freezes the game). All of #48 and #50 to #74 were applied together on one test copy: startup test passes, no errors. Also checked: `fix/skateboard-grind-animation` @ `b8a89df` **doesn't start** (black screen, #49); with #49 + #50 + #51 it starts and riding works, and all other suggestions (#48, #52 to #74) fit that branch too. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `3b251a7` (2026-12-09): #48 and #50 to #75 are all done (thanks!). #49 isn't needed anymore. New: the game lags on phone and PC and gets worse the longer you play. A speed check found why: **#76** (rooms are never freed from memory, so it gets worse over time) and **#77** (37 street-lamp lights are calculated every frame, the biggest cost). #78 to #80 are smaller. All of #76 to #80 were applied together on one test copy: startup test passes, no errors, about 2x faster drawing, and memory stays flat. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
 
-> **Suggested order:** first fix #49 on `fix/skateboard-grind-animation` (or bring that branch into `integration/combined-game` first and fix it there). Then apply the rest on `integration/combined-game`, most important first: #51 and #50 (riding), then the High ones (#52 to #59), then the others. #74 is optional: only if you want missions locked by rank. #75 (the new ride tricks) comes last, after the fixes: it needs #50 and #51. Each suggestion also works alone, in any order.
+> **Suggested order:** #76 and #77 first (the biggest wins), then #78 and #80. #79 is optional: try it and keep it only if the shadows look fine while walking. Each suggestion also works alone, in any order.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -2068,7 +2073,7 @@ Object.entries(wardrobeMeshes.chain).forEach(([k,v])=>v.visible=s.chain===k);fsW
 ---
 
 ### #48: RESET ACCOUNT in the menu (Escape), with a warning + new players see their $400 starting cash
-**Status:** 🟡 Open · **Severity:** Low (a testing/player option; the $120 is a small display bug) · **Found by:** gitDlaZy (wants to test things again as a new player) · **Based on:** `integration/combined-game` @ `6fc7a82`
+**Status:** 🟢 Done (`e57b45d`) · **Severity:** Low (a testing/player option; the $120 is a small display bug) · **Found by:** gitDlaZy (wants to test things again as a new player) · **Based on:** `integration/combined-game` @ `6fc7a82`
 **Tested:** ✅ in a browser on `6fc7a82`: startup test passes on desktop and phone, no errors. Escape opens the menu with a RESET ACCOUNT card; clicking it turns the card red with a warning and YES / NO buttons. A test player with 5000 XP and $9999 pressed YES: the game restarted as a new player with 0 XP and $400 on screen. Language, graphics and volume stayed. A non-game key in the same browser was not touched. Before: a brand-new player saw "$120" at the top even though the real money was $400; after: $400.
 
 **Problem (simple):** there is no way to start over, so testing the game as a new player means clearing the browser data by hand. Also, the cash number at the top starts as "120" written in the page, and the $400 starter fund only updated the number if the money was below $400 (which it never is for a new player), so new players saw $120 until they earned or spent something.
@@ -2127,7 +2132,7 @@ if(!localStorage.getItem(STARTER_STUDIO_GRANT_KEY)){if(cash<400)cash=400;documen
 ---
 
 ### #49: 🚨 `fix/skateboard-grind-animation` doesn't start at all (quote mistake in the MOUNT RIDE button)
-**Status:** 🟡 Open · **Severity:** Critical on that branch (black screen) · only on `fix/skateboard-grind-animation`, not on `integration/combined-game` · **Found by:** bug hunt of the newest version · **Based on:** `fix/skateboard-grind-animation` @ `b8a89df`
+**Status:** ⚪ Not needed (only for the old `fix/skateboard-grind-animation` branch; `integration/combined-game` already had the right code) · **Severity:** Critical on that branch (black screen) · only on `fix/skateboard-grind-animation`, not on `integration/combined-game` · **Found by:** bug hunt of the newest version · **Based on:** `fix/skateboard-grind-animation` @ `b8a89df`
 **Tested:** ✅ in a browser on `b8a89df`. Before: the page stays empty, the whole game script fails to load (syntax error). After #49: the game starts, no errors. But mounting a ride from the inventory then fails with "Assignment to constant variable", so that branch also needs #50 and #51 (with #49 + #50 + #51 the bike and the skateboard mount and ride with W, no errors).
 
 **Problem (simple):** In the inventory, the MOUNT RIDE button is built inside a piece of code that already uses single quotes `'`. The last commit (`b8a89df`) put more single quotes inside it (`getAttribute('data-ride')`), so the text ends too early and the browser can't read the game code at all. Nothing starts.
@@ -2148,7 +2153,7 @@ onclick="window.mountOwnedRide(this.dataset.ride)"
 ---
 
 ### #50: Mounting a bike or skateboard gives an error every time ("Assignment to constant variable")
-**Status:** 🟡 Open · **Severity:** High (the ride code stops halfway; on the skateboard branch the ride doesn't mount at all) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d` (since `471e03d`; also on `fix/skateboard-grind-animation` @ `b8a89df`)
+**Status:** 🟢 Done (`748f674`) · **Severity:** High (the ride code stops halfway; on the skateboard branch the ride doesn't mount at all) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d` (since `471e03d`; also on `fix/skateboard-grind-animation` @ `b8a89df`)
 **Tested:** ✅ in a browser. Before, on `bd23e2d`: every MOUNT RIDE logs "Ride mount fallback TypeError: Assignment to constant variable" (a backup code path still puts you on the ride). On the skateboard branch (with #49) the ride doesn't mount at all. After: no error, bike and skateboard mount on both branches. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The ride colour and style are stored in a box called `rideCustom` that was made "constant" (`const`), so it can never change. But the mount code changes it every time you get on a ride, which the browser doesn't allow, so it throws an error and the rest of the mount code is skipped.
@@ -2169,7 +2174,7 @@ let rideCustom={color:0x42a6df,style:'CLASSIC'}
 ---
 
 ### #51: 🚨 Riding a bike or skateboard freezes the game ("GAME UPDATE ERROR · SEE BROWSER CONSOLE")
-**Status:** 🟡 Open · **Severity:** Critical (as soon as you ride, the game stops updating) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d` (since `646c520`; also on `fix/skateboard-grind-animation` @ `b8a89df`)
+**Status:** 🟢 Done (`964dc86`) · **Severity:** Critical (as soon as you ride, the game stops updating) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d` (since `646c520`; also on `fix/skateboard-grind-animation` @ `b8a89df`)
 **Tested:** ✅ in a browser. Before: mount the bike or skateboard and hold W: you don't move, the red "GAME UPDATE ERROR" box appears and the console says "Cannot access 'rampHeight' before initialization" (every frame). After: the bike and skateboard both drive forward with W, no error box, no errors. Same result on the skateboard branch (with #49 + #50). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** While riding, the game uses a number called `rampHeight` (how high you are on a ramp) a few lines **before** the line that creates it. In JavaScript that is an error, so the whole game update stops every frame while you are on a ride: you can't move and the game looks frozen.
@@ -2199,7 +2204,7 @@ jumpV-=18*dt;rampHeight=0;
 ---
 
 ### #52: Starter clothes are locked: you can't put your hoodie back on or take a hat off (+ "No Chain", "No Glasses", "No Boombox")
-**Status:** 🟡 Open · **Severity:** High (once you change clothes you can't go back without paying) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`76d2fc1`) · **Severity:** High (once you change clothes you can't go back without paying) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser. Before: the shop asks money for the clothes you start with (Signature Hoodie 45, Classic Jeans 60, Classic Sneakers 30, Classic Cut 60) and even for "No Hat" / "No Headphones" (60); after buying a cap, "No Hat" is LOCKED, so the cap can never come off. After: the 4 starter items show OWNED, No Hat / No Chain / No Glasses can be equipped (the cap comes off and stays off after a reload), all bought clothes are still kept, and the "No …" items are not sold in the shop. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Commit `e1ee87f` ("Unlock all clothing") made every item need to be bought, which is fine, but it also locked the clothes you start the game with, and the "No Hat" / "No Headphones" choices. So if you put on something else, you have to pay to get your own hoodie back, and you can't take off a hat at all. There is also no way to take off a chain, glasses or a boombox.
@@ -2249,7 +2254,7 @@ Replace it with:
 ---
 
 ### #53: Crate digging: buy a find cheap at Mara's and sell it back for more (endless money)
-**Status:** 🟡 Open · **Severity:** High (money and XP can be farmed without limit) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`081c51f`) · **Severity:** High (money and XP can be farmed without limit) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser. Before: some crate finds cost less than they sell for (e.g. MPC Pad Controller: buy 32, sell 61; 61-Key MIDI Keyboard: 32 → 56); digging all crates, buying and selling back over 3 store visits made **+1232 coins**. After: no find is cheaper than its sell price; the same loop makes +99 (normal rewards from digging). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** When you dig a record or gear out of a crate, Mara's price only depends on its rarity (Common 12, Rare 32 …). But the sell price depends on the item itself and is often higher. So you can buy a find and sell it straight back for profit, again and again.
@@ -2289,7 +2294,7 @@ const price=Math.max(0,Number(it.price)||0,crateOfferPrice(it)),alreadyOwned=inv
 ---
 
 ### #54: SAVE BEAT can be pressed again and again for free XP, coins and missions (+ two beats get the same name)
-**Status:** 🟡 Open · **Severity:** High (rewards can be farmed) + Low (double names) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`3441a8d`) · **Severity:** High (rewards can be farmed) + Low (double names) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser. Before: pressing SAVE BEAT 4× on the same beat saved 4 copies, gave +140 producer rep, raised XP from 245 to 635 and counted 3 mission steps; after deleting a beat, the next one got a name that already existed ("Beat 4, Beat 4"). After: the second press says "This beat is already saved", only 1 copy, +35 rep, XP stays 245, and new names never repeat. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Each press on SAVE BEAT stores the same beat again and pays out the reward each time (rep, XP, coins and mission progress). Also, new beats are named "Beat" + (number of saved beats + 1), so after deleting one, a new beat can get the same name as an old one.
@@ -2321,7 +2326,7 @@ if(savedBeats.some(b=>fsBeatSig(b)===fsBeatSig(snapshot))){say('This beat is alr
 ---
 
 ### #55: The EXIT BUILDING button sits on top of open menus
-**Status:** 🟡 Open · **Severity:** High (on phones you tap it by accident and get thrown out of the studio) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`b1e4554`) · **Severity:** High (on phones you tap it by accident and get thrown out of the studio) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser (desktop + phone size). Before: inside the Attic Studio with Flip the Kit open, the EXIT BUILDING button is drawn over the menu; tapping that spot closes the menu and puts you outside. After: the open menu covers the button, the tap hits the menu, you stay inside. The button is still visible and works when no menu is open. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The EXIT BUILDING button has a higher layer number (`z-index:12`) than the menus, so it floats on top of them, right over menu buttons at the bottom of the screen.
@@ -2342,7 +2347,7 @@ b.style.cssText='position:fixed;z-index:7;left:50%;bottom:18px;
 ---
 
 ### #56: You can walk through the walls of Second Spin Market and The Listening Lounge
-**Status:** 🟡 Open · **Severity:** High (walk into and through buildings) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`3546ec0`) · **Severity:** High (walk into and through buildings) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser. Before: standing in the open yard between the two buildings and walking east, you walk into The Listening Lounge (x 21.5 and further); walking west, into Second Spin Market (x 5.3). After: you are stopped at both walls (x 20.4 and 7.6). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** For the open yard between Second Spin Market and The Listening Lounge (the area x 4 to 29, z 59 to 85), the game turns off **all** building walls while you stand there. But both buildings reach into that area, so their walls do not stop you and you walk right into them.
@@ -2363,7 +2368,7 @@ if(!inRoom)for(const b of buildings){
 ---
 
 ### #57: Skate park ramps are solid walls: you can't walk or ride up them
-**Status:** 🟡 Open · **Severity:** High (the ramps are the point of the skate park) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`0991dbc`) · **Severity:** High (the ramps are the point of the skate park) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser. Before: walking at the skate ramp you stop at its edge (x 92.27 and 86.6, you never get on it). After: you walk up and over it (height goes up to 1, then down again). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The game automatically turns big objects into walls. It skips the half-pipe and the rails (so you can ride them), but it forgot the skate park **ramps**. So the ramps act like walls.
@@ -2384,7 +2389,7 @@ Replace it with:
 ---
 
 ### #58: The dealers Tee and Byte stand outside the map, so you can't reach them
-**Status:** 🟡 Open · **Severity:** High (two shops can't be used) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`9417772`) · **Severity:** High (two shops can't be used) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser: before, Tee (z 112) and Byte (z 105) are beyond the edge of the map (you can only walk to z 93). After: both stand at z 90, inside the map, on free ground, you can walk up and talk to them. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The player can only walk up to 93 steps from the middle of the map. Tee · Sound Dealer and Byte · USB Music Dealer were placed further out (112 and 105), so they are impossible to reach.
@@ -2414,7 +2419,7 @@ name:'Byte · USB Music Dealer',x:40,z:90
 ---
 
 ### #59: The Neon Exchange, Midnight Warehouse and Sublevel 09: their doors are outside the map
-**Status:** 🟡 Open · **Severity:** High (three venues can't be entered) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`bff94ab`) · **Severity:** High (three venues can't be entered) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser: before, the three buildings stand at x ±119, so their doors are past the edge of the map (x 93) and can't be reached. After: at x ±103/−105 the doors are inside the walkable area with free space in front of them. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** You can walk only up to 93 steps from the middle. These three buildings were placed at 119, so you can't get to their doors.
@@ -2453,7 +2458,7 @@ building('Sublevel 09 · Hidden Access',-105,23,
 ---
 
 ### #60: Riding: on ramps you can jump again in the air and fly up endlessly
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`b4a4de1`) · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser. Before: on the half-pipe pressing jump again while falling reached a height of **10.3** (normal jump: 1.0). After: 1.0 everywhere; normal jumps and jumps off the kicker ramp are unchanged. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The game allows a jump when you are on a ramp and "not going up". But that is also true while you are **falling** onto the ramp, so you can press jump again in mid-air and keep climbing.
@@ -2474,7 +2479,7 @@ if(!panel&&rideBailTimer<=0&&!rideGrindState&&jumpV===0&&(avatar.position.y<=.08
 ---
 
 ### #61: The stats box (XP, cash …) covers the top of the mini map
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`961b934`) · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser. Before (desktop 1280×800): the stats box covers 49 pixels of the mini map. After: the stats box sits left of the mini map, nothing overlaps, on desktop and on a sideways phone (844×390: stats box on the left under INVENTORY, smaller mini map top right, MENU under it, nothing overlapping). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The stats box and the mini map are both in the top-right corner, and the stats box is drawn over the top of the map.
@@ -2506,7 +2511,7 @@ backdrop-filter:blur(8px)}@media (max-height:500px){#stats,.panel#stats{left:15p
 ---
 
 ### #62: Mara's record shop: the RECORD FORMATS GUIDE button does nothing
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`7ab30b1`) · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser. Before: clicking the button gives "window.showRecordGuide is not a function". After: a short guide opens (vinyl, CD, cassette, MiniDisc, sample packs) with a BACK button, no errors. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The button calls a function `showRecordGuide` that doesn't exist in the game, so nothing happens.
@@ -2528,7 +2533,7 @@ window.showRecordGuide=()=>show('<h2>RECORD FORMATS GUIDE</h2><div class="cards"
 ---
 
 ### #63: Loop Exchange trade can take your only piece of studio gear
-**Status:** 🟡 Open · **Severity:** Medium (you lose your keyboard or drum machine without warning) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`cbb3ab1`) · **Severity:** Medium (you lose your keyboard or drum machine without warning) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser. Before: with only a 61-Key MIDI Keyboard in the inventory, a trade swapped it away for a sample pack. After: the trade skips it (gear is only traded if you have 2 or more of the same). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The trade picks any item of yours that is worth enough, including your only production computer, keyboard, drum machine and so on. Those are needed for the studio.
@@ -2549,7 +2554,7 @@ const candidate=inventory.map((name,i)=>({name,index:i,value:window.recordSellVa
 ---
 
 ### #64: MIDI keyboard: the ALLOW MIDI ACCESS button in the Jam Section makes every note play twice
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`d7b45be`) · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ⚠️ Tested by the bug hunter in a browser with a simulated MIDI keyboard (before: 2 sounds per key; after: 1). In the combined check the button works without errors, but our test browser has no MIDI keyboard, so the double note itself was not checked again.
 
 **Problem (simple):** The Jam Section's MIDI button calls an older MIDI start-up function. The newer one (`window.initMidi`) is also connected, so each key on a real MIDI keyboard is heard twice.
@@ -2570,7 +2575,7 @@ midiConnect.onclick=()=>window.initMidi();
 ---
 
 ### #65: BMX half-pipe: you can walk through its side walls and guardrails
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`628ec4e`) · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser. Before: walking at the half-pipe guardrail you climb over and through it and come out at the other side (x 52). After: you are stopped at the guardrail (x 70). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** One line lets you pass the half-pipe walls and guardrails whenever you are anywhere near the half-pipe, so they never block you.
@@ -2587,7 +2592,7 @@ if(b.kind==='BMX half-pipe wall'||b.kind==='BMX half-pipe guardrail')return Math
 ---
 
 ### #66: Officer Knox doesn't really walk his patrol route
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`37722b9`) · **Severity:** Medium · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser (400 simulated seconds): before, after a short walk Knox keeps circling in one small area (x −3 to 13, z −15 to −5); after, he walks his whole route around the city (x −44 to 57, z −73 to 10). He never walks into buildings (0 frames inside, before and after). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Knox only walks for 1 second towards the next point of his route, then already picks the next point, so he never gets anywhere. And when something is in his way, he just stops.
@@ -2617,7 +2622,7 @@ let mx=nx-n.position.x,mz=nz-n.position.z,free=!npcSpotBlocked(nx,nz,n)||npcSpot
 ---
 
 ### #67: BMX park: street lamps stand in the middle of the dirt course
-**Status:** 🟡 Open · **Severity:** Medium (you crash into them or ride on top of them) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`590df8b`) · **Severity:** Medium (you crash into them or ride on top of them) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser. Before: 7 lamps stand on the BMX sand/berm (for example at 72,−52 you even climb on top of one). After: none on the course; the lights are around the edge. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Some street lamps and park lights were placed on the BMX course itself, so you hit them while riding.
@@ -2656,7 +2661,7 @@ Replace it with:
 ---
 
 ### #68: Missions tab shows wrong texts
-**Status:** 🟡 Open · **Severity:** Low (texts only) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`68783fa`) · **Severity:** Low (texts only) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser: the counter now uses the real number of objectives, the not-started mission says how to start it, no errors. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** (1) The objectives counter always says "/3", even when a mission has more or fewer objectives. (2) A mission you haven't started says "Complete the previous chapter to unlock this mission", which isn't true. (3) A hint talks about "three live objective bars" that no longer exist.
@@ -2695,7 +2700,7 @@ Live objective progress is shown in MENU → MISSIONS.
 ---
 
 ### #69: Home studio: several pieces of gear stand on top of each other
-**Status:** 🟡 Open · **Severity:** Low (looks) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`62632cf`) · **Severity:** Low (looks) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser: with 20 pieces of gear, before 14 different spots (gear stacked inside each other), after 17. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Each type of gear has one place on the desk. If you own two things of the same type (for example two samplers), both are put on exactly the same place.
@@ -2716,7 +2721,7 @@ const role=tableRoles.find(x=>!x.used&&x.test.test(lower));if(role)role.used=tru
 ---
 
 ### #70: Keyboard stands: you can buy 4, but only one is ever used
-**Status:** 🟡 Open · **Severity:** Low (wasted coins) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`3361e15`) · **Severity:** Low (wasted coins) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser: after buying one stand, the shop now says you already own one (before you could buy up to 4, and all extra stands ended up on the same spot). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** One stand holds 3 keyboards, and you can own at most 2 MIDI keyboards, so you never need more than one stand. Extra stands also all stand on the same spot. So the 2nd to 4th stand are wasted money.
@@ -2755,7 +2760,7 @@ Replace it with:
 ---
 
 ### #71: Typing a name for your jam plays piano notes
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`07997f4`) · **Severity:** Low · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser. Before: typing "sad jams" into the name box played 6 piano notes. After: 0 notes; the piano keys still play when you are not typing. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The computer keys A, S, D … play the piano in the Jam Section, also while you are typing in a text box.
@@ -2776,7 +2781,7 @@ if(n>=0&&!e.repeat&&panel&&!(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target
 ---
 
 ### #72: Player name with a quote mark breaks the name box (and SAVE NAME doesn't save right away)
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`8456a75`) · **Severity:** Low · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser. Before: the name DJ "Q" Test showed as "DJ " in the name box. After: it is saved as DJ Q Test, shows correctly and is still there after a reload. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The name is put into the page as text inside quotes, so a `"` in the name cuts it off (and `<` or `>` could break the page). Also SAVE NAME only changes the name; it is written to the save only by the auto-save a few seconds later.
@@ -2797,7 +2802,7 @@ window.playerNick=String(name||'').replace(/[<>"&]/g,'').trim().slice(0,18);wind
 ---
 
 ### #73: Three small placement fixes: a parked car inside the Sleeve Archive, Big Mike's car in the way, June inside a building
-**Status:** 🟡 Open · **Severity:** Low (looks / small blockers) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`2821ae4`) · **Severity:** Low (looks / small blockers) · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser: before, parked car 4 overlaps the Sleeve Archive building, a bench and its door; Big Mike's trunk car overlaps a trash can next to the studio door; June’s start spot (46, 4) is inside the Backstreet Storage building (x 37 to 49). After: the car and Big Mike’s car no longer overlap anything, and June starts outside the building (52, 4). Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** (A) One parked car stands half inside the Sleeve Archive, in front of its door. (B) Big Mike's car blocks the way next to a studio door. (C) June (skate fan) stands inside the Backstreet Storage building.
@@ -2836,7 +2841,7 @@ Replace it with:
 ---
 
 ### #74: OPTIONAL (owner's choice): mission rank requirements are ignored
-**Status:** 🟡 Open · **Severity:** Low · a design decision for the owner, not a crash · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
+**Status:** 🟢 Done (`1e6e8a4`) · **Severity:** Low · a design decision for the owner, not a crash · **Found by:** bug hunt of the newest version · **Based on:** `integration/combined-game` @ `bd23e2d`
 **Tested:** ✅ in a browser: before, a side quest that needs a higher rank shows AVAILABLE for a brand-new player; after, it shows LOCKED until you reach that rank. Combined check: #48 + #50 to #74 applied together on one copy of `bd23e2d`: startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Some missions say they need a rank (like "Producer"). But the rank check always says yes, because it also accepts the first rank (Newcomer) for every mission. So every mission is open from the start.
@@ -2857,7 +2862,7 @@ function careerRankMeets(required){return careerRanks.findIndex(r=>r.name===care
 ---
 
 ### #75: NEW FEATURE: Ride tricks (skateboard flips, grabs, grinds, manuals, combos + BMX air tricks and wheelies)
-**Status:** 🟡 Open · **Severity:** New feature, requested by gitDlaZy · **Needs #50 and #51 first** (without them you can't mount or ride, so there is nothing to do tricks with) · **Based on:** `fix/skateboard-grind-animation` @ `b8a89df` and `integration/combined-game` @ `bd23e2d` (both with #48 and #49 to #74 applied)
+**Status:** 🟢 Done (`3b251a7`) · **Severity:** New feature, requested by gitDlaZy · **Needs #50 and #51 first** (without them you can't mount or ride, so there is nothing to do tricks with) · **Based on:** `fix/skateboard-grind-animation` @ `b8a89df` and `integration/combined-game` @ `bd23e2d` (both with #48 and #49 to #74 applied)
 **Tested:** ✅ in a headless browser, built on `b8a89df` and tested again on `bd23e2d` (both with #48 + #49 to #74 applied; both find texts appear exactly once in each):
 - Skateboard: all flips, all grabs, all grind styles (switching with G), manual with balance and falling off, a 4-trick combo (+1816), bails (landing mid-flip, landing while grabbing, losing balance).
 - BMX: air tricks, an 11.1-second wheelie, looping out backwards, the front wheel dropping.
@@ -3129,6 +3134,180 @@ window.fsTrk={tick,st,bank,flip,grab,grindKey,manualKey,total:comboTotal};
 4. Mount the BMX: Q in the air = Tailwhip; hold M = wheelie (lean too far back and you fall).
 5. On a phone: the trick pad shows next to JUMP only while riding, and nothing overlaps.
 6. Open MENU → MISSIONS: the 4 new side quests are there.
+
+---
+
+### #76: Lag that gets worse over time: old building rooms are never freed from memory
+**Status:** 🟡 Open · **Severity:** High (this is why the game gets slower the longer you play) · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
+**Tested:** ✅ in a browser (headless Edge, software graphics): before, entering the same building 5 times added 1,812 shapes, 48 pictures and 10 MB; 5 different buildings added 3,201 shapes and 102 pictures. In a 4.4-minute play test the shapes went from 7,710 to 10,237 and never went down. After: shapes stay at about 7,900, pictures at 149, and memory grows about 4 MB in the whole test instead of about 25 MB. Rooms look the same. Combined check: #76 to #80 applied together on one copy of `3b251a7`: every find text appears exactly once, the code passes a syntax check, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Every time you walk into a building, the game builds that room from scratch, but it never throws the old room away properly. The shapes, materials and sign pictures of every room you ever visited stay in the graphics memory. In our test, 10 building visits added about 5,000 shapes, 150 pictures and 25 MB of memory, and it never went back down (with the fix: no growth at all). This is the main thing that makes the game get worse the longer you play; phones run out of graphics memory first and start to stutter.
+
+**What it does (use this if the code below no longer matches):** Before the room is cleared, go through everything in it and free its shapes (geometry), materials and pictures (textures) with `.dispose()`.
+
+Find this code (it appears exactly once):
+```
+interiorRoom.clear();sampleShopClerkPos=null;storeDigSpots=[];
+```
+Replace it with:
+```
+interiorRoom.traverse(o=>{if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(m.map)m.map.dispose();if(m.dispose)m.dispose()}});interiorRoom.clear();sampleShopClerkPos=null;storeDigSpots=[];
+```
+
+**How to test:** Enter and leave several buildings (record store, studio, clothing store, the same one twice). Every room must still look the same (signs, colours, lights). In the browser console, renderer memory (shapes/textures) should stay about flat instead of rising by hundreds per visit.
+
+---
+
+### #77: Street lamps: 8 shared lights that follow you instead of 37 separate lights (biggest speed-up)
+**Status:** 🟡 Open · **Severity:** High (the biggest per-frame cost, on every device, day and night) · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
+**Tested:** ✅ in a browser (software graphics, so these are ratios, not real FPS): one frame took about 1,100 to 1,260 ms before and about 520 to 560 ms after (about 2x faster). At night (test copy starting at 20:00), exactly the 8 nearest lamps light the ground, and they move with you; night and day screenshots look the same before and after. ⚠️ Not tested: real phones/graphics cards, and how far-away lamps look at night (their bulbs glow, but they no longer light the ground). Combined check: #76 to #80 applied together on one copy of `3b251a7`: every find text appears exactly once, the code passes a syntax check, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Each of the 37 glowing street lamps has its own real light. Even in daytime (when they are switched off) the graphics card still has to calculate all 37 lights for every pixel on the screen, every frame. This was the single biggest cost we measured: in our (slow, software) test browser one picture took about 1,150 ms to draw before and about 540 ms with this fix, so about 2x faster. It helps on every device, day and night. The fix keeps 8 lamp lights and moves them to the 8 lamps closest to the camera, so the lamps around you look the same at night.
+
+**What it does (use this if the code below no longer matches):** Remove the separate PointLight from each lit street lamp. Remember the lamp spots instead, make 8 shared PointLights once, and every 0.3 s move them to the 8 lamp spots nearest the camera. Their brightness follows the day/night cycle exactly like the old lamp lights did (40 × night factor).
+
+**Part A.** Find this code (it appears exactly once):
+```
+let gameClockMinutes=16*60,gameClockRefresh=0;const cityLights=[];
+```
+Replace it with:
+```
+let gameClockMinutes=16*60,gameClockRefresh=0;const cityLights=[],litLampSpots=[],lampPool=[];let lampPoolTimer=1;
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+gameClockRefresh+=dt;if(gameClockRefresh<5)return;
+```
+Replace it with:
+```
+lampPoolTimer+=dt;if(lampPoolTimer>.3&&lampPool.length){lampPoolTimer=0;const cx=camera.position.x,cz=camera.position.z;litLampSpots.sort((a,b)=>((a.x-cx)**2+(a.z-cz)**2)-((b.x-cx)**2+(b.z-cz)**2));lampPool.forEach((p,i)=>{const s=litLampSpots[i];if(s)p.position.set(s.x,4.65,s.z)})}gameClockRefresh+=dt;if(gameClockRefresh<5)return;
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+for(const light of cityLights){if(light.point)light.point.intensity=light.base*nightFactor;
+```
+Replace it with:
+```
+for(const p of lampPool)p.intensity=40*nightFactor;for(const light of cityLights){if(light.point)light.point.intensity=light.base*nightFactor;
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+let point=null;if(illuminate){point=new THREE.PointLight(0xffc887,0,24,1.4);point.position.set(x,4.65,z);city.add(point)}cityLights.push({point,bulb,base:illuminate?40:0});}
+```
+Replace it with:
+```
+let point=null;if(illuminate)litLampSpots.push({x,z});cityLights.push({point,bulb,base:illuminate?40:0});}
+```
+
+**Part E.** Find this code (it appears exactly once):
+```
+[112,-72],[-112,-72]])lamp(x,z,false);
+```
+Replace it with:
+```
+[112,-72],[-112,-72]])lamp(x,z,false);for(let i=0;i<8;i++){const p=new THREE.PointLight(0xffc887,0,24,1.4);p.position.set(0,-60,0);city.add(p);lampPool.push(p)}
+```
+
+Apply all 5 parts together (they belong together).
+
+**How to test:** Play until night (after 19:00 on the game clock) and walk along the main street: the street lamps near you should light the ground like before. Far-away lamps still glow (the bulb), they just do not light the ground. Daytime looks exactly the same. The game should feel much smoother, especially on phones and laptops.
+
+---
+
+### #78: Short freeze when you pick up a street collectible (or a new one appears)
+**Status:** 🟡 Open · **Severity:** Medium (a short freeze each time) · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
+**Tested:** ✅ in a browser: before, one pickup rebuilt 8 drawing programs and that frame took 3,782 ms (normal: about 1,100 ms). After: no programs rebuilt, and the glow goes to 0 when the collectible is picked up. Combined check: #76 to #80 applied together on one copy of `3b251a7`: every find text appears exactly once, the code passes a syntax check, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Each floating record/collectible on the street has its own small light. When you pick one up it disappears, and when a new one appears somewhere else it comes back. Every time the number of lights changes, the graphics card has to rebuild all its drawing programs, which freezes the game for a moment. In our test one pickup caused a 3.8-second freeze (8 programs rebuilt). The fix keeps the light in the world and just switches its brightness to 0 when the collectible is gone, so nothing has to be rebuilt.
+
+**What it does (use this if the code below no longer matches):** Keep each collectible's light in the world all the time (in `city`, not inside the collectible). Every frame, set its brightness to 1.1 when the collectible is visible and 0 when it is not, and move it with the collectible. The number of lights never changes, so nothing gets rebuilt.
+
+**Part A.** Find this code (it appears exactly once):
+```
+let l=new THREE.PointLight(0xffb84f,1.1,5);l.position.y=.3;g.add(l);
+```
+Replace it with:
+```
+let l=new THREE.PointLight(0xffb84f,1.1,5);l.position.set(x,1.1,z);city.add(l);
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+g.userData={label};g.traverse(o=>{o.userData.noWorldCollision=true});pickups.push(g)}
+```
+Replace it with:
+```
+g.userData={label};g.traverse(o=>{o.userData.noWorldCollision=true});g.userData.glow=l;pickups.push(g)}
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+for(let p of pickups)if(p.visible){let d=avatar.position.distanceTo(p.position);if(d<dist){near=p;dist=d}}
+```
+Replace it with:
+```
+for(const p of pickups){const gl=p.userData.glow;if(gl){gl.intensity=p.visible?1.1:0;gl.position.set(p.position.x,p.position.y+.3,p.position.z)}}for(let p of pickups)if(p.visible){let d=avatar.position.distanceTo(p.position);if(d<dist){near=p;dist=d}}
+```
+
+Apply all 3 parts together (they belong together).
+
+**How to test:** Walk to a street collectible and pick it up (E). The game should not hang for a moment. The collectible should still have its warm glow before you pick it up, and the glow should go away with it. When a new one appears somewhere else, it glows there.
+
+---
+
+### #79: OPTIONAL: sun shadows follow the player (smaller shadow area, small speed-up)
+**Status:** 🟡 Open · **Severity:** Low · optional · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
+**Tested:** ✅ in a browser: the shadow area follows the player; the daytime screenshot at the start spot looks the same. Small speed-up (about 5 to 15 % faster drawing). ⚠️ Not tested: whether shadows "swim" a little while walking on a real screen. Skip it if it looks bad. Combined check: #76 to #80 applied together on one copy of `3b251a7`: every find text appears exactly once, the code passes a syntax check, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The sun shadow covers one fixed 150 x 150 m square in the middle of the city. Every frame the game draws about 4,300 objects a second time just for the shadows, even when you are far away; and in the outer districts you get no shadows at all. The fix moves a smaller 90 x 90 m shadow area with the player: fewer objects to draw (only about 5-15% faster drawing in our test, so this one is a small win), sharper shadows near you, and shadows everywhere in the city.
+
+**What it does (use this if the code below no longer matches):** Make the sun's shadow box smaller (±45 instead of ±75) and, just before drawing each frame, move the sun and its target with the player (in steps of 2 m, same angle as now).
+
+**Part A.** Find this code (it appears exactly once):
+```
+sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;
+```
+Replace it with:
+```
+sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+try{renderer.render(scene,camera)}catch(renderError)
+```
+Replace it with:
+```
+if(avatar&&sun.castShadow){const sx=Math.round(avatar.position.x/2)*2,sz=Math.round(avatar.position.z/2)*2;if(sun.target.position.x!==sx||sun.target.position.z!==sz){sun.position.set(sx-35,45,sz+25);sun.target.position.set(sx,0,sz);sun.target.updateMatrixWorld()}}try{renderer.render(scene,camera)}catch(renderError)
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Walk around the whole city, including the far corners (Vinyl Heights, Sample Gardens, The Underground). Shadows under you, NPCs, cars and buildings should be there everywhere and look the same or sharper. Watch for shadows "jumping" while walking; if that looks bad, this one can be skipped (it is optional).
+
+---
+
+### #80: Free the old skateboard/BMX from memory when you get off
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
+**Tested:** ✅ in a browser: getting on a ride again and again no longer adds memory; riding works and looks the same. Small fix (about 7 shapes per ride). Combined check: #76 to #80 applied together on one copy of `3b251a7`: every find text appears exactly once, the code passes a syntax check, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Every time you get on a skateboard or BMX, a new board/bike is built, and when you get off the old one is removed but not freed. Small (about 7 shapes per ride), but it adds up over a long session.
+
+**What it does (use this if the code below no longer matches):** When you get off, also free the ride model's shapes and materials with `.dispose()` after removing it.
+
+Find this code (it appears exactly once):
+```
+window.dismountParkRide=()=>{if(!activeParkRide)return;if(parkRideMesh)avatar.remove(parkRideMesh);
+```
+Replace it with:
+```
+window.dismountParkRide=()=>{if(!activeParkRide)return;if(parkRideMesh){avatar.remove(parkRideMesh);parkRideMesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose()})}
+```
+
+**How to test:** Get on a skateboard, ride, get off; then on a BMX, ride, get off; repeat. Riding must look and work the same. Get on again after getting off: the board/bike must appear normally.
 
 ---
 
