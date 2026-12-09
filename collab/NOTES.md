@@ -117,16 +117,16 @@
 | 73 | 3 small placement fixes: parked car in the Sleeve Archive, Big Mike's car blocks a door, June stands inside a building | 🟢 Done (`2821ae4`) |
 | 74 | OPTIONAL (owner's choice): mission rank requirements are ignored | 🟢 Done (`1e6e8a4`) |
 | 75 | NEW: Ride tricks (skateboard flips, grabs, grinds, manuals, combos; BMX air tricks + wheelie; phone trick pad; 4 missions). Needs #50 + #51 | 🟢 Done (`3b251a7`) |
-| 76 | Lag that gets worse over time: old building rooms are never freed from memory | 🟡 Open |
-| 77 | Street lamps: 8 shared lights that follow you instead of 37 separate lights (biggest speed-up) | 🟡 Open |
-| 78 | Short freeze when you pick up a street collectible (or a new one appears) | 🟡 Open |
+| 76 | Lag that gets worse over time: old building rooms are never freed from memory | 🟢 Done (`2827d34`, rebuilt a bit more carefully: only frees things nothing else uses) |
+| 77 | Street lamps: 8 shared lights that follow you instead of 37 separate lights (biggest speed-up) | 🟢 Done (`a5c90fd`) |
+| 78 | Short freeze when you pick up a street collectible (or a new one appears) | 🟢 Done (`0dc7d3b`) |
 | 79 | OPTIONAL: sun shadows follow the player (smaller shadow area, small speed-up) | ⚪ Withdrawn by the helper (small gain, phones have no shadows anyway, and the wobble risk can only be judged on a real screen) |
-| 80 | Free the old skateboard/BMX from memory when you get off | 🟡 Open |
-| 81 | Glue the still parts of the city together (about half the draw work every frame) | 🟡 Open |
+| 80 | Free the old skateboard/BMX from memory when you get off | 🟢 Done (`d57c728`) |
+| 81 | Glue the still parts of the city together (about half the draw work every frame) | 🟢 Done (`819d818` + `71858f0`, with a safe undo if the merge fails) |
 
-**Last checked:** `integration/combined-game` @ `3b251a7` (2026-12-09): #48 and #50 to #75 are all done (thanks!). #49 isn't needed anymore. New: the game lags on phone and PC and gets worse the longer you play. A speed check found why: **#76** (rooms are never freed from memory, so it gets worse over time) and **#77** (37 street-lamp lights are calculated every frame, the biggest cost). #78 to #80 are smaller. All of #76 to #80 were applied together on one test copy: startup test passes, no errors, about 2x faster drawing, and memory stays flat. **Deeper speed check:** added **#81** (glue the still parts of the city together: about half the draw work every frame). Also checked: shadows, phone settings (already good: low resolution, no shadows and 30 FPS on phones) and the game logic per frame (only 1–2 ms): no other fix needed. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `71858f0` (2026-12-09): #76, #77, #78, #80 and #81 are done (thanks!), checked line by line against our suggestions; startup test passes, no errors. #79 was withdrawn. Earlier: #48 and #50 to #75 done, #49 not needed. **Being checked now:** on the owner's phone the world and the NPCs look almost black in daytime (the player looks normal). A fix will follow here. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
 
-> **Suggested order:** #76, #77 and #81 first (the biggest wins), then #78 and #80. Each suggestion also works alone, in any order.
+> **Suggested order:** nothing open right now except the old #15 (on hold) and #20 (out of date).
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -3139,7 +3139,7 @@ window.fsTrk={tick,st,bank,flip,grab,grindKey,manualKey,total:comboTotal};
 ---
 
 ### #76: Lag that gets worse over time: old building rooms are never freed from memory
-**Status:** 🟡 Open · **Severity:** High (this is why the game gets slower the longer you play) · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
+**Status:** 🟢 Done (`2827d34`, rebuilt a bit more carefully: only frees things nothing else uses) · **Severity:** High (this is why the game gets slower the longer you play) · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
 **Tested:** ✅ in a browser (headless Edge, software graphics): before, entering the same building 5 times added 1,812 shapes, 48 pictures and 10 MB; 5 different buildings added 3,201 shapes and 102 pictures. In a 4.4-minute play test the shapes went from 7,710 to 10,237 and never went down. After: shapes stay at about 7,900, pictures at 149, and memory grows about 4 MB in the whole test instead of about 25 MB. Rooms look the same. Combined check: #76 to #80 applied together on one copy of `3b251a7`: every find text appears exactly once, the code passes a syntax check, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Every time you walk into a building, the game builds that room from scratch, but it never throws the old room away properly. The shapes, materials and sign pictures of every room you ever visited stay in the graphics memory. In our test, 10 building visits added about 5,000 shapes, 150 pictures and 25 MB of memory, and it never went back down (with the fix: no growth at all). This is the main thing that makes the game get worse the longer you play; phones run out of graphics memory first and start to stutter.
@@ -3160,7 +3160,7 @@ interiorRoom.traverse(o=>{if(o.geometry)o.geometry.dispose();const ms=o.material
 ---
 
 ### #77: Street lamps: 8 shared lights that follow you instead of 37 separate lights (biggest speed-up)
-**Status:** 🟡 Open · **Severity:** High (the biggest per-frame cost, on every device, day and night) · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
+**Status:** 🟢 Done (`a5c90fd`) · **Severity:** High (the biggest per-frame cost, on every device, day and night) · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
 **Tested:** ✅ in a browser (software graphics, so these are ratios, not real FPS): one frame took about 1,100 to 1,260 ms before and about 520 to 560 ms after (about 2x faster). At night (test copy starting at 20:00), exactly the 8 nearest lamps light the ground, and they move with you; night and day screenshots look the same before and after. ⚠️ Not tested: real phones/graphics cards, and how far-away lamps look at night (their bulbs glow, but they no longer light the ground). Combined check: #76 to #80 applied together on one copy of `3b251a7`: every find text appears exactly once, the code passes a syntax check, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Each of the 37 glowing street lamps has its own real light. Even in daytime (when they are switched off) the graphics card still has to calculate all 37 lights for every pixel on the screen, every frame. This was the single biggest cost we measured: in our (slow, software) test browser one picture took about 1,150 ms to draw before and about 540 ms with this fix, so about 2x faster. It helps on every device, day and night. The fix keeps 8 lamp lights and moves them to the 8 lamps closest to the camera, so the lamps around you look the same at night.
@@ -3219,7 +3219,7 @@ Apply all 5 parts together (they belong together).
 ---
 
 ### #78: Short freeze when you pick up a street collectible (or a new one appears)
-**Status:** 🟡 Open · **Severity:** Medium (a short freeze each time) · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
+**Status:** 🟢 Done (`0dc7d3b`) · **Severity:** Medium (a short freeze each time) · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
 **Tested:** ✅ in a browser: before, one pickup rebuilt 8 drawing programs and that frame took 3,782 ms (normal: about 1,100 ms). After: no programs rebuilt, and the glow goes to 0 when the collectible is picked up. Combined check: #76 to #80 applied together on one copy of `3b251a7`: every find text appears exactly once, the code passes a syntax check, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Each floating record/collectible on the street has its own small light. When you pick one up it disappears, and when a new one appears somewhere else it comes back. Every time the number of lights changes, the graphics card has to rebuild all its drawing programs, which freezes the game for a moment. In our test one pickup caused a 3.8-second freeze (8 programs rebuilt). The fix keeps the light in the world and just switches its brightness to 0 when the collectible is gone, so nothing has to be rebuilt.
@@ -3292,7 +3292,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #80: Free the old skateboard/BMX from memory when you get off
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
+**Status:** 🟢 Done (`d57c728`) · **Severity:** Low · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
 **Tested:** ✅ in a browser: getting on a ride again and again no longer adds memory; riding works and looks the same. Small fix (about 7 shapes per ride). Combined check: #76 to #80 applied together on one copy of `3b251a7`: every find text appears exactly once, the code passes a syntax check, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Every time you get on a skateboard or BMX, a new board/bike is built, and when you get off the old one is removed but not freed. Small (about 7 shapes per ride), but it adds up over a long session.
@@ -3313,7 +3313,7 @@ window.dismountParkRide=()=>{if(!activeParkRide)return;if(parkRideMesh){avatar.r
 ---
 
 ### #81: Glue the still parts of the city together (about half the draw work every frame)
-**Status:** 🟡 Open · **Severity:** High (the biggest remaining cost after #76 and #77, on every device) · **Found by:** deeper speed check of the newest version · **Based on:** `integration/combined-game` @ `3b251a7` · **Does not need #76 to #80** (works with or without them)
+**Status:** 🟢 Done (`819d818` + `71858f0`, with a safe undo if the merge fails) · **Severity:** High (the biggest remaining cost after #76 and #77, on every device) · **Found by:** deeper speed check of the newest version · **Based on:** `integration/combined-game` @ `3b251a7` · **Does not need #76 to #80** (works with or without them)
 **Tested:** ✅ in a browser (headless Edge, software graphics), on top of #76 to #80 and also on plain `3b251a7`. 4,545 blocks became 460 shapes. Draw commands per frame went from about 2,600–4,400 to 1,300–2,200 (about half), and the drawing work on the main thread went down about 40 % (for example 23 → 13 ms). Graphics memory: 7,710 → 3,621 shapes. Over 3 play rounds (walking, skateboard/BMX tricks, menus, music, buildings, a collectible, the basketball) none of the hidden original blocks moved or changed; walls stop you at the same places; day and night screenshots look the same; the night lamps (#77) still work. The merge takes about 0.1 s once at startup (about 0.3 s on a slow phone). Find text appears exactly once, syntax check passes, startup test passes (desktop + phone), no errors. ⚠️ Not tested: real phones and graphics cards, buying the apartment, graffiti painting, and every single building/mission.
 
 **Problem (simple):** The city is built from about 7,700 separate little blocks (walls, window frames, trims, sidewalks, parked cars...). The game asks the graphics card to draw each block one at a time, and with shadows it does that twice: about 3,700-3,900 "draw" commands every frame. Each command has a fixed cost, which is what makes the main thread busy and is why weaker PCs and phones stutter.
