@@ -123,8 +123,15 @@
 | 79 | OPTIONAL: sun shadows follow the player (smaller shadow area, small speed-up) | ⚪ Withdrawn by the helper (small gain, phones have no shadows anyway, and the wobble risk can only be judged on a real screen) |
 | 80 | Free the old skateboard/BMX from memory when you get off | 🟢 Done (`d57c728`) |
 | 81 | Glue the still parts of the city together (about half the draw work every frame) | 🟢 Done (`819d818` + `71858f0`, with a safe undo if the merge fails) |
+| 82 | Start-up: the camera no longer flies in from far away on slow phones | 🟡 Open |
+| 83 | Hidden copies of the glued city blocks no longer get recalculated every frame | 🟡 Open |
+| 84 | NPC walking: only check the walls near each NPC | 🟡 Open |
+| 85 | Piano notes: no more 1-second freeze when a new note is played | 🟡 Open |
+| 86 | Signs: fix the text-size loop that made entering some buildings freeze for seconds | 🟡 Open |
+| 87 | Leaving/entering buildings: faster clean-up of the old room | 🟡 Open |
+| 88 | Phones: skip NPCs that are behind the camera before drawing | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `71858f0` (2026-12-09): #76, #77, #78, #80 and #81 are done (thanks!), checked line by line against our suggestions; startup test passes, no errors. #79 was withdrawn. Earlier: #48 and #50 to #75 done, #49 not needed. The dark look on the phone was caused by too many lights and is solved by #77 (see section 4). Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `71858f0` (2026-12-09): #76, #77, #78, #80 and #81 are done (thanks!). The dark look on the phone was caused by too many lights and is solved by #77 (see section 4). **New: speed round 1 (#82 to #88).** We played the game for 40 minutes in a test browser made to act like a phone (small screen, 4× slower CPU). With #82 to #88: freezes over 0.1 s went from 88 to 46 (the worst from 1 s to 0.25 s), the city shows up twice as fast at startup (11.7 s → 5.7 s), the 1-second freeze when the piano/music plays is gone, and memory stays flat. More speed rounds will follow. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
 
 > **Suggested order:** nothing open right now except the old #15 (on hold) and #20 (out of date).
 
@@ -3330,6 +3337,184 @@ function fsMergeStaticCity(){try{const skip=new Set([basketball,...cityLights.ma
 ```
 
 **How to test:** Walk through every district, day and night: buildings, windows, sidewalks, fences, parked cars and benches must look the same, with the same shadows. Check that walls still block you, doors still open, the trunk-dealer cars still talk to you, street lamps still glow brighter at night, collectibles/mission markers still bob, the basketball still works, and graffiti walls can still be painted. The game should feel smoother.
+
+---
+
+### #82: Start-up: the camera no longer flies in from far away on slow phones
+**Status:** 🟡 Open · **Severity:** High · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** (The measured build also had a flat-sign single-pass change that was dropped because it had no measurable effect.) Find text occurs exactly once in 71858f0 index.html and still once when all of #82 to #88 are applied in order; node --check passes on the inline JS; our startup test startup test (desktop + phone) has no errors; 4 x 10-minute scripted phone sessions ( 412x915 phone emulation, 4x slower CPU) had no errors. Measured: first frame that shows the city went from 11.7 s to 5.7 s after opening (first visit, 4x slow CPU; together with #86) and from 6.2 s to 3.2 s on reload. Before the fix the camera started at z = -1.2e20 and the first 5-7 s showed only sky; after it the first frame draws ~500-600 objects. Combined check: #82 to #88 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes (desktop + phone), no errors in 40 minutes of scripted play, day and night screenshots look the same.
+
+**Problem (simple):** On a slow phone the city takes several seconds to build. The very first frame then gets a negative "time since last frame", and the camera-follow maths turns that into a camera position billions of metres away. For the next 5-8 seconds the player only sees sky while the camera slowly comes back. In our phone test (4x slower CPU) the city only appeared about 6 seconds after the game had finished loading.
+
+**What it does (use this if the code below no longer matches):** In the main loop, the frame time dt is limited to at most 0.05 s but had no lower limit. Give it a lower limit of 0 with Math.max(0, ...).
+
+Find this code (it appears exactly once):
+```
+let dt=Math.min((t-lastTime)/1000,.05);
+```
+Replace it with:
+```
+let dt=Math.max(0,Math.min((t-lastTime)/1000,.05));
+```
+
+**How to test:** Open the game on a phone (or with a slow CPU): the city must be visible right after the loading screen, without seconds of empty sky. Walking, riding and the camera feel the same as before.
+
+---
+
+### #83: Hidden copies of the glued city blocks no longer get recalculated every frame
+**Status:** 🟡 Open · **Severity:** High · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (needs #81 fsMergeStaticCity, which is in 71858f0)
+**Tested:** (The measured build also had a flat-sign single-pass change that was dropped because it had no measurable effect.) Find text occurs exactly once in 71858f0 index.html and still once when all of #82 to #88 are applied in order; node --check passes on the inline JS; our startup test startup test (desktop + phone) has no errors; 4 x 10-minute scripted phone sessions ( 412x915 phone emulation, 4x slower CPU) had no errors. Measured in the CPU profile (walk, 4x slow CPU): time in three.js matrix updates (updateMatrixWorld + multiplyMatrices) dropped from about 5.3 s to 3.6 s per ~26 s of walking. Day and night screenshots at 4 spots look the same (only NPCs moved). Combined check: #82 to #88 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes (desktop + phone), no errors in 40 minutes of scripted play, day and night screenshots look the same.
+
+**Problem (simple):** Fix #81 glued about 4,500 still city blocks into ~460 shapes. The original blocks stay in the scene (so collisions, doors and labels keep working) but are no longer drawn. The 3D engine still recalculated the position of each of those 4,500 invisible blocks every frame. That was the single biggest cost on the phone.
+
+**What it does (use this if the code below no longer matches):** Right after fsMergeStaticCity() runs, a small helper goes over the city once and, for every hidden original block (its layers are switched off, it has matrixAutoUpdate=false and no children), replaces its per-frame position update with an empty function. Their positions were already calculated once and they never move. Nothing is drawn differently.
+
+Find this code (it appears exactly once):
+```
+fsMergeStaticCity();
+```
+Replace it with:
+```
+fsMergeStaticCity();(function fsFreezeHiddenCity(){/* the merged-away originals are never drawn and never move: skip their per-frame matrix update */try{const keep=function(){};city.updateMatrixWorld(true);city.traverse(o=>{if(o.isMesh&&o.layers.mask===0&&o.matrixAutoUpdate===false&&o.children.length===0)o.updateMatrixWorld=keep})}catch(e){console.warn('FlippingSoundz: freeze skipped',e)}})();
+```
+
+**How to test:** Walk around the whole city, day and night: every building, sidewalk, fence and parked car must look exactly as before and walls must still block you. Doors, labels, collectibles and mission markers still work.
+
+---
+
+### #84: NPC walking: only check the walls near each NPC
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** (The measured build also had a flat-sign single-pass change that was dropped because it had no measurable effect.) Find text occurs exactly once in 71858f0 index.html and still once when all of #82 to #88 are applied in order; node --check passes on the inline JS; our startup test startup test (desktop + phone) has no errors; 4 x 10-minute scripted phone sessions ( 412x915 phone emulation, 4x slower CPU) had no errors. Same result by construction (a far box can never block). NPC collision time (npcSpotBlocked) dropped from ~0.98 s to ~0.19 s per ~26 s of walking at 4x slow CPU. NPCs kept walking normally in the 10-minute sessions. NOT tested: watching NPCs walk around every building by eye. Combined check: #82 to #88 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes (desktop + phone), no errors in 40 minutes of scripted play, day and night screenshots look the same.
+
+**Problem (simple):** Every frame, every walking NPC (84 of them) checks its next step against all 551 wall/bench/fence boxes in the whole city, plus all other NPCs. On a phone that is one of the biggest costs of the game logic.
+
+**What it does (use this if the code below no longer matches):** A small grid (8 x 8 m squares) remembers which wall boxes are near each square. npcSpotBlocked() now only checks the boxes of the square the NPC stands in (the result is exactly the same, because a box far away can never block). The grid is rebuilt automatically if the list of walls changes. The NPC-to-NPC distance check uses squared distance instead of Math.hypot (same result, faster).
+
+**Part A.** Find this code (it appears exactly once):
+```
+function npcSpotBlocked(x,z,n){
+```
+Replace it with:
+```
+let fsNpcGrid=null,fsNpcGridLen=-1,fsNpcGridLast=null;const fsNpcGridNone=[],fsNpcBigBlockers=[];function fsNpcBlockersNear(x,z){/* NPC collision: look only at the wall boxes near (x,z) (8 m grid, rebuilt when worldBlockers changes) */if(fsNpcGridLen!==worldBlockers.length||fsNpcGridLast!==worldBlockers[worldBlockers.length-1]){fsNpcGridLen=worldBlockers.length;fsNpcGridLast=worldBlockers[worldBlockers.length-1];fsNpcGrid=new Map();fsNpcBigBlockers.length=0;for(const b of worldBlockers){if(!Number.isFinite(b.x)||!Number.isFinite(b.z))continue;const reach=(b.halfW||0)+(b.halfD||0)+.5;if(!(reach<64)){fsNpcBigBlockers.push(b);continue}for(let gx=Math.floor((b.x-reach)/8);gx<=Math.floor((b.x+reach)/8);gx++)for(let gz=Math.floor((b.z-reach)/8);gz<=Math.floor((b.z+reach)/8);gz++){const k=gx*4096+gz;let l=fsNpcGrid.get(k);if(!l)fsNpcGrid.set(k,l=[]);l.push(b)}}}return fsNpcGrid.get(Math.floor(x/8)*4096+Math.floor(z/8))||fsNpcGridNone}function npcSpotBlocked(x,z,n){
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+for(const other of npcs){if(other!==n&&Math.hypot(x-other.position.x,z-other.position.z)<.85)return true}
+```
+Replace it with:
+```
+for(const other of npcs){if(other===n)continue;const ox=x-other.position.x,oz=z-other.position.z;if(ox*ox+oz*oz<.7225)return true}
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+for(const b of worldBlockers){if(!Number.isFinite(b.x)||!Number.isFinite(b.z))continue;const reach=(b.halfW||0)+(b.halfD||0)+.5;if(Math.abs(x-b.x)<reach&&Math.abs(z-b.z)<reach&&worldBlockerPenetration(x,z,b,.35)>0)return true}return false}
+```
+Replace it with:
+```
+for(const b of fsNpcBlockersNear(x,z)){const reach=(b.halfW||0)+(b.halfD||0)+.5;if(Math.abs(x-b.x)<reach&&Math.abs(z-b.z)<reach&&worldBlockerPenetration(x,z,b,.35)>0)return true}for(const b of fsNpcBigBlockers){const reach=(b.halfW||0)+(b.halfD||0)+.5;if(Math.abs(x-b.x)<reach&&Math.abs(z-b.z)<reach&&worldBlockerPenetration(x,z,b,.35)>0)return true}return false}
+```
+
+Apply all 3 parts together (they belong together).
+
+**How to test:** Watch NPCs walk for a few minutes in several districts: they still walk around buildings, benches, fences and cars and do not walk through walls or each other.
+
+---
+
+### #85: Piano notes: no more 1-second freeze when a new note is played
+**Status:** 🟡 Open · **Severity:** High · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** (The measured build also had a flat-sign single-pass change that was dropped because it had no measurable effect.) Find text occurs exactly once in 71858f0 index.html and still once when all of #82 to #88 are applied in order; node --check passes on the inline JS; our startup test startup test (desktop + phone) has no errors; 4 x 10-minute scripted phone sessions ( 412x915 phone emulation, 4x slower CPU) had no errors. Compared old and new sample by sample in node at 44.1 and 48 kHz for 5 notes: largest difference 1.5e-8 (sound peak 0.43), i.e. identical. Generation time per note 90-105 ms -> 5-6 ms on a fast PC. In the phone sessions the music scenario went from 12 long freezes of ~1 s (1,047 ms max) to none above 100 ms. NOT tested by ear. Combined check: #82 to #88 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes (desktop + phone), no errors in 40 minutes of scripted play, day and night screenshots look the same.
+
+**Problem (simple):** The first time each piano note is played (jam section, NPC piano, songs), the game calculates its sound sample: 2.8 seconds of sound made from 14 sine waves, with about 4 million sin/exp calculations. That froze the game for about 0.25 s on a PC and about 1 second on a phone, for every new note.
+
+**What it does (use this if the code below no longer matches):** pianoBuffer() calculates exactly the same sound, but with a much faster method: instead of calling Math.sin and Math.exp for every sample, each wave is "rotated" one step per sample (a standard trick for making sine waves) and each fade is multiplied by a fixed factor per sample. The sound is the same (difference below one millionth). Notes are still cached the same way.
+
+Find this code (it appears exactly once):
+```
+for(let i=0;i<length;i++){const t=i/sr,attack=1-Math.exp(-t*240),body=Math.exp(-t*(.92+freq/8500));let v=0;for(let h=1;h<=partials;h++){const inharmonic=h*Math.sqrt(1+.00011*h*h),amp=1/Math.pow(h,1.32),decay=Math.exp(-t*(.72+h*.19)),beating=1+.09*Math.sin(2*Math.PI*(.22+h*.035)*t);v+=Math.sin(2*Math.PI*freq*inharmonic*t)*amp*decay*beating;}const hammer=t<.018?(Math.random()*2-1)*Math.exp(-t*230)*.16:0;data[i]=(v*body*attack*.38+hammer)*.72;}
+```
+Replace it with:
+```
+/* same piano tone as before, computed with sine/decay recurrences (no Math.sin/Math.exp per sample) */const acc=new Float64Array(length);for(let h=1;h<=partials;h++){const inharmonic=h*Math.sqrt(1+.00011*h*h),amp=1/Math.pow(h,1.32),th=2*Math.PI*freq*inharmonic/sr,tb=2*Math.PI*(.22+h*.035)/sr,cw=Math.cos(th),sw=Math.sin(th),cb=Math.cos(tb),sb=Math.sin(tb),dr=Math.exp(-(.72+h*.19)/sr);let s=0,c=1,bs=0,bc=1,d=amp;for(let i=0;i<length;i++){acc[i]+=s*d*(1+.09*bs);const ns=s*cw+c*sw;c=c*cw-s*sw;s=ns;const nb=bs*cb+bc*sb;bc=bc*cb-bs*sb;bs=nb;d*=dr}}const ra=Math.exp(-240/sr),rb=Math.exp(-(.92+freq/8500)/sr);let ea=1,eb=1;for(let i=0;i<length;i++){const t=i/sr,hammer=t<.018?(Math.random()*2-1)*Math.exp(-t*230)*.16:0;data[i]=(acc[i]*eb*(1-ea)*.38+hammer)*.72;ea*=ra;eb*=rb}
+```
+
+**How to test:** Open the JAM section and play many different piano keys quickly; play a song that uses the piano. The piano must sound the same and the game must not freeze on the first press of a key.
+
+---
+
+### #86: Signs: fix the text-size loop that made entering some buildings freeze for seconds
+**Status:** 🟡 Open · **Severity:** High · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** (The measured build also had a flat-sign single-pass change that was dropped because it had no measurable effect.) Find text occurs exactly once in 71858f0 index.html and still once when all of #82 to #88 are applied in order; node --check passes on the inline JS; our startup test startup test (desktop + phone) has no errors; 4 x 10-minute scripted phone sessions ( 412x915 phone emulation, 4x slower CPU) had no errors. Old and new size fitting compared in the browser on 64 texts (short, long, very long): all 64 give exactly the same font. 49,366 -> 223 text measurements, 1,636 ms -> 11 ms. The big loading-screen task went from ~9.7 s to ~3.0 s at 4x slow CPU. Entering the building that froze 2.4 s no longer does. Combined check: #82 to #88 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes (desktop + phone), no errors in 40 minutes of scripted play, day and night screenshots look the same.
+
+**Problem (simple):** sign() makes the text pictures for shop signs and building interiors. When a text is too wide it makes the font smaller step by step. A small mistake made it start from size 899 instead of 38 (it read the font weight "900" as the size), so for long names it measured the text up to ~880 times with giant fonts. Entering a building with long sign texts froze the game for up to 2.4 seconds on a phone, and it also slowed down the loading screen.
+
+**What it does (use this if the code below no longer matches):** Same result, found quickly: first try the normal bold 38 px font (unchanged). If it is too wide, guess the right size from one measurement at 100 px, then step up/down by 1 px to the exact same size the old loop would have found (the biggest size from 899 down to 17 that fits in 476 px, or 16).
+
+Find this code (it appears exactly once):
+```
+q.font='900 38px Arial';q.textAlign='center';while(q.measureText(t.toUpperCase()).width>476&&parseInt(q.font,10)>16)q.font=(parseInt(q.font,10)-1)+'px Arial';
+```
+Replace it with:
+```
+q.font='900 38px Arial';q.textAlign='center';if(q.measureText(t.toUpperCase()).width>476){/* same size the old 899-down loop picked, found with a few measurements */const label=t.toUpperCase(),fits=s=>{q.font=s+'px Arial';return q.measureText(label).width<=476};q.font='100px Arial';const w100=q.measureText(label).width;let s=w100>0?Math.max(16,Math.min(899,Math.floor(100*476/w100)+2)):899;while(s<899&&fits(s+1))s++;while(s>16&&!fits(s))s--;q.font=s+'px Arial'}
+```
+
+**How to test:** Look at the shop signs in the city and inside buildings with long names: text must have the same size as before. Entering buildings should be quicker.
+
+---
+
+### #87: Leaving/entering buildings: faster clean-up of the old room
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (needs #76 disposeInteriorResources, which is in 71858f0)
+**Tested:** (The measured build also had a flat-sign single-pass change that was dropped because it had no measurable effect.) Find text occurs exactly once in 71858f0 index.html and still once when all of #82 to #88 are applied in order; node --check passes on the inline JS; our startup test startup test (desktop + phone) has no errors; 4 x 10-minute scripted phone sessions ( 412x915 phone emulation, 4x slower CPU) had no errors. Same set of objects/materials is kept as before (the interior branch is skipped instead of walking up parents; already-listed materials are skipped). Building scenario at 4x slow CPU: frames over 100 ms went from 29 to 15 per 4 cycles (together with #86). 12 building entries/exits per session, nothing missing afterwards (geometry/texture counts stay flat). Combined check: #82 to #88 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes (desktop + phone), no errors in 40 minutes of scripted play, day and night screenshots look the same.
+
+**Problem (simple):** Each time a building interior is rebuilt, the clean-up (from fix #76) checks every one of the ~9,400 objects in the scene, and for each one walks up its whole parent chain and lists all properties of its material again (even for materials it already checked). On a phone that took 50-90 ms on every building entry, on top of building the new room.
+
+**What it does (use this if the code below no longer matches):** Same clean-up, same result: walk the scene once and skip the branch of the interior room directly (instead of walking up the parents of every object), and skip a material that was already listed.
+
+**Part A.** Find this code (it appears exactly once):
+```
+scene.traverse(o=>{for(let p=o;p;p=p.parent)if(p===interiorRoom)return;collect(o,shared)});
+```
+Replace it with:
+```
+(function walk(o){if(o===interiorRoom)return;collect(o,shared);for(const c of o.children)walk(c)})(scene);
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+for(const m of ms){if(!m)continue;set.materials.add(m);
+```
+Replace it with:
+```
+for(const m of ms){if(!m||set.materials.has(m))continue;set.materials.add(m);
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Enter and leave 10 different buildings (and the same one several times): rooms look complete every time, nothing in the city goes missing or turns white/black after leaving.
+
+---
+
+### #88: Phones: skip NPCs that are behind the camera before drawing
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** (The measured build also had a flat-sign single-pass change that was dropped because it had no measurable effect.) Find text occurs exactly once in 71858f0 index.html and still once when all of #82 to #88 are applied in order; node --check passes on the inline JS; our startup test startup test (desktop + phone) has no errors; 4 x 10-minute scripted phone sessions ( 412x915 phone emulation, 4x slower CPU) had no errors. Checked every frame for 335 frames at 6 spots while turning: 25,702 NPC hides, and none of the hidden NPCs had any mesh or name label inside the camera view (three.js own per-object test). About 77 of 84 NPCs are skipped per frame. Only active when shadows are off (phones). NOT tested on a real phone. Combined check: #82 to #88 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes (desktop + phone), no errors in 40 minutes of scripted play, day and night screenshots look the same.
+
+**Problem (simple):** Each NPC is made of about 34 parts (head, arms, legs, clothes...). Every frame the 3D engine checks each of the ~2,850 NPC parts one by one to see if it is on screen, even for NPCs that are completely behind the camera.
+
+**What it does (use this if the code below no longer matches):** Just before renderer.render() in the main loop, on phones (when shadows are off), check each NPC once as a whole (a 4 m ball around it) against the camera view. NPCs that are completely outside the view are hidden for that one drawing and shown again right after it, so game code never sees the change. On PCs with shadows nothing changes (an NPC behind the camera can still throw a shadow into view).
+
+Find this code (it appears exactly once):
+```
+try{renderer.render(scene,camera)}catch(renderError){if(!fsUpdateErrorShown){fsUpdateErrorShown=true;console.error('FlippingSoundz render error:',renderError)}}requestAnimationFrame(loop)}
+```
+Replace it with:
+```
+const fsCulled=fsCullNpcs();try{renderer.render(scene,camera)}catch(renderError){if(!fsUpdateErrorShown){fsUpdateErrorShown=true;console.error('FlippingSoundz render error:',renderError)}}for(const n of fsCulled)n.visible=true;fsCulled.length=0;requestAnimationFrame(loop)}const fsCullList=[],fsCullFrustum=new THREE.Frustum(),fsCullMatrix=new THREE.Matrix4(),fsCullSphere=new THREE.Sphere(new THREE.Vector3(),4);function fsCullNpcs(){/* phones (no shadows): hide whole NPCs that are fully outside the camera view for this one render, then show them again */if(renderer.shadowMap.enabled)return fsCullList;try{camera.updateMatrixWorld();fsCullMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);fsCullFrustum.setFromProjectionMatrix(fsCullMatrix);for(const n of npcs){if(!n.visible||!n.parent)continue;n.getWorldPosition(fsCullSphere.center);fsCullSphere.center.y+=1;if(!fsCullFrustum.intersectsSphere(fsCullSphere)){n.visible=false;fsCullList.push(n)}}}catch(e){for(const n of fsCullList)n.visible=true;fsCullList.length=0}return fsCullList}
+```
+
+**How to test:** On a phone, turn the camera around quickly in busy streets: NPCs must never pop in or disappear at the screen edges. On a PC nothing changes.
 
 ---
 
