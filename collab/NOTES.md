@@ -138,8 +138,12 @@
 | 94 | Player walking: skip walls that are far away before doing the exact collision maths | 🟡 Open |
 | 95 | Player and people: parts that never move against each other are drawn as one shape | 🟡 Open |
 | 96 | Record store and studio floors are painted before you enter | 🟡 Open |
+| 97 | Rooms reuse the street shaders: every room gets the same number of lights as the street | 🟡 Open |
+| 98 | Leaving a room: free only what belongs to the room, without checking the whole city | 🟡 Open |
+| 99 | City: the hidden originals left over from #81 are also switched off | 🟡 Open |
+| 100 | Prepare the last two room shaders in a quiet moment after start-up | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `71858f0` (2026-12-09): #76, #77, #78, #80 and #81 are done (thanks!). The dark look on the phone was caused by too many lights and is solved by #77 (see section 4). **New: speed round 1 (#82 to #88).** We played the game for 40 minutes in a test browser made to act like a phone (small screen, 4× slower CPU). With #82 to #88: freezes over 0.1 s went from 88 to 46 (the worst from 1 s to 0.25 s), the city shows up twice as fast at startup (11.7 s → 5.7 s), the 1-second freeze when the piano/music plays is gone, and memory stays flat. **Speed round 2 (#89 to #94)** on top of that made menus, buildings and rides faster again, menus, buildings and rides got about 20 % faster per frame, and idle, walking, music and nightfall now reach our smoothness target on a slow phone. **Speed round 3 (#95, #96):** the player is now drawn with about 48 draw calls instead of 180, and each NPC with 17 instead of 24, so every scenario got faster again. With #82 to #96, idle, walking, pickups, music and nightfall reach our smoothness target on a slow phone. Only about 8 short freezes are left in 40 minutes of play, most of them the first time you enter a type of building. #95 is the biggest change of these, so please try it on your phone (walk around, change outfits) before you keep it. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `71858f0` (2026-12-09): #76, #77, #78, #80 and #81 are done (thanks!). The dark look on the phone was caused by too many lights and is solved by #77 (see section 4). **New: speed round 1 (#82 to #88).** We played the game for 40 minutes in a test browser made to act like a phone (small screen, 4× slower CPU). With #82 to #88: freezes over 0.1 s went from 88 to 46 (the worst from 1 s to 0.25 s), the city shows up twice as fast at startup (11.7 s → 5.7 s), the 1-second freeze when the piano/music plays is gone, and memory stays flat. **Speed round 2 (#89 to #94)** on top of that made menus, buildings and rides faster again, menus, buildings and rides got about 20 % faster per frame, and idle, walking, music and nightfall now reach our smoothness target on a slow phone. **Speed round 3 (#95, #96):** the player is now drawn with about 48 draw calls instead of 180, and each NPC with 17 instead of 24, so every scenario got faster again. With #82 to #96, idle, walking, pickups, music and nightfall reach our smoothness target on a slow phone. **Speed round 4 (#97 to #100):** no more freeze the first time you enter a building (rooms now reuse the street's shaders, and the game needs 22 shaders instead of 47). **Where we are now:** on our phone-speed test, almost everything reaches the smoothness target. Only the busy market area around the start point is still a bit over it (about 30 ms per frame instead of 25), because so many things are drawn there (see section 4). The real test is your phone: please try it after applying #82 to #100 and tell us how it feels. #95 is the biggest change of these, so please try it on your phone (walk around, change outfits) before you keep it. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
 
 > **Suggested order:** nothing open right now except the old #15 (on hold) and #20 (out of date).
 
@@ -3736,7 +3740,114 @@ Replace it with:
 
 ---
 
+### #97: Rooms reuse the street shaders: every room gets the same number of lights as the street
+**Status:** 🟡 Open · **Severity:** medium (biggest part of the first-visit freeze when entering a building) · **Found by:** speed round 4 (play testing at phone speed, on top of #82 to #96) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested on top of rounds 1-3 (headless Edge, phone emulation 412x915, CPU 4x slower). First visit of each room, time of the first picture: record store 232 -> 55 ms, studio 105 -> 26 ms, Producer Hangout 128 -> 5 ms; new shader programs on first visits: 8-9 per room size -> 1 (the floor or the ceiling panels, fixed by #100). Shader programs kept in memory: 47 -> 22. In the 4-cycle play test the two 240-280 ms building-entry freezes (shader waits of 140-170 ms) are gone. Screenshots of all 10 room types (first and second visit, 4 camera directions, day and night) look the same as before (only the minimap dots and a name tag of a walking person differ). Not tested on a real phone; the graphics chip now does the same per-pixel light work in rooms as it already does in the street. Combined check: #82 to #100 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors; all 10 room types (first and second visit, 4 directions, day and night) and 4 street spots look the same.
+
+**Problem (simple):** The first time you enter a building, the game froze for about a quarter of a second on a slow phone. The graphics chip has to prepare ("compile") a small drawing program for each kind of surface, and it keys these programs on how many lights are on screen. The street always has 17 lights, but a record store has 13, a studio 4 and most rooms 3, so every room size needed its own new set of 8-9 programs. The record store, the studio and the hangout each paid this the first time.
+
+**What it does (use this if the code below no longer matches):** Two small edits. (1) Just before function buildInterior(type,name){ add a helper fsPadInteriorLights(): the first time it counts the point lights in the city (they never change after start-up); each time a room is built it counts the room's lights and, if the room has fewer, adds switched-off extra lights (intensity 0, tiny reach, far below the floor) until the room has as many as the street. The extra lights are made once and reused. (2) In window.enterBuilding, right after if(type==='apartment')rebuildHomeStudio(); call fsPadInteriorLights(); . A switched-off light adds exactly nothing to the picture, so the room looks the same, but now the room uses the same drawing programs as the street. The graphics chip does the same amount of light work per pixel as it already does outside.
+
+**Part A.** Find this code (it appears exactly once):
+```
+function buildInterior(type,name){
+```
+Replace it with:
+```
+/* #97: every room gets as many point lights as the street (extra ones are switched off, intensity 0), so the room reuses the shaders already compiled for the street instead of compiling new ones on the first visit */const fsRoomPadLights=[];let fsStreetPointLights=-1;function fsPadInteriorLights(){try{if(fsStreetPointLights<0){fsStreetPointLights=0;for(const c of city.children)c.traverseVisible(o=>{if(o.isPointLight)fsStreetPointLights++})}let n=0;interiorRoom.traverseVisible(o=>{if(o.isPointLight)n++});for(let i=0;n<fsStreetPointLights;i++,n++){let p=fsRoomPadLights[i];if(!p){p=new THREE.PointLight(0xffffff,0,.01);p.position.set(0,-60,0);fsRoomPadLights.push(p)}interiorRoom.add(p)}}catch(e){console.warn('FlippingSoundz: room light padding skipped',e)}}function buildInterior(type,name){
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+if(type==='apartment')rebuildHomeStudio();
+```
+Replace it with:
+```
+if(type==='apartment')rebuildHomeStudio();fsPadInteriorLights();
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Reload the game, then enter a record store, a studio and the Producer Hangout for the first time: entering should not freeze noticeably. Rooms look exactly as before (same light pools on the crates and counters), by day and by night. Leave and enter again; walk around inside; everything works as before.
+
+---
+
+### #98: Leaving a room: free only what belongs to the room, without checking the whole city
+**Status:** 🟡 Open · **Severity:** low-medium (about 20-35 ms less on every building entry on a slow phone) · **Found by:** speed round 4 (play testing at phone speed, on top of #82 to #96) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** #92
+**Tested:** Tested: before each of 14 room entries in a row (all room types, apartment twice, clothing store with an outfit change inside, apartment with studio gear placed), the new rule and the old full-city check chose exactly the same shapes and pictures to free (0 differences). Building entry on a 4x slower CPU: record store 87 -> 55 ms, storage 52 -> 9 ms, clothing 48 -> 17 ms, studio 48 -> 30 ms. No errors. Not tested on a real phone. Combined check: #82 to #100 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors; all 10 room types (first and second visit, 4 directions, day and night) and 4 street spots look the same.
+
+**Problem (simple):** When you enter a building, the game first cleans up the previous room's 3D shapes and pictures. To be sure it never removes something the street still uses, it walked through all ~10,000 objects of the city every time. On a slow phone that walk alone took 20-35 ms of every building entry.
+
+**What it does (use this if the code below no longer matches):** Just before function disposeInteriorResources(){ add a helper fsDisposeRoomFast(), and make disposeInteriorResources start with if(fsDisposeRoomFast())return; . The helper remembers a 'made after' mark each time a room is cleared (three.js numbers every shape, material and picture in the order they are made). Next time, it only looks at the room: shapes and pictures made after the mark were made for this room and are freed (exactly what #76/#92 free); older ones (shared street materials, textures) are kept. Materials are handled like #92 (only special shader materials are freed, none in this game). The very first time (no mark yet) the old full check runs as before.
+
+Find this code (it appears exactly once):
+```
+function disposeInteriorResources(){
+```
+Replace it with:
+```
+/* #98: when leaving a room, only look at the room itself: everything made after the previous room was cleared belongs to this room and can be freed; older things (shared street materials, textures) are kept. Saves the walk over the whole city (about 10,000 objects) on every room entry */function fsDisposeRoomFast(){const mark=interiorRoom.userData.fsMadeAfter;interiorRoom.userData.fsMadeAfter={g:new THREE.BufferGeometry().id,m:new THREE.Material().id,t:new THREE.Texture().id};if(!mark)return interiorRoom.children.length===0;const geos=new Set(),mats=new Set(),texs=new Set();interiorRoom.traverse(o=>{if(o.geometry)geos.add(o.geometry);const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(!m||mats.has(m))continue;mats.add(m);for(const v of Object.values(m))if(v&&v.isTexture)texs.add(v)}});for(const g of geos)if(g.id>=mark.g)g.dispose();for(const m of mats)if(m.id>=mark.m&&(m.isShaderMaterial||m.isRawShaderMaterial))m.dispose();for(const t of texs)if(t.id>=mark.t)t.dispose();return true;}function disposeInteriorResources(){if(fsDisposeRoomFast())return;
+```
+
+**How to test:** Enter and leave several different buildings in a row (record store, studio, clothing store, apartment, back to the record store): each room looks complete, nothing outside goes missing or flickers. In the clothing store change your outfit, leave, enter another room: your outfit still looks right.
+
+---
+
+### #99: City: the hidden originals left over from #81 are also switched off
+**Status:** 🟡 Open · **Severity:** low-medium (about 2.4 ms less work per frame in busy places on a slow phone) · **Found by:** speed round 4 (play testing at phone speed, on top of #82 to #96) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (changes #81 fsMergeStaticCity, which is in 71858f0)
+**Tested:** Tested: same draw calls, same picture (street screenshots by day and night identical except minimap dots and moving people). Measured in one page by switching it on and off at the busy market spot (4x slower CPU, 3 rounds each): work per frame 29.1 -> 26.7 ms on average (p95 35.7 -> 33.4 ms). 4,545 hidden parts are skipped. No errors. Not tested on a real phone. Combined check: #82 to #100 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors; all 10 room types (first and second visit, 4 directions, day and night) and 4 street spots look the same.
+
+**Problem (simple):** #81 glued the city's still parts together into big shapes and hid the 4,545 original small parts on a 'layer the camera ignores'. They are never drawn, but three.js still walked past every one of them each frame when it prepares the picture, which costs about 2-2.5 ms per frame on a slow phone.
+
+**What it does (use this if the code below no longer matches):** In fsMergeStaticCity (from #81) two tiny edits: where each merged original is hidden (o.layers.disableAll();o.matrixAutoUpdate=false) also set o.visible=false; and in its safety undo (for(const [o,mask,auto] of hidden){...}) also set o.visible=true. A switched-off object is skipped at once (three.js does not even look at it), and nothing changes in the picture because these parts were not drawn anyway. Collisions are unchanged (they are measured from the parts' positions, which do not depend on visibility).
+
+**Part A.** Find this code (it appears exactly once):
+```
+o.layers.disableAll();o.matrixAutoUpdate=false}
+```
+Replace it with:
+```
+o.layers.disableAll();o.matrixAutoUpdate=false;o.visible=false}
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+for(const [o,mask,auto] of hidden){o.layers.mask=mask;o.matrixAutoUpdate=auto}
+```
+Replace it with:
+```
+for(const [o,mask,auto] of hidden){o.layers.mask=mask;o.matrixAutoUpdate=auto;o.visible=true}
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Walk around the city by day and night: buildings, shops, kerbs and street furniture all look the same. You still bump into walls and buildings as before.
+
+---
+
+### #100: Prepare the last two room shaders in a quiet moment after start-up
+**Status:** 🟡 Open · **Severity:** low (removes the last shader wait from the first building visit) · **Found by:** speed round 4 (play testing at phone speed, on top of #82 to #96) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** #97, #91
+**Tested:** Tested together with #97: right after start-up the two programs are ready (18 -> 20 programs after start, and 0 new programs on the first visit of any room; before: 1). First visit of the record store, time of the first picture 49 -> 14 ms (4x slower CPU). The warm-up itself caused no hitch in a trace of the first 25 s (no shader wait on the main thread). Floor and ceiling panels look the same in the room screenshots. Not tested on a real phone. Combined check: #82 to #100 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors; all 10 room types (first and second visit, 4 directions, day and night) and 4 street spots look the same.
+
+**Problem (simple):** After #97 the rooms reuse the street's drawing programs except two: the painted room floor and the glowing ceiling light panels. The first room you enter still had to wait for these two (in the test 25-135 ms, depending on the moment).
+
+**What it does (use this if the code below no longer matches):** Just before startupStage='starting the render loop'; (after #96's helper) add fsWarmRoomShaders(): 6 seconds after start-up, in a quiet moment, it makes one throw-away box with the room-floor material (same settings as the room floor, using the cached pavement pattern from #91) and one with the ceiling-panel material, and asks three.js to prepare their programs in the background (renderer.compileAsync, which does not block the game while the graphics chip works). Nothing is added to the scene or drawn; the box shape and picture are freed afterwards. If compileAsync does not exist it does nothing.
+
+Find this code (it appears exactly once):
+```
+startupStage='starting the render loop';
+```
+Replace it with:
+```
+(function fsWarmRoomShaders(){/* #100: in a quiet moment after start-up, let the graphics chip prepare (in the background) the two room shaders the street does not use (the painted room floor, and the ceiling light panels), so the first room visit does not wait for them; nothing is drawn */const later=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:4000}):setTimeout(f,1500);setTimeout(()=>later(()=>{try{if(!renderer.compileAsync)return;const tex=surfaceTexture('walk'),geo=new THREE.BoxGeometry(1,1,1),g=new THREE.Group();const floor=new THREE.MeshStandardMaterial({color:0x34302d,roughness:.92,map:tex,bumpMap:tex,bumpScale:.035});const panel=new THREE.MeshBasicMaterial({color:0x8ee8db});panel.toneMapped=false;for(const m of [floor,panel]){const o=new THREE.Mesh(geo,m);o.castShadow=o.receiveShadow=true;g.add(o)}renderer.compileAsync(g,camera,scene).catch(()=>{}).finally(()=>{geo.dispose();tex.dispose()});}catch(e){}}),6000)})();startupStage='starting the render loop';
+```
+
+**How to test:** Start the game, wait about 10 seconds, then enter a record store or studio for the first time: no freeze. The floor and the ceiling light panels look as before.
+
+---
+
 ## 4. Notes for the owner (no fix yet)
+- **Busy market area: the last bit of lag (your choice):** after #82 to #100, the only place still over our smoothness target on a slow phone is the busy area around the start point, where about 300 to 440 things are drawn per frame (city pieces, about 8 people far away, the player). Getting it lower needs a small visible change, for example drawing people who are far away in a simpler way, or a bigger code change. Tell us if you want that, and how much of a change you're OK with. A few one-time hitches are also left (the first time a music beat starts, about 0.2 s on a slow phone).
 - **Dark world and black NPCs on the phone (solved by #77):** before #77 the game had 46 point lights. Phone graphics chips have a small budget for light data per shader, and with 46 lights the shader for the city and the NPCs went over it, so they came out dark or black. The player uses a different (cartoon) shader, so it still looked normal. #77 brought it down to 17 lights, which is well within the budget. We simulated a phone limit: the old version breaks and the new version draws normally. **Tip for the future:** keep the number of point lights that are on at the same time below about 40 (lights inside buildings and on collectibles count too). If you add many new lights, ask us and we'll add a safety cap for phones.
 - **Graphics quality setting doesn't change the shadow sharpness:** when you change the graphics quality, the game sets a new shadow map size, but the old shadow map is never freed, so the new size never takes effect. Small, not a speed problem. Ask if you want a fix.
 - **Flip the Kit PLAY also starts the street boomboxes (since `7a0145d`):** pressing ▶ PLAY LOOP also starts the drum loops of up to 3 nearby boombox NPCs, each in its own style and tempo, and STOP stops them. The code comment says this is on purpose. We could only check it with a muted test browser, so we haven't heard it. If it sounds messy on top of your own beat, ask and we can write a fix.
