@@ -124,7 +124,7 @@
 | 80 | Free the old skateboard/BMX from memory when you get off | 🟢 Done (`d57c728`) |
 | 81 | Glue the still parts of the city together (about half the draw work every frame) | 🟢 Done (`819d818` + `71858f0`, with a safe undo if the merge fails) |
 
-**Last checked:** `integration/combined-game` @ `71858f0` (2026-12-09): #76, #77, #78, #80 and #81 are done (thanks!), checked line by line against our suggestions; startup test passes, no errors. #79 was withdrawn. Earlier: #48 and #50 to #75 done, #49 not needed. **Being checked now:** on the owner's phone the world and the NPCs look almost black in daytime (the player looks normal). A fix will follow here. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `71858f0` (2026-12-09): #76, #77, #78, #80 and #81 are done (thanks!), checked line by line against our suggestions; startup test passes, no errors. #79 was withdrawn. Earlier: #48 and #50 to #75 done, #49 not needed. The dark look on the phone was caused by too many lights and is solved by #77 (see section 4). Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
 
 > **Suggested order:** nothing open right now except the old #15 (on hold) and #20 (out of date).
 
@@ -3334,6 +3334,7 @@ function fsMergeStaticCity(){try{const skip=new Set([basketball,...cityLights.ma
 ---
 
 ## 4. Notes for the owner (no fix yet)
+- **Dark world and black NPCs on the phone (solved by #77):** before #77 the game had 46 point lights. Phone graphics chips have a small budget for light data per shader, and with 46 lights the shader for the city and the NPCs went over it, so they came out dark or black. The player uses a different (cartoon) shader, so it still looked normal. #77 brought it down to 17 lights, which is well within the budget. We simulated a phone limit: the old version breaks and the new version draws normally. **Tip for the future:** keep the number of point lights that are on at the same time below about 40 (lights inside buildings and on collectibles count too). If you add many new lights, ask us and we'll add a safety cap for phones.
 - **Graphics quality setting doesn't change the shadow sharpness:** when you change the graphics quality, the game sets a new shadow map size, but the old shadow map is never freed, so the new size never takes effect. Small, not a speed problem. Ask if you want a fix.
 - **Flip the Kit PLAY also starts the street boomboxes (since `7a0145d`):** pressing ▶ PLAY LOOP also starts the drum loops of up to 3 nearby boombox NPCs, each in its own style and tempo, and STOP stops them. The code comment says this is on purpose. We could only check it with a muted test browser, so we haven't heard it. If it sounds messy on top of your own beat, ask and we can write a fix.
 - **Benches and trash cans in front of doors:** after #7, some street furniture stands right in front of doors (for example Bedroom Studio and Producer Hangout). You may want to move it a bit to the side.
