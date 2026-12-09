@@ -120,13 +120,13 @@
 | 76 | Lag that gets worse over time: old building rooms are never freed from memory | 🟡 Open |
 | 77 | Street lamps: 8 shared lights that follow you instead of 37 separate lights (biggest speed-up) | 🟡 Open |
 | 78 | Short freeze when you pick up a street collectible (or a new one appears) | 🟡 Open |
-| 79 | OPTIONAL: sun shadows follow the player (smaller shadow area, small speed-up) | 🟡 Open |
+| 79 | OPTIONAL: sun shadows follow the player (smaller shadow area, small speed-up) | ⚪ Withdrawn by the helper (small gain, phones have no shadows anyway, and the wobble risk can only be judged on a real screen) |
 | 80 | Free the old skateboard/BMX from memory when you get off | 🟡 Open |
 | 81 | Glue the still parts of the city together (about half the draw work every frame) | 🟡 Open |
 
 **Last checked:** `integration/combined-game` @ `3b251a7` (2026-12-09): #48 and #50 to #75 are all done (thanks!). #49 isn't needed anymore. New: the game lags on phone and PC and gets worse the longer you play. A speed check found why: **#76** (rooms are never freed from memory, so it gets worse over time) and **#77** (37 street-lamp lights are calculated every frame, the biggest cost). #78 to #80 are smaller. All of #76 to #80 were applied together on one test copy: startup test passes, no errors, about 2x faster drawing, and memory stays flat. **Deeper speed check:** added **#81** (glue the still parts of the city together: about half the draw work every frame). Also checked: shadows, phone settings (already good: low resolution, no shadows and 30 FPS on phones) and the game logic per frame (only 1–2 ms): no other fix needed. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
 
-> **Suggested order:** #76, #77 and #81 first (the biggest wins), then #78 and #80. #79 is optional: try it and keep it only if the shadows look fine while walking. Each suggestion also works alone, in any order.
+> **Suggested order:** #76, #77 and #81 first (the biggest wins), then #78 and #80. Each suggestion also works alone, in any order.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -3260,7 +3260,7 @@ Apply all 3 parts together (they belong together).
 ---
 
 ### #79: OPTIONAL: sun shadows follow the player (smaller shadow area, small speed-up)
-**Status:** 🟡 Open · **Severity:** Low · optional · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
+**Status:** ⚪ Withdrawn by the helper (small gain, phones have no shadows anyway, and the wobble risk can only be judged on a real screen) · **Severity:** Low · optional · **Found by:** speed check of the newest version (the owner said: lag on phone and PC, worse after playing a while) · **Based on:** `integration/combined-game` @ `3b251a7`
 **Tested:** ✅ in a browser: the shadow area follows the player; the daytime screenshot at the start spot looks the same. Small speed-up (about 5 to 15 % faster drawing). ⚠️ Not tested: whether shadows "swim" a little while walking on a real screen. Skip it if it looks bad. Combined check: #76 to #80 applied together on one copy of `3b251a7`: every find text appears exactly once, the code passes a syntax check, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The sun shadow covers one fixed 150 x 150 m square in the middle of the city. Every frame the game draws about 4,300 objects a second time just for the shadows, even when you are far away; and in the outer districts you get no shadows at all. The fix moves a smaller 90 x 90 m shadow area with the player: fewer objects to draw (only about 5-15% faster drawing in our test, so this one is a small win), sharper shadows near you, and shadows everywhere in the city.
