@@ -142,10 +142,36 @@
 | 98 | Leaving a room: free only what belongs to the room, without checking the whole city | 🟡 Open |
 | 99 | City: the hidden originals left over from #81 are also switched off | 🟡 Open |
 | 100 | Prepare the last two room shaders in a quiet moment after start-up | 🟡 Open |
+| 101 | Mara's record shop: the BUY cards are stacked inside each other (on phones the shop is empty boxes) | 🟡 Open |
+| 102 | Vocal Texture Sample Pack (70 coins) and the Beatbox Vocal Percussion Pack disappear after reloading | 🟡 Open |
+| 103 | USB "LOAD BEAT", "LOAD DRUM HERO PATTERN", chop "+ SEQUENCER" and adding an imported sample track all crash (window.openKit is not a function) | 🟡 Open |
+| 104 | Sampler Workstation: the saved chop and pad arrangement buttons (SELECT, + SEQUENCER, DELETE, PLAY / LAYER) do nothing | 🟡 Open |
+| 105 | On a computer you cannot get off your skateboard or BMX | 🟡 Open |
+| 106 | Police walk straight through buildings and can arrest you while you are inside a shop | 🟡 Open |
+| 107 | Street collectibles you picked up just before closing the game never come back | 🟡 Open |
+| 108 | The player arrow on the mini map and the world map points the wrong way | 🟡 Open |
+| 109 | An invisible mission spot next to B-Bop swallows the E / ACTION button | 🟡 Open |
+| 110 | Street camera goes inside buildings: the screen turns black | 🟡 Open |
+| 111 | Free XP: buy an item, sell it back, buy it again: 'FIRST-TIME PURCHASE' XP every time | 🟡 Open |
+| 112 | Mystery Crate (50 coins) gives nothing, and you can only buy one | 🟡 Open |
+| 113 | Drum Hero: mashing all pads passes every mission (wrong-pad hits are ignored in the final grade) | 🟡 Open |
+| 114 | Drum Hero Mission 3 lessons: XP and coins can be earned again and again | 🟡 Open |
+| 115 | Jam Section: STOP BEAT does not stop the Collected Sample Deck, and START BEAT then plays a second beat on top | 🟡 Open |
+| 116 | Getting off during a boardslide leaves the character twisted | 🟡 Open |
+| 117 | Spray walls: endless free XP and coins | 🟡 Open |
+| 118 | Phones: after visiting a building with the basketball you can never shoot again | 🟡 Open |
+| 119 | A street collectible can respawn inside the Needle Drop Records building | 🟡 Open |
+| 120 | Some city residents start inside buildings and walk out through the walls | 🟡 Open |
+| 121 | Phone held upright: the stats box covers the mini map title and the STOP MUSIC button; XP bar sticks off-screen | 🟡 Open |
+| 122 | Rank shown in the stats box doesn't match the MISSIONS tab (e.g. 'Newcomer' vs 'DJ Legend', level 11 vs LEVEL 4) | 🟡 Open |
+| 123 | Drum Hero Mission 3 with a MIDI drum kit: snare and hi-hat pads hit the wrong drum | 🟡 Open |
+| 124 | Jam Section: the name you type for your jam is ignored (it is saved as "Jam Session 1") | 🟡 Open |
+| 125 | Grinding a rail: the rider sinks through the rail and pops back up | 🟡 Open |
+| 126 | Flip Collection mission: BMX tricks count as skateboard flips, and phones cannot do the 360 shove-it | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `71858f0` (2026-12-09): #76, #77, #78, #80 and #81 are done (thanks!). The dark look on the phone was caused by too many lights and is solved by #77 (see section 4). **New: speed round 1 (#82 to #88).** We played the game for 40 minutes in a test browser made to act like a phone (small screen, 4× slower CPU). With #82 to #88: freezes over 0.1 s went from 88 to 46 (the worst from 1 s to 0.25 s), the city shows up twice as fast at startup (11.7 s → 5.7 s), the 1-second freeze when the piano/music plays is gone, and memory stays flat. **Speed round 2 (#89 to #94)** on top of that made menus, buildings and rides faster again, menus, buildings and rides got about 20 % faster per frame, and idle, walking, music and nightfall now reach our smoothness target on a slow phone. **Speed round 3 (#95, #96):** the player is now drawn with about 48 draw calls instead of 180, and each NPC with 17 instead of 24, so every scenario got faster again. With #82 to #96, idle, walking, pickups, music and nightfall reach our smoothness target on a slow phone. **Speed round 4 (#97 to #100):** no more freeze the first time you enter a building (rooms now reuse the street's shaders, and the game needs 22 shaders instead of 47). **Where we are now:** on our phone-speed test, almost everything reaches the smoothness target. Only the busy market area around the start point is still a bit over it (about 30 ms per frame instead of 25), because so many things are drawn there (see section 4). The real test is your phone: please try it after applying #82 to #100 and tell us how it feels. #95 is the biggest change of these, so please try it on your phone (walk around, change outfits) before you keep it. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `71858f0` (2026-12-09): #76, #77, #78, #80 and #81 are done (thanks!). The dark look on the phone was caused by too many lights and is solved by #77 (see section 4). **New: speed round 1 (#82 to #88).** We played the game for 40 minutes in a test browser made to act like a phone (small screen, 4× slower CPU). With #82 to #88: freezes over 0.1 s went from 88 to 46 (the worst from 1 s to 0.25 s), the city shows up twice as fast at startup (11.7 s → 5.7 s), the 1-second freeze when the piano/music plays is gone, and memory stays flat. **Speed round 2 (#89 to #94)** on top of that made menus, buildings and rides faster again, menus, buildings and rides got about 20 % faster per frame, and idle, walking, music and nightfall now reach our smoothness target on a slow phone. **Speed round 3 (#95, #96):** the player is now drawn with about 48 draw calls instead of 180, and each NPC with 17 instead of 24, so every scenario got faster again. With #82 to #96, idle, walking, pickups, music and nightfall reach our smoothness target on a slow phone. **Speed round 4 (#97 to #100):** no more freeze the first time you enter a building (rooms now reuse the street's shaders, and the game needs 22 shaders instead of 47). **Where we are now:** on our phone-speed test, almost everything reaches the smoothness target. Only the busy market area around the start point is still a bit over it (about 30 ms per frame instead of 25), because so many things are drawn there (see section 4). The real test is your phone: please try it after applying #82 to #100 and tell us how it feels. #95 is the biggest change of these, so please try it on your phone (walk around, change outfits) before you keep it. **New: bug hunt 2 (#101 to #126):** 4 helpers played the whole game (world, menus, music, rides) and found 26 bugs, for example: on a computer you can't get off your skateboard/BMX (#105), Mara's record shop cards are stacked inside each other (#101), two sample packs vanish after a reload (#102), several sampler/USB buttons crash (#103, #104), and some free-XP/coins tricks. They also checked that the speed fixes #82 to #100 break nothing: no problems found. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
 
-> **Suggested order:** nothing open right now except the old #15 (on hold) and #20 (out of date).
+> **Suggested order:** first the High bugs #101 to #105, then the speed fixes #82 to #100 (#95 is the biggest change: try it on your phone), then the Medium bugs #106 to #118, then the Low ones #119 to #126. Each suggestion also works alone, in any order.
 
 > ### ✅ Branches combined (was: feature branches overlap)
 > Update: everything is now combined in **`integration/combined-game`** (`e79b789`). This is the branch to work on from now on. Startup test passes, and piano/MIDI, saved-beat loop, NPC jams, traders and Recreate the Beat all work. The only thing lost in the combine is the real recorded piano (see #20). The older text below is kept for history.
@@ -3843,6 +3869,771 @@ Replace it with:
 ```
 
 **How to test:** Start the game, wait about 10 seconds, then enter a record store or studio for the first time: no freeze. The floor and the ceiling light panels look as before.
+
+---
+
+### #101: Mara's record shop: the BUY cards are stacked inside each other (on phones the shop is empty boxes)
+**Status:** 🟡 Open · **Severity:** High · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested in headless Edge. Before: 25-31 cards nested inside each other; 19-23 buttons off-screen on desktop 1280x800, 25-29 on phone (412x915 and 844x390); screenshot of the phone shows only empty columns. After: 0 nested, 0 off-screen buttons, all 8 cards visible with name, price and BUY (screenshot checked). Same result on the speed-fix file. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** In Corner Records (Mara's shop) the 8 records/mixers on the equipment wall are built with one closing tag missing. Every card ends up inside the card before it, so they form a staircase of boxes. On a PC 19-23 buttons of the shop slide off the right side of the screen; on a phone (portrait and sideways) the shop shows only empty dark columns and you can't see or press most BUY, BUY FROM MARA and SELL buttons.
+
+**What it does (use this if the code below no longer matches):** In window.openRecordStore, the template for the equipment-wall cards (const buys=recordStoreStock.map(...)) opens <div class="card cdCard"> but never closes it. Add one more </div> at the end of each card, right after </button></div>.
+
+Find this code (it appears exactly once):
+```
+(it.qty===0?'SOLD OUT':'BUY')+'</button></div>').join('');
+```
+Replace it with:
+```
+(it.qty===0?'SOLD OUT':'BUY')+'</button></div></div>').join('');
+```
+
+**How to test:** Open Mara's record shop on a phone and on PC: the records are separate cards in a list (disc picture, name, price, BUY), and every button is on screen.
+
+---
+
+### #102: Vocal Texture Sample Pack (70 coins) and the Beatbox Vocal Percussion Pack disappear after reloading
+**Status:** 🟡 Open · **Severity:** High · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested in headless Edge (desktop + phone portrait). Before: after buying, the inventory screen doesn't list it; after reload, inventory and sound packs no longer contain 'Vocal Texture Sample Pack' or 'Beatbox Vocal Percussion Pack', coins stay spent, shop shows BUY SAMPLE PACK again. After: both items survive the reload, the pack stays in the sound-pack list. Same on the speed-fix file. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Sol and the Bassline Bunker sell the 'Vocal Texture Sample Pack' for 70 coins, and 'Beatbox Vocal Percussion Pack' is a street collectible (it unlocks the real beatbox sounds). But the game throws away every item with the word 'vocal' in its name when it loads your save, and hides them in the inventory screen. So you pay 70 coins, the item is invisible ('SAMPLE PACKS · 1' but nothing listed), and after a reload it's gone and the shop lets you buy it again. The filter was meant only for the old removed item 'Midnight Vocals · Sample Pack'.
+
+**What it does (use this if the code below no longer matches):** Three places use !/vocal/i to filter items: the inventory list and the sound-pack list in window.loadPlayerSave, and the owned-items list of the inventory screen (.filter(x=>!/vocal/i.test(x.name))). Change all three to !/midnight vocals/i so only the old removed item is filtered.
+
+**Part A.** Find this code (it appears exactly once):
+```
+inventory=Array.isArray(p.inventory)?p.inventory.filter(x=>typeof x==='string'&&!/vocal/i.test(x))
+```
+Replace it with:
+```
+inventory=Array.isArray(p.inventory)?p.inventory.filter(x=>typeof x==='string'&&!/midnight vocals/i.test(x))
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+p.discoveredSoundPacks.filter(x=>typeof x==='string'&&!/vocal/i.test(x))
+```
+Replace it with:
+```
+p.discoveredSoundPacks.filter(x=>typeof x==='string'&&!/midnight vocals/i.test(x))
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+.filter(x=>!/vocal/i.test(x.name));
+```
+Replace it with:
+```
+.filter(x=>!/midnight vocals/i.test(x.name));
+```
+
+Apply all 3 parts together (they belong together).
+
+**How to test:** Buy the Vocal Texture Sample Pack in the Bassline Bunker, open INVENTORY (it shows under SAMPLE PACKS), reload the page: it's still there and the shop says OWNED.
+
+---
+
+### #103: USB "LOAD BEAT", "LOAD DRUM HERO PATTERN", chop "+ SEQUENCER" and adding an imported sample track all crash (window.openKit is not a function)
+**Status:** 🟡 Open · **Severity:** High · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Browser test, before/after on the newest game and on the speed-fix file. Before: USB LOAD BEAT, LOAD DRUM HERO PATTERN and OPEN GRAFFITI & MURAL STUDIO each threw "window.openKit / window.openMuralStudio is not a function"; the beatmaker did not open, the Drum Hero pattern grid stayed empty (0 snare cells lit although the data was loaded). After: beatmaker opens with the USB beat, the grid shows the Drum Hero pattern (2 snare cells lit), the mural studio opens, no errors. Chop + SEQUENCER also opens the beatmaker without error (see the chop fix test). Imported-sample "add track" uses the same call and was checked by code only. All 14 find texts of this file occur exactly once in 71858f0 (perf3/game/index.html) and exactly once in the speed-fix file (perf6/game/the copy with speed fixes #82 to #100); all 7 fixes applied together to copies of both files: node --check passes on the inline JS, and our startup test (desktop + sideways phone start-up) shows no errors on both copies. Tests ran in headless Edge with a test-only hook (window.__fsdbg) to read game state; not tested by ear and not on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Four music buttons call window.openKit(), but the game never makes openKit available under that name (it only exists inside the game code). Every one of them stops with the error "window.openKit is not a function": (1) USB MUSIC STICKS → VIEW CONTENTS → LOAD BEAT: your current beat is silently replaced by the USB beat, but the beatmaker never opens and there is no message. (2) In FLIP THE KIT, LOAD DRUM HERO PATTERN (inside a city studio): the pattern is loaded behind the scenes but the grid on screen does not change and there is no message, so it looks like the button does nothing. (3) Sampler Workstation, chop "＋ SEQUENCER" and (4) adding an imported sample as a sequencer track: the track is added, but the beatmaker does not open and the message never shows. The same mistake also breaks two graffiti buttons that call window.openMuralStudio() ("🎨 OPEN GRAFFITI & MURAL STUDIO" in the Rhythm Hero drum-lanes challenge and "CREATE ARTWORK" in the mural gallery).
+
+**What it does (use this if the code below no longer matches):** Make the two functions reachable under the names the buttons use: add window.openKit=()=>openKit(); and window.openMuralStudio=()=>openMuralStudio(); right before window.homeStudioReady=... (inside the game code, where openKit and openMuralStudio exist). openKit still means the newest version (the one with the MIDI buttons), because the little helper looks it up each time it is pressed.
+
+Find this code (it appears exactly once):
+```
+window.homeStudioReady=()=>
+```
+Replace it with:
+```
+window.openKit=()=>openKit();window.openMuralStudio=()=>openMuralStudio();window.homeStudioReady=()=>
+```
+
+**How to test:** (a) Buy a USB stick, save a beat, MANAGE USB STICKS → COPY SAVED BEATS TO USB → VIEW CONTENTS → LOAD BEAT inside a studio: the beatmaker opens with that beat and says "USB BEAT LOADED". (b) After finishing career mission 3, open FLIP THE KIT in a city studio and press LOAD DRUM HERO PATTERN: the grid changes and "DRUM HERO PATTERN LOADED INTO THE MPC" shows. (c) Sampler Workstation → a saved chop → ＋ SEQUENCER: the beatmaker opens with the chop as a new track. (d) Rhythm Hero drum lanes challenge → 🎨 OPEN GRAFFITI & MURAL STUDIO opens the mural studio. No red errors in the console.
+
+---
+
+### #104: Sampler Workstation: the saved chop and pad arrangement buttons (SELECT, + SEQUENCER, DELETE, PLAY / LAYER) do nothing
+**Status:** 🟡 Open · **Severity:** High · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Browser test (2 saved chops + 1 pad arrangement put in storage, buttons clicked with the mouse), before/after on the newest game and the speed-fix file. Before: all 5 button types gave "SyntaxError: Unexpected end of input"; nothing was selected, added, played or deleted. After (together with the window.openKit fix): SELECT selects chop_1, + SEQUENCER adds a 9th track, DELETE removes the chop from memory and from storage and removes its track (back to 8), PLAY / LAYER schedules the pad hits, DELETE removes the arrangement; no errors. Making a real chop from an FX pack sound was not tested (needs a downloaded sound file). All 14 find texts of this file occur exactly once in 71858f0 (perf3/game/index.html) and exactly once in the speed-fix file (perf6/game/the copy with speed fixes #82 to #100); all 7 fixes applied together to copies of both files: node --check passes on the inline JS, and our startup test (desktop + sideways phone start-up) shows no errors on both copies. Tests ran in headless Edge with a test-only hook (window.__fsdbg) to read game state; not tested by ear and not on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** In the Sampler Workstation, every saved chop has the buttons SELECT, ＋ SEQUENCER and ✕ DELETE, and every recorded pad arrangement has ▶ PLAY / LAYER and ✕ DELETE. None of these buttons work: pressing them only puts an error in the browser console ("Unexpected end of input"). The reason: the id of the chop (for example chop_1733700000000) is written into the button with double quotes, inside a button attribute that itself uses double quotes, so the button code is cut off. Result: you cannot pick an older chop to load onto a pad, cannot add a chop as a sequencer track, cannot play back or delete a saved pad arrangement, and cannot delete a chop. On top of that, once the DELETE button works, deleting a chop would hit a second error ("Assignment to constant variable") because the code tries to replace the sequencer track list, which is a fixed (const) list: the chop would vanish from the screen but come back after a reload.
+
+**What it does (use this if the code below no longer matches):** (1) In renderChopLibrary(), the five buttons that pass c.id / a.id with JSON.stringify(...) get .replace(/"/g,'&quot;') added, exactly like the existing placeStudioGear button already does. (2) In window.deleteSavedChop, instead of seqTracks=seqTracks.filter(...) (not allowed, seqTracks is a const), remove the matching chop tracks from the same list with splice. Note: the ＋ SEQUENCER button also needs the window.openKit fix (music-window-openkit-missing) to open the beatmaker afterwards.
+
+**Part A.** Find this code (it appears exactly once):
+```
+onclick="window.selectSavedChop('+JSON.stringify(c.id)+')"
+```
+Replace it with:
+```
+onclick="window.selectSavedChop('+JSON.stringify(c.id).replace(/"/g,'&quot;')+')"
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+onclick="window.addChopTrack('+JSON.stringify(c.id)+')"
+```
+Replace it with:
+```
+onclick="window.addChopTrack('+JSON.stringify(c.id).replace(/"/g,'&quot;')+')"
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+onclick="window.deleteSavedChop('+JSON.stringify(c.id)+')"
+```
+Replace it with:
+```
+onclick="window.deleteSavedChop('+JSON.stringify(c.id).replace(/"/g,'&quot;')+')"
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+onclick="window.playPadArrangement('+JSON.stringify(a.id)+')"
+```
+Replace it with:
+```
+onclick="window.playPadArrangement('+JSON.stringify(a.id).replace(/"/g,'&quot;')+')"
+```
+
+**Part E.** Find this code (it appears exactly once):
+```
+onclick="window.deletePadArrangement('+JSON.stringify(a.id)+')"
+```
+Replace it with:
+```
+onclick="window.deletePadArrangement('+JSON.stringify(a.id).replace(/"/g,'&quot;')+')"
+```
+
+**Part F.** Find this code (it appears exactly once):
+```
+seqTracks=seqTracks.filter(t=>String(t.chopId)!==String(id));
+```
+Replace it with:
+```
+for(let k=seqTracks.length-1;k>=0;k--)if(String(seqTracks[k].chopId)===String(id))seqTracks.splice(k,1);
+```
+
+Apply all 6 parts together (they belong together).
+
+**How to test:** Open a studio, FLIP THE KIT, OPEN SAMPLER WORKSTATION. Save a chop in the waveform editor (or two). In SAVED CHOPS press SELECT on an older chop (message "SELECTED CHOP"), press ＋ SEQUENCER (the beatmaker opens with the chop as a new track), press ✕ DELETE and confirm (the chop disappears and stays gone after a reload). Record and save a pad arrangement, then press ▶ PLAY / LAYER (it plays) and ✕ DELETE (it disappears). No red errors in the console.
+
+---
+
+### #105: On a computer you cannot get off your skateboard or BMX
+**Status:** 🟡 Open · **Severity:** High · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested in headless Edge (desktop 1280x720, CDP key presses). BEFORE (newest 71858f0): mounted the Street Deck from the inventory, pressed E on an empty street: still riding, MENU and INVENTORY buttons stay hidden; the only exits are entering a building or UNSTUCK. AFTER (fix on the newest file and on the speed-fix file): E gets you off (activeParkRide null, both buttons back), the mount message shows 'E / ACTION = get off', E next to Milo still opens his talk menu, and on a phone (844x390 touch) the ACTION button still gets you off. No console errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Once you ride your skateboard or BMX on a computer, there is no button or key to get off. The MENU and INVENTORY buttons are hidden while riding, E does nothing, and the inventory only says "CURRENTLY MOUNTED". The only ways off are walking into a building or using UNSTUCK (which teleports you to the start). On phones the ACTION button already gets you off.
+
+**What it does (use this if the code below no longer matches):** In the main keyboard handler (addEventListener('keydown',...) near the contextmenu line), the E key calls interact(). Change it so that E does exactly what the phone ACTION button does while riding outside: if you are riding (activeParkRide), not in a building, no menu is open and no street collectible is within 3.25 m, call window.dismountParkRide(); otherwise call interact() as before. Also add "E / ACTION = get off" to the "MOUNTED · Ride controls ready." message in window.mountOwnedRide so players know.
+
+**Part A.** Find this code (it appears exactly once):
+```
+if(e.key.toLowerCase()==='e')interact();
+```
+Replace it with:
+```
+if(e.key.toLowerCase()==='e'){if(activeParkRide&&!inRoom&&!panel&&!pickups.some(p=>p.visible&&avatar.position.distanceTo(p.position)<3.25))window.dismountParkRide();else interact()}
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+say(v.name+' MOUNTED · Ride controls ready.');
+```
+Replace it with:
+```
+say(v.name+' MOUNTED · Ride controls ready · E / ACTION = get off.');
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** On a computer: press Escape > OPEN INVENTORY > MOUNT RIDE on your skateboard. Ride a bit on the street, then press E: you get off ("DISMOUNTED"), the MENU and INVENTORY buttons come back. Press E again near a person: the normal talk menu opens. Phone: the ACTION button works as before.
+
+---
+
+### #106: Police walk straight through buildings and can arrest you while you are inside a shop
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested with headless Edge on 71858f0 and on 71858f0 + speed fixes #82-#100, game logic stepped with update(0.05). BEFORE: officer started at (-12,30), player entered Producer Hangout -> busted after 8.1 s while inside (inRoom stayed true, $45 taken); officer chasing from (7,34) to a player at (7,10) spent 67 frames inside the walls of Vinyl & Tapes; dialog "Officer Officer West". AFTER: not busted inside (15 s); 0 frames inside Vinyl & Tapes (it stays behind the building, as a patrol would); open-street bust still happens after 1.4 s (same as before). Same results with the speed fixes. All 7 fixes applied together: every find occurs exactly once in index.html (71858f0) and in the copy with speed fixes #82 to #100, node --check passes, our startup test startup test passes with no errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** After you spray an illegal wall (for example the Backstreet wall), the police chase you. While chasing, officers walk straight through buildings and walls. Worse: if you run into a building to hide, the officer keeps walking in the city to the spot that matches your position inside the room, and after a few seconds you get "BUSTED" while you are standing inside the shop (you lose $45 and are moved to the doorway of the room). The busted message also says "Officer Officer West".
+
+**What it does (use this if the code below no longer matches):** 1) In updateNpcMovement, the police chase only runs while the player is outside (add "&&!inRoom" to the chase condition). 2) When a chasing officer moves, use the same wall check the patrol walk uses (npcSpotBlocked, then try 4 side-step angles; if all are blocked, stand still this frame). 3) In window.bustForGraffiti, remove the extra word "Officer " before the officer name (the name already starts with "Officer").
+
+**Part A.** Find this code (it appears exactly once):
+```
+if(performance.now()<policeAttentionUntil&&avatar&&!policeBusted){
+```
+Replace it with:
+```
+if(performance.now()<policeAttentionUntil&&avatar&&!policeBusted&&!inRoom){
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+if(dist>2.15){const step=Math.min(dist-2.05,dt*3.25);n.position.x+=dx/dist*step;n.position.z+=dz/dist*step;u.walking=true;
+```
+Replace it with:
+```
+if(dist>2.15){const step=Math.min(dist-2.05,dt*3.25);/* chasing officers go around buildings and walls instead of through them (same check as the patrol walk) */let mx=dx/dist*step,mz=dz/dist*step;if(npcSpotBlocked(n.position.x+mx,n.position.z+mz,n)&&!npcSpotBlocked(n.position.x,n.position.z,n)){let ok=false;for(const a of [.7,-.7,1.4,-1.4]){const c=Math.cos(a),s=Math.sin(a),sx=mx*c-mz*s,sz=mx*s+mz*c;if(!npcSpotBlocked(n.position.x+sx,n.position.z+sz,n)){mx=sx;mz=sz;ok=true;break}}if(!ok){mx=0;mz=0}}n.position.x+=mx;n.position.z+=mz;u.walking=true;
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+<p>Officer '+String(officer||'City Patrol')+' caught you
+```
+Replace it with:
+```
+<p>'+String(officer||'City Patrol')+' caught you
+```
+
+Apply all 3 parts together (they belong together).
+
+**How to test:** Spray the illegal Backstreet wall (near x -8, z 48) so the police chase you. 1) Run behind a building: the officer should walk around it, not through it. 2) Run into the Producer Hangout and wait 15 seconds inside: you should NOT get "BUSTED" inside. 3) Let an officer catch you in the open street: you still get busted, and the message says "Officer West · Backstreet Patrol caught you" (not "Officer Officer").
+
+---
+
+### #107: Street collectibles you picked up just before closing the game never come back
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Headless Edge, real reload. BEFORE: picked pickup 0, saved, reloaded: saved state [false,...] and after 33 s it was still gone (no timer). AFTER: after reload it is hidden, after 33 s it is back (respawned at a new spot, 8/8 visible). Same on the speed-fix copy (before: still gone, after: back). All 7 fixes applied together: every find occurs exactly once in index.html (71858f0) and in the copy with speed fixes #82 to #100, node --check passes, our startup test startup test passes with no errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** When you pick up a street collectible, it comes back somewhere else after 18 to 30 seconds. But the game saves right away that it is gone. If you close or reload the game before it came back, it is gone for good: after loading, it never respawns. Every time this happens, the street has one collectible less (out of 8), until there are none left.
+
+**What it does (use this if the code below no longer matches):** In the code that loads the save (where pickups get their saved visible true/false), a collectible that was saved as picked up gets the same respawn timer that picking it up gives (respawnStreetCollectible after 18-30 seconds).
+
+Find this code (it appears exactly once):
+```
+if(Array.isArray(p.pickups))pickups.forEach((x,i)=>{if(typeof p.pickups[i]==='boolean')x.visible=p.pickups[i]});
+```
+Replace it with:
+```
+if(Array.isArray(p.pickups))pickups.forEach((x,i)=>{if(typeof p.pickups[i]==='boolean'){x.visible=p.pickups[i];/* a collectible that was picked up before the save comes back later, the same way as during play */if(!x.visible){clearTimeout(x.userData.respawnTimer);x.userData.respawnTimer=setTimeout(()=>respawnStreetCollectible(x),18000+Math.floor(Math.random()*12000))}}});
+```
+
+**How to test:** Pick up a street collectible (E), then reload the page within 15 seconds. Wait about 30 seconds: the collectible should come back somewhere in the street (count the white squares on the mini map: still 8).
+
+---
+
+### #108: The player arrow on the mini map and the world map points the wrong way
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Headless Edge: drew both maps with the player facing +z, -z, +x, -x and diagonal, and read the rotation the arrow was drawn with (cross-checked once with pixel colours). BEFORE: mini map wrong for +z, -z and the diagonal; world map wrong for +x, -x and the diagonal. AFTER: all 5 directions correct on both maps. Same on the speed-fix copy. All 7 fixes applied together: every find occurs exactly once in index.html (71858f0) and in the copy with speed fixes #82 to #100, node --check passes, our startup test startup test passes with no errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** On the small map (top right), the white arrow is mirrored: when you walk "down" the map (south), it points up, and when you walk up it points down. On the big WORLD MAP it is mirrored the other way: walking right shows an arrow pointing left. So the maps show you facing the wrong direction, which makes it hard to find your way.
+
+**What it does (use this if the code below no longer matches):** In drawMiniMap and in window.openWorldMap, the player arrow is drawn with ctx.rotate(avatar.rotation.y) and ctx.rotate(avatar.rotation.y+Math.PI). Both maps draw +x to the right and +z downward, so the arrow needs ctx.rotate(Math.PI-avatar.rotation.y) in both places.
+
+**Part A.** Find this code (it appears exactly once):
+```
+ctx.rotate(avatar.rotation.y);
+```
+Replace it with:
+```
+ctx.rotate(Math.PI-avatar.rotation.y);
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+ctx.rotate(avatar.rotation.y+Math.PI);
+```
+Replace it with:
+```
+ctx.rotate(Math.PI-avatar.rotation.y);
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Walk straight toward the bottom of the mini map (and then toward the right): the white arrow on the mini map must point the way you walk. Open MENU > WORLD MAP and check the arrow there too.
+
+---
+
+### #109: An invisible mission spot next to B-Bop swallows the E / ACTION button
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Headless Edge: B-Bop placed at (-37.5,21), player at (-38.6,19.8) (the hidden 4th ring is at -39,19). BEFORE: E opened nothing (no panel). AFTER: E opens "B-Bop · Beatbox Mentor · BEATBOX CHALLENGE". Ring 1 (EXPLORE & COLLECT) still opens before and after. Same on the speed-fix copy. All 7 fixes applied together: every find occurs exactly once in index.html (71858f0) and in the copy with speed fixes #82 to #100, node --check passes, our startup test startup test passes with no errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The 4th mission ring (BEATBOX CYPHER) is hidden and does nothing, but the game still counts its spot (at B-Bop's home, west of the Producer Hangout) as something you can interact with. Standing near it shows "TAP ACTION · INTERACT" with nothing there, and pressing E does nothing at all. Because it is exactly where B-Bop (the beatbox NPC) stands, you often cannot talk to B-Bop: the invisible spot "wins" and E does nothing.
+
+**What it does (use this if the code below no longer matches):** In interact() and in the "near" search in update(), skip a mission whose ring (markers[index]) is hidden (visible===false). The 3 visible career rings keep working the same.
+
+**Part A.** Find this code (it appears exactly once):
+```
+for(let m of missions){let d=avatar.position.distanceTo(new THREE.Vector3(m[3],0,m[4]));if(d<dmin){best=m;dmin=d;type='mission'}}
+```
+Replace it with:
+```
+for(let m of missions){if(markers[missions.indexOf(m)]?.visible===false)continue;let d=avatar.position.distanceTo(new THREE.Vector3(m[3],0,m[4]));if(d<dmin){best=m;dmin=d;type='mission'}}
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+for(let m of missions){let d=avatar.position.distanceTo(new THREE.Vector3(m[3],0,m[4]));if(d<dist){near=m;dist=d}}
+```
+Replace it with:
+```
+for(let m of missions){if(markers[missions.indexOf(m)]?.visible===false)continue;let d=avatar.position.distanceTo(new THREE.Vector3(m[3],0,m[4]));if(d<dist){near=m;dist=d}}
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Walk to B-Bop (the beatbox NPC, home west of the Producer Hangout at about x -39, z 19) and press E right next to him: his beatbox dialog should open every time. Also check the red/orange/green mission rings still open with E.
+
+---
+
+### #110: Street camera goes inside buildings: the screen turns black
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Headless Edge, rendered frames saved as PNG. BEFORE: camera ended at (5,-19.5) inside Corner Records -> black screen with only the shop door; same inside Garage Studio and The Listening Lounge. AFTER: camera stops 2.8-3.2 m behind the player, outside the buildings, the player is visible (screenshot checked); open street unchanged (8.1 m). Same on the speed-fix copy. Not tested on a real phone; the camera is closer and looks down more steeply in these spots (by design of the fix). All 7 fixes applied together: every find occurs exactly once in index.html (71858f0) and in the copy with speed fixes #82 to #100, node --check passes, our startup test startup test passes with no errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** When you stand near a building and turn the camera so the building is behind you (for example right after leaving a shop, turning around to look at the street), the camera ends up inside the building. You then see a black screen with only the inside of a door, and your character is hidden. This happens along almost every street, because the camera is always 8 metres behind you.
+
+**What it does (use this if the code below no longer matches):** In update(), just before camera.position.lerp(cameraTarget,...): when outside (not inRoom), walk along the line from the player to the camera spot in 5% steps and, if that line enters a building (its footprint + 0.35 m; the building the player stands in, e.g. a doorway, is ignored), put the camera spot just before that wall. Nothing changes when no building is behind you.
+
+Find this code (it appears exactly once):
+```
+camera.position.lerp(cameraTarget,1-Math.exp(-7.5*dt));
+```
+Replace it with:
+```
+if(!inRoom){/* keep the street camera out of buildings: stop the camera just before the first building wall between the player and the camera spot */const ax=avatar.position.x,az=avatar.position.z,cdx=cameraTarget.x-ax,cdz=cameraTarget.z-az,inB=(x,z)=>buildings.some(b=>{const hw=b.userData.width/2+.35,hd=b.userData.depth/2+.35,bx=b.position.x,bz=b.position.z;return Math.abs(x-bx)<hw&&Math.abs(z-bz)<hd&&!(Math.abs(ax-bx)<hw&&Math.abs(az-bz)<hd)});for(let t=.05;t<1.001;t+=.05)if(inB(ax+cdx*t,az+cdz*t)){const k=Math.max(.08,t-.05);cameraTarget.x=ax+cdx*k;cameraTarget.z=az+cdz*k;break}}camera.position.lerp(cameraTarget,1-Math.exp(-7.5*dt));
+```
+
+**How to test:** Leave Corner Records (or any shop), then drag the camera around so you look at the street with the shop behind you. Before: the screen goes black (camera inside the shop). After: the camera stays in front of the wall and you still see your character. Also walk around the open street: the camera should be the same as before there.
+
+---
+
+### #111: Free XP: buy an item, sell it back, buy it again: 'FIRST-TIME PURCHASE' XP every time
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested in headless Edge with the real shop functions/buttons. Before: 5 buy+sell loops gave 60 XP for 30 coins (earlier run with button clicks: +12 XP on each loop). After: 12 XP only for the first buy, 30 coins spent. Same on the speed-fix file. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Shops give 'FIRST-TIME PURCHASE · +XP' only when you don't own the item. But if you sell it back you don't own it anymore, so buying it again pays the XP again. Example: Golden Era Mixtape costs 24 and sells for 18: every loop gives 12 XP for only 6 coins (5 loops: 60 XP for 30 coins). This also works with Mara's supplies, gear and Bassline Bunker packs, so ranks (and rank-locked missions) can be bought cheaply.
+
+**What it does (use this if the code below no longer matches):** In function purchaseReward (after if(alreadyOwned)return 0;) remember in localStorage key FS_PURCHASE_XP_V1 which item names already gave the first-purchase XP, and return 0 when the name is already in that list. (Reset account already deletes FS_ keys.)
+
+Find this code (it appears exactly once):
+```
+function purchaseReward(name,price,alreadyOwned=false){if(alreadyOwned)return 0;
+```
+Replace it with:
+```
+function purchaseReward(name,price,alreadyOwned=false){if(alreadyOwned)return 0;/* first-purchase XP only once per item, also after selling it and buying it again */let rewarded=[];try{rewarded=JSON.parse(localStorage.getItem('FS_PURCHASE_XP_V1')||'[]')}catch(e){}if(!Array.isArray(rewarded))rewarded=[];if(rewarded.includes(String(name)))return 0;rewarded.push(String(name));try{localStorage.setItem('FS_PURCHASE_XP_V1',JSON.stringify(rewarded.slice(-1000)))}catch(e){}
+```
+
+**How to test:** Buy the Golden Era Mixtape at Mara's (you get +12 XP), sell it to the clerk, buy it again: no XP the second time.
+
+---
+
+### #112: Mystery Crate (50 coins) gives nothing, and you can only buy one
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested in headless Edge by clicking the BUY button twice. Before: inventory gets 'Mystery Crate' (no use, sell value 0); a second purchase is refused as already owned (fresh check showed the inert item stays after reload). After: two purchases gave e.g. Lost Soul 45 Vinyl and Neon Nights Mixtape with the right toast, items kept after reload. Same on the speed-fix file. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Kicks and D-Low sell a 'Mystery Crate · a surprise collectible' for 50 coins. Buying it only puts an item called 'Mystery Crate' in your bag: it can't be opened, used or sold. After that the trader says 'ALREADY OWNED' and you can never buy another.
+
+**What it does (use this if the code below no longer matches):** In the first window.buyStreetItem: (1) treat 'Mystery Crate' as stackable like the Spray Can Set; (2) when the bought item is 'Mystery Crate', put one random collectible in the inventory instead (Lost Soul 45 Vinyl, Studio Session MiniDisc, Neon Nights Mixtape, Chrome DJ Pin, Gold Jack-Plug Charm, Producer Patch, Dusty Crate Sticker, Classic Boom Bap Vinyl; all sell for less than 50, so no profit); (3) show the toast 'MYSTERY CRATE OPENED · YOU FOUND: <item>'.
+
+**Part A.** Find this code (it appears exactly once):
+```
+const alreadyOwned=inventory.includes(item[0]),stackable=item[0]==='Spray Can Set';
+```
+Replace it with:
+```
+const alreadyOwned=inventory.includes(item[0]),stackable=item[0]==='Spray Can Set'||item[0]==='Mystery Crate';
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+cash-=item[1];inventory.push(item[0]);const earned=purchaseReward(item[0],item[1],alreadyOwned);
+```
+Replace it with:
+```
+cash-=item[1];/* a Mystery Crate is opened right away: you get one random collectible */const crateLoot=['Lost Soul 45 Vinyl','Studio Session MiniDisc','Neon Nights Mixtape','Chrome DJ Pin','Gold Jack-Plug Charm','Producer Patch','Dusty Crate Sticker','Classic Boom Bap Vinyl'],got=item[0]==='Mystery Crate'?crateLoot[Math.floor(Math.random()*crateLoot.length)]:item[0];inventory.push(got);const earned=purchaseReward(item[0],item[1],alreadyOwned);
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+transactionNotice('BOUGHT',item[0],item[1]);if(earned)say('FIRST-TIME PURCHASE · +'+earned+' XP');window.openStreetTrader(ti)};
+```
+Replace it with:
+```
+transactionNotice('BOUGHT',item[0],item[1]);if(got!==item[0])say('MYSTERY CRATE OPENED · YOU FOUND: '+got+(earned?' · +'+earned+' XP':''));else if(earned)say('FIRST-TIME PURCHASE · +'+earned+' XP');window.openStreetTrader(ti)};
+```
+
+Apply all 3 parts together (they belong together).
+
+**How to test:** Buy a Mystery Crate from Kicks: the toast says what you found, the item is in INVENTORY. Buy another one: it works again.
+
+---
+
+### #113: Drum Hero: mashing all pads passes every mission (wrong-pad hits are ignored in the final grade)
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Browser test on "Kick It" (dh_1_2) with the 3D drawing switched off in the test so the timers are exact. Before: hammering all 5 pads every 25 ms gave live accuracy "0% D" but the end result "Grade S · 100% accuracy" and paid +77 XP +15 coins. After: the same mashing ends with "Grade D · 0% accuracy", no reward. Normal play (each note hit on time) still passes after the fix: "Grade S · 100% accuracy", +77 XP +15 coins. All 14 find texts of this file occur exactly once in 71858f0 (perf3/game/index.html) and exactly once in the speed-fix file (perf6/game/the copy with speed fixes #82 to #100); all 7 fixes applied together to copies of both files: node --check passes on the inline JS, and our startup test (desktop + sideways phone start-up) shows no errors on both copies. Tests ran in headless Edge with a test-only hook (window.__fsdbg) to read game state; not tested by ear and not on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** During a Drum Hero song the screen shows your live accuracy, and every press on a pad with no note counts against you (the live accuracy can drop to 0% and grade D). But the final result ignores those wrong presses completely. So a player can just hammer all the pads (Q W E R T...) as fast as possible: the live display says 0% D, but at the end the game says for example "Grade B · 85% accuracy" and pays the mission XP and coins, and unlocks the next mission. Tested: mashing on "Kick It" gave the PASS, +77 XP and +15 coins.
+
+**What it does (use this if the code below no longer matches):** In dhFinish(), calculate the final accuracy the same way the live display (dhUpdate) already does: subtract the wrong-pad presses (s.extraMiss) and never go below 0.
+
+Find this code (it appears exactly once):
+```
+const accuracy=Math.round((s.perfect+s.great+s.good)/s.total*100),grade=dhGrade(accuracy),passed=accuracy>=s.pass;
+```
+Replace it with:
+```
+const accuracy=Math.max(0,Math.round((s.perfect+s.great+s.good-s.extraMiss)/s.total*100)),grade=dhGrade(accuracy),passed=accuracy>=s.pass;
+```
+
+**How to test:** Open Drum Hero, start an unlocked mission and keep hammering all the pad keys. Before the fix: the final message is a pass with XP. After the fix: the final accuracy matches the live accuracy (close to 0%) and the mission is failed. Playing normally (hitting the notes) still passes, and the final accuracy now always equals the live accuracy shown during play.
+
+---
+
+### #114: Drum Hero Mission 3 lessons: XP and coins can be earned again and again
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Browser test with a script that plays mission 3 perfectly (hits at the audio-clock target times). Before: pass lesson 1, EXIT TO DRUM HERO, start again: +25 XP +8 coins three times in a row. After: first pass pays +25/+8, the next two passes pay nothing; lesson 2 still pays +35 XP +11 coins the first time; careerCounts.rhythm_hero_paid_phases = [0,1] is in the player save in localStorage. All 14 find texts of this file occur exactly once in 71858f0 (perf3/game/index.html) and exactly once in the speed-fix file (perf6/game/the copy with speed fixes #82 to #100); all 7 fixes applied together to copies of both files: node --check passes on the inline JS, and our startup test (desktop + sideways phone start-up) shows no errors on both copies. Tests ran in headless Edge with a test-only hook (window.__fsdbg) to read game state; not tested by ear and not on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Career mission 3 (Drum Hero · Master the Timing) has 4 lessons. Each lesson you pass pays XP and coins once (+25 XP +8 coins for lesson 1, up to +55 XP +17 coins for lesson 4). But "once" is only remembered until you leave: press EXIT TO DRUM HERO and start the mission again from the Missions tab, and lesson 1 pays again. Repeat for endless XP and coins (tested 3 times in a row: +25 XP +8 coins each time, about 10 seconds per round).
+
+**What it does (use this if the code below no longer matches):** Remember the paid lessons in the career progress that the player save already keeps (careerCounts.rhythm_hero_paid_phases, a list of lesson numbers). A lesson only pays if it is not in that list yet; after paying, its number is added.
+
+Find this code (it appears exactly once):
+```
+if(!st.paidPhases.has(st.phaseIndex)){const phaseXP=25+st.phaseIndex*10,phaseCoins=8+st.phaseIndex*3;award(phaseXP,phaseCoins);st.paidPhases.add(st.phaseIndex);
+```
+Replace it with:
+```
+const fsPaidDhLessons=Array.isArray(careerCounts.rhythm_hero_paid_phases)?careerCounts.rhythm_hero_paid_phases:(careerCounts.rhythm_hero_paid_phases=[]);if(!st.paidPhases.has(st.phaseIndex)&&!fsPaidDhLessons.includes(st.phaseIndex)){fsPaidDhLessons.push(st.phaseIndex);const phaseXP=25+st.phaseIndex*10,phaseCoins=8+st.phaseIndex*3;award(phaseXP,phaseCoins);st.paidPhases.add(st.phaseIndex);
+```
+
+**How to test:** Start career mission 3 (Missions tab → Drum Hero · Master the Timing → START ACTIVITY). Pass lesson 1: "+25 XP · +8 COINS". Press EXIT TO DRUM HERO, start the mission again and pass lesson 1 again: before the fix you get +25 XP +8 coins again; after the fix the lesson just says PASS and pays nothing. Lessons 2-4 still pay once the first time. Also check after a page reload (the paid lessons are kept in the player save).
+
+---
+
+### #115: Jam Section: STOP BEAT does not stop the Collected Sample Deck, and START BEAT then plays a second beat on top
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Browser test (Soul Sample Pack added to the inventory, Jam Section opened in Bedroom Studio, buttons clicked with the mouse, sounds counted by wrapping the audio nodes). Before: while the pack played the button said "▶ START BEAT"; pressing it added a second beat; pressing STOP BEAT left the pack playing (8 sounds in the next 2 s). After: the button shows "⏹ STOP BEAT", one press gives 0 sounds in the next 2 s, the button returns to "▶ START BEAT" and START BEAT starts the beat again. Same result on the speed-fix file. All 14 find texts of this file occur exactly once in 71858f0 (perf3/game/index.html) and exactly once in the speed-fix file (perf6/game/the copy with speed fixes #82 to #100); all 7 fixes applied together to copies of both files: node --check passes on the inline JS, and our startup test (desktop + sideways phone start-up) shows no errors on both copies. Tests ran in headless Edge with a test-only hook (window.__fsdbg) to read game state; not tested by ear and not on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Below the piano in the Jam Section there is the COLLECTED SAMPLE DECK (buttons like "▶ Soul Sample Pack" once you own a sample pack). When one of these plays, the beat button still says "▶ START BEAT". Pressing it starts a second drum loop on top of the sample loop (two beats at different tempos at the same time). Pressing "⏹ STOP BEAT" then only stops the second loop: the sample pack loop keeps playing, also after closing the Jam Section, until you find the ■ STOP MUSIC button.
+
+**What it does (use this if the code below no longer matches):** Three small changes: (1) window.jamBeatPlaying() also counts a playing collected sample pack (collectedLayerTokens has entries). (2) window.stopJamBeat() also calls window.stopCollectedSample(). (3) window.playCollectedSample() updates the jam beat button (updateJamBeatButton()) so it switches to "⏹ STOP BEAT" right away.
+
+**Part A.** Find this code (it appears exactly once):
+```
+window.jamBeatPlaying=()=>!!npcJamState||!!seqTimer;
+```
+Replace it with:
+```
+window.jamBeatPlaying=()=>!!npcJamState||!!seqTimer||Object.keys(collectedLayerTokens).length>0;
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+window.stopJamBeat=()=>{stopNpcJam();
+```
+Replace it with:
+```
+window.stopJamBeat=()=>{stopNpcJam();window.stopCollectedSample?.();
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+collectedSampleName=name||'';say('SAMPLE PACK · '+collectedSampleName+' · ALL THREE LAYERS PLAYING');
+```
+Replace it with:
+```
+collectedSampleName=name||'';updateJamBeatButton();say('SAMPLE PACK · '+collectedSampleName+' · ALL THREE LAYERS PLAYING');
+```
+
+Apply all 3 parts together (they belong together).
+
+**How to test:** Own a sample pack (e.g. buy one from Sol · Garden Producer in the Sample Garden). Open the Jam Section and press the pack button in COLLECTED SAMPLE DECK. After the fix the beat button changes to "⏹ STOP BEAT"; pressing it stops the sample loop (silence), and the button goes back to "▶ START BEAT". Before the fix the button stayed "▶ START BEAT", pressing it added a second beat, and STOP BEAT left the sample loop playing.
+
+---
+
+### #116: Getting off during a boardslide leaves the character twisted
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested in headless Edge by running the game's own update() frame by frame: rode onto the skate-park rail holding D (BOARDSLIDE), got off on the rail, then 100 frames on foot plus 3 s of normal play and 1.5 s of walking. BEFORE: hip turn stays 1.14 rad (about 65 degrees) for good. AFTER (newest and speed-fix file): 0. No console errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** If you get off the skateboard (phone ACTION button) while you are doing a boardslide on a rail, the character's body stays turned sideways (about 65 degrees) for good. He keeps walking with his hips twisted until you ride again.
+
+**What it does (use this if the code below no longer matches):** In the ride tricks code (FS_TRICKS_V1), in tick0, the block that runs when the ride changes (if(activeParkRide!==st.ride){st.combo=[];clearTricks();...) also has to call resetPose(), which puts the hips back straight (and the board/handlebar too).
+
+Find this code (it appears exactly once):
+```
+if(activeParkRide!==st.ride){st.combo=[];clearTricks();
+```
+Replace it with:
+```
+if(activeParkRide!==st.ride){st.combo=[];clearTricks();resetPose();
+```
+
+**How to test:** Phone: ride the skateboard onto a skate-park rail while holding ▶ (BOARDSLIDE). While still on the rail, press ACTION to get off. Walk around: the character faces forward normally. Before the fix his body stays turned sideways.
+
+---
+
+### #117: Spray walls: endless free XP and coins
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested in headless Edge (E at the crate, spray via window.paintGraffiti). BEFORE: 3 rounds at the Legal Practice Wall = +55 XP +12 coins each time (also 4 rounds = +220 XP +48 coins in an earlier run). AFTER (newest and speed-fix file): first spray +55/+12, 2nd and 3rd spray on the same wall +0 (the art is still painted, the can is still used), first spray on the court wall pays again; careerCounts.graffitiPaidWalls ['practice','court_wall'] is in the saved player data. A full page reload was not tested (the load code restores careerCounts as a whole). Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Every spray wall has a crate that gives a free Spray Can Set whenever you have none. Spraying a wall uses the can and pays 55 XP + 12 coins (legal wall) or 85 XP (illegal wall), every time. So you can stand at one wall and repeat crate > spray > crate > spray for endless XP and money (tested: 4 rounds at the practice wall = +220 XP and +48 coins in about a minute).
+
+**What it does (use this if the code below no longer matches):** In window.paintGraffiti, the XP/coin reward (award(isLegalZone?55:85,isLegalZone?12:0)) is only paid the first time you paint each wall. The list of paid walls is kept in careerCounts.graffitiPaidWalls (careerCounts is already part of the player save). Spraying again still works and still uses a can, it just pays nothing.
+
+Find this code (it appears exactly once):
+```
+const usedCan=inventory.indexOf('Spray Can Set');if(usedCan>=0)inventory.splice(usedCan,1);award(isLegalZone?55:85,isLegalZone?12:0);
+```
+Replace it with:
+```
+const usedCan=inventory.indexOf('Spray Can Set');if(usedCan>=0)inventory.splice(usedCan,1);const paidWalls=Array.isArray(careerCounts.graffitiPaidWalls)?careerCounts.graffitiPaidWalls:(careerCounts.graffitiPaidWalls=[]);if(!paidWalls.includes(zone.id)){paidWalls.push(zone.id);award(isLegalZone?55:85,isLegalZone?12:0)}
+```
+
+**How to test:** Go to the Legal Practice Wall. Take a can from the crate (E), spray the wall: +55 XP and +12 coins. Take another can and spray the same wall again: the art changes but XP and coins stay the same. Spray a different wall: you get the reward again (once). Reload the page: the same wall still pays nothing.
+
+---
+
+### #118: Phones: after visiting a building with the basketball you can never shoot again
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested in headless Edge with phone emulation (844x390, touch events). BEFORE: picked up the ball, entered Corner Records, left: the aim pad stays hidden (display none), touching its place does nothing, ball stays in the hands. AFTER (newest and speed-fix file): pad hidden inside, shown again after leaving; touch = aim, tap = throw (ball leaves the hands). No console errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** On a phone, if you pick up the basketball and then go into any building, the round aim pad disappears inside (correct), but it never comes back after you leave. You keep holding the ball and there is no way to shoot or drop it until you reload the page. On a computer the F key still works.
+
+**What it does (use this if the code below no longer matches):** In function runBallAim(): it stops its own loop when you are inside a building. Change it so that, while you still hold the ball, it keeps running (only hiding the pad and resetting the aim while inside), so the pad shows again when you are back outside.
+
+Find this code (it appears exactly once):
+```
+function runBallAim(){if(!basketballHeld||inRoom){resetBallAim();ballPath.visible=false;ballPad.style.display='none';ballLoopRunning=false;return}
+```
+Replace it with:
+```
+function runBallAim(){if(!basketballHeld||inRoom){resetBallAim();ballPath.visible=false;ballPad.style.display='none';if(basketballHeld){ballLoopLast=performance.now();requestAnimationFrame(runBallAim);return}ballLoopRunning=false;return}
+```
+
+**How to test:** Phone: pick up the basketball at the court (ACTION). Walk into any building, then leave it. The round aim pad is shown again at the bottom; touch it, slide, let go and tap: the ball is thrown. Before the fix the pad stays hidden and you can't throw.
+
+---
+
+### #119: A street collectible can respawn inside the Needle Drop Records building
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Static check + walk in headless Edge: [0,-78] lies inside Needle Drop Records (x -2.5..10.5, z -82..-70); [-7,-78] is outside all buildings and wall boxes, and the player walked from (-7,-62) to (-7,-77.3) without being blocked. Grid reachability check over the whole map: every other spawn point, door, bench and mission ring is reachable. All 7 fixes applied together: every find occurs exactly once in index.html (71858f0) and in the copy with speed fixes #82 to #100, node --check passes, our startup test startup test passes with no errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** One of the 14 places where street collectibles reappear (x 0, z -78 in Vinyl Heights) is inside the walls of Needle Drop Records. A collectible that respawns there is invisible: the mini map shows it, but in the street you cannot see it, and you can only grab it by guessing from the alley next to the building.
+
+**What it does (use this if the code below no longer matches):** In streetSpawnPoints, move the last point [0,-78] to [-7,-78]: the open alley between The Pressing Plant and Needle Drop Records (checked: no building or wall there, reachable on foot).
+
+Find this code (it appears exactly once):
+```
+[52,-72],[96,-58],[-102,42],[4,88],[-65,8],[60,-15],[0,-78]]
+```
+Replace it with:
+```
+[52,-72],[96,-58],[-102,42],[4,88],[-65,8],[60,-15],[-7,-78]]
+```
+
+**How to test:** Rare to see by chance. To check: the last spawn point in streetSpawnPoints is now [-7,-78]; walk from the Vinyl Heights street (x -7, z -62) south into the alley between The Pressing Plant and Needle Drop Records: you can walk all the way to z -78.
+
+---
+
+### #120: Some city residents start inside buildings and walk out through the walls
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Headless Edge, several page loads. BEFORE: 3 to 8 residents per load had their home inside a building (e.g. Koda in Greenhouse Audio, Jett in The Listening Lounge, Nia in Basement Studio) and walked out through the walls after 3-10 s. AFTER: 0 residents with a home inside a building in each load, still 42 residents in total. Same on the speed-fix copy. All 7 fixes applied together: every find occurs exactly once in index.html (71858f0) and in the copy with speed fixes #82 to #100, node --check passes, our startup test startup test passes with no errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** When the game starts, several "Local" residents (for example Koda in Greenhouse Audio, Jett in The Listening Lounge, Nia in Basement Studio) are placed inside a building. For the first 3 to 10 seconds they stand inside the walls and then walk out through them. Their home spot stays inside the building, so they keep walking back to its wall.
+
+**What it does (use this if the code below no longer matches):** fsCountryNpcSpotBlocked (used to choose resident spots) only checks the small wall boxes, not the buildings. Add a building check at its start: a spot inside a building footprint + 1.15 m (the same margin it uses for walls) is blocked, so the game picks another spot.
+
+Find this code (it appears exactly once):
+```
+function fsCountryNpcSpotBlocked(x,z){
+```
+Replace it with:
+```
+function fsCountryNpcSpotBlocked(x,z){
+  for(const b of buildings){const u=b.userData;if(Math.abs(x-b.position.x)<u.width/2+1.15&&Math.abs(z-b.position.z)<u.depth/2+1.15)return true;}
+```
+
+**How to test:** Reload the game a few times and look around Greenhouse Audio, The Listening Lounge and Basement Studio: no residents should be standing inside the walls at the start.
+
+---
+
+### #121: Phone held upright: the stats box covers the mini map title and the STOP MUSIC button; XP bar sticks off-screen
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested in headless Edge at 412x915 (phone emulation). Before: stats box overlaps the mini map (40 px) and STOP MUSIC, XP bar ends at x=435 on a 412-wide screen. After: no overlaps, XP bar inside the screen (screenshot checked, also with an active mission). Desktop and 844x390 unchanged. Not tested on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** #61 fixed the stats box (XP, cash) for PC and sideways phones, but on an upright phone it still sits over the top of the CITY RADAR mini map and over the right edge of STOP MUSIC, and the XP bar pokes out past the right edge of the screen.
+
+**What it does (use this if the code below no longer matches):** Add a CSS rule for narrow, tall screens (@media(max-width:650px) and (min-height:501px)): put #stats at the top left under the INVENTORY button (left:15px; right:auto; top:66px) and make #xpTrack width:100% (an older #xpTrack{width:142px} rule overrides the phone width).
+
+Find this code (it appears exactly once):
+```
+#xpTrack{width:100%;margin-top:3px}#xpProgress{font-size:6px}}
+```
+Replace it with:
+```
+#xpTrack{width:100%;margin-top:3px}#xpProgress{font-size:6px}}@media(max-width:650px) and (min-height:501px){#stats,.panel#stats{left:15px!important;right:auto!important;top:66px!important}#xpTrack{width:100%!important}}
+```
+
+**How to test:** Hold a phone upright: the stats box is on the left under INVENTORY, the mini map (with CITY RADAR and clock) is fully visible on the right, STOP MUSIC is free, and the XP bar stays inside the stats box.
+
+---
+
+### #122: Rank shown in the stats box doesn't match the MISSIONS tab (e.g. 'Newcomer' vs 'DJ Legend', level 11 vs LEVEL 4)
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested in headless Edge at 1555 XP. Before: stats box 'Lv.11 · Newcomer', level screen 'LEVEL 11 / 100 · Newcomer', missions tab 'DJ Legend · LEVEL 4'. After: all show DJ Legend and level 11, also after reload. Same on the speed-fix file. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The game has two rank lists with the same names. With 1555 XP the stats box and the Level screen say 'Lv.11 · Newcomer', but the MISSIONS tab says 'DJ Legend · LEVEL 4', and the rank-locked missions use the MISSIONS-tab rank. Players see a different rank and level in each place.
+
+**What it does (use this if the code below no longer matches):** (1) function levelTitle returns the same rank as the MISSIONS tab: careerRankForXP(xp).name (with a try/catch fallback 'Newcomer'). (2) In window.openMissionTab show 'LEVEL '+levelForXP(xp) instead of 'LEVEL '+(rankIndex+1), the same level number as the stats box.
+
+**Part A.** Find this code (it appears exactly once):
+```
+function levelTitle(level){if(level>=91)return 'FlippingSoundz Icon';if(level>=76)return 'Sound Elite';if(level>=61)return 'DJ Legend';if(level>=46)return 'Producer Pro';if(level>=31)return 'Sound Master';if(level>=16)return 'Beat Hunter';return 'Newcomer'}
+```
+Replace it with:
+```
+function levelTitle(level){/* same rank as the MISSIONS tab and the mission rank requirements (careerRanks, by XP) */try{return careerRankForXP(xp).name}catch(e){return 'Newcomer'}}
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+<p>LEVEL '+(rankIndex+1)+' · '+xp+' XP · '
+```
+Replace it with:
+```
+<p>LEVEL '+levelForXP(xp)+' · '+xp+' XP · '
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Earn XP until you pass 250 XP: the stats box, MENU → MISSIONS and the level screen all show 'Beat Hunter' and the same level number.
+
+---
+
+### #123: Drum Hero Mission 3 with a MIDI drum kit: snare and hi-hat pads hit the wrong drum
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Browser test with a simulated MIDI keyboard (fake Web MIDI input), mission 3 lesson 1 played on time with GM notes 36 (kick) and 38 (snare). Before: every snare note gave "MISS · WRONG DRUM", lesson failed with 25-33%. After: all notes PERFECT/GREAT, "LESSON COMPLETE", 100%. Hi-hat (42) follows the same map but lesson 1 has no hi-hat notes, so it was checked by code only. Not tested with a real MIDI drum kit. The normal 8-lane Drum Hero mapping is unchanged (same code path when mission 3 is not running). All 14 find texts of this file occur exactly once in 71858f0 (perf3/game/index.html) and exactly once in the speed-fix file (perf6/game/the copy with speed fixes #82 to #100); all 7 fixes applied together to copies of both files: node --check passes on the inline JS, and our startup test (desktop + sideways phone start-up) shows no errors on both copies. Tests ran in headless Edge with a test-only hook (window.__fsdbg) to read game state; not tested by ear and not on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** Mission 3 (Drum Hero · Master the Timing) says on screen "MIDI notes 36=Kick · 38=Snare · 42=Hi-Hat" (the normal General MIDI drum notes). But the MIDI code sends note 38 to the third lane (hi-hat) and note 42 to lane 7, which does not exist in this 3-lane lesson. So with a MIDI drum kit or pad, every snare hit counts as "MISS · WRONG DRUM" and every hi-hat hit too: the lessons cannot be passed with MIDI (tested with a simulated MIDI keyboard: kick PERFECT, all snares WRONG DRUM, 33% accuracy).
+
+**What it does (use this if the code below no longer matches):** In the universal MIDI layer (the part that handles #dhStage), when Mission 3 is running (dhCareer2State is set), use the General MIDI map the lesson text promises (35/36 kick, 38/40 snare, 42/44/46 hi-hat). Everywhere else (the normal 8-lane Drum Hero) nothing changes.
+
+Find this code (it appears exactly once):
+```
+const lane=n>=36&&n<=43?n-36:({35:0,38:1,40:1,42:2,44:2,46:2}[n]);
+```
+Replace it with:
+```
+const lane=dhCareer2State?({35:0,36:0,38:1,40:1,42:2,44:2,46:2}[n]):n>=36&&n<=43?n-36:({35:0,38:1,40:1,42:2,44:2,46:2}[n]);
+```
+
+**How to test:** Only with a MIDI drum kit / pad controller: start career mission 3, press CONNECT MIDI DRUM CONTROLLER and play kick (36), snare (38) and closed hi-hat (42) on the notes. After the fix all three count as hits; before the fix snare and hi-hat said "MISS · WRONG DRUM". In the normal Drum Hero missions the MIDI mapping is unchanged.
+
+---
+
+### #124: Jam Section: the name you type for your jam is ignored (it is saved as "Jam Session 1")
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Browser test (mouse clicks + typed text): START RECORDING, count-in, 4 piano keys, STOP RECORDING, type "My Cool Melody", SAVE JAM. Before: saved as "Jam Session 1". After: saved and listed as "My Cool Melody". Same result on the speed-fix file. All 14 find texts of this file occur exactly once in 71858f0 (perf3/game/index.html) and exactly once in the speed-fix file (perf6/game/the copy with speed fixes #82 to #100); all 7 fixes applied together to copies of both files: node --check passes on the inline JS, and our startup test (desktop + sideways phone start-up) shows no errors on both copies. Tests ran in headless Edge with a test-only hook (window.__fsdbg) to read game state; not tested by ear and not on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The Jam Section says "Start recording, stop it, then save your jam" and has a name box. The game reads the name only at the moment you press START RECORDING. If you type a name after recording (the natural moment, just before SAVE JAM), it is ignored: the jam is saved as "Jam Session 1", "Jam Session 2", ... Tested: recorded 4 notes, stopped, typed "My Cool Melody", pressed SAVE JAM → saved as "Jam Session 1".
+
+**What it does (use this if the code below no longer matches):** In window.saveJamRecording, take the name from the name box at the moment you press SAVE JAM (trimmed); only if the box is empty use the old name.
+
+Find this code (it appears exactly once):
+```
+id:Date.now(),name:jamRecording.name||'Jam Session',
+```
+Replace it with:
+```
+id:Date.now(),name:(document.querySelector('#jamName')?.value||'').trim()||jamRecording.name||'Jam Session',
+```
+
+**How to test:** Open the Jam Section, press START RECORDING, wait for the count-in, play a few keys, press STOP RECORDING, type a name in the box and press SAVE JAM. The saved session in MY SAVED JAM SESSIONS has your name. Typing the name before recording still works too.
+
+---
+
+### #125: Grinding a rail: the rider sinks through the rail and pops back up
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested in headless Edge (update() frame by frame, skateboard at full speed along the rail at z = skateZ-5 from the east end). BEFORE: rider height during the 47 grind frames goes between 0.00 and 0.56 (sinks to the ground and pops up). AFTER (newest and speed-fix file): 0.58 in every grind frame, lands 7 frames after the rail ends, the 50-50 is still banked (+170) and the park score is the same (391). Not checked by eye on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** While you grind one of the skate-park rails, the board keeps sinking from the top of the rail down to the ground (through the rail) and then jumps back up, about every second. It looks broken. The reason: gravity keeps building up during the grind because nothing resets the fall speed.
+
+**What it does (use this if the code below no longer matches):** In update(), in the rail-grind block (avatar.position.z+=(railZ-avatar.position.z)*Math.min(1,dt*18);avatar.position.y=.58;) also set jumpV=0 so the rider stays on top of the rail while grinding. When the rail ends, gravity starts again from zero.
+
+Find this code (it appears exactly once):
+```
+avatar.position.z+=(railZ-avatar.position.z)*Math.min(1,dt*18);avatar.position.y=.58;
+```
+Replace it with:
+```
+avatar.position.z+=(railZ-avatar.position.z)*Math.min(1,dt*18);avatar.position.y=.58;jumpV=0;
+```
+
+**How to test:** Ride the skateboard fast along one of the two skate-park rails (from the far end, the side away from the basketball court, because a trash can stands in front of the other end). While grinding, the board stays on top of the rail the whole way. Before the fix it dips to the ground and pops up again.
+
+---
+
+### #126: Flip Collection mission: BMX tricks count as skateboard flips, and phones cannot do the 360 shove-it
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested in headless Edge. BEFORE: 3 BMX tricks (tailwhip, barspin, tabletop) + kickflip + heelflip completed 'Flip Collection' (SIDE MISSION COMPLETE, +120 XP); the phone pad has only FLIP/GRAB/GRIND/MANUAL, so no 360 shove-it on phones. AFTER (newest and speed-fix file): BMX tricks add nothing (count 0), 2 skate flips = 2/5, all 5 skate flips (incl. 360 shove-it) complete the mission; on a phone (844x390 touch) the pad shows SHOVE, tapping it while rolling does '360 SHOVE-IT'; on the BMX only TRICK and WHEELIE show. Checked the button layout in landscape and portrait (412x915): no new overlaps (the existing ACTION/camera-pad overlap is unchanged). The load-time sync line was only checked with node --check and a normal start, not with an old save that holds BMX names. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
+
+**Problem (simple):** The side mission "Flip Collection" says: land 5 different skateboard flips (kickflip, heelflip, pop shove-it, 360 flip, 360 shove-it). But BMX tricks (tailwhip, barspin, tabletop) also count, so 2 skateboard flips + 3 BMX tricks finish it. Fixing only that would make the mission impossible on phones, because the 360 shove-it only exists on the keyboard (key 3); the phone trick pad has no way to do it. So this fix does both: only skateboard flips count, and the phone trick pad gets a 5th button SHOVE (360 shove-it, skateboard only).
+
+**What it does (use this if the code below no longer matches):** In the ride tricks code (FS_TRICKS_V1): (1) in bank(), newFlips only takes flip tricks while riding the skateboard (activeParkRide==='skate'); (2) at load, the saved flip list is counted with skateboard flip names only (names in FLIPS) when syncing careerCounts.fs_flip_variety; (3) the phone trick pad gets a 5th button "SHOVE" that calls flip('3') (360 shove-it), hidden on the BMX like GRAB and GRIND; (4) the phone help text mentions it.
+
+**Part A.** Find this code (it appears exactly once):
+```
+const newFlips=[...new Set(st.combo.filter(t=>t.kind==='flip').map(t=>t.name))].filter(x=>!s.flips.includes(x));
+```
+Replace it with:
+```
+const newFlips=[...new Set(st.combo.filter(t=>t.kind==='flip'&&activeParkRide==='skate').map(t=>t.name))].filter(x=>!s.flips.includes(x));
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+careerCounts.fs_flip_variety=Math.max(Number(careerCounts.fs_flip_variety)||0,Math.min(5,s.flips.length));
+```
+Replace it with:
+```
+careerCounts.fs_flip_variety=Math.min(5,s.flips.filter(n=>Object.values(FLIPS).some(f=>f[0]===n)).length);
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+const bFlip=mkBtn('fsBtnFlip','FLIP'),bGrab=mkBtn('fsBtnGrab','GRAB'),bGrind=mkBtn('fsBtnGrind','GRIND'),bMan=mkBtn('fsBtnMan','MANUAL');
+```
+Replace it with:
+```
+const bFlip=mkBtn('fsBtnFlip','FLIP'),bGrab=mkBtn('fsBtnGrab','GRAB'),bGrind=mkBtn('fsBtnGrind','GRIND'),bMan=mkBtn('fsBtnMan','MANUAL'),bShove=mkBtn('fsBtnShove','SHOVE');
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+tapBtn(bFlip,()=>flip());
+```
+Replace it with:
+```
+tapBtn(bFlip,()=>flip());tapBtn(bShove,()=>flip('3'));
+```
+
+**Part E.** Find this code (it appears exactly once):
+```
+bGrab.style.display=bGrind.style.display=bmx?'none':'';
+```
+Replace it with:
+```
+bGrab.style.display=bGrind.style.display=bShove.style.display=bmx?'none':'';
+```
+
+**Part F.** Find this code (it appears exactly once):
+```
+<b>FLIP</b>: Kickflip · with ◀ Heelflip · ▶ Pop shove-it · ▼ 360 flip<br>
+```
+Replace it with:
+```
+<b>FLIP</b>: Kickflip · with ◀ Heelflip · ▶ Pop shove-it · ▼ 360 flip · <b>SHOVE</b>: 360 shove-it<br>
+```
+
+Apply all 6 parts together (they belong together).
+
+**How to test:** Ride the BMX and land a tailwhip, barspin and tabletop: the Flip Collection mission does NOT move. On the skateboard, land kickflip, heelflip, pop shove-it, 360 flip and 360 shove-it: after the 5th one "SIDE MISSION COMPLETE · Flip Collection". On a phone the skateboard trick pad shows 5 buttons (FLIP, GRAB, GRIND, MANUAL, SHOVE); SHOVE does a 360 SHOVE-IT. On the BMX only TRICK and WHEELIE are shown.
 
 ---
 
