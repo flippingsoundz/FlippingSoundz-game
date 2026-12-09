@@ -130,8 +130,14 @@
 | 86 | Signs: fix the text-size loop that made entering some buildings freeze for seconds | 🟡 Open |
 | 87 | Leaving/entering buildings: faster clean-up of the old room | 🟡 Open |
 | 88 | Phones: skip NPCs that are behind the camera before drawing | 🟡 Open |
+| 89 | Hidden things no longer get their position recalculated every frame | 🟡 Open |
+| 90 | Menus: the hidden 3D city behind a full-screen menu is drawn once a second instead of 30 times | 🟡 Open |
+| 91 | Entering a building: reuse the floor pattern instead of painting it pixel by pixel every time | 🟡 Open |
+| 92 | Entering a building: keep the compiled shaders of rooms | 🟡 Open |
+| 93 | Car windows: draw the flat windows in one pass instead of two | 🟡 Open |
+| 94 | Player walking: skip walls that are far away before doing the exact collision maths | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `71858f0` (2026-12-09): #76, #77, #78, #80 and #81 are done (thanks!). The dark look on the phone was caused by too many lights and is solved by #77 (see section 4). **New: speed round 1 (#82 to #88).** We played the game for 40 minutes in a test browser made to act like a phone (small screen, 4× slower CPU). With #82 to #88: freezes over 0.1 s went from 88 to 46 (the worst from 1 s to 0.25 s), the city shows up twice as fast at startup (11.7 s → 5.7 s), the 1-second freeze when the piano/music plays is gone, and memory stays flat. More speed rounds will follow. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
+**Last checked:** `integration/combined-game` @ `71858f0` (2026-12-09): #76, #77, #78, #80 and #81 are done (thanks!). The dark look on the phone was caused by too many lights and is solved by #77 (see section 4). **New: speed round 1 (#82 to #88).** We played the game for 40 minutes in a test browser made to act like a phone (small screen, 4× slower CPU). With #82 to #88: freezes over 0.1 s went from 88 to 46 (the worst from 1 s to 0.25 s), the city shows up twice as fast at startup (11.7 s → 5.7 s), the 1-second freeze when the piano/music plays is gone, and memory stays flat. **Speed round 2 (#89 to #94)** on top of that: freezes went down again from 71 to 33, menus, buildings and rides got about 20 % faster per frame, and idle, walking, music and nightfall now reach our smoothness target on a slow phone. More speed rounds will follow. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
 
 > **Suggested order:** nothing open right now except the old #15 (on hold) and #20 (out of date).
 
@@ -3515,6 +3521,174 @@ const fsCulled=fsCullNpcs();try{renderer.render(scene,camera)}catch(renderError)
 ```
 
 **How to test:** On a phone, turn the camera around quickly in busy streets: NPCs must never pop in or disappear at the screen edges. On a PC nothing changes.
+
+---
+
+### #89: Hidden things no longer get their position recalculated every frame
+**Status:** 🟡 Open · **Severity:** high (biggest single win: about a third of the drawing time on phones) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (works on its own; the biggest gain comes together with #88, which hides off-screen people while drawing)
+**Tested:** Tested together with round 1 (headless Edge, phone emulation, CPU 4x slower). Drawing one frame near the start: 20.8 ms (round 1) -> 14 ms (round 2); without only this fix 19.6-21 ms, so this fix gives about 6 ms. In a CPU profile the matrix work dropped from about 1,560 to 760 ms per 8 s. Checked: all 84 people still walk (66 moved, 66 swung their legs in 5 s, same as before), no stale positions (1,749 visible objects checked, 0 wrong), screenshots day/night look the same (only people who walked elsewhere differ), interiors on first and second visit look the same. Not tested on a real phone or the wardrobe screen. Combined check: #82 to #94 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors, day and night screenshots, three building interiors (first and second visit) and three menus look the same.
+
+**Problem (simple):** Every frame the game recalculates the exact position of every 3D part in the world (about 9,500 parts), even parts that are hidden at that moment: the people behind the camera on phones (round 1 hides them while drawing), the whole city while you are inside a building, the room while you are outside, and the outfit pieces you are not wearing. Hidden parts are never drawn, so this work is wasted. On a phone it costs about 8 ms per frame.
+
+**What it does (use this if the code below no longer matches):** Right after the line that creates the city group (const city=new THREE.Group();scene.add(city);) add a small wrapper around three.js's updateMatrixWorld: if an object is hidden (visible===false) it skips the work for that object and everything inside it, and only remembers that it must update the next time. As soon as the object is shown again it is updated as before, so nothing moves or looks different.
+
+Find this code (it appears exactly once):
+```
+const city=new THREE.Group();scene.add(city);
+```
+Replace it with:
+```
+(function fsSkipHiddenMatrixUpdates(){/* phones: objects that are hidden (visible=false) are not drawn, so skip their per-frame position maths; they catch up as soon as they are shown again */const P=THREE.Object3D.prototype,orig=P.updateMatrixWorld;if(P.fsSkipHidden)return;P.fsSkipHidden=true;P.updateMatrixWorld=function(force){if(this.visible===false){if(force)this.matrixWorldNeedsUpdate=true;return}return orig.call(this,force)}})();const city=new THREE.Group();scene.add(city);
+```
+
+**How to test:** Walk around for a minute by day and by night: people still walk and swing their arms, the player still animates, cars/props are where they were. Enter and leave a building twice: the room and the city appear correctly. Change hair/outfit in the wardrobe: the new pieces sit in the right place.
+
+---
+
+### #90: Menus: the hidden 3D city behind a full-screen menu is drawn once a second instead of 30 times
+**Status:** 🟡 Open · **Severity:** high (menus were the slowest scenario) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested: behind an open menu the 3D city is now drawn about once a second (was 21 times a second). Menu screenshots are pixel-identical to round 1. After closing a menu the game draws normally again within the same second (9-10 frames in the next second, same as before). Menus scenario: p95 61 -> 43 ms (it includes the moments between menus when nothing covers the city). Combined check: #82 to #94 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors, day and night screenshots, three building interiors (first and second visit) and three menus look the same.
+
+**Problem (simple):** When a menu (main menu, map, inventory, music library, career, settings, shops) is open, it covers the whole screen with a dark, blurred panel. The game still draws the full 3D city behind it 30 times a second, which makes menus the slowest part of the game on phones (57 ms per frame).
+
+**What it does (use this if the code below no longer matches):** In the main loop, while the menu panel (#overlay) is open, call renderer.render only once per second (the game itself keeps running: music, clock, missions). When the menu closes, drawing goes back to every frame immediately.
+
+**Part A.** Find this code (it appears exactly once):
+```
+let lastTime=performance.now(),lastMobileFrame=0,fsUpdateErrorShown=false;
+```
+Replace it with:
+```
+let lastTime=performance.now(),lastMobileFrame=0,fsUpdateErrorShown=false,fsCoveredRenderAt=-1e9;
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+try{renderer.render(scene,camera)}catch(renderError)
+```
+Replace it with:
+```
+try{/* a full-screen menu (#overlay) covers the 3D view: draw the city behind it only once a second */const fsCovered=overlay.style.display==='block';if(!fsCovered||t-fsCoveredRenderAt>=1000){fsCoveredRenderAt=fsCovered?t:-1e9;renderer.render(scene,camera)}}catch(renderError)
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Open each menu (ESC / menu button, map, inventory, music library, career, settings): they look and work the same; the blurred city behind them still shows. Close the menu: the game moves smoothly again straight away.
+
+---
+
+### #91: Entering a building: reuse the floor pattern instead of painting it pixel by pixel every time
+**Status:** 🟡 Open · **Severity:** high (about 120 ms of every building entry on a phone) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested together with #92: entering a building (CPU 4x slower) went from 120-250 ms to 18-100 ms on a repeat visit. Floors of record store, studio and gear shop look the same on first and second visit (screenshot difference 0.2%, from people/animation). Combined check: #82 to #94 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors, day and night screenshots, three building interiors (first and second visit) and three menus look the same.
+
+**Problem (simple):** Every time you enter a building, the game paints the floor pattern (512x512 pixels of random grain) from scratch. On a phone that alone takes about 120 ms, which is most of the freeze when you walk through a door.
+
+**What it does (use this if the code below no longer matches):** surfaceTexture(kind) now keeps the painted canvas for each kind (wood, rubber, walk, road, wall) the first time it is made, and later calls make a new texture from that same canvas. The texture itself is still new each time, so #76 can still clean it up when you leave.
+
+Find this code (it appears exactly once):
+```
+function surfaceTexture(kind){
+```
+Replace it with:
+```
+const fsSurfaceCanvases=new Map();function surfaceTexture(kind){/* the painted grain canvas is made once per kind and reused (same look); every call still returns its own texture */const old=fsSurfaceCanvases.get(kind);if(old){const t=new THREE.CanvasTexture(old);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(mobileDevice?2:8,renderer.capabilities.getMaxAnisotropy());return t}const made=fsPaintSurfaceTexture(kind);fsSurfaceCanvases.set(kind,made.image);return made}function fsPaintSurfaceTexture(kind){
+```
+
+**How to test:** Enter a record store, a studio and a gear shop twice each: the floors look the same as before (wood, rubber, tiles).
+
+---
+
+### #92: Entering a building: keep the compiled shaders of rooms
+**Status:** 🟡 Open · **Severity:** high (50-190 ms freeze on the first frame inside a building) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (changes one line of #76 disposeInteriorResources, which is in 71858f0)
+**Tested:** Tested together with #91: the first frame inside a building on a repeat visit went from 50-190 ms to 0-86 ms. Over a 10-minute session (4 cycles of 3 building visits each) shaders went 45 -> 46 -> 46 -> 47 (round 1: 34-35), geometries ~3,700 and JS memory 52-53 MB stayed flat. Long freezes over 100 ms in the buildings scenario: 22 -> 8. Combined check: #82 to #94 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors, day and night screenshots, three building interiors (first and second visit) and three menus look the same.
+
+**Problem (simple):** When you leave a building, #76 cleans up the room. That clean-up also throws away the compiled "shaders" (the small GPU programs that draw each kind of surface), so the next time you enter any building the phone has to compile them again, which freezes the first frame inside for 50-190 ms.
+
+**What it does (use this if the code below no longer matches):** In disposeInteriorResources, still dispose the room's geometries and textures (those use GPU memory), but do not call dispose() on its ordinary materials. A material holds no GPU memory itself; the browser frees it automatically once the room is gone, and the compiled shaders stay ready for the next room (their number stays fixed, about 36).
+
+Find this code (it appears exactly once):
+```
+for(const m of owned.materials)if(!shared.materials.has(m))m.dispose();
+```
+Replace it with:
+```
+/* plain materials hold no GPU memory: not disposing them keeps their compiled shaders, so the next room opens without recompiling (only custom shader materials, which this game does not use, are disposed) */for(const m of owned.materials)if(!shared.materials.has(m)&&(m.isShaderMaterial||m.isRawShaderMaterial))m.dispose();
+```
+
+**How to test:** Enter and leave buildings 10 times or more: the room looks right each time and memory stays flat (in the test the number of shaders stayed at about 36 and the JS memory stayed flat).
+
+---
+
+### #93: Car windows: draw the flat windows in one pass instead of two
+**Status:** 🟡 Open · **Severity:** medium (about 1-3 ms per frame when parked cars are on screen) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested: pictures of the parked cars from 5 angles rendered with one pass and with two passes are pixel-for-pixel identical (0 differing pixels). Drawing a frame near the parked cars: about 3 ms faster (17.2 -> 14 ms, single measurement). Combined check: #82 to #94 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors, day and night screenshots, three building interiors (first and second visit) and three menus look the same.
+
+**Problem (simple):** The see-through car glass is double-sided. three.js draws double-sided see-through things twice (back, then front) and re-checks their shader both times, every frame. For the flat windows (4 side windows and the windscreen of every car) this gives exactly the same picture as drawing them once, so it is wasted work. The curved glass roof keeps the two-pass drawing, because there it does make a (small) visible difference.
+
+**What it does (use this if the code below no longer matches):** In car(): make a copy of the glass material (fsFlatGlass, double-sided, forceSinglePass=true) and use it for the 4 side windows and the windscreen. The roof keeps the original sideGlass, which stays double-sided exactly as before.
+
+**Part A.** Find this code (it appears exactly once):
+```
+const roofGlass=ellipsoid(g,sideGlass,-.02,1.49,0,.48,.095,.64);
+```
+Replace it with:
+```
+/* flat windows cannot overlap themselves, so drawing both sides in one pass gives the same picture as two passes */const fsFlatGlass=sideGlass.clone();fsFlatGlass.side=THREE.DoubleSide;fsFlatGlass.forceSinglePass=true;const roofGlass=ellipsoid(g,sideGlass,-.02,1.49,0,.48,.095,.64);
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+for(const sh of [winShape,rearShape]){const geo=new THREE.ShapeGeometry(sh,10);const mesh=new THREE.Mesh(geo,sideGlass);mesh.position.z=side*.755;mesh.material.side=THREE.DoubleSide;g.add(mesh)}
+```
+Replace it with:
+```
+for(const sh of [winShape,rearShape]){const geo=new THREE.ShapeGeometry(sh,10);const mesh=new THREE.Mesh(geo,fsFlatGlass);mesh.position.z=side*.755;sideGlass.side=THREE.DoubleSide;g.add(mesh)}
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+new THREE.PlaneGeometry(1.25,.47),sideGlass)
+```
+Replace it with:
+```
+new THREE.PlaneGeometry(1.25,.47),fsFlatGlass)
+```
+
+Apply all 3 parts together (they belong together).
+
+**How to test:** Look at a parked car from the side, the front and from above, by day and at night: the windows and the glass roof look the same as before.
+
+---
+
+### #94: Player walking: skip walls that are far away before doing the exact collision maths
+**Status:** 🟡 Open · **Severity:** low-medium (about 1 ms per frame while moving) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0`
+**Tested:** Tested: 6,000 random moves next to walls, fences, cars and ramps give exactly the same results before and after (same checksum); the collision check is about 20x faster. Not tested by hand on a phone. Combined check: #82 to #94 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors, day and night screenshots, three building interiors (first and second visit) and three menus look the same.
+
+**Problem (simple):** Every frame you move, the game checks the player against all ~550 wall boxes in the city, several times, with fairly heavy maths (rotations) for each one, even for walls on the other side of the map.
+
+**What it does (use this if the code below no longer matches):** In resolveWorldMotion, before the exact check, skip a wall box when the new position is further away from its centre than its half width + half depth + the player radius (then the player cannot touch it, so the result is exactly the same).
+
+**Part A.** Find this code (it appears exactly once):
+```
+for(const b of worldBlockers){if(parkSurfacePass(b,nx,z))continue;
+```
+Replace it with:
+```
+for(const b of worldBlockers){const fsReach=(b.halfW||0)+(b.halfD||0)+radius;if(Math.abs(nx-b.x)>fsReach||Math.abs(z-b.z)>fsReach)continue;if(parkSurfacePass(b,nx,z))continue;
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+for(const b of worldBlockers){if(parkSurfacePass(b,x,nz))continue;
+```
+Replace it with:
+```
+for(const b of worldBlockers){const fsReach=(b.halfW||0)+(b.halfD||0)+radius;if(Math.abs(x-b.x)>fsReach||Math.abs(nz-b.z)>fsReach)continue;if(parkSurfacePass(b,x,nz))continue;
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Walk, skate and ride BMX into walls, fences, parked cars, the skatepark ramps and rails: you are stopped (or ride over ramps/rails) exactly as before.
 
 ---
 
