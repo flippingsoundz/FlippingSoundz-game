@@ -19,7 +19,7 @@
 .fallLane:nth-child(1){--lane:#e8b66e}.fallLane:nth-child(2){--lane:#d87965}.fallLane:nth-child(3){--lane:#68cbbb}.fallLane:nth-child(4){--lane:#a58bd2}
 .fallLabel{position:absolute;top:7px;left:0;right:0;text-align:center;font-size:9px;font-weight:900;color:var(--lane);letter-spacing:.5px}
 .fallHitZone{position:absolute;left:0;right:0;bottom:17px;height:5px;background:var(--lane);box-shadow:0 0 12px var(--lane)}
-.fallNote{position:absolute;top:0;left:18%;width:64%;height:18px;border-radius:6px;background:var(--lane);box-shadow:0 0 14px var(--lane);animation:fsFall 1.25s linear forwards}
+.fallNote{position:absolute;top:0;left:18%;width:64%;height:18px;border-radius:6px;background:var(--lane);box-shadow:0 0 14px var(--lane);animation:fsFall 1.25s linear forwards;display:flex;align-items:center;justify-content:center;color:#111;font-size:9px;font-weight:950;letter-spacing:.3px}
 .fallNote.hit{opacity:.25;animation:none;top:190px}
 .fallNote.miss{opacity:.15;animation:none;top:205px}
 @keyframes fsFall{from{transform:translateY(0)}to{transform:translateY(190px)}}
@@ -1775,7 +1775,7 @@ window.openFallingChallenge=(kind,level=1)=>{
   const spawnDelay=500+i*510;
   setTimeout(()=>{
    if(!document.querySelector('#careerRhythm')||careerRhythmState!==state)return;
-   const el=document.createElement('div');el.className='fallNote';document.querySelector('#fallLane'+lane).appendChild(el);
+   const el=document.createElement('div');el.className='fallNote';el.textContent=melody?labels[lane]:'';document.querySelector('#fallLane'+lane).appendChild(el);
    const note={lane,hitAt:performance.now()+1250,el,hit:false,missed:false};state.notes.push(note);state.spawned++;
    setTimeout(()=>{if(!document.querySelector('#careerRhythm')||careerRhythmState!==state||note.hit||note.missed)return;note.missed=true;note.el.classList.add('miss');state.resolved++;state.miss++;state.combo=0;const e=document.querySelector('#fallScore');if(e)e.textContent='Score '+state.score+' · Combo 0';const d=document.querySelector('#fallBreakdown');if(d)d.textContent='Perfect '+state.perfect+' · Good '+state.good+' · Miss '+state.miss;const st=document.querySelector('#fallStatus');if(st)st.textContent='Miss · note passed the hit line';finish()},1580);
   },spawnDelay);
