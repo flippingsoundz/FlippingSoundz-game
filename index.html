@@ -1354,6 +1354,7 @@ window.recreatePlay=(target,rowIndex)=>{
  tick();
 };
 window.recreateCheckLayer=()=>{
+ window.recreateSyncVisibleGrid();
  const layer=recreateLayerNames[recreateLayer],ri=recreateLaneIndex(layer),target=recreateDefs[recreateN].rows[ri][1],placed=recreateGrid[ri];let correct=0,missed=0,extra=0;
  target.forEach(st=>{if(placed.includes(st))correct++;else missed++});placed.forEach(st=>{if(!target.includes(st))extra++});
  const accuracy=Math.round(correct/Math.max(1,target.length+extra)*100),e=document.querySelector('#recreateResult');
@@ -1362,12 +1363,17 @@ window.recreateCheckLayer=()=>{
   if(recreateLayer<2){recreateLayer++;window.recreateRenderLayer()}else{say('ALL THREE LAYERS BUILT · COMBINE YOUR GROOVE');window.recreateRenderMix()}
  }else if(e)e.textContent=layer+' accuracy '+accuracy+'% · '+missed+' missing · '+extra+' extra hits. Adjust this layer and check again.';
 };
+window.recreateSyncVisibleGrid=()=>{const wrap=document.querySelector("#content .seqWrap");if(!wrap)return;recreateGrid=recreateDefs[recreateN].rows.map((row,ri)=>Array.from(wrap.querySelectorAll('.seqStep.on[data-row="'+ri+'"]')).map(cell=>Number(cell.dataset.step)).filter(step=>Number.isInteger(step)&&step>=0&&step<16));};
 window.recreateCheck=()=>{
+ window.recreateSyncVisibleGrid();
  const d=recreateDefs[recreateN],e=document.querySelector('#recreateResult');let correct=0,missed=0,extra=0,targetCount=0;
+ const extraDetails=[];
  d.rows.forEach((r,ri)=>{
   targetCount+=r[1].length;
   r[1].forEach(st=>{if(recreateGrid[ri].includes(st))correct++;else missed++});
-  recreateGrid[ri].forEach(st=>{if(!r[1].includes(st))extra++});
+  const rowExtras=recreateGrid[ri].filter(st=>!r[1].includes(st));
+  extra+=rowExtras.length;
+  if(rowExtras.length)extraDetails.push(r[0]+': '+rowExtras.map(st=>st+1).join(', '));
  });
  const accuracy=Math.round(correct/Math.max(1,targetCount+extra)*100);
  if(accuracy>=88&&missed<=Math.max(1,Math.floor(targetCount*.15))){
@@ -1384,7 +1390,7 @@ window.recreateCheck=()=>{
   if(recreateStages.size===5&&!careerDone.has('sound_recreation')){
    done.add(1);award(100,35);careerProgress('drum_recreated');careerDone.add('sound_recreation');window.syncMissionRings?.();say('CREATE THE SOUND MASTERED · ALL FIVE GROOVES COMPLETE!');
   }
- }else if(e)e.textContent=correct+'/'+targetCount+' target hits placed · '+extra+' extra hits · '+accuracy+'% accuracy. Aim for 88% or higher and listen again.';
+ }else if(e)e.textContent=correct+'/'+targetCount+' target hits placed · '+extra+' extra hits · '+accuracy+'% accuracy.'+(extraDetails.length?' Extra steps counted: '+extraDetails.join(' | ')+'.':'')+' Aim for 88% or higher and listen again.';
 };
 
 let combo=0,rhythmStep=0,lastRhythm=0;const rhythmPattern=[0,1,2,1,0,1,2,3];window.rhythm=(i,b)=>{const now=performance.now(),gap=now-lastRhythm;lastRhythm=now;b.classList.add('active');setTimeout(()=>b.classList.remove('active'),120);drum(['KICK','SNARE','HAT','CLAP'][i]);if(i!==rhythmPattern[rhythmStep]||(rhythmStep>0&&(gap<180||gap>1100))){rhythmStep=0;combo=0;say('Pattern reset · Start with KICK and follow the sequence.')}else{rhythmStep++;combo=rhythmStep;let e=document.querySelector('#combo');if(e)e.textContent='Pattern '+rhythmStep+'/8 · Crowd hype '+Math.min(100,Math.round(rhythmStep/8*100))+'%';if(rhythmStep===8){done.add(2);award(110,45);close();say('DRUM HERO completed!')}}};
