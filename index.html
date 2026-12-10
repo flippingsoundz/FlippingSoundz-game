@@ -2568,12 +2568,12 @@ function mountWardrobe3DPreview(id,o){
   // Small seams, collar and stitching bring the pieces to life.
   box(.32,.07,.08,trim,0,2.24,.25);
   const plinth=addMesh(new T.CylinderGeometry(.82,.92,.08,48),material('#142b30',.38,.35),0,-.015,0);plinth.receiveShadow=true;
-  const state={host,scene,camera,renderer,avatar,angle:0,zoom:1,drag:false,lastX:0,lastY:0,tilt:0,raf:0};wardrobePreview3DState=state;
+  const state={host,scene,camera,renderer,avatar,angle:0,zoom:1,drag:false,lastX:0,lastY:0,tilt:0,raf:0,pointers:new Map()};wardrobePreview3DState=state;
   const resize=()=>{if(!host.isConnected)return;const w=Math.max(180,host.clientWidth),h=Math.max(250,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
   state.resize=resize;resize();
-  const down=e=>{state.drag=true;state.lastX=e.clientX;state.lastY=e.clientY;host.setPointerCapture?.(e.pointerId);};
-  const move=e=>{if(!state.drag)return;state.angle+=(e.clientX-state.lastX)*.012;state.tilt=Math.max(-.22,Math.min(.22,state.tilt+(e.clientY-state.lastY)*.004));state.lastX=e.clientX;state.lastY=e.clientY;};
-  const up=()=>{state.drag=false;};
+  const down=e=>{state.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});state.drag=true;state.lastX=e.clientX;state.lastY=e.clientY;host.setPointerCapture?.(e.pointerId);};
+  const move=e=>{if(!state.pointers.has(e.pointerId))return;const previous=state.pointers.get(e.pointerId);if(state.pointers.size>=2){const pts=[...state.pointers.values()],before=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);state.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const updated=[...state.pointers.values()],after=Math.hypot(updated[0].x-updated[1].x,updated[0].y-updated[1].y);if(before>0)state.zoom=Math.max(.78,Math.min(1.45,state.zoom+(after-before)*.003));return;}state.angle+=(e.clientX-previous.x)*.012;state.tilt=Math.max(-.22,Math.min(.22,state.tilt+(e.clientY-previous.y)*.004));state.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});state.lastX=e.clientX;state.lastY=e.clientY;};
+  const up=e=>{state.pointers.delete(e.pointerId);state.drag=state.pointers.size>0;};
   host.addEventListener('pointerdown',down);host.addEventListener('pointermove',move);host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up);
   host.addEventListener('wheel',e=>{e.preventDefault();state.zoom=Math.max(.78,Math.min(1.45,state.zoom+(e.deltaY>0?-.06:.06)));},{passive:false});
   state.rotate=dir=>state.angle+=dir*.55;state.reset=()=>{state.angle=0;state.tilt=0;state.zoom=1;};
