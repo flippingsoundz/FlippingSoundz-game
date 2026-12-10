@@ -2499,32 +2499,40 @@ function mountWardrobe3DPreview(id,o){
   const ring=new T.Mesh(new T.TorusGeometry(1.35,.012,8,80),new T.MeshBasicMaterial({color:0x58cdbd,transparent:true,opacity:.65}));ring.rotation.x=Math.PI/2;ring.position.y=-.035;scene.add(ring);
   const avatar=new T.Group();scene.add(avatar);
   const material=(color,rough=.72,metal=0)=>new T.MeshStandardMaterial({color:new T.Color(color||'#777777'),roughness:rough,metalness:metal});
+  const fabric=(color,rough=.86)=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,128,128);ctx.strokeStyle='rgba(25,35,42,.10)';ctx.lineWidth=1;for(let p=-128;p<256;p+=7){ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p+128,128);ctx.stroke();}ctx.strokeStyle='rgba(255,255,255,.22)';for(let p=-128;p<256;p+=7){ctx.beginPath();ctx.moveTo(p,128);ctx.lineTo(p+128,0);ctx.stroke();}const tex=new T.CanvasTexture(canvas);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(2,3);return new T.MeshStandardMaterial({color:new T.Color(color||'#777777'),map:tex,roughness:rough});};
   const addMesh=(geo,mat,x,y,z,group=avatar)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m};
   const box=(w,h,d,mat,x,y,z,group=avatar)=>addMesh(new T.BoxGeometry(w,h,d),mat,x,y,z,group);
   const ball=(r,mat,x,y,z,sx=1,sy=1,sz=1)=>{const m=addMesh(new T.SphereGeometry(r,24,16),mat,x,y,z);m.scale.set(sx,sy,sz);return m};
   const limb=(a,b,r1,r2,mat)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),v=new T.Vector3().subVectors(B,A);const m=addMesh(new T.CylinderGeometry(r2,r1,v.length(),16,1),mat,...A.clone().add(B).multiplyScalar(.5).toArray());m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return m};
   const skin=material(o.skin||'#b9815c',.82),hair=material(o.hairColor||'#24201f',.88),topId=o.top||'tee',bottomId=o.bottom||'jeans';
   const topCol=topId==='sweater'||topId==='flipping-sweater'?'#d8d0b9':topId==='denim'?'#355c88':topId==='bomber'?'#202a38':topId==='puffer'?'#344b58':topId==='tour-jacket'?'#7046a8':topId==='flipping-midnight'?'#101b2c':topId==='flipping-blue'?'#152b55':topId==='penguin'?'#14191e':(o.shirtColor||'#416c70');
-  const top=material(topCol,.68,.03),trim=material(topId==='denim'?'#9db9d6':'#d6bd82',.48,.28),dark=material('#18232a'),pants=material(bottomId==='cargo'?'#68745e':bottomId==='joggers'?'#4b5964':(o.pantColor||'#35495a')) ,shoe=material(o.shoeColor||'#d8d8d0',.48,.12),sole=material('#20272b');
+  const top=fabric(topCol,.78),trim=material(topId==='denim'?'#9db9d6':'#d6bd82',.48,.28),dark=material('#18232a'),pants=fabric(bottomId==='cargo'?'#68745e':bottomId==='joggers'?'#4b5964':(o.pantColor||'#35495a'),.9),shoe=material(o.shoeColor||'#d8d8d0',.48,.12),sole=material('#20272b');
   // Tailored lower body: separate tapered legs, knee shaping, cuffs and footwear.
   for(const x of [-.25,.25]){
    limb([x,.12,0],[x*1.04,.98,0],.145,.205,pants);
    ball(.16,pants,x,.94,0,1,.8,1);
-   box(.30,.16,.31,shoe,x,.12,.08);
-   box(.32,.055,.34,sole,x,.055,.08);
-   for(let k=0;k<3;k++)box(.19,.012,.012,trim,x,.16+k*.035,.245);
+   const sneaker=box(.32,.18,.43,shoe,x,.14,.12);sneaker.rotation.x=-.04;
+   box(.34,.055,.44,sole,x,.055,.12);
+   box(.25,.07,.17,shoe,x,.22,.27);
+   for(let k=0;k<4;k++){const lace=box(.16,.012,.018,trim,x,.205+k*.025,.29-k*.025);lace.rotation.z=x<0?.12:-.12;}
+   box(.018,.11,.025,trim,x,.17,.34);
    if(bottomId==='cargo'){box(.25,.25,.055,pants,x*1.65,.63,.18);box(.25,.025,.06,trim,x*1.65,.76,.215);box(.018,.19,.012,trim,x*1.65,.64,.213);}
    if(bottomId==='joggers'){box(.30,.07,.32,dark,x,.22,0);}
    if(bottomId==='jeans'){limb([x,.32,.151],[x,.79,.151],.006,.006,trim);}
   }
   box(.39,.17,.34,dark,0,1.02,0);
   // Upper body silhouette and layered sleeves.
-  const torso=box(.91,1.02,.52,top,0,1.77,0);torso.scale.y=1.02;
+  const torso=ball(.53,top,0,1.78,0,1.0,1.02,.55);torso.scale.set(1.0,1.02,.55);
+  ball(.34,top,-.34,2.13,0,1,.75,.72);ball(.34,top,.34,2.13,0,1,.75,.72);
+  ball(.43,top,0,1.30,0,1,.34,.62);
   for(const side of [-1,1]){
-   limb([side*.48,2.13,0],[side*.64,1.67,.015],.19,.145,top);
+   ball(.19,top,side*.43,2.12,0,1,1,.95);
+   limb([side*.48,2.12,0],[side*.64,1.67,.015],.19,.145,top);
+   ball(.15,top,side*.64,1.67,.015,1,1,1);
    limb([side*.64,1.67,.015],[side*.69,1.28,.07],.145,.105,top);
    ball(.11,skin,side*.69,1.23,.08);
    box(.29,.11,.31,trim,side*.69,1.36,.06);
+   for(let seam=0;seam<3;seam++)box(.012,.22,.012,trim,side*(.57+seam*.025),1.82,.14);
   }
   // Clothing-specific construction: hood, ribbed knit, puffer quilting, jacket panels and pockets.
   if(topId==='hoodie'||topId==='flipping-hoodie'){
@@ -2551,23 +2559,32 @@ function mountWardrobe3DPreview(id,o){
   }
   // Neck, head, facial detail, hairstyle and accessories.
   box(.22,.27,.22,skin,0,2.38,0);ball(.34,skin,0,2.78,0,1,.98,.92);
+  for(const side of [-1,1]){ball(.09,skin,side*.335,2.76,0,1,1,.72);ball(.035,material('#a96e58'),side*.36,2.76,.025,.8,1,.6);}
+  ball(.065,skin,0,2.72,.315,.75,1,1.15);
   ball(.355,hair,0,2.99,-.045,1,.52,.98);
+  ball(.17,hair,-.25,2.88,.08,.8,.8,.8);ball(.17,hair,.25,2.88,.08,.8,.8,.8);
+  for(const side of [-1,1]){const brow=box(.13,.027,.025,hair,side*.12,2.88,.31);brow.rotation.z=side*.08;}
   if(o.hair==='locs'){for(let x=-2;x<=2;x++)limb([x*.105,2.91,-.01],[x*.11,2.48,.015],.045,.035,hair);}
   if(o.hair==='curls'){for(let x=-2;x<=2;x++)for(let z=-1;z<=1;z++)ball(.09,hair,x*.12,3.02+((x+z)%2)*.025,z*.12);}
   if(['cap','snapback'].includes(o.hat)){const cap=addMesh(new T.SphereGeometry(.35,24,12,0,Math.PI*2,0,Math.PI/2),material(o.hat==='snapback'?'#a43e42':'#263f48'),0,3.04,0);cap.scale.y=.48;box(.44,.035,.27,trim,0,2.98,.25);}
   if(o.hat==='beanie'){ball(.35,material('#35414b'),0,3.04,0,1,.62,1);box(.66,.09,.62,trim,0,2.86,0);}
   if(o.hat==='bucket'){ball(.35,material('#b27b32'),0,3.02,0,1,.48,1);box(.78,.055,.72,trim,0,2.91,0);}
   // Eyes, nose and smile are actual geometry, not a flat sprite.
-  for(const x of [-.12,.12]){ball(.035,dark,x,2.79,.306,.8,1,.5);ball(.012,material('#f6f1e5'),x-.008,2.80,.323);}
+  for(const x of [-.12,.12]){ball(.038,dark,x,2.79,.306,.8,1,.5);ball(.014,material('#f6f1e5'),x-.009,2.802,.326);ball(.006,material('#101820'),x,2.79,.333);}
   ball(.035,skin,0,2.70,.32,.8,1,.8);
-  const smile=addMesh(new T.TorusGeometry(.075,.009,6,20,Math.PI),dark,0,2.65,.31);smile.rotation.z=Math.PI;
+  const smile=addMesh(new T.TorusGeometry(.075,.009,8,24,Math.PI),dark,0,2.65,.31);smile.rotation.z=Math.PI;
+  ball(.018,material('#f1d9c8'),-.035,2.615,.322,.8,.6,.4);ball(.018,material('#f1d9c8'),.035,2.615,.322,.8,.6,.4);
   if(o.glasses==='frames'){for(const x of [-.13,.13]){const lens=addMesh(new T.TorusGeometry(.105,.014,8,24),trim,x,2.79,.33);lens.scale.y=.72;}box(.10,.018,.018,trim,0,2.80,.34);}
   if(o.headphones==='studio'){const band=addMesh(new T.TorusGeometry(.37,.035,10,36,Math.PI),dark,0,2.88,-.015);band.rotation.z=Math.PI;for(const x of [-.36,.36])box(.11,.27,.12,material('#65cdbd',.35,.2),x,2.72,0);}
   if(o.chain&&o.chain!=='none'){const chain=addMesh(new T.TorusGeometry(.29,.018,8,40,Math.PI),material(o.chain==='ice'?'#dce5e8':'#c69b55',.3,.75),0,2.12,.18);chain.rotation.x=Math.PI/2;ball(.055,trim,0,1.88,.29);}
   if(o.boombox==='classic'){const g=new T.Group();avatar.add(g);box(.36,.24,.14,dark,0,0,0,g);for(const x of [-.10,.10]){const sp=addMesh(new T.CylinderGeometry(.065,.065,.025,20),trim,x,0,.085,g);sp.rotation.x=Math.PI/2;}g.position.set(.82,1.30,.12);g.rotation.z=-.12;}
   // Small seams, collar and stitching bring the pieces to life.
-  box(.32,.07,.08,trim,0,2.24,.25);
-  const plinth=addMesh(new T.CylinderGeometry(.82,.92,.08,48),material('#142b30',.38,.35),0,-.015,0);plinth.receiveShadow=true;
+  box(.34,.08,.09,trim,0,2.24,.25);
+  // Raised garment seams, collar stitching and pocket hardware.
+  for(const side of [-1,1]){limb([side*.43,2.10,.245],[side*.34,1.38,.265],.008,.008,trim);ball(.025,trim,side*.29,1.53,.29);}
+  for(let n=0;n<5;n++)ball(.018,trim,0,1.53+n*.13,.305,.8,1,.5);
+  const plinth=addMesh(new T.CylinderGeometry(.82,.92,.08,64),material('#142b30',.32,.42),0,-.015,0);plinth.receiveShadow=true;
+  const halo=addMesh(new T.TorusGeometry(1.02,.009,8,96),new T.MeshBasicMaterial({color:0xe4bd70,transparent:true,opacity:.8}),0,.03,0);halo.rotation.x=Math.PI/2;
   const state={host,scene,camera,renderer,avatar,angle:0,zoom:1,drag:false,lastX:0,lastY:0,tilt:0,raf:0,pointers:new Map()};wardrobePreview3DState=state;
   const resize=()=>{if(!host.isConnected)return;const w=Math.max(180,host.clientWidth),h=Math.max(250,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
   state.resize=resize;resize();
