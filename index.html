@@ -3108,7 +3108,8 @@ window.openMissionTab=()=>{
  const overview='<div data-fs-mission-panel="overview">'+trackerHtml+'<section id="sideMissionLiveTracker" class="missionObjectivesPanel"></section>'+stats+'</div>';
  const mainTrackerHtml='<section id="activeMissionObjectivesMainTab" class="missionObjectivesPanel"><div class="careerTag">LIVE MISSION TRACKER</div><p class="seqHint">Current story mission · three objectives with live progress.</p></section>';
  const tabs='<div data-fs-mission-panel="main" style="display:none">'+mainTrackerHtml+rotationHtml+'</div><div data-fs-mission-panel="side" style="display:none"><section id="sideMissionLiveTrackerTab" class="missionObjectivesPanel"></section>'+sideHtml+'</div><div data-fs-mission-panel="achievements" style="display:none">'+achievements+'</div><div data-fs-mission-panel="mentors" style="display:none">'+mentorHtml+'</div>';
- el.innerHTML='<h2>MISSIONS · YOUR PROGRESS</h2>'+profileHtml+nav+overview+tabs; window.fsMissionSection('overview');
+ const dialogNav=el.querySelector('.fsDialogNav')?.outerHTML||'';
+ el.innerHTML=dialogNav+'<h2>MISSIONS · YOUR PROGRESS</h2>'+profileHtml+nav+overview+tabs; window.fsMissionSection('overview');
  window.refreshMissionTabObjectives?.();window.refreshSideMissionProgressHud?.();
 };
 
