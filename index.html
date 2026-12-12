@@ -1142,6 +1142,109 @@ function buildInterior(type,name){
  }
  rebuildInteriorColliders();
 }
+
+/* FLIPPINGSOUNDZ STUDIO BUILDER · Sims-style room editor */
+const FS_STUDIO_DESIGN_KEY='FS_STUDIO_DESIGN_V1';
+let fsStudioEditor=null,fsStudioSelected=null,fsStudioDragging=false,fsStudioPointer=null,fsStudioRaycaster=new THREE.Raycaster(),fsStudioFloorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),fsStudioLight=null;
+const fsStudioCatalog={
+ sofa:{label:'Sofa',color:0x536b70},desk:{label:'Production desk',color:0x624a38},chair:{label:'Studio chair',color:0x293944},speakers:{label:'Studio monitors',color:0x171d22},keyboard:{label:'MIDI keyboard',color:0x252b31},plant:{label:'Plant',color:0x426b4b},lamp:{label:'Floor lamp',color:0xd9ad70},shelf:{label:'Equipment shelf',color:0x624a38},poster:{label:'Wall poster',color:0x9b86ef},rug:{label:'Area rug',color:0x344c50},rack:{label:'Rack unit',color:0x202a32}
+};
+function fsStudioKey(){return FS_STUDIO_DESIGN_KEY+':'+String(activeBuilding?.name||'personal-studio').toLowerCase().replace(/[^a-z0-9]+/g,'_')}
+function fsStudioMat(color,rough=.8,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
+function fsStudioMakeObject(kind,descriptor={}){
+ const group=new THREE.Group();group.name='FS Studio '+kind;group.userData.fsStudioPlaceable=true;group.userData.fsStudioKind=kind;
+ const color=descriptor.color??fsStudioCatalog[kind]?.color??0x536b70,main=fsStudioMat(color),dark=fsStudioMat(0x20272c),trim=fsStudioMat(0xc29a62,.48,.35),soft=fsStudioMat(color,.96);
+ const b=(x,y,z,w,h,d,m=main)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;group.add(o);return o};
+ const round=(x,y,z,sx,sy,sz,m=soft)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;group.add(o);return o};
+ const c=(x,y,z,r,h,m=trim)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16),m);o.position.set(x,y,z);o.castShadow=true;group.add(o);return o};
+ if(kind==='sofa'){b(0,.35,0,2.1,.35,.82,dark);round(0,.57,.05,1.02,.25,.42,soft);round(0,.94,-.31,1.03,.52,.19,soft);for(const x of [-.9,.9]){round(x,.67,0,.2,.39,.48,main);c(x,.14,.18,.055,.25,dark)}for(const x of [-.5,.5])round(x,.7,.02,.46,.18,.38,soft)}
+ else if(kind==='desk'){b(0,.82,0,2.2,.14,1.05);for(const x of [-.92,.92])b(x,.42,0,.12,.76,.9,dark);b(0,.68,.38,1.8,.08,.08,trim)}
+ else if(kind==='chair'){c(0,.44,0,.07,.72,trim);c(0,.12,0,.38,.08,dark);for(let n=0;n<5;n++){const a=n*Math.PI*2/5;const leg=b(Math.cos(a)*.23,.1,Math.sin(a)*.23,.48,.06,.07,trim);leg.rotation.y=-a}round(0,.76,0,.48,.17,.45,soft);round(0,1.18,-.34,.45,.58,.15,main);for(const x of [-.45,.45])b(x,.98,0,.07,.08,.42,trim)}
+ else if(kind==='speakers'){for(const x of [-.38,.38]){b(x,.55,0,.62,1.05,.55,dark);c(x,.38,.29,.19,.06,trim);c(x,.38,.34,.135,.045,main);c(x,.78,.3,.085,.05,trim)}}
+ else if(kind==='keyboard'){b(0,.83,0,2,.14,.68,dark);for(let n=0;n<17;n++)b(-.88+n*.11,.92,.02,.095,.035,.5,n%7===2||n%7===6?dark:trim)}
+ else if(kind==='plant'){c(0,.28,0,.3,.48,trim);const stem=c(0,.9,0,.035,1.1,dark);for(let n=0;n<7;n++){const a=n*Math.PI*2/7;round(Math.cos(a)*.32,1.05+(n%2)*.12,Math.sin(a)*.32,.19,.38,.16,main)}}
+ else if(kind==='lamp'){c(0,.95,0,.035,1.8,trim);c(0,.08,0,.28,.12,dark);const shade=new THREE.Mesh(new THREE.ConeGeometry(.32,.42,20,1,true),trim);shade.position.y=1.82;group.add(shade)}
+ else if(kind==='shelf'){for(const y of [.35,1.05,1.75])b(0,y,0,1.8,.1,.48);for(const x of [-.84,.84])b(x,1,0,.09,2,.5,dark);for(let n=0;n<5;n++)b(-.68+n*.33,.62,0,.22,.38,.34,n%2?trim:main)}
+ else if(kind==='poster'){b(0,1.5,0,1.1,1.35,.07,dark);b(0,1.5,.045,.98,1.22,.025,main);b(0,1.45,.065,.66,.08,.018,trim)}
+ else if(kind==='rug'){b(0,.025,0,2.8,.04,2,main)}
+ else if(kind==='rack'){b(0,.9,0,.95,1.8,.72,dark);for(let y of [.25,.7,1.15,1.6]){b(0,y,.38,.84,.3,.04,trim);for(let x of [-.28,0,.28])c(x,y,.43,.045,.035,main)}}
+ group.position.set(descriptor.x??0,descriptor.y??0,descriptor.z??0);group.rotation.y=descriptor.rotation??0;group.scale.setScalar(descriptor.scale??1);group.traverse(o=>{if(o.isMesh)o.userData.fsStudioChild=true});return group;
+}
+function fsStudioAll(){return (interiorRoom.userData.fsStudioObjects||[]).filter(o=>o.parent===interiorRoom)}
+function fsStudioPersist(){
+ if(!inRoom||!activeBuilding)return;
+ const data={objects:fsStudioAll().map(o=>({kind:o.userData.fsStudioKind,x:o.position.x,y:o.position.y,z:o.position.z,rotation:o.rotation.y,scale:o.scale.x,color:o.children.find(c=>c.material?.color)?.material.color.getHex()})),wallColor:interiorRoom.userData.fsWallColor||null,floorStyle:interiorRoom.userData.fsFloorStyle||'default',lightColor:interiorRoom.userData.fsLightColor||'#58d6c5',lightPower:interiorRoom.userData.fsLightPower??.8};
+ try{localStorage.setItem(fsStudioKey(),JSON.stringify(data))}catch(e){say('Studio save failed · device storage may be full.')}
+}
+function fsStudioLoad(name){
+ if(!['apartment','studio','gear'].includes(activeBuilding?.type))return;
+ let data={};try{data=JSON.parse(localStorage.getItem(fsStudioKey())||'{}')}catch(e){}
+ interiorRoom.userData.fsStudioObjects=[];
+ (data.objects||[]).forEach(d=>{if(!fsStudioCatalog[d.kind])return;const o=fsStudioMakeObject(d.kind,d);interiorRoom.add(o);interiorRoom.userData.fsStudioObjects.push(o)});
+ if(data.wallColor)fsStudioSetWalls(data.wallColor,false);
+ fsStudioSetFloor(data.floorStyle||'default',false);
+ fsStudioSetLight(data.lightColor||'#58d6c5',data.lightPower??.8,false);
+}
+function fsStudioSetWalls(color,save=true){
+ interiorRoom.traverse(o=>{if(o.isMesh&&o.geometry?.type==='BoxGeometry'&&o.position.y>1.5&&o.position.y<3.2&&Math.abs(o.position.x)>8.5||o.isMesh&&o.geometry?.type==='BoxGeometry'&&Math.abs(o.position.z)>6.5&&o.position.y>1.5&&o.position.y<3.2){if(!o.userData.fsStudioWallBackup)o.userData.fsStudioWallBackup=o.material.clone();o.material.color.set(color)}});
+ interiorRoom.userData.fsWallColor=color;if(save)fsStudioPersist();
+}
+function fsStudioSetFloor(style,save=true){
+ const floor=interiorRoom.children.find(o=>o.isMesh&&o.geometry?.type==='BoxGeometry'&&o.position.y<-.1&&o.scale?.x===1);
+ const palette={default:0x34302d,wood:0x76583e,light:0xb5a58b,dark:0x20282c,concrete:0x777a78,teal:0x294c4c};
+ if(floor?.material?.color)floor.material.color.set(palette[style]??palette.default);
+ if(floor?.material)floor.material.roughness=style==='concrete'?.96:.78;
+ interiorRoom.userData.fsFloorStyle=style;if(save)fsStudioPersist();
+}
+function fsStudioSetLight(color,power,save=true){
+ if(!fsStudioLight){fsStudioLight=new THREE.PointLight(color,power,18);fsStudioLight.position.set(0,3.8,1.5);interiorRoom.add(fsStudioLight)}
+ fsStudioLight.color.set(color);fsStudioLight.intensity=Number(power);interiorRoom.userData.fsLightColor=color;interiorRoom.userData.fsLightPower=Number(power);if(save)fsStudioPersist();
+}
+function fsStudioPanel(){
+ let panel=document.getElementById('fsStudioBuilder');if(panel)panel.remove();
+ panel=document.createElement('div');panel.id='fsStudioBuilder';
+ panel.style.cssText='position:fixed;z-index:90;top:10px;left:10px;right:10px;max-height:46vh;overflow:auto;padding:12px;border:1px solid #65d8ca;border-radius:14px;background:#10191fee;color:#f5f1e9;font:600 12px system-ui;backdrop-filter:blur(12px);box-shadow:0 10px 35px #000b;touch-action:pan-y';
+ panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:15px;color:#75e5d4">STUDIO BUILD MODE</b><button onclick="window.closeStudioBuilder()" style="padding:8px 12px">DONE</button></div><p id="fsStudioSelection">Select a placed item or add furniture. Drag items to move them.</p><div style="display:flex;flex-wrap:wrap;gap:6px" id="fsStudioCatalog"></div><hr><div style="display:flex;flex-wrap:wrap;gap:6px"><button onclick="window.fsStudioRotate(-Math.PI/12)">↶ ROTATE</button><button onclick="window.fsStudioRotate(Math.PI/12)">ROTATE ↷</button><button onclick="window.fsStudioDelete()">DELETE ITEM</button><button onclick="window.fsStudioSave()">SAVE ROOM</button></div><hr><b>COLOURS & FINISHES</b><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0"><label>Furniture <input id="fsStudioColor" type="color" value="#536b70" oninput="window.fsStudioColor(this.value)"></label><label>Walls <input id="fsWallColor" type="color" value="#303b40" onchange="window.fsStudioWalls(this.value)"></label><label>Light <input id="fsLightColor" type="color" value="#58d6c5" onchange="window.fsStudioLightColor(this.value)"></label></div><label>Lighting brightness <input id="fsLightPower" type="range" min="0" max="2.5" step=".05" value=".8" oninput="window.fsStudioLightPower(this.value)"></label><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"><button onclick="window.fsStudioFloor('wood')">WOOD FLOOR</button><button onclick="window.fsStudioFloor('light')">LIGHT WOOD</button><button onclick="window.fsStudioFloor('dark')">DARK FLOOR</button><button onclick="window.fsStudioFloor('concrete')">CONCRETE</button><button onclick="window.fsStudioFloor('teal')">TEAL FLOOR</button><button onclick="window.fsStudioFloor('default')">RESET FLOOR</button></div><small style="opacity:.8">Tip: tap an item to select it, drag to move. Rotate and recolour the selected item. Your room is saved separately for each studio.</small>';
+ document.body.appendChild(panel);
+ const catalog=panel.querySelector('#fsStudioCatalog');Object.entries(fsStudioCatalog).forEach(([kind,v])=>{const btn=document.createElement('button');btn.textContent='+ '+v.label;btn.style.cssText='padding:8px 10px;border:1px solid #54716f;border-radius:8px;background:#23343a;color:white';btn.onclick=()=>window.fsStudioAdd(kind);catalog.appendChild(btn)});
+}
+function fsStudioUpdateSelection(){const el=document.getElementById('fsStudioSelection');if(el)el.textContent=fsStudioSelected?'Selected: '+fsStudioSelected.userData.fsStudioKind+' · drag to move':'No item selected · add an item or tap a placed item';const c=document.getElementById('fsStudioColor');if(c&&fsStudioSelected){const m=fsStudioSelected.children.find(o=>o.material?.color)?.material;if(m)c.value='#'+m.color.getHexString()}}
+window.fsStudioAdd=kind=>{
+ if(!fsStudioEditor||!fsStudioCatalog[kind])return;
+ const o=fsStudioMakeObject(kind,{x:0,y:0,z:0});interiorRoom.add(o);interiorRoom.userData.fsStudioObjects.push(o);fsStudioSelected=o;fsStudioDragging=true;fsStudioUpdateSelection();say('Place '+fsStudioCatalog[kind].label+' by dragging it into position, then tap SAVE ROOM.');
+};
+window.fsStudioRotate=angle=>{if(fsStudioSelected){fsStudioSelected.rotation.y+=angle;fsStudioPersist()}};
+window.fsStudioDelete=()=>{if(!fsStudioSelected)return;interiorRoom.remove(fsStudioSelected);interiorRoom.userData.fsStudioObjects=fsStudioAll().filter(o=>o!==fsStudioSelected);fsStudioSelected=null;fsStudioUpdateSelection();fsStudioPersist()};
+window.fsStudioColor=color=>{if(!fsStudioSelected)return;fsStudioSelected.traverse(o=>{if(o.isMesh&&o.material?.color)o.material.color.set(color)});fsStudioPersist()};
+window.fsStudioWalls=color=>fsStudioSetWalls(color);
+window.fsStudioFloor=style=>fsStudioSetFloor(style);
+window.fsStudioLightColor=color=>fsStudioSetLight(color,interiorRoom.userData.fsLightPower??.8);
+window.fsStudioLightPower=value=>fsStudioSetLight(interiorRoom.userData.fsLightColor||'#58d6c5',value);
+window.fsStudioSave=()=>{fsStudioPersist();rebuildInteriorColliders();say('STUDIO DESIGN SAVED.');};
+window.closeStudioBuilder=()=>{fsStudioPersist();fsStudioEditor=false;fsStudioDragging=false;fsStudioSelected=null;document.getElementById('fsStudioBuilder')?.remove();rebuildInteriorColliders();say('Studio edit mode closed.');};
+window.openStudioBuilder=()=>{
+ if(!inRoom||!['apartment','studio','gear'].includes(activeBuilding?.type)){say('Enter a studio before opening Build Mode.');return}
+ if(!interiorRoom.userData.fsStudioObjects)interiorRoom.userData.fsStudioObjects=[];
+ fsStudioEditor=true;fsStudioPanel();fsStudioUpdateSelection();say('STUDIO BUILD MODE · select, move, rotate, recolour and furnish your room.');
+};
+function fsStudioPointerPosition(e){const r=renderer.domElement.getBoundingClientRect();return new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1)}
+function fsStudioFloorPoint(e){fsStudioRaycaster.setFromCamera(fsStudioPointerPosition(e),camera);const p=new THREE.Vector3();return fsStudioRaycaster.ray.intersectPlane(fsStudioFloorPlane,p)?p:null}
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(!fsStudioEditor||!inRoom||e.target!==renderer.domElement)return;
+ const p=fsStudioPointerPosition(e);fsStudioRaycaster.setFromCamera(p,camera);
+ const hits=fsStudioRaycaster.intersectObjects(fsStudioAll(),true);
+ const hit=hits.find(h=>h.object.parent);
+ if(hit){let root=hit.object;while(root.parent&&root.parent!==interiorRoom)root=root.parent;if(root.userData.fsStudioPlaceable){fsStudioSelected=root;fsStudioDragging=true;fsStudioPointer={id:e.pointerId,x:e.clientX,y:e.clientY};fsStudioUpdateSelection();renderer.domElement.setPointerCapture?.(e.pointerId);e.preventDefault();return}}
+ if(fsStudioSelected){const point=fsStudioFloorPoint(e);if(point){fsStudioSelected.position.x=THREE.MathUtils.clamp(point.x,-7.8,7.8);fsStudioSelected.position.z=THREE.MathUtils.clamp(point.z,-5.8,5.8);fsStudioPersist();fsStudioUpdateSelection()}}
+},true);
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(!fsStudioEditor||!fsStudioDragging||!fsStudioSelected)return;
+ const point=fsStudioFloorPoint(e);if(!point)return;
+ fsStudioSelected.position.x=THREE.MathUtils.clamp(point.x,-7.8,7.8);fsStudioSelected.position.z=THREE.MathUtils.clamp(point.z,-5.8,5.8);e.preventDefault();
+},true);
+renderer.domElement.addEventListener('pointerup',e=>{if(fsStudioEditor&&fsStudioDragging){fsStudioDragging=false;fsStudioPersist();fsStudioUpdateSelection()}},true);
+window.loadStudioDesign=fsStudioLoad;
+
 function rebuildInteriorColliders(){
  interiorRoom.updateMatrixWorld(true);interiorColliders=[];
  const addMeshFurnitureColliders=()=>{
@@ -1199,7 +1302,7 @@ function interiorBlocked(x,z){const r=.68;for(const b of interiorColliders){if(x
 }
 window.buyNpcStreetOffer=ni=>{const n=npcs[ni],item=n?.userData.streetOffer,price=Number(n?.userData.streetOfferPrice)||0;if(!item)return say('That offer has expired.');if(cash<price)return say('You need '+(price-cash)+' more coins.');cash-=price;inventory.push(item);n.userData.streetOffer='';document.querySelector('#cash').textContent=cash;window.savePlayer?.();transactionNotice('BOUGHT',item,price);show('<h2>DEAL DONE</h2><p>'+n.userData.name+' handed over '+item+'.</p><button onclick="window.closeDialog()">NICE · THANKS</button>')};
 let buildingReturnPosition=null,buildingReturnYaw=0,buildingExitPosition=null;
-window.enterBuilding=(type,name)=>{if(type==='apartment'&&!apartmentOwned){say('Purchase the apartment before entering.');return}if(activeParkRide)window.dismountParkRide();avatar.userData.isSitting=false;avatar.userData.sitPose='';playerVelX=0;playerVelZ=0;buildingReturnPosition=avatar.position.clone();buildingReturnYaw=yaw;const entryBuilding=buildings.find(b=>b.userData.type===type&&b.userData.name===name);buildingExitPosition=entryBuilding?entryBuilding.userData.door.clone().add(new THREE.Vector3(0,0,entryBuilding.userData.front*3.2)):buildingReturnPosition.clone();activeBuilding={type,name};if(type==='studio'){if(/^(attic|basement|backyard) studio$/i.test(String(name).trim())){careerProgress('studio_searched',1,name);window.refreshMissionProgressHud?.();window.savePlayer?.()}else careerProgress('studio_visit',1,name);if(/attic studio|basement studio|backyard studio/i.test(name)){const found=Array.isArray(careerCounts.city_explorer_hidden_studios)?careerCounts.city_explorer_hidden_studios:[];if(!found.includes(name)){found.push(name);careerCounts.city_explorer_hidden_studios=found;window.savePlayer?.()}}}buildInterior(type,name);city.visible=false;interiorRoom.visible=true;inRoom=true;if(type==='apartment')rebuildHomeStudio();avatar.position.set(0,0,4.3);yaw=0;close();say('Entered '+name+' · Walk to the front doorway and press E to leave, or press ESC for the menu.')};
+window.enterBuilding=(type,name)=>{if(type==='apartment'&&!apartmentOwned){say('Purchase the apartment before entering.');return}if(activeParkRide)window.dismountParkRide();avatar.userData.isSitting=false;avatar.userData.sitPose='';playerVelX=0;playerVelZ=0;buildingReturnPosition=avatar.position.clone();buildingReturnYaw=yaw;const entryBuilding=buildings.find(b=>b.userData.type===type&&b.userData.name===name);buildingExitPosition=entryBuilding?entryBuilding.userData.door.clone().add(new THREE.Vector3(0,0,entryBuilding.userData.front*3.2)):buildingReturnPosition.clone();activeBuilding={type,name};if(type==='studio'){if(/^(attic|basement|backyard) studio$/i.test(String(name).trim())){careerProgress('studio_searched',1,name);window.refreshMissionProgressHud?.();window.savePlayer?.()}else careerProgress('studio_visit',1,name);if(/attic studio|basement studio|backyard studio/i.test(name)){const found=Array.isArray(careerCounts.city_explorer_hidden_studios)?careerCounts.city_explorer_hidden_studios:[];if(!found.includes(name)){found.push(name);careerCounts.city_explorer_hidden_studios=found;window.savePlayer?.()}}}buildInterior(type,name);if(['apartment','studio','gear'].includes(type))window.loadStudioDesign?.(name);city.visible=false;interiorRoom.visible=true;inRoom=true;if(type==='apartment')rebuildHomeStudio();avatar.position.set(0,0,4.3);yaw=0;close();say('Entered '+name+' · Walk to the front doorway and press E to leave, or press ESC for the menu.')};
 window.buyApartment=()=>{if(apartmentOwned){window.enterBuilding('apartment','Apartment Block');return}const price=85;if(cash<price){say('Apartment costs '+price+' coins · you need '+(price-cash)+' more.');return}cash-=price;apartmentOwned=true;document.querySelector('#cash').textContent=cash;window.savePlayer?.();transactionNotice('BOUGHT','Apartment Block',price);window.enterBuilding('apartment','Apartment Block')};
 window.exitBuilding=()=>{if(!inRoom)return;avatar.userData.isSitting=false;avatar.userData.sitPose='';playerVelX=0;playerVelZ=0;window.stopStoreSamplePreview?.();window.stopApartmentJukebox?.();inRoom=false;interiorRoom.visible=false;city.visible=true;if(buildingExitPosition)avatar.position.copy(buildingExitPosition);else if(buildingReturnPosition)avatar.position.copy(buildingReturnPosition);else avatar.position.set(0,0,14);yaw=buildingReturnYaw;buildingReturnPosition=null;buildingExitPosition=null;close();say('Back outside · clear of the entrance.')};
 
@@ -2209,7 +2312,7 @@ let studioWorkflow='DAW';try{studioWorkflow=localStorage.getItem('FS_STUDIO_WORK
  const owned=studioOwnedGear(),installed=studioEquipment;
  const available=owned.filter(x=>!installed.includes(x));
 const list=(items,installedMode)=>items.map(item=>'<div class="card"><h3>'+item+'</h3><p>'+(installedMode?(/keyboard stand/i.test(item)?'Stand beside your production table':'Arranged on your production table'):'Owned · ready to place')+'</p>'+(installedMode?'<button onclick="window.removeStudioGear('+JSON.stringify(item).replace(/"/g,'&quot;')+')">RETURN TO INVENTORY</button>':'<button onclick="window.placeStudioGear('+JSON.stringify(item).replace(/"/g,'&quot;')+')">PLACE IN STUDIO</button>')+'</div>').join('');
- show('<h2>MY PERSONAL STUDIO</h2><p>Build your own production setup using any equipment you collect or buy. There is no fixed DAW or Analog mode — your available tools depend on the gear you discover and own.</p><button onclick="window.kit()">🎹 MAKE BEATS AT HOME</button><button onclick="window.openApartmentJukebox()">🎵 OPEN HOME JUKEBOX</button><div class="card"><b>'+installed.length+'</b> pieces of gear set up · <b>'+owned.length+'</b> owned production items</div><h3>INSTALLED EQUIPMENT</h3><div class="cards">'+(installed.length?list(installed,true):'<p>No equipment placed yet. Visit Beat Supplies, the street dealers or dig through the gear crates.</p>')+'</div><h3>YOUR EQUIPMENT INVENTORY</h3><div class="cards">'+(available.length?list(available,false):'<p>No unused production gear available.</p>')+'</div><p class="seqHint">Use your inventory gear here to build your own studio. For full production sessions, visit a city studio and speak to its producer.</p><button onclick="window.openCrafting()">CRAFT STUDIO GEAR</button><button onclick="window.jam()">JAM IN MY STUDIO</button><button onclick="window.openBeatLibrary()">MY BEATS LIBRARY</button>');
+ show('<h2>MY PERSONAL STUDIO</h2><p>Build your own production setup using any equipment you collect or buy. There is no fixed DAW or Analog mode — your available tools depend on the gear you discover and own.</p><button onclick="window.openStudioBuilder()">🛋️ EDIT STUDIO · BUILD MODE</button><button onclick="window.kit()">🎹 MAKE BEATS AT HOME</button><button onclick="window.openApartmentJukebox()">🎵 OPEN HOME JUKEBOX</button><div class="card"><b>'+installed.length+'</b> pieces of gear set up · <b>'+owned.length+'</b> owned production items</div><h3>INSTALLED EQUIPMENT</h3><div class="cards">'+(installed.length?list(installed,true):'<p>No equipment placed yet. Visit Beat Supplies, the street dealers or dig through the gear crates.</p>')+'</div><h3>YOUR EQUIPMENT INVENTORY</h3><div class="cards">'+(available.length?list(available,false):'<p>No unused production gear available.</p>')+'</div><p class="seqHint">Use your inventory gear here to build your own studio. For full production sessions, visit a city studio and speak to its producer.</p><button onclick="window.openCrafting()">CRAFT STUDIO GEAR</button><button onclick="window.jam()">JAM IN MY STUDIO</button><button onclick="window.openBeatLibrary()">MY BEATS LIBRARY</button>');
 };
 window.placeStudioGear=(item)=>{
  if(!inRoom||activeBuilding?.type!=='apartment')return;
