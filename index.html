@@ -509,11 +509,74 @@ function car(x,z,c){
  return g;
 }
 const dealerCars=[car(-5,-1,0x742b24),car(13,2,0x263c49),car(34,-3,0x8a754f),car(14,-63,0x53616b)];dealerCars.forEach((g,i)=>{g.name='Parked car '+(i+1);g.userData.trunkDealer=false;worldBlockers.push({x:g.position.x,z:g.position.z,halfW:2.48,halfD:1.38,kind:'parked car'});});
-// Lightweight traffic runs on the two wide east-west streets. Dynamic blockers keep
-// player and pedestrian movement aware of each vehicle without changing parked cars.
-const trafficCars=[car(-106,-9,0x416b78),car(106,9,0x8b5946)];
-trafficCars.forEach((vehicle,i)=>{vehicle.name='City traffic '+(i+1);vehicle.rotation.y=i?Math.PI:0;vehicle.traverse(o=>{o.userData.dynamic=true});const blocker={x:vehicle.position.x,z:vehicle.position.z,halfW:2.35,halfD:1.05,kind:'moving traffic'};vehicle.userData.traffic={direction:i?-1:1,speed:8.2,blocker};worldBlockers.push(blocker)});
-function updateTraffic(dt){for(const vehicle of trafficCars){const state=vehicle.userData.traffic,dir=state.direction;let speed=state.speed;const front=vehicle.position.x+dir*2.35;const inFront=(x,z,range)=>Math.abs(z-vehicle.position.z)<1.45&&(x-front)*dir>-.25&&(x-front)*dir<range;const pedestrian=npcs.some(n=>inFront(n.position.x,n.position.z,4.2));const playerInRoad=!inRoom&&avatar&&inFront(avatar.position.x,avatar.position.z,4.2);if(pedestrian||playerInRoad)speed=0;vehicle.position.x+=dir*speed*dt;if(dir>0&&vehicle.position.x>112)vehicle.position.x=-112;if(dir<0&&vehicle.position.x< -112)vehicle.position.x=112;state.blocker.x=vehicle.position.x;state.blocker.z=vehicle.position.z;}}
+// Connected city traffic: route loops use the existing central avenues and district connectors.
+// Road surfaces are continuous through the junctions; lane offsets keep opposing flows apart.
+const trafficCars=[];
+const trafficRoads=[
+ {id:'central-grid',points:[[-22,-55],[22,-55],[25,-52],[25,56],[22,59],[-22,59],[-25,56],[-25,-52],[-22,-55]],density:1},
+ {id:'district-avenue',points:[[-112,0],[-28,0],[-25,3],[-25,40],[-28,43],[-112,43],[-112,46],[-28,46],[-22,40],[-22,3],[-25,0],[-112,0]],density:.72},
+ {id:'east-connector',points:[[25,0],[108,0],[108,3],[28,3],[25,0]],density:.58}
+];
+// Add subtle asphalt connectors and lane markings where district streets meet the central grid.
+for(const [x,z,w,d] of [[-25,21,7,48],[25,21,7,48],[-68,43,86,7],[68,43,86,7],[0,-52,7,18],[0,59,54,7]]){
+ const roadPatch=box(city,x,.012,z,w,.035,d,M.road);
+ roadPatch.receiveShadow=true;
+}
+const trafficPalette=[0x416b78,0x8b5946,0x526b4d,0x78628b,0x9a7848,0x43515e,0x8b4540,0x657b78,0x76634e,0x526078];
+const trafficRouteLength=route=>{let n=0;for(let i=0;i<route.length-1;i++)n+=Math.hypot(route[i+1][0]-route[i][0],route[i+1][1]-route[i][1]);return n};
+function trafficPoint(route,distance){
+ const total=trafficRouteLength(route);let d=((distance%total)+total)%total;
+ for(let i=0;i<route.length-1;i++){const a=route[i],b=route[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=len){const t=len?d/len:0;return{x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,angle:Math.atan2(-(b[1]-a[1]),b[0]-a[0])}}d-=len}
+ return{x:route[0][0],z:route[0][1],angle:0};
+}
+function trafficActorAhead(vehicle,range){
+ const s=vehicle.userData.traffic,p=vehicle.position,dir=new THREE.Vector3(Math.cos(s.heading),0,-Math.sin(s.heading));
+ const test=(x,z,r)=>{const dx=x-p.x,dz=z-p.z,forward=dx*dir.x+dz*dir.z,side=Math.abs(dx*dir.z-dz*dir.x);return forward>1.8&&forward<r&&side<2.1};
+ if(!inRoom&&avatar&&test(avatar.position.x,avatar.position.z,range))return true;
+ if(typeof npcs!=='undefined'&&npcs.some(n=>test(n.position.x,n.position.z,range)))return true;
+ // Sports riders are separate from pedestrians in some builds; include them when present.
+ const riders=typeof streetSports!=='undefined'?streetSports:(typeof sportsNPCs!=='undefined'?sportsNPCs:[]);
+ if(Array.isArray(riders)&&riders.some(r=>r?.position&&test(r.position.x,r.position.z,range)))return true;
+ return false;
+}
+function createTrafficVehicle(route,index,progress){
+ const vehicle=car(0,0,trafficPalette[index%trafficPalette.length]);
+ vehicle.name='City traffic '+(index+1);
+ vehicle.traverse(o=>{o.userData.dynamic=true});
+ const length=trafficRouteLength(route),distance=length*progress,p=trafficPoint(route,distance);
+ vehicle.position.set(p.x,0,p.z);vehicle.rotation.y=p.angle;
+ const blocker={x:p.x,z:p.z,halfW:2.35,halfD:1.05,rotation:0,kind:'moving traffic'};
+ worldBlockers.push(blocker);
+ vehicle.userData.traffic={route,distance,length,speed:6.2+(index%3)*.65,heading:p.angle,blocker,stopped:false,wait:0};
+ trafficCars.push(vehicle);
+}
+for(let i=0;i<5;i++)createTrafficVehicle(trafficRoads[0].points,i,(i+.2)/5);
+for(let i=0;i<4;i++)createTrafficVehicle(trafficRoads[1].points,i+5,(i+.15)/4);
+for(let i=0;i<3;i++)createTrafficVehicle(trafficRoads[2].points,i+9,(i+.25)/3);
+function updateTraffic(dt){
+ if(!trafficCars.length)return;
+ const step=Math.min(Math.max(dt,0),.06);
+ for(let i=0;i<trafficCars.length;i++){
+  const vehicle=trafficCars[i],state=vehicle.userData.traffic;
+  const here=trafficPoint(state.route,state.distance),look=trafficPoint(state.route,state.distance+2.6);
+  const targetHeading=Math.atan2(-(look.z-here.z),look.x-here.x);
+  let turn=targetHeading-state.heading;while(turn>Math.PI)turn-=Math.PI*2;while(turn< -Math.PI)turn+=Math.PI*2;
+  state.heading+=THREE.MathUtils.clamp(turn,-2.2*step,2.2*step);
+  let speed=state.speed,brakeDistance=7.5;
+  // Follow the vehicle ahead and maintain a safe stopping gap.
+  for(let j=0;j<trafficCars.length;j++){if(i===j)continue;const other=trafficCars[j],dx=other.position.x-vehicle.position.x,dz=other.position.z-vehicle.position.z,forward=dx*Math.cos(state.heading)-dz*Math.sin(state.heading),side=Math.abs(dx*Math.sin(state.heading)+dz*Math.cos(state.heading));if(forward>0&&forward<10&&side<2.35){speed=Math.min(speed,Math.max(0,(forward-4.8)*1.45));}}
+  if(trafficActorAhead(vehicle,brakeDistance))speed=0;
+  // Junction right-of-way: yield when another vehicle is occupying the next turn area.
+  const next=trafficPoint(state.route,state.distance+5.2),atJunction=Math.hypot(next.x-here.x,next.z-here.z)<3.1;
+  if(atJunction){for(let j=0;j<trafficCars.length;j++){if(i===j)continue;const other=trafficCars[j];if(Math.hypot(other.position.x-next.x,other.position.z-next.z)<5.4){speed=0;break;}}}
+  state.stopped=speed<.15;
+  state.distance=(state.distance+speed*step)%state.length;
+  const p=trafficPoint(state.route,state.distance);
+  vehicle.position.set(p.x,0,p.z);
+  vehicle.rotation.y=state.heading;
+  state.blocker.x=p.x;state.blocker.z=p.z;state.blocker.rotation=state.heading;
+ }
+}
 function addNpcNameplate(target,name){try{const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const ctx=canvas.getContext('2d');if(!ctx){console.warn('[FlippingSoundz] NPC nameplate skipped: 2D canvas context unavailable for',name);return null;}ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=9;ctx.lineWidth=5;ctx.strokeStyle='rgba(10,15,18,.78)';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=(name.length>25?'900 25px':'900 31px')+' Inter,Arial,sans-serif';ctx.strokeText(name,256,49,470);ctx.shadowColor='rgba(101,217,199,.72)';ctx.shadowBlur=13;ctx.fillStyle='#f3e5ca';ctx.fillText(name,256,49,470);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false});const tag=new THREE.Sprite(material);tag.position.set(0,3.02,0);tag.scale.set(Math.min(6.2,Math.max(3.25,name.length*.125+1.1)),.82,1);tag.renderOrder=100;target.add(tag);return tag;}catch(error){console.warn('[FlippingSoundz] NPC nameplate failed; continuing without label:',name,error);return null;}}
 startupStage='creating the city NPCs';
  const npcs=[];function npc(x,z,c,name='Local Producer'){
