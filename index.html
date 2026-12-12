@@ -877,7 +877,19 @@ function buildInterior(type,name){
  }else if(type==='apartment'){
   box(interiorRoom,0,.12,1,7,.08,4,mat(0x665044));box(interiorRoom,0,.58,-4.1,6.6,.18,1.2,M.wood);box(interiorRoom,0,.7,-4.1,6.45,.08,1.05,M.dark);box(interiorRoom,0,1.45,-4.55,1.9,1.25,.12,M.dark);box(interiorRoom,0,1.45,-4.48,1.65,.95,.035,glow);for(let x of [-2.55,2.55]){box(interiorRoom,x,1.15,-4.05,.68,1.15,.65,M.dark);cyl(interiorRoom,x,1.2,-3.7,.19,.19,.08,M.gold)}box(interiorRoom,0,.035,1.4,7.2,.04,4.8,mat(0x253c3c,.95));
   box(interiorRoom,-6.25,1.25,-3.65,1.65,2.5,1.05,M.wood);box(interiorRoom,-6.25,2.55,-3.65,1.75,.12,1.15,M.gold);for(const x of [-6.65,-5.85]){box(interiorRoom,x,1.3,-3.08,.72,2.25,.08,mat(0x4a3931));cyl(interiorRoom,x+.24,1.3,-2.99,.035,.035,.12,M.gold)}
-  box(interiorRoom,5,.48,2.35,3.35,.48,1.25,mat(0x42545a));box(interiorRoom,5,1.05,2.92,3.35,1.05,.32,mat(0x34474d));for(const x of [3.55,4.55,5.55,6.45])box(interiorRoom,x,.88,2.28,.82,.62,.94,mat(0x53676c));box(interiorRoom,5,.27,1.15,2.4,.42,1.1,M.wood);
+  // Premium apartment sectional: soft rounded upholstery replaces the old block-built couch.
+  const aptSofa=new THREE.Group();aptSofa.position.set(5,0,2.35);interiorRoom.add(aptSofa);
+  const aptFabric=mat(0x536b70,.94),aptShade=mat(0x34484d,.88),aptPiping=mat(0xa6b8b5,.86);
+  const aptSoft=(x,y,z,sx,sy,sz,m)=>{const o=add(aptSofa,new THREE.SphereGeometry(1,28,18),m,x,y,z);o.scale.set(sx,sy,sz);return o};
+  for(const x of [-1.35,1.35]){cyl(aptSofa,x,.16,.12,.065,.055,.3,M.dark)}
+  aptSoft(0,.43,.12,1.78,.34,.72,aptShade);
+  aptSoft(0,.67,.08,1.67,.27,.65,aptFabric);
+  aptSoft(0,1.03,-.43,1.72,.62,.25,aptShade);
+  for(const x of [-.85,0,.85]){aptSoft(x,.96,-.38,.79,.48,.22,aptFabric);aptSoft(x,.69,-.04,.78,.2,.52,aptFabric)}
+  for(const x of [-1.68,1.68]){aptSoft(x,.68,.12,.28,.43,.76,aptShade);aptSoft(x,.84,.06,.27,.34,.72,aptFabric)}
+  for(const x of [-1.13,1.13]){const seam=add(aptSofa,new THREE.TorusGeometry(.24,.018,8,24),aptPiping,x,.88,-.38);seam.rotation.y=Math.PI/2;seam.scale.set(1,1.4,1)}
+  // Low timber plinth and soft rug anchor the seating area.
+  box(interiorRoom,5,.19,1.18,3.45,.22,1.12,M.wood);
   cyl(interiorRoom,-6,.9,2.55,.07,.08,1.8,M.metal);cyl(interiorRoom,-6,1.85,2.55,.42,.42,.48,mat(0xd6b77a,.5));const aptLamp=new THREE.PointLight(0xffcf91,.85,10);aptLamp.position.set(-6,1.85,2.55);interiorRoom.add(aptLamp);interiorRoom.userData.apartmentLamp=aptLamp;
   box(interiorRoom,6.25,1.3,-4.45,1.15,2.6,.68,mat(0x26343a));box(interiorRoom,6.25,2.45,-4.43,1.02,.62,.12,mat(0x65c9b9,.28,.25));box(interiorRoom,6.25,1.55,-4.06,.82,1.05,.08,M.dark);for(let x of [5.98,6.25,6.52])for(let y of [1.35,1.62,1.89])cyl(interiorRoom,x,y,-3.98,.055,.055,.04,mat(0xd6a45d));cyl(interiorRoom,6.25,.45,-4.43,.42,.42,.08,M.gold);
   for(let x of [-6,6]){cyl(interiorRoom,x,.8,1,.18,.24,1.6,M.wood);add(interiorRoom,new THREE.IcosahedronGeometry(.65,1),M.leaf,x,1.9,1)}
@@ -956,14 +968,26 @@ function buildInterior(type,name){
  }
 
  if(isHangout){
-  const sofaMat=mat(0x51413b,.88),cushionMat=mat(0x7c5145,.92);
-  for(const side of [-1,1]){
-   const x=side*5.25;
-   box(interiorRoom,x,.42,-.8,3.25,.62,1.05,sofaMat);
-   box(interiorRoom,x,.88,-1.25,3.25,1.05,.38,sofaMat);
-   for(const dx of [-.95,.95])box(interiorRoom,x+dx,.83,-.72,.92,.28,.78,cushionMat);
-   box(interiorRoom,x,.18,-.8,2.85,.22,.92,M.dark);
-  }
+  // Upholstered lounge sofas: sculpted seat/back cushions, padded arms and visible feet.
+  const sofaFrame=mat(0x302a29,.72),sofaFabric=mat(0x765448,.94),sofaPiping=mat(0xb78a65,.82);
+  const makeLoungeSofa=(cx,cz,scale=1)=>{
+   const g=new THREE.Group();g.position.set(cx,0,cz);g.scale.setScalar(scale);interiorRoom.add(g);
+   const soft=(x,y,z,sx,sy,sz,m)=>{const o=add(g,new THREE.SphereGeometry(1,24,16),m,x,y,z);o.scale.set(sx,sy,sz);return o};
+   for(const x of [-1.25,1.25]){const foot=cyl(g,x,.17,0,.065,.055,.34,M.dark);foot.rotation.z=.08}
+   soft(0,.43,0,1.72,.34,.62,sofaFrame);
+   soft(0,.66,-.13,1.57,.27,.54,sofaFabric);
+   soft(0,1.02,-.48,1.62,.62,.22,sofaFrame);
+   for(const x of [-.78,.78]){
+    soft(x,.94,-.43,.76,.48,.19,sofaFabric);
+    soft(x,.68,-.08,.75,.22,.45,sofaFabric);
+    soft(x*1.95,.68,.02,.28,.43,.72,sofaFrame);
+    soft(x*1.95,.83,-.02,.27,.34,.69,sofaFabric);
+    const seam=add(g,new THREE.TorusGeometry(.23,.018,8,24),sofaPiping,x*1.95,.84,-.02);seam.rotation.y=Math.PI/2;seam.scale.set(1,1.35,1);
+   }
+   for(const x of [-.52,.52])soft(x,.73,-.12,.49,.19,.4,sofaPiping);
+   return g;
+  };
+  makeLoungeSofa(-5.25,-.8);makeLoungeSofa(5.25,-.8);
   box(interiorRoom,0,.52,1.25,3.5,.22,1.8,M.wood);
   for(const x of [-1.35,1.35])for(const z of [.62,1.88])box(interiorRoom,x,.25,z,.14,.5,.14,M.dark);
   box(interiorRoom,0,.68,1.25,3.2,.08,1.5,M.gold);
@@ -978,44 +1002,97 @@ function buildInterior(type,name){
   add(studioHost,new THREE.SphereGeometry(.25,16,12),hostSkin,0,1.68,0);
   add(studioHost,new THREE.SphereGeometry(.26,14,8,0,Math.PI*2,0,Math.PI/2),hostHair,0,1.83,0);
   for(const side of [-1,1]){const leg=cyl(studioHost,side*.14,.28,0,.12,.14,.55,mat(0x282e35));const arm=cyl(studioHost,side*.34,1.1,0,.075,.09,.58,hostTop);arm.rotation.z=side*-.18}
-  // Main production desk with mixer, monitors and near-field speakers.
-  box(interiorRoom,0,.78,-2.55,6.8,.22,1.65,M.wood);
-  box(interiorRoom,0,.96,-2.55,6.35,.12,1.42,M.dark);
-  for(let x of [-2.65,2.65]){
-   box(interiorRoom,x,1.75,-3.05,.72,1.55,.72,M.dark);
-   box(interiorRoom,x,1.8,-2.66,.48,.95,.08,M.glass);
-   cyl(interiorRoom,x,1.2,-2.62,.22,.22,.08,M.gold);
+  // Professional studio fit-out. A stable name-based theme gives each location its own identity.
+  const studioHash=[...String(name||'studio')].reduce((n,c)=>n+c.charCodeAt(0),0),studioStyle=studioHash%4;
+  const studioPalette=[0x4dd7c8,0xf0ad62,0x9b86ef,0x78a9e8],studioTrim=mat(studioPalette[studioStyle],.38,.42);
+  const deskWood=mat([0x654936,0x343b42,0x72523d,0x4b5149][studioStyle],.72,.18);
+  const panelMat=mat([0x25363b,0x302b32,0x292d42,0x293a35][studioStyle],.94);
+  const speakerMat=mat(0x171d22,.38,.55),screenMat=mat(0x142a32,.28,.5);
+  // Solid timber workstation with metal frame, cable tray and layered desktop.
+  box(interiorRoom,0,.72,-2.72,7.05,.2,1.72,deskWood);
+  box(interiorRoom,0,.84,-2.72,7.12,.055,1.76,studioTrim);
+  box(interiorRoom,0,.91,-2.72,6.9,.1,1.62,M.dark);
+  for(const x of [-3.05,3.05]){box(interiorRoom,x,.39,-2.72,.12,.68,1.35,M.metal);box(interiorRoom,x,.12,-2.72,.75,.08,1.35,M.dark)}
+  box(interiorRoom,0,.53,-2.05,4.7,.08,.12,M.metal);
+  // Angled near-field monitors with individual woofer cones, tweeters and trim rings.
+  for(const x of [-2.72,2.72]){
+   const sp=new THREE.Group();sp.position.set(x,1.32,-3.18);interiorRoom.add(sp);
+   box(sp,0,.18,0,.78,1.08,.62,speakerMat);
+   box(sp,0,.2,.318,.7,.94,.035,M.dark);
+   for(const [yy,rr] of [[-.08,.235],[.38,.105]]){
+    const ring=cyl(sp,0,yy,.36,rr,rr,.035,studioTrim);ring.rotation.x=Math.PI/2;
+    const cone=cyl(sp,0,yy,.39,rr*.78,rr*.78,.045,M.dark);cone.rotation.x=Math.PI/2;
+    const dust=add(sp,new THREE.SphereGeometry(rr*.2,16,12),M.metal,0,yy,.42);dust.scale.z=.22;
+   }
+   box(sp,0,.68,.34,.24,.035,.035,M.cream);
   }
-  // Mixer channels and illuminated controls.
-  box(interiorRoom,0,1.12,-2.5,2.05,.12,1.05,M.metal);
-  for(let x=-.82;x<=.82;x+=.27){
-   for(let z of [-2.82,-2.52,-2.22]){cyl(interiorRoom,x,1.22,z,.055,.055,.07,glow);box(interiorRoom,x,1.3,z,.035,.18,.035,M.gold)}
+  // Large dual display array with visible bezels, stands and screen surfaces.
+  for(const x of [-.83,.83]){
+   box(interiorRoom,x,2.05,-3.27,1.42,.94,.11,M.dark);
+   box(interiorRoom,x,2.05,-3.205,1.27,.77,.025,screenMat);
+   for(let k=0;k<5;k++)box(interiorRoom,x-.48+k*.23,1.79,-3.185,.14,.012,.012,k===1?studioTrim:glow);
+   box(interiorRoom,x,1.48,-3.25,.1,.3,.1,M.metal);box(interiorRoom,x,1.32,-3.25,.52,.045,.3,M.dark);
   }
-  // Screen, MIDI keyboard and pad controller.
-  box(interiorRoom,0,2.05,-3.15,1.5,.92,.12,M.dark);
-  box(interiorRoom,0,2.05,-3.07,1.28,.7,.035,glow);
-  box(interiorRoom,0,1.13,-1.65,2.6,.12,.55,M.dark);
-  for(let k=0;k<18;k++)box(interiorRoom,-1.18+k*.14,1.22,-1.65,.105,.08,.43,k%7===0?M.gold:M.cream);
-  box(interiorRoom,3.6,.78,-1.5,1.5,.18,1.1,M.dark);
-  for(let x=3.15;x<=4.05;x+=.3)for(let z of [-1.85,-1.55,-1.25])box(interiorRoom,x,.91,z,.18,.08,.18,glow);
-  // Acoustic treatment along the side walls.
-  for(let x of [-8.7,8.7])for(let z of [-4,-1,2,5])box(interiorRoom,x,2.8,z,.08,1.7,1.15,mat(0x39464b));
-  // Mic stand and a small performance corner.
-  cyl(interiorRoom,-4,.9,2.5,.045,.045,1.8,M.metal);
-  cyl(interiorRoom,-4,1.85,2.5,.075,.075,.32,M.dark);
-  const micBoom=box(interiorRoom,-3.65,1.78,2.5,.8,.045,.045,M.metal);micBoom.rotation.z=-.2;
-  // Drum kit: kick, snare, toms, hi-hat and cymbals.
+  // Multi-channel console with faders, rotary encoders, meters and illuminated channel strips.
+  const console=new THREE.Group();console.position.set(0,1.03,-2.55);console.rotation.x=-.16;interiorRoom.add(console);
+  box(console,0,0,0,2.45,.16,1.18,M.metal);
+  box(console,0,.09,0,2.32,.035,1.08,M.dark);
+  for(let ch=0;ch<12;ch++){
+   const x=-1.02+ch*.185;
+   box(console,x,.125,-.31,.12,.018,.22,studioTrim);
+   for(let row=0;row<3;row++){
+    const knob=cyl(console,x,.15,-.08+row*.2,.042,.042,.065,row===0?M.gold:M.cream);
+    knob.rotation.x=Math.PI/2;
+   }
+   box(console,x,.15,.39,.035,.16,.035,M.cream);
+   box(console,x,.24,.39,.055,.035,.055,studioTrim);
+  }
+  for(let x of [-.9,-.45,0,.45,.9])box(console,x,.17,-.51,.22,.025,.06,glow);
+  // Full-size MIDI keyboard with alternating black keys and a velocity pad controller.
+  box(interiorRoom,0,1.06,-1.58,2.95,.12,.62,M.dark);
+  box(interiorRoom,0,1.13,-1.58,2.88,.035,.56,M.cream);
+  for(let k=0;k<25;k++)box(interiorRoom,-1.34+k*.112,1.16,-1.58,.105,.035,.5,M.cream);
+  for(let k=0;k<17;k++)if(k%7!==2&&k%7!==6)box(interiorRoom,-1.28+k*.156,1.19,-1.43,.065,.055,.25,M.dark);
+  const pads=new THREE.Group();pads.position.set(2.15,1.02,-1.7);interiorRoom.add(pads);
+  box(pads,0,0,0,1.25,.16,.82,M.dark);
+  for(let x=0;x<4;x++)for(let z=0;z<3;z++){box(pads,-.43+x*.285,.1,-.28+z*.25,.23,.06,.19,(x+z)%4===0?studioTrim:glow)}
+  // Equipment rack with metal rails, interface units, rotary controls and status LEDs.
+  box(interiorRoom,-5.7,1.18,-2.9,1.05,2.1,.85,M.dark);
+  for(let y of [.48,.98,1.48,1.98]){box(interiorRoom,-5.7,y,-2.43,.94,.36,.045,M.metal);box(interiorRoom,-5.7,y,-2.395,.82,.26,.025,M.dark);for(let k=0;k<5;k++){cyl(interiorRoom,-6.02+k*.16,y,-2.36,.045,.045,.04,M.gold)}for(let k=0;k<4;k++)box(interiorRoom,-5.98+k*.17,y+.09,-2.35,.055,.025,.02,studioTrim)}
+  // Proper producer chair with pedestal, five-star base, casters and padded upholstery.
+  const chair=new THREE.Group();chair.position.set(0,0,-.05);interiorRoom.add(chair);
+  cyl(chair,0,.42,0,.09,.09,.72,M.metal);
+  cyl(chair,0,.13,0,.42,.42,.09,M.dark);
+  for(let a=0;a<5;a++){const ang=a*Math.PI*2/5;const leg=box(chair,Math.cos(ang)*.27,.12,Math.sin(ang)*.27,.56,.07,.09,M.metal);leg.rotation.y=-ang;const wheel=cyl(chair,Math.cos(ang)*.52,.08,Math.sin(ang)*.52,.09,.09,.12,M.dark);wheel.rotation.z=Math.PI/2}
+  const seat=add(chair,new THREE.SphereGeometry(1,24,16),mat(0x202a32,.92),0,.76,0);seat.scale.set(.62,.19,.58);
+  const back=add(chair,new THREE.SphereGeometry(1,24,16),mat(0x293944,.92),0,1.23,-.43);back.scale.set(.58,.65,.2);
+  for(const x of [-.5,.5]){const arm=box(chair,x,.98,-.02,.09,.08,.55,M.metal);arm.rotation.x=.12}
+  // Side-wall acoustic absorbers and sculpted diffuser slats, with a different signature per room.
+  for(const x of [-8.7,8.7])for(let z=-4;z<=5;z+=2.25){
+   box(interiorRoom,x,2.75,z,.09,1.78,1.48,panelMat);
+   for(let k=0;k<5;k++)box(interiorRoom,x+(x<0?.06:-.06),2.75,z-.58+k*.29,.045,1.48,.055,studioTrim);
+  }
+  // Mic stand: weighted base, adjustable shaft, boom and shock-mounted microphone.
+  cyl(interiorRoom,-4,.08,2.5,.34,.34,.1,M.dark);
+  cyl(interiorRoom,-4,.94,2.5,.035,.045,1.68,M.metal);
+  const micBoom=box(interiorRoom,-3.65,1.78,2.5,.92,.045,.055,M.metal);micBoom.rotation.z=-.2;
+  const micBody=cyl(interiorRoom,-3.25,1.76,2.5,.085,.065,.3,M.dark);micBody.rotation.z=Math.PI/2;
+  const micGrille=cyl(interiorRoom,-3.25,1.76,2.34,.075,.075,.08,M.metal);micGrille.rotation.x=Math.PI/2;
+  // Compact drum/percussion station with shells, lugs, cymbal stands and pedals.
   cyl(interiorRoom,3.9,.72,3.4,.62,.62,.42,M.dark);
-  cyl(interiorRoom,3.9,.72,3.18,.48,.48,.05,M.gold);
+  cyl(interiorRoom,3.9,.72,3.18,.48,.48,.05,studioTrim);
   for(let [x,z,r] of [[3.05,2.8,.28],[4.65,2.8,.28],[3.25,3.9,.23]]){
    cyl(interiorRoom,x,1.05,z,r,r,.28,M.cream);cyl(interiorRoom,x,1.21,z,r*.9,r*.9,.035,M.dark);
+   for(let a=0;a<6;a++){const ang=a*Math.PI/3;cyl(interiorRoom,x+Math.cos(ang)*r*.9,1.04,z+Math.sin(ang)*r*.9,.018,.018,.12,M.metal)}
   }
   for(let [x,z] of [[2.75,2.35],[5,2.35],[4.9,3.8]]){
-   cyl(interiorRoom,x,1.72,z,.48,.48,.045,M.gold);
+   cyl(interiorRoom,x,1.72,z,.48,.48,.045,studioTrim);
    cyl(interiorRoom,x,1.77,z,.34,.34,.025,M.cream);
    cyl(interiorRoom,x,.95,z,.035,.035,1.5,M.metal);
   }
-  const studioGlow=new THREE.PointLight(accent,.9,14);studioGlow.position.set(0,3.4,1.2);interiorRoom.add(studioGlow);
+  // Name-specific lighting keeps the five studio destinations recognisably different.
+  const studioGlow=new THREE.PointLight(studioPalette[studioStyle],.95,15);studioGlow.position.set(0,3.4,1.2);interiorRoom.add(studioGlow);
+  const studioRim=new THREE.PointLight(studioPalette[(studioStyle+1)%4],.42,11);studioRim.position.set(studioStyle%2?7:-7,2.8,0);interiorRoom.add(studioRim);
  }
  // District-specific visual signatures.
  if(name.includes('Pressing')||name.includes('Needle')||name.includes('Vinyl')||name.includes('Records')){
