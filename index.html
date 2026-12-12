@@ -1364,12 +1364,12 @@ function show(s){
  const previous=content.innerHTML.replace(/<div class="fsDialogNav"[\s\S]*?<\/div>/i,'');
  const nextKey=fsNavPageKey(s),currentKey=fsNavPageKey(previous);
  if(panel&&!fsNavRestoring&&previous&&nextKey!==currentKey)fsNavHistory.push(previous);
- const nav='<div class="fsDialogNav"><button class="fsNavBack" '+(fsNavHistory.length?'':'disabled')+' onclick="window.fsNavBack()">← BACK</button><button class="fsNavHome" onclick="window.fsNavHome()">⌂ HOME</button><button class="fsNavClose" onclick="window.closeDialog()">✕ CLOSE</button></div>';
+ const isMenuRoot=nextKey==='flippingsoundz · menu';const nav='<div class="fsDialogNav"><button class="fsNavBack" '+(isMenuRoot?'disabled':'')+' onclick="window.fsNavBack()">← BACK</button><button class="fsNavHome" onclick="window.fsNavHome()">⌂ HOME</button><button class="fsNavClose" onclick="window.closeDialog()">✕ CLOSE</button></div>';
  content.innerHTML=gameTranslate(nav+s);
  overlay.style.display='block';panel=true;
  const sheet=document.querySelector('#sheet');if(sheet){sheet.classList.remove('fsScreenEnter');void sheet.offsetWidth;sheet.classList.add('fsScreenEnter')}
 }
-window.fsNavBack=()=>{if(!fsNavHistory.length)return;const previous=fsNavHistory.pop();fsNavRestoring=true;show(previous);fsNavRestoring=false};
+window.fsNavBack=()=>{if(!fsNavHistory.length){window.fsNavHome();return}const previous=fsNavHistory.pop();fsNavRestoring=true;show(previous);fsNavRestoring=false};
 window.fsNavHome=()=>{fsNavHistory.length=0;window.openMainMenu?.()};
 function close(){overlay.style.display='none';panel=false;fsNavHistory.length=0;document.querySelector('#sheet')?.classList.remove('fsScreenEnter')}
 document.querySelector('#close').onclick=close;window.closeDialog=close;
