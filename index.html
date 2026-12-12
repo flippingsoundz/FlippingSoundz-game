@@ -566,9 +566,20 @@ function updateTraffic(dt){
   // Follow the vehicle ahead and maintain a safe stopping gap.
   for(let j=0;j<trafficCars.length;j++){if(i===j)continue;const other=trafficCars[j],dx=other.position.x-vehicle.position.x,dz=other.position.z-vehicle.position.z,forward=dx*Math.cos(state.heading)-dz*Math.sin(state.heading),side=Math.abs(dx*Math.sin(state.heading)+dz*Math.cos(state.heading));if(forward>0&&forward<10&&side<2.35){speed=Math.min(speed,Math.max(0,(forward-4.8)*1.45));}}
   if(trafficActorAhead(vehicle,brakeDistance))speed=0;
-  // Junction right-of-way: yield when another vehicle is occupying the next turn area.
-  const next=trafficPoint(state.route,state.distance+5.2),atJunction=Math.hypot(next.x-here.x,next.z-here.z)<3.1;
-  if(atJunction){for(let j=0;j<trafficCars.length;j++){if(i===j)continue;const other=trafficCars[j];if(Math.hypot(other.position.x-next.x,other.position.z-next.z)<5.4){speed=0;break;}}}
+  // Junction right-of-way: detect the next actual route corner and yield if its conflict area is occupied.
+  let corner=null,remaining=0,walk=state.distance;
+  for(let k=0;k<state.route.length-1;k++){
+   const a=state.route[k],b=state.route[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+   if(walk<=len){
+    const c=state.route[(k+2)%state.route.length],nextLen=Math.hypot(c[0]-b[0],c[1]-b[1]);
+    const h1=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),h2=Math.atan2(-(c[1]-b[1]),c[0]-b[0]);
+    let delta=h2-h1;while(delta>Math.PI)delta-=Math.PI*2;while(delta< -Math.PI)delta+=Math.PI*2;
+    if(Math.abs(delta)>.28){corner={x:b[0],z:b[1]};remaining=len-walk;}
+    break;
+   }
+   walk-=len;
+  }
+  if(corner&&remaining<9){for(let j=0;j<trafficCars.length;j++){if(i===j)continue;const other=trafficCars[j];if(Math.hypot(other.position.x-corner.x,other.position.z-corner.z)<5.8){speed=0;break;}}}
   state.stopped=speed<.15;
   state.distance=(state.distance+speed*step)%state.length;
   const p=trafficPoint(state.route,state.distance);
