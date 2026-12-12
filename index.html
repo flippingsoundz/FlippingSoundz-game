@@ -1197,8 +1197,7 @@ function fsStudioSetWalls(color,save=true){
 function fsStudioSetFloor(style,save=true){
  const floor=interiorRoom.children.find(o=>o.isMesh&&o.geometry?.type==='BoxGeometry'&&o.position.y<-.1&&o.scale?.x===1);
  const palette={default:0x34302d,wood:0x76583e,light:0xb5a58b,dark:0x20282c,concrete:0x777a78,teal:0x294c4c};
- if(floor?.material?.color)floor.material.color.set(palette[style]??palette.default);
- if(floor?.material)floor.material.roughness=style==='concrete'?.96:.78;
+ if(floor?.material?.color)floor.material.color.set(palette[style]??palette.default); if(floor?.material)floor.material.roughness=style==='concrete'?.96:.78;
  interiorRoom.userData.fsFloorStyle=style;if(save)fsStudioPersist();
 }
 function fsStudioSetLight(color,power,save=true){
@@ -2397,8 +2396,7 @@ window.previewChop=async()=>{const a=activeChop;if(!a?.buffer){say('OPEN A SAMPL
 window.saveCurrentChop=()=>{if(!activeChop)return;const a=activeChop;if(a.end-a.start<.5){say('A saved chop must be at least 0.5 seconds.');return}const id='chop_'+Date.now();const c={id,sourceId:a.sourceId,name:a.name+' Chop '+(savedChops.length+1),start:Number(a.start.toFixed(3)),end:Number(a.end.toFixed(3))};savedChops.push(c);persistChops();selectedChopId=id;const root=document.querySelector('#sampleChopper');if(root)root.insertAdjacentHTML('beforeend','<p class="seqHint">SAVED · '+safeMusicText(c.name)+' · Assign it to one of the 16 pads below.</p>');const lib=document.querySelector('#sampleChopper')?.parentElement?.nextElementSibling?.nextElementSibling;if(lib)lib.outerHTML=renderChopLibrary();say('CHOP SAVED · '+c.name)};
 window.addChopTrack=id=>{const c=chopRecord(id);if(!c)return;if(seqTracks.length>=12){say('Maximum 12 sequencer tracks.');return}seqTracks.push({name:c.name.toUpperCase().slice(0,20),freq:0,type:'sample',vol:1,steps:[0],sampleId:c.sourceId,sampleStart:c.start,sampleEnd:c.end,chopId:c.id});window.openKit();say('CHOP TRACK ADDED · '+c.name)};
 function openKit(){
- if(!inRoom||!['studio','apartment'].includes(activeBuilding?.type)){say('Enter your home studio or a city studio to make beats.');return}
- window.stopPattern();
+ if(!inRoom||!['studio','apartment'].includes(activeBuilding?.type)){say('Enter your home studio or a city studio to make beats.');return} window.stopPattern();
  const dhSavedPattern=savedBeats.slice().reverse().find(b=>b.name==='Drum Hero · Master the Timing');const dhLoadControl=dhSavedPattern?'<button onclick="window.loadDrumHeroPatternToMPC()">LOAD DRUM HERO PATTERN</button>':'';
  const labels=seqTracks.map((t,i)=>'<div class="seqLabel">'+t.name+'</div>'+Array.from({length:16},(_,s)=>'<button type="button" class="seqStep '+(t.steps.includes(s)?'on':'')+'" data-track="'+i+'" data-step="'+s+'" aria-label="'+t.name+' step '+(s+1)+'" aria-pressed="'+(t.steps.includes(s)?'true':'false')+'"></button>').join('')).join('');
  show('<span id="beatMakerMode" hidden></span><h2>FLIP THE KIT · DRUM MACHINE + SEQUENCER</h2><p>Build a layered 16-step beat. Program kicks, snares, hats, claps, 808 bass, percussion and synth-style bass hits. Tap any square to switch it on or off.</p><p id="producerFeedback" class="seqHint">PRODUCER FEEDBACK · Start with a kick, then build your groove.</p><p class="seqHint">'+(samplesUnlocked?'🔓 Sampled drum library unlocked':'🔒 Basic drum sounds · discover a sample pack while crate digging')+'<br>FOUND SOUND PACKS: '+(discoveredSoundPacks.length?discoveredSoundPacks.map(x=>'<b>'+x+'</b>').join(' · '):'None yet')+'<br>Collect drum machines, samplers and keyboards in your inventory as producer gear.'+'</p><div class="seqWrap"><div class="seqGrid">'+Array.from({length:17},(_,i)=>i===0?'<div></div>':'<div class="seqNum">'+i+'</div>').join('')+labels+'</div></div><div class="seqActions">'+dhLoadControl+'<label>BPM <input id="bpm" type="range" min="65" max="150" value="'+seqBpm+'"> <b id="bpmv">'+seqBpm+'</b></label><button onclick="window.playPattern()">▶ PLAY LOOP</button><button onclick="window.stopPattern()">■ STOP</button><button onclick="window.stopCollectibleAudioPlayback()">■ STOP COLLECTIBLE AUDIO</button><button onclick="window.openVolumeMixer()">🎚️ OPEN MIXER</button><button onclick="window.clearSequence()">CLEAR</button><button onclick="window.saveBeat()">SAVE BEAT</button></div><div class="streetCulture"><b>🎛️ SAMPLER WORKSTATION</b><p class="seqHint">Import, chop and assign sounds to your 16 performance pads in a separate workspace.</p><button onclick="window.openSamplerWorkstation()">OPEN SAMPLER WORKSTATION ↗</button></div><div class="streetCulture"><b>🎹 PLAY PIANO WHILE YOU PRODUCE</b><p class="seqHint">Play melodies with the same virtual keyboard as Jam Sessions. Connect a MIDI keyboard for hands-on playing.</p><div class="keys"></div></div><p class="seqHint">The highlighted column follows playback. Your pattern is included in your local player save.</p><p id="saveStatus">No patterns saved yet · '+savedBeats.length+' saved this session.</p>');
@@ -3399,8 +3397,310 @@ if(!window.FS_DESKTOP_ESCAPE_CLOSE_ALL_V5){
 /* USB sticks are also stocked by the Equipment Store and Corner Records. */
 window.fsRefreshUsbShop=null;
 (()=>{const gear=window.openGearStore,records=window.openRecordStore;const append=()=>{const root=document.querySelector('#content');if(!root)return;root.insertAdjacentHTML('beforeend',window.fsUsbOfferMarkup?.()||'')};window.openGearStore=function(){window.fsRefreshUsbShop=()=>window.openGearStore();gear();append()};window.openRecordStore=function(){window.fsRefreshUsbShop=()=>window.openRecordStore();records();append()};})();
+/* MIDI controllers only connect after the player explicitly grants browser access. */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&/CONNECT MIDI|ALLOW MIDI ACCESS/i.test(b.textContent||'')){const el=document.querySelector('#content [id$="MidiStatus"],#content #midiStatus');if(el)el.textContent='MIDI PERMISSION · approve the browser access prompt to use your controller.'}},true);
+
+try{
+/* FS_TRICKS_V1 · skateboard tricks, grinds, manuals, combos + BMX wheelie.
+   Self-contained: it reads the ride state of the main game (activeParkRide, jumpV, rideGrindState, rideBailTimer ...)
+   and runs once per frame from update() through window.fsTrk.tick(dt). */
+(()=>{
+if(window.fsTrk||typeof activeParkRide==='undefined')return;
+const TAU=Math.PI*2;
+// [name, points, seconds, flip turns (board long axis), spin turns (board up axis)]
+const FLIPS={N:['KICKFLIP',100,.42,1,0],L:['HEELFLIP',100,.42,-1,0],R:['POP SHOVE-IT',80,.38,0,.5],B:['360 FLIP',250,.6,1,1],S3:['360 SHOVE-IT',150,.5,0,1]};
+const BMX={N:['TAILWHIP',150,.55,'whip'],L:['BARSPIN',120,.45,'bar'],R:['TABLETOP',130,.6,'table'],B:['TABLETOP',130,.6,'table']};
+const GRABS={N:['INDY',120],L:['MELON',120],R:['METHOD',150],B:['TAIL GRAB',100]};
+const GRINDS=['50-50','5-0','NOSEGRIND','BOARDSLIDE'],GRIND_PTS={'50-50':60,'5-0':80,'NOSEGRIND':90,'BOARDSLIDE':100,'PEG GRIND':60};
+const REPEAT=[1,.7,.45,.25];
+const st={ride:null,air:false,flip:null,grab:null,grind:null,man:null,queued:false,combo:[],prevBail:0,bailWhy:'',hud:0,lastSwitch:0,recent:[],xpLog:[],lastFan:-1e9,btn:{grab:false,man:false},manualPose:0,yawPose:0};
+const now=()=>performance.now()/1000;
+const save=()=>{if(!careerCounts.fsTricks||typeof careerCounts.fsTricks!=='object')careerCounts.fsTricks={bestCombo:0,bestComboTricks:'',bestWheelie:0,bestWheelieDist:0,flips:[],seen:{}};const s=careerCounts.fsTricks;if(!Array.isArray(s.flips))s.flips=[];if(!s.seen||typeof s.seen!=='object')s.seen={};return s};
+const held=(...k)=>k.some(x=>keys[x]);
+const dir=()=>held('a','arrowleft','left')?'L':held('d','arrowright','right')?'R':held('s','arrowdown','back')?'B':'N';
+const speed=()=>Math.hypot(playerVelX,playerVelZ);
+const grounded=()=>!rideGrindState&&avatar.position.y<=rampHeight+.03&&jumpV<=0;
+const airborne=()=>!rideGrindState&&avatar.position.y>rampHeight+.06;
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+
+/* ---------- UI ---------- */
+const css=document.createElement('style');css.textContent=`
+#fsTrkHud{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:6;pointer-events:none;display:none;text-align:center;font:800 13px/1.25 system-ui,Arial,sans-serif;color:#fff3dc;background:#0b1114d9;border:1px solid #e8bd7066;border-radius:12px;padding:6px 14px;min-width:170px;max-width:min(520px,56vw);text-shadow:0 1px 2px #000;transition:opacity .25s}
+#fsTrkHud .fsL1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em}
+#fsTrkHud .fsL2{font-size:20px;color:#ffd27a;letter-spacing:.03em}
+#fsTrkHud.fsBank .fsL2{color:#7dffb0}#fsTrkHud.fsBail .fsL2{color:#ff8a78}
+#fsTrkHud .fsL3{font-size:10px;font-weight:700;color:#bfe9df}
+#fsTrkHud .fsMtr{position:relative;height:9px;margin:5px auto 1px;width:170px;border-radius:9px;background:linear-gradient(90deg,#b8473b,#d9b45a 28%,#47c486 42%,#47c486 58%,#d9b45a 72%,#b8473b);display:none}
+#fsTrkHud .fsMtr i{position:absolute;top:-3px;width:4px;height:15px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #000}
+#fsTrkPad{position:absolute;right:205px;bottom:16px;display:none;grid-template-columns:repeat(2,54px);gap:6px;pointer-events:auto;z-index:2}
+#fsTrkPad button{width:54px;min-width:0;height:40px;margin:0;padding:0;border-radius:10px;font:800 10px/1 system-ui,Arial,sans-serif;letter-spacing:.04em;color:#eafff9;background:#16252acc;border:1.5px solid #79d3c3;box-shadow:0 2px 8px #0008;touch-action:none}
+#fsTrkPad button.on{background:#9b6c36;border-color:#f1c17c}
+#fsTrkHelp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;display:none;max-width:min(440px,86vw);max-height:80vh;overflow:auto;padding:12px 16px;border-radius:14px;background:#0b1114f2;border:1px solid #e8bd70;color:#fff3dc;font:600 12px/1.45 system-ui,Arial,sans-serif;box-shadow:0 10px 30px #000c;pointer-events:auto}
+#fsTrkHelp b{color:#ffd27a}#fsTrkHelp h4{margin:0 0 6px;font-size:13px;letter-spacing:.06em;color:#7dffb0}#fsTrkHelp small{display:block;margin-top:6px;color:#9fc9c0}
+@media (max-height:500px){#fsTrkHud{top:4px;font-size:11px;padding:4px 10px;min-width:140px}#fsTrkHud .fsL2{font-size:16px}#fsTrkHud .fsMtr{width:140px}#fsTrkHelp{font-size:11px;padding:9px 12px}}
+@media (max-width:500px){#fsTrkPad{right:12px;bottom:212px}}`;
+document.head.appendChild(css);
+const hud=document.createElement('div');hud.id='fsTrkHud';hud.innerHTML='<div class="fsL1"></div><div class="fsL2"></div><div class="fsMtr"><i></i></div><div class="fsL3"></div>';document.body.appendChild(hud);
+const [l1,l2,mtr,l3]=hud.children,needle=mtr.firstChild;
+const help=document.createElement('div');help.id='fsTrkHelp';document.body.appendChild(help);help.addEventListener('click',()=>{help.style.display='none'});
+const pad=document.createElement('div');pad.id='fsTrkPad';(document.querySelector('#mobile')||document.body).appendChild(pad);
+const mkBtn=(id,label)=>{const b=document.createElement('button');b.id=id;b.textContent=label;pad.appendChild(b);return b};
+const bFlip=mkBtn('fsBtnFlip','FLIP'),bGrab=mkBtn('fsBtnGrab','GRAB'),bGrind=mkBtn('fsBtnGrind','GRIND'),bMan=mkBtn('fsBtnMan','MANUAL');
+const tapBtn=(b,fn)=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()});
+const holdBtn=(b,key,onDown)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();st.btn[key]=true;b.classList.add('on');b.setPointerCapture?.(e.pointerId);onDown()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{st.btn[key]=false;b.classList.remove('on')}))};
+tapBtn(bFlip,()=>flip());holdBtn(bGrab,'grab',()=>grab());tapBtn(bGrind,()=>grindKey());holdBtn(bMan,'man',()=>manualKey());
+let hudTimer=0,hudMode='';
+const show=(a,b,c='',mode='',hold=0)=>{l1.textContent=a;l2.textContent=b;l3.textContent=c;hud.className=mode;hud.style.display='block';hud.style.opacity='1';hudMode=mode;hudTimer=hold};
+const helpHtml=kind=>{const phone=mobileDevice;if(kind==='bmx')return '<h4>BMX TRICKS</h4>'+(phone?'<b>JUMP</b> hop · <b>FLIP</b> in the air: Tailwhip (◀ Barspin, ▶/▼ Tabletop)<br><b>Hold WHEELIE</b> to lift the front wheel. Let go a little to lean forward, hold to pull back. ▼ brakes the front down.':'<b>SPACE</b> hop · <b>Q</b> in the air: Tailwhip (A+Q Barspin, D+Q / S+Q Tabletop) · 1 / 2 / 3 also work<br><b>Hold M</b> = wheelie. Hold to pull back, let go to lean forward. W pedals (lifts a bit), S brakes the front down.')+'<br>Too far back = you fall. Too far forward = the wheel drops and your wheelie is scored.<small>Tap to close · best wheelie and missions are saved</small>';
+ return '<h4>SKATE TRICKS</h4>'+(phone?'<b>FLIP</b>: Kickflip · with ◀ Heelflip · ▶ Pop shove-it · ▼ 360 flip<br><b>GRAB</b> (hold): Indy · ◀ Melon · ▶ Method · ▼ Tail grab · let go before you land!<br><b>GRIND</b>: ride onto a rail, tap to switch 50-50 → 5-0 → Nosegrind → Boardslide<br><b>MANUAL</b>: tap on the ground (▼ = nose manual), balance with ◀ ▶. Tap in the air to land in a manual.':'<b>SPACE</b> ollie · <b>Q</b> flip: Kickflip · A+Q Heelflip · D+Q Pop shove-it · S+Q 360 flip (1 / 2 / 3 / 4 too)<br><b>R</b> (hold) grab: Indy · A+R Melon · D+R Method · S+R Tail grab · let go before you land!<br><b>G</b> on a rail: switch 50-50 → 5-0 → Nosegrind → Boardslide (hold A / S / D when you lock on to pick one)<br><b>M</b> manual on the ground (S+M = nose manual), balance with A / D. Press M in the air to land in a manual.')+'<br>Chain tricks for a bigger multiplier. A clean landing banks the points; landing mid-trick = bail, combo lost.<small>Tap to close</small>'};
+
+/* ---------- combo ---------- */
+const add=(name,pts,kind)=>{const n=st.combo.filter(t=>t.name===name).length,f=REPEAT[Math.min(n,3)],t={name,pts:pts*f,f,kind};st.combo.push(t);hudCombo();return t};
+const comboBase=()=>st.combo.reduce((s,t)=>s+t.pts,0);
+const comboTotal=()=>Math.round(comboBase()*st.combo.length);
+function hudCombo(){if(!st.combo.length)return;const names=st.combo.map(t=>t.name),list=names.length>5?'… '+names.slice(-5).join(' + '):names.join(' + ');show(list,fmt(comboBase())+' × '+st.combo.length,st.queued?'MANUAL READY':'','',0)}
+function resetPose(){if(parkRideMesh){parkRideMesh.rotation.set(0,0,0)}const bar=st.bar;if(bar)bar.rotation.y=0;st.bar=null;const h=avatar.userData.hipPivot;if(h)h.rotation.y=0;st.yawPose=0}
+function clearTricks(){st.flip=null;st.grab=null;st.grind=null;st.man=null;st.queued=false;st.air=false}
+function lose(reason){const had=st.combo.length;st.combo=[];clearTricks();resetPose();if(had)show('BAIL · '+reason,'COMBO LOST','','fsBail',1.6);else show('BAIL · '+reason,'TRY AGAIN','','fsBail',1.2)}
+function bail(reason){st.bailWhy=reason;rideBail(reason)}
+function rewards(total,names,label){
+ const t=now(),s=save();st.recent=st.recent.filter(r=>t-r.t<180);st.xpLog=st.xpLog.filter(r=>t-r.t<60);
+ if(total<300){names.forEach(n=>st.recent.push({t,name:n}));return 0}
+ const fresh=names.reduce((a,n)=>a+1/(1+.5*st.recent.filter(r=>r.name===n).length),0)/Math.max(1,names.length);
+ names.forEach(n=>st.recent.push({t,name:n}));
+ const used=st.xpLog.reduce((a,r)=>a+r.xp,0);
+ let gain=Math.min(Math.round(Math.min(30,total/150)*fresh),Math.max(0,40-used));
+ if(gain>0){st.xpLog.push({t,xp:gain});award(gain,0)}
+ return gain;
+}
+function bank(){
+ if(!st.combo.length)return;const total=comboTotal(),names=st.combo.map(t=>t.name),n=names.length,s=save();
+ parkRideScore+=total;parkRideTricks+=n;st.fanMsg='';
+ const xpGain=rewards(total,names);let best='';
+ if(total>s.bestCombo){s.bestCombo=total;s.bestComboTricks=names.slice(0,12).join(' + ');best=' · NEW BEST!'}
+ const newFlips=[...new Set(st.combo.filter(t=>t.kind==='flip').map(t=>t.name))].filter(x=>!s.flips.includes(x));
+ newFlips.forEach(x=>{s.flips.push(x);careerProgress('skate_new_flip',1)});
+ const skate=activeParkRide==='skate';
+ if(skate&&total>=5000)careerProgress('skate_combo_5000',1);
+ if(skate&&n>=3&&st.combo.some(t=>t.kind==='grind'))careerProgress('skate_grind_combo3',1);
+ st.combo=[];
+ show(names.length>5?'… '+names.slice(-5).join(' + '):names.join(' + '),'+'+fmt(total)+(n>1?'  ('+n+'× COMBO)':''),(xpGain?'+'+xpGain+' XP · ':'')+(st.fanMsg?st.fanMsg+' IS NOW A FAN · ':'')+'BEST '+fmt(s.bestCombo)+best,'fsBank',1.8);
+ window.savePlayer?.();
+}
+
+/* ---------- inputs ---------- */
+function canAct(){return !!activeParkRide&&!panel&&rideBailTimer<=0}
+function flip(key){
+ if(!canAct()||st.flip||st.grab)return;
+ if(rideGrindState){show('ON THE RAIL','TAP GRIND TO SWITCH STYLE','','',1);return}
+ if(!airborne()){window.jump();if(jumpV<=0)return}
+ const bmx=activeParkRide==='bmx',d=key==='1'?'N':key==='2'?'L':key==='3'?(bmx?'R':'S3'):key==='4'?'B':dir();
+ const def=bmx?BMX[d==='S3'?'R':d]:FLIPS[d];if(!def)return;
+ st.flip={name:def[0],t:0,dur:def[2],rz:bmx?0:def[3],ry:bmx?0:def[4],bmx:bmx?def[3]:'',entry:add(def[0],def[1],'flip')};st.air=true;
+ if(bmx&&def[3]==='bar')st.bar=parkRideMesh?.children[parkRideMesh.children.length-1]||null;
+}
+function grab(){
+ if(!canAct()||st.flip||st.grab||activeParkRide==='bmx')return;
+ if(rideGrindState)return;
+ if(!airborne()){window.jump();if(jumpV<=0)return}
+ const def=GRABS[dir()];st.grab={name:def[0],t:0,entry:add(def[0],def[1],'grab')};st.air=true;
+}
+function grindKey(){
+ if(!canAct())return;
+ if(!st.grind||!rideGrindState){show('GRIND','RIDE ONTO A RAIL','','',1);return}
+ if(activeParkRide==='bmx'||now()-st.lastSwitch<.35)return;
+ st.lastSwitch=now();const next=GRINDS[(GRINDS.indexOf(st.grind.name)+1)%GRINDS.length];startGrind(next);
+}
+function startGrind(name){st.grind={name,t:0,entry:add(name,GRIND_PTS[name]||60,'grind')}}
+function manualKey(){
+ if(!canAct())return;const bmx=activeParkRide==='bmx';
+ if(rideGrindState){if(!bmx){st.queued=!st.queued;hudCombo()}return}
+ if(st.man&&!bmx){endMan(true);return}
+ if(airborne()||jumpV>0){st.queued=bmx?true:!st.queued;hudCombo();if(!st.combo.length)show(bmx?'WHEELIE':'MANUAL',st.queued?'READY FOR LANDING':'CANCELLED','','',1);return}
+ if(!st.man)startMan(bmx);
+}
+function startMan(bmx){
+ if(speed()<1.5){show(bmx?'WHEELIE':'MANUAL','ROLL FASTER FIRST','','',1);return}
+ const nose=!bmx&&dir()==='B',name=bmx?'WHEELIE':nose?'NOSE MANUAL':'MANUAL';
+ st.man={bmx,nose,name,t:0,d:0,b:(Math.random()-.5)*.2,v:0,n:0,a:bmx?.14:0,av:bmx?1.1:0,entry:add(name,bmx?40:nose?60:50,'manual')};st.queued=false;
+}
+function wheelieDone(m){const s=save(),best=m.t>s.bestWheelie;if(best){s.bestWheelie=+m.t.toFixed(2);s.bestWheelieDist=Math.round(m.d)}if(m.t>=10)careerProgress('bike_wheelie_10s',1);return best}
+function endMan(doBank){const m=st.man;if(!m)return;st.man=null;const best=m.bmx&&wheelieDone(m);if(doBank&&grounded())bank();if(m.bmx){show(l1.textContent||'WHEELIE',l2.textContent,(best?'NEW BEST WHEELIE · ':'')+m.t.toFixed(1)+' s · '+Math.round(m.d)+' m · BEST '+save().bestWheelie.toFixed(1)+' s'+(l3.textContent&&hudMode==='fsBank'?' · '+l3.textContent:''),'fsBank',2)}}
+addEventListener('keydown',e=>{if(!activeParkRide||panel||e.repeat||(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))return;const k=e.key.toLowerCase();if(k==='q')flip();else if(k==='r')grab();else if(k==='g')grindKey();else if(k==='m')manualKey();else if(k==='4')flip('4')});
+window.doRideTrick=k=>{if(!activeParkRide){say('Mount your BMX or skateboard first.');return}flip(String(k))};
+const jump0=window.jump;window.jump=()=>{const m=st.man;jump0();if(jumpV>0&&m&&st.man===m){st.man=null;st.air=true;if(m.bmx)wheelieDone(m)}};
+// the old ride messages are replaced by the trick HUD while riding
+const say0=say;say=function(s,low){if(activeParkRide&&typeof s==='string'&&/^(OLLIE · |BMX HOP · |LOCKED IN · |GRIND COMPLETE · |BAIL! |TRICK LINK · |STOMPED LANDING · |SKETCHY LANDING · |Build speed, jump)/.test(s))return;return say0.apply(this,arguments)};
+
+/* ---------- per frame ---------- */
+const P=(o,ax,v,w)=>{if(o)o.rotation[ax]+=(v-o.rotation[ax])*w};
+function poses(dt){
+ const u=avatar.userData,body=u.upperBody,hips=u.hipPivot,legs=u.legPivots||[],knees=u.kneePivots||[],arms=u.armPivots||[],m=parkRideMesh;if(!m||!hips)return;
+ const crouch=(k)=>{for(let i=0;i<2;i++){P(legs[i],'x',-.55-.4*k,1);P(knees[i],'x',.75+.55*k,1)}hips.position.y=.78-.14-.06*k};
+ let yaw=0;
+ if(st.flip){const f=st.flip,p=Math.min(1,f.t/f.dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  if(f.bmx==='whip'){m.rotation.y=e*TAU}else if(f.bmx==='bar'){if(st.bar)st.bar.rotation.y=e*TAU}else if(f.bmx==='table'){m.rotation.z=Math.sin(p*Math.PI)*1.1;P(body,'z',-Math.sin(p*Math.PI)*.35,1)}
+  else{m.rotation.z=-f.rz*e*TAU;m.rotation.y=f.ry*e*TAU;m.position.y=.12+Math.sin(p*Math.PI)*.2;crouch(.5)}}
+ else if(st.grab){const g=st.grab,k=Math.min(1,g.t/.18);crouch(k);m.position.y=.12+.22*k;
+  const tilt={INDY:[0,.35],MELON:[0,-.35],METHOD:[-.3,.6],'TAIL GRAB':[-.45,0]}[g.name]||[0,0];m.rotation.x=tilt[0]*k;m.rotation.z=tilt[1]*k;
+  const arm=g.name==='MELON'?arms[0]:arms[1];P(arm,'x',.55*k,1);P(arm,'z',(g.name==='MELON'?-.5:.5)*k,1);P(body,'x',-.35*k,1)}
+ else if(st.grind&&activeParkRide==='skate'){const n=st.grind.name;
+  if(n==='5-0')m.rotation.x=-.28;else if(n==='NOSEGRIND')m.rotation.x=.28;else if(n==='BOARDSLIDE'){m.rotation.y=Math.PI/2;yaw=1.15;crouch(.3)}}
+ else if(st.man){const a=st.man;
+  if(a.bmx){const th=-a.a,c=Math.cos(th),s=Math.sin(th);m.rotation.x=th;m.position.y=.12+(.04-(.04*c+.48*s));m.position.z=.02+(-.48-(.04*s-.48*c));P(hips,'x',a.a*.55,1);P(body,'x',a.a*.25,1);P(arms[0],'x',-.95,1);P(arms[1],'x',-.95,1)}
+  else{m.rotation.x=a.nose?.2:-.2;m.position.y=.12+.05;P(body,'x',(a.nose?-.22:.16)+a.b*.18,1);P(body,'z',a.b*.25,1);P(arms[0],'z',-.6,1);P(arms[1],'z',.6,1)}}
+ else if(m.position.z!==.02&&activeParkRide==='bmx')m.position.z+=(.02-m.position.z)*Math.min(1,dt*10);
+ // sideways rider for boardslides; ease back afterwards (the main ride code does not touch these)
+ st.yawPose+=(yaw-st.yawPose)*Math.min(1,dt*12);if(Math.abs(st.yawPose)>1e-3||yaw)hips.rotation.y=st.yawPose;else if(hips.rotation.y)hips.rotation.y=0;
+ if(!st.grind&&!st.flip&&Math.abs(m.rotation.y)>1e-3){m.rotation.y+=(0-m.rotation.y)*Math.min(1,dt*14)}
+}
+function meter(v){mtr.style.display='block';needle.style.left=(50+Math.max(-1,Math.min(1,v))*50)+'%'}
+function tick(dt){try{tick0(dt)}catch(e){if(!st.err){st.err=1;console.warn('fsTrk tick',e)}}}
+function tick0(dt){
+ if(!(dt>0))return;
+ if(activeParkRide!==st.ride){st.combo=[];clearTricks();st.prevBail=0;st.ride=activeParkRide;hud.style.display='none';pad.style.display='none';
+  if(activeParkRide){const s=save(),bmx=activeParkRide==='bmx';bGrab.style.display=bGrind.style.display=bmx?'none':'';bFlip.textContent=bmx?'TRICK':'FLIP';bMan.textContent=bmx?'WHEELIE':'MANUAL';pad.style.gridTemplateColumns=bmx?'repeat(2,54px)':'';if(!s.seen[activeParkRide]){s.seen[activeParkRide]=1;help.innerHTML=helpHtml(activeParkRide);help.style.display='block';clearTimeout(st.helpT);st.helpT=setTimeout(()=>{help.style.display='none'},12000);window.savePlayer?.()}}
+  else help.style.display='none'}
+ if(!activeParkRide)return;
+ pad.style.display='grid';
+ if(rideBailTimer>st.prevBail+1e-4){lose(st.bailWhy||'WIPEOUT');st.bailWhy=''}
+ st.prevBail=rideBailTimer;
+ if(hudTimer>0){hudTimer-=dt;if(hudTimer<=0){if(st.combo.length)hudCombo();else hud.style.opacity='0'}}
+ mtr.style.display='none';
+ if(rideBailTimer>0){return}
+ const bmx=activeParkRide==='bmx',sp=speed();
+ // grinds (the main ride code locks onto rails; this only names and scores them)
+ if(rideGrindState&&!st.grind){if(st.flip){st.flip=null;resetPose()}if(st.grab)st.grab=null;if(st.man)st.man=null;st.air=false;startGrind(bmx?'PEG GRIND':({N:'50-50',B:'5-0',L:'NOSEGRIND',R:'BOARDSLIDE'})[dir()])}
+ if(st.grind){if(rideGrindState){st.grind.t+=dt;st.grind.entry.pts+=dt*70*st.grind.entry.f*(st.grind.name==='BOARDSLIDE'?1.2:1);hudCombo()}else{st.grind=null;st.air=true}}
+ if(airborne())st.air=true;
+ if(st.flip){st.flip.t+=dt;if(st.flip.t>=st.flip.dur){st.flip=null;resetPose()}}
+ if(st.grab){const g=st.grab;g.t+=dt;const on=keys.r||st.btn.grab;if(on&&g.t>.3&&g.t<2.3){g.entry.pts+=dt*60*g.entry.f;hudCombo()}if(!on&&g.t>=.3){st.grab=null;resetPose()}}
+ // landing
+ if(st.air&&grounded()){st.air=false;
+  if(st.flip&&st.flip.t/st.flip.dur<.8){bail('LANDED MID-FLIP');return}
+  if(st.flip){st.flip=null;resetPose()}
+  if(st.grab){bail('STILL GRABBING');return}
+  const wantMan=st.queued||(bmx&&(keys.m||st.btn.man));st.queued=false;
+  if(wantMan&&sp>1.5)startMan(bmx);else bank();
+ }
+ // manual / wheelie balance
+ if(st.man){const a=st.man;
+  if(airborne()){if(a.bmx)wheelieDone(a);st.man=null;st.air=true}
+  else if(sp<1){endMan(true)}
+  else{a.t+=dt;a.d+=sp*dt;a.entry.pts+=dt*(a.bmx?35:a.nose?50:40)*a.entry.f;
+   if(a.bmx){const hold=keys.m||st.btn.man,acc=(hold?3.4:-2.2)+(held('w','arrowup','forward')?.6:0)+(held('s','arrowdown','back')?-2.4:0)+2*(a.a-.62)-1.2*a.av;a.av+=acc*dt;a.a+=a.av*dt;
+    if(a.a>1.2){a.a=1.2;st.man=null;bail('LOOPED OUT');return}
+    if(a.a<=0){endMan(true);return}
+    meter((a.a-.62)/.6);show(st.combo.length>1?st.combo.map(t=>t.name).join(' + '):'WHEELIE',a.t.toFixed(1)+' s · '+Math.round(a.d)+' m','BEST '+save().bestWheelie.toFixed(1)+' s · HOLD = PULL BACK · LET GO = LEAN FORWARD','',0)}
+   else{a.n=Math.max(-.9,Math.min(.9,a.n+(Math.random()-.5)*4*dt));const push=(held('a','arrowleft','left')?-1:0)+(held('d','arrowright','right')?1:0);a.v+=(2.6*a.b+a.n*(1.2+a.t*.08)+push*3)*dt;a.v*=1-Math.min(1,1.5*dt);a.b+=a.v*dt;
+    if(Math.abs(a.b)>=1){st.man=null;bail('LOST BALANCE');return}
+    meter(a.b);hudCombo()}
+  }}
+ // safety: a finished combo on flat ground with nothing going on is banked
+ if(st.combo.length&&!st.man&&!st.grind&&!st.flip&&!st.grab&&!st.air&&!rideGrindState&&grounded()&&jumpV<=0)bank();
+ poses(dt);
+}
+// side missions (tracked like the other side missions; progress lives in careerCounts, which the player save keeps)
+const base={cat:'SKATE & BIKE',item:'',action:'explore',requiredRank:'Newcomer',startingNpc:'Block Hut crew',startLocation:'Skate Park',optionalObjective:'Try it on both the skateboard and the BMX.',followUp:''};
+[{id:'fs_big_combo',title:'Big Combo',desc:'Chain flips, grabs, grinds and manuals into one long line and land it clean.',objective:'Land a 5,000-point skateboard combo.',event:'skate_combo_5000',target:1,reward:140,cashReward:45,repReward:15,difficulty:'Intermediate'},
+ {id:'fs_ten_wheelie',title:'Ten-Second Wheelie',desc:'Lift the front wheel of your BMX and keep it up. Not too far back, not too far forward.',objective:'Hold a BMX wheelie for 10 seconds.',event:'bike_wheelie_10s',target:1,reward:110,cashReward:35,repReward:12,difficulty:'Intermediate'},
+ {id:'fs_flip_variety',title:'Flip Collection',desc:'Show the park your whole flip catalogue.',objective:'Land 5 different flip tricks (kickflip, heelflip, pop shove-it, 360 flip, 360 shove-it).',event:'skate_new_flip',target:5,reward:120,cashReward:40,repReward:12,difficulty:'Beginner'},
+ {id:'fs_rail_link',title:'Rail Link',desc:'Link a grind into a real combo instead of a single trick.',objective:'Land a combo of 3 or more tricks that includes a grind.',event:'skate_grind_combo3',target:1,reward:100,cashReward:30,repReward:10,difficulty:'Beginner'}
+].forEach(m=>{if(!careerMissionById(m.id))careerMissions.push({...base,...m})});
+// progress already saved (5 different flips) is kept in sync, and an active skate/bike mission survives a reload
+try{const s=careerCounts.fsTricks;if(s&&Array.isArray(s.flips)&&!careerDone.has('fs_flip_variety'))careerCounts.fs_flip_variety=Math.max(Number(careerCounts.fs_flip_variety)||0,Math.min(5,s.flips.length));
+ const d=JSON.parse(localStorage.getItem(PLAYER_SAVE_KEY)||'null'),a=d?.progress?.activeCareerMission;if(!activeCareerMission&&typeof a==='string'&&a.startsWith('fs_')&&careerMissionById(a)&&!careerDone.has(a))activeCareerMission=a}catch(e){}
+window.fsTrk={tick,st,bank,flip,grab,grindKey,manualKey,total:comboTotal};
+})();
+}catch(fsTrkError){console.warn('Trick system disabled:',fsTrkError)}
+/* Universal MIDI layer: one browser permission grant, automatic reconnect, all standard MIDI gear. */
+(()=>{
+ const FLAG='FS_MIDI_PERMISSION_GRANTED_V1';
+ let access=null,attached=new WeakSet(),permission='unknown';
+ const statusAll=(msg)=>document.querySelectorAll('#content [id$="MidiStatus"],#content #midiStatus,#content #chopPadStatus,#content #padArrangementStatus').forEach(el=>{if(msg)el.textContent=msg});
+ const dispatch=ev=>{
+  const d=ev.data||[],st=d[0]||0,kind=st&0xf0,ch=st&0x0f,n=d[1]||0,v=d[2]||0;
+  if(kind===0x90&&v>0){
+   if(document.querySelector('#content .pianoWrap')||document.querySelector('#content .jamSessionPanel'))playPianoNote(n,v);
+   if(document.querySelector('#content .chopPadDeck')&&n>=0&&n<=127)window.triggerChopPad(n%16);
+   if(document.querySelector('#content #beatMakerMode')&&document.querySelector('#content #homeMidiStatus')){
+    const map={35:0,36:0,38:1,40:1,37:3,39:3,42:2,44:2,46:4,45:5,48:5,50:5,51:6,53:6,55:7,57:7};
+    const row=map[n];if(row!==undefined){const step=homeMidiStep%16,t=seqTracks[row];if(t&&!t.steps.includes(step))t.steps.push(step);const cell=document.querySelector('.seqStep[data-track="'+row+'"][data-step="'+step+'"]');cell?.classList.add('on');if(t)drum(t.name,.68);homeMidiStep=(homeMidiStep+1)%16}
+   }
+   if(document.querySelector('#content #recreateResult')){const map={35:'KICK',36:'KICK',38:'SNARE',40:'SNARE',42:'CLOSED HAT',44:'CLOSED HAT',46:'CLOSED HAT'},sound=map[n];if(sound){const row=recreateLaneIndex(sound),step=recreateMidiStep%16,cell=document.querySelector('.seqStep[data-row="'+row+'"][data-step="'+step+'"]');if(cell){window.recreateToggle(row,step,cell);recreateMidiStep=(recreateMidiStep+1)%16}}}
+   if(document.querySelector('#content #dhStage')){const lane=n>=36&&n<=43?n-36:({35:0,38:1,40:1,42:2,44:2,46:2}[n]);if(lane!==undefined)window.hitDrumHeroLane(lane)}
+  }
+  if(kind===0xb0){const target=document.querySelector('#content .midiCcStatus');if(target)target.textContent='MIDI CONTROL · CH '+(ch+1)+' · CC '+n+' · VALUE '+v}
+  if(kind===0xe0){const bend=((d[2]<<7)|d[1])-8192;const target=document.querySelector('#content .midiCcStatus');if(target)target.textContent='PITCH BEND · '+bend}
+  const out=document.querySelector('#content [id$="MidiStatus"],#content #midiStatus');if(out&&kind===0x90&&v>0)out.textContent='MIDI INPUT · '+(ev.target.name||'CONTROLLER')+' · CH '+(ch+1)+' · NOTE '+n+' · VELOCITY '+v;
+ };
+ const attach=()=>{
+  if(!access)return;
+  for(const input of access.inputs.values()){
+   if(attached.has(input))continue;
+   input.onmidimessage=null;
+   input.addEventListener('midimessage',dispatch);
+   attached.add(input);
+  }
+  const names=[...access.inputs.values()].filter(i=>i.state==='connected').map(i=>i.name||i.manufacturer||'MIDI DEVICE');
+  statusAll(names.length?'MIDI READY · '+names.join(', ')+' · all connected MIDI inputs enabled':'MIDI PERMISSION SAVED · connect any MIDI controller');
+ };
+ const request=async()=>{
+  if(!navigator.requestMIDIAccess)throw new Error('Web MIDI unavailable · use a supported browser over HTTPS');
+  if(access)return access;
+  if(!window.fsMidiAccessPromise){
+   window.fsMidiAccessPromise=navigator.requestMIDIAccess({sysex:false});
+  }
+  try{access=await window.fsMidiAccessPromise}catch(e){window.fsMidiAccessPromise=null;throw e}
+  try{localStorage.setItem(FLAG,'1')}catch(e){}
+  attach();
+  access.onstatechange=()=>attach();
+  return access;
+ };
+ window.requestFlippingSoundzMIDI=request;
+ window.connectFlippingSoundzMIDI=async statusId=>{
+  const el=document.getElementById(statusId);
+  try{const a=await request();if(el){const names=[...a.inputs.values()].filter(i=>i.state==='connected').map(i=>i.name||'MIDI DEVICE');el.textContent=names.length?'MIDI READY · '+names.join(', ')+' · ALL MIDI GEAR SUPPORTED':'MIDI PERMISSION SAVED · connect your controller';}return a}
+  catch(e){if(el)el.textContent=e.message||'MIDI access unavailable';throw e}
+ };
+
+ window.connectRecreateMIDI=async()=>{const el=document.querySelector('#recreateMidiStatus');try{await window.connectFlippingSoundzMIDI('recreateMidiStatus');if(el)el.textContent='MIDI READY · all keyboards, drum pads and MIDI controllers supported'}catch(e){if(el)el.textContent=e.message}};
+ window.enableDrumHeroMIDI=async()=>{const el=document.querySelector('#dhMidiStatus');try{await window.connectFlippingSoundzMIDI('dhMidiStatus');if(el)el.textContent='MIDI READY · drum pads and MIDI controllers supported'}catch(e){if(el)el.textContent=e.message}};
+ window.initMidi=async()=>{try{await window.connectFlippingSoundzMIDI('midiStatus')}catch(e){const el=document.querySelector('#midiStatus');if(el)el.textContent=e.message}};
+ /* Reuse the saved browser grant on future visits; no permission prompt unless browser settings revoke it. */
+ const autoReconnect=async()=>{
+  if(!navigator.requestMIDIAccess)return;
+  try{
+   if(navigator.permissions?.query){
+    const p=await navigator.permissions.query({name:'midi'});
+    permission=p.state;
+    if(p.state==='granted'){
+     try{await request()}catch(e){/* browser may require a fresh user gesture */}
+    }
+    p.onchange=()=>{permission=p.state;if(p.state==='granted')request().catch(()=>{})};
+   }
+  }catch(e){}
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',autoReconnect,{once:true});else autoReconnect();
+})();
+
+ })();
+ }catch(error){
+ gameStarted=false;
+ console.error('FlippingSoundz startup failed:',error);
+ const startupTrace=error&&error.stack?String(error.stack).split('\n').slice(0,4).join(' | ').replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch])):'';
+ showStartup('3D startup failed during '+startupStage+(startupDetail?' · '+startupDetail:'')+'. '+(error&&error.name?error.name+': ':'')+(error&&error.message?error.message:'No further error details were provided.')+(startupTrace?' · TRACE: '+startupTrace:''),true);
+ // Keep technical stack traces in the browser console, not over the mobile game UI.
+ }
+}
+showStartup('Loading the 3D city…');
+loadThree();
+})();
+
+
 // Furniture and colour purchases share the existing wallet/inventory save system.
 window.fsBuyFurniture=kind=>{const item=fsStudioCatalog[kind];if(!item)return;const key='FS Furniture: '+kind;if(inventory.includes(key)){say(item.label+' is already in your furniture collection.');return}const prices={sofa:125,desk:165,chair:75,speakers:115,keyboard:95,plant:35,lamp:45,shelf:85,poster:30,rug:55,rack:145},price=prices[kind]||80;if(cash<price){say('Not enough coins · you need '+(price-cash)+' more.');return}cash-=price;inventory.push(key);document.querySelector('#cash').textContent=cash;window.savePlayer?.();window.openGearStore();transactionNotice('BOUGHT',item.label,price);};
 window.fsBuyFurnitureColour=color=>{const normalized=String(color).toLowerCase(),key='FS Furniture Colour: '+normalized;if(!/^#[0-9a-f]{6}$/.test(normalized))return;if(inventory.includes(key)){say('That furniture colour is already unlocked.');return}const price=30;if(cash<price){say('Not enough coins · you need '+(price-cash)+' more.');return}cash-=price;inventory.push(key);document.querySelector('#cash').textContent=cash;window.savePlayer?.();window.openGearStore();transactionNotice('UNLOCKED',normalized+' furniture colour',price);};
 (()=>{const previous=window.openGearStore;window.openGearStore=function(){previous();const root=document.querySelector('#content');if(!root)return;const furniture=Object.entries(fsStudioCatalog).map(([kind,item])=>{const prices={sofa:125,desk:165,chair:75,speakers:115,keyboard:95,plant:35,lamp:45,shelf:85,poster:30,rug:55,rack:145},price=prices[kind]||80,owned=inventory.includes('FS Furniture: '+kind);return '<div class="card"><b>'+item.label+'</b><p>Room furniture · '+price+' coins</p><button '+(owned?'disabled':'')+' onclick="window.fsBuyFurniture(&quot;'+kind+'&quot;)">'+(owned?'OWNED':'BUY FURNITURE')+'</button></div>'}).join('');const swatches=[['Warm Oak','#9b6b45'],['Studio Teal','#397f7b'],['Midnight','#293746'],['Neon Violet','#7652a8'],['Cream','#d9c9a8'],['Signal Red','#b84c43'],['Graphite','#555b62'],['Sunset Gold','#c69b55']].map(([name,color])=>{const owned=inventory.includes('FS Furniture Colour: '+color);return '<div class="card"><b>'+name+'</b><p><span style="display:inline-block;width:22px;height:22px;border-radius:50%;vertical-align:middle;background:'+color+'"></span> · 30 coins</p><button '+(owned?'disabled':'')+' onclick="window.fsBuyFurnitureColour(&quot;'+color+'&quot;)">'+(owned?'UNLOCKED':'BUY COLOUR')+'</button></div>'}).join('');root.insertAdjacentHTML('beforeend','<section class="card"><h2>FURNITURE & ROOM FINISHES</h2><p>Purchase furniture before placing it in your room. Buy colour swatches to unlock them in Build Mode. Your purchases are saved in your player inventory.</p><h3>FURNITURE COLLECTION</h3><div class="cards">'+furniture+'</div><h3>FURNITURE COLOUR STORE</h3><div class="cards">'+swatches+'</div></section>');};})();
+
 </script></body></html>
