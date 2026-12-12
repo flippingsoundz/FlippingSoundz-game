@@ -1181,13 +1181,13 @@ function fsStudioLoad(name){
  if(!['apartment','studio','gear'].includes(activeBuilding?.type))return;
  let data={};try{data=JSON.parse(localStorage.getItem(fsStudioKey())||'{}')}catch(e){}
  interiorRoom.userData.fsStudioObjects=[];
- (data.objects||[]).forEach(d=>{if(!fsStudioCatalog[d.kind])return;const o=fsStudioMakeObject(d.kind,d);interiorRoom.add(o);interiorRoom.userData.fsStudioObjects.push(o)});
+ (data.objects||[]).forEach(d=>{if(!fsStudioCatalog[d.kind])return;const o=fsStudioMakeObject(d.kind,d);if(Number.isFinite(d.color))o.traverse(mesh=>{if(mesh.isMesh&&mesh.material?.color)mesh.material.color.setHex(d.color)});interiorRoom.add(o);interiorRoom.userData.fsStudioObjects.push(o)});
  if(data.wallColor)fsStudioSetWalls(data.wallColor,false);
  fsStudioSetFloor(data.floorStyle||'default',false);
  fsStudioSetLight(data.lightColor||'#58d6c5',data.lightPower??.8,false);
 }
 function fsStudioSetWalls(color,save=true){
- interiorRoom.traverse(o=>{if(o.isMesh&&o.geometry?.type==='BoxGeometry'&&o.position.y>1.5&&o.position.y<3.2&&Math.abs(o.position.x)>8.5||o.isMesh&&o.geometry?.type==='BoxGeometry'&&Math.abs(o.position.z)>6.5&&o.position.y>1.5&&o.position.y<3.2){if(!o.userData.fsStudioWallBackup)o.userData.fsStudioWallBackup=o.material.clone();o.material.color.set(color)}});
+ interiorRoom.traverse(o=>{if(o.isMesh&&o.geometry?.type==='BoxGeometry'&&o.position.y>1.5&&o.position.y<3.2&&(Math.abs(o.position.x)>8.5||Math.abs(o.position.z)>6.5)){if(!o.userData.fsStudioWallBackup)o.userData.fsStudioWallBackup=o.material.clone();o.material.color.set(color)}});
  interiorRoom.userData.fsWallColor=color;if(save)fsStudioPersist();
 }
 function fsStudioSetFloor(style,save=true){
@@ -1234,8 +1234,8 @@ renderer.domElement.addEventListener('pointerdown',e=>{
  if(!fsStudioEditor||!inRoom||e.target!==renderer.domElement)return;
  const p=fsStudioPointerPosition(e);fsStudioRaycaster.setFromCamera(p,camera);
  const hits=fsStudioRaycaster.intersectObjects(fsStudioAll(),true);
- const hit=hits.find(h=>h.object.parent);
- if(hit){let root=hit.object;while(root.parent&&root.parent!==interiorRoom)root=root.parent;if(root.userData.fsStudioPlaceable){fsStudioSelected=root;fsStudioDragging=true;fsStudioPointer={id:e.pointerId,x:e.clientX,y:e.clientY};fsStudioUpdateSelection();renderer.domElement.setPointerCapture?.(e.pointerId);e.preventDefault();return}}
+ const hit=hits.find(h=>h.object);
+ if(hit){let root=hit.object;while(root&&root!==interiorRoom&&!root.userData.fsStudioPlaceable)root=root.parent;if(root?.userData.fsStudioPlaceable){fsStudioSelected=root;fsStudioDragging=true;fsStudioPointer={id:e.pointerId,x:e.clientX,y:e.clientY};fsStudioUpdateSelection();renderer.domElement.setPointerCapture?.(e.pointerId);e.preventDefault();return}}
  if(fsStudioSelected){const point=fsStudioFloorPoint(e);if(point){fsStudioSelected.position.x=THREE.MathUtils.clamp(point.x,-7.8,7.8);fsStudioSelected.position.z=THREE.MathUtils.clamp(point.z,-5.8,5.8);fsStudioPersist();fsStudioUpdateSelection()}}
 },true);
 renderer.domElement.addEventListener('pointermove',e=>{
