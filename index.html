@@ -3192,7 +3192,7 @@ window.deliverProducerCollectable=(index,producer='Studio Producer')=>{
  const state=producerRequestState[producer],request=producerRequestFor(producer),name=inventory[index];
  if(!state||!request||name!==request.name||studioEquipment.includes(name)){say('That is not the item this producer requested.');window.openProducerDeliveries(producer);return}
  const reward=producerDeliveryReward(name,request.kind);
- inventory.splice(index,1);award(reward.xp,reward.coins);careerRep+=reward.rep;
+ inventory.splice(index,1);award(reward.xp,reward.coins);producerRep+=reward.rep;try{localStorage.setItem(PRODUCER_REP_KEY,String(producerRep))}catch(e){}
  state.completed=Array.isArray(state.completed)?state.completed:[];state.completed.push(name);state.current=null;
  saveProducerRequestState();window.savePlayer?.();
  say('DELIVERY ACCEPTED · '+name+' · +'+reward.xp+' XP · +'+reward.coins+' COINS · +'+reward.rep+' REP');
