@@ -1925,7 +1925,8 @@ const careerMentors=[
 careerMissions.push(
  {id:'fs_local_voices',cat:'WORLD EXPLORATION',title:'Voices of the Districts',desc:'Meet local music people and listen to their stories.',objective:'Hear rumours from 3 different district locals.',event:'district_rumour',target:3,reward:110,cashReward:35,repReward:12,item:'Local Legend Patch',action:'explore',requiredRank:'Newcomer',difficulty:'Beginner',startingNpc:'Local producers',startLocation:'Across the city'},
  {id:'fs_hidden_crates',cat:'CRATE DIGGING',title:'Three Crates Deep',desc:'Follow local rumours to find forgotten record crates.',objective:'Discover 3 hidden record crates around the city.',event:'hidden_record_crate',target:3,reward:130,cashReward:45,repReward:15,item:'Crate Hunter Sleeve',action:'explore',requiredRank:'Newcomer',difficulty:'Beginner',startingNpc:'District locals',startLocation:'Across the city'},
- {id:'fs_hidden_gear',cat:'WORLD EXPLORATION',title:'Lost Music Machines',desc:'Recover rare music equipment hidden in overlooked places.',objective:'Recover 3 pieces of hidden music equipment.',event:'hidden_music_gear',target:3,reward:180,cashReward:65,repReward:20,item:'Foundry Scout Badge',action:'explore',requiredRank:'Beat Hunter',difficulty:'Intermediate',startingNpc:'Local producers',startLocation:'Across the city'}
+ {id:'fs_hidden_gear',cat:'WORLD EXPLORATION',title:'Lost Music Machines',desc:'Recover rare music equipment hidden in overlooked places.',objective:'Recover 3 pieces of hidden music equipment.',event:'hidden_music_gear',target:3,reward:180,cashReward:65,repReward:20,item:'Foundry Scout Badge',action:'explore',requiredRank:'Beat Hunter',difficulty:'Intermediate',startingNpc:'Local producers',startLocation:'Across the city'},
+ {id:'keyboard_melody_tour',cat:'KEYBOARD MELODY',title:'Keyboard Melody Tour',desc:'Train your ear and timing by recreating three increasingly challenging piano phrases.',objective:'Clear all 3 Keyboard Melody Recreation challenges. Each stage adds a longer phrase and more demanding note timing.',event:'keyboard_melody_recreated',target:3,reward:230,cashReward:80,repReward:25,item:'Melody Architect Badge',action:'keyboardRecreation',requiredRank:'Newcomer',difficulty:'Intermediate',startingNpc:'Rae · Sound Engineer',startLocation:'Your Home Studio',optionalObjective:'Reach 90% accuracy or higher in every melody challenge.',followUp:'Use your keyboard skills to build original melodies in the Beatmaker.'}
 );
 function careerMentorProfile(name){return careerMentors.find(m=>m.name===name)||careerMentors[0]}
 function careerMissionById(id){return careerMissions.find(m=>m.id===id)}
@@ -2081,7 +2082,7 @@ function careerLaunch(id){
  if(id==='rhythm_hero'){if(!careerDone.has('sound_recreation')){say('DRUM HERO LOCKED · Complete all five Rhythm Recreation levels first.');return}startDrumHeroCareerMission2();return}
   if(m.action==='drum'){window.openFallingChallenge('drum');return}
  if(m.action==='melody'){window.openFallingChallenge('melody');return}
- if(m.action==='pianoRecreation'){window.openPianoRecreation();return}
+ if(m.action==='pianoRecreation'||m.action==='keyboardRecreation'){window.openPianoRecreation();return}
  close();say('MISSION TRACKED · '+m.objective);
 }
 window.startCareerMission=id=>{
@@ -2233,7 +2234,13 @@ window.openFallingChallenge=(kind,level=1)=>{
   if(pianoHero||pianoRecreation){
    const records=pianoHero?drumHeroPianoRecords:pianoRecreationRecords,save=pianoHero?saveDrumHeroPiano:savePianoRecreation,key='level_'+level,old=records[key]||{},accuracy=Math.round((state.perfect+state.good)/pattern.length*100);
    records[key]={cleared:true,bestScore:Math.max(old.bestScore||0,state.score),bestAccuracy:Math.max(old.bestAccuracy||0,accuracy),attempts:(old.attempts||0)+1};save();
-   if(!old.cleared){if(pianoRecreation&&level===1&&activeCareerMission==='piano_recreation')careerProgress('piano_recreation_clear');else award(45+level*10,12+level*3);}
+   if(pianoRecreation&&activeCareerMission==='keyboard_melody_tour'){
+    const tourLevels=Array.isArray(careerCounts.keyboard_melody_tour_levels)?careerCounts.keyboard_melody_tour_levels:[];
+    if(!tourLevels.includes(level)){tourLevels.push(level);careerCounts.keyboard_melody_tour_levels=tourLevels;careerProgress('keyboard_melody_recreated',1);}
+   }else if(!old.cleared){
+    if(pianoRecreation&&level===1&&activeCareerMission==='piano_recreation')careerProgress('piano_recreation_clear');
+    else award(45+level*10,12+level*3);
+   }
    say((pianoHero?'DRUM HERO PIANO':'PIANO RECREATION')+' · '+(old.cleared?'PERSONAL BEST UPDATED':'CHALLENGE CLEARED')+' · '+accuracy+'%');
   }else{
    const id=activeCareerMission,event=melody?'melody_complete':id==='collaboration'?'drum_recreated':id==='street_cypher'?'cypher_complete':id==='beat_battle'?'beat_battle':id==='meet_og'?'meet_og':'rhythm_complete';careerProgress(event);award(20,5);say('Challenge cleared · '+(state.perfect+state.good)+' accurate hits!');if(id==='one_sample_three_styles')careerProgress('style_saved')
@@ -3240,13 +3247,18 @@ let fsStudioHubState={messages:[],appointments:[],history:[],seeded:false};
 try{const saved=JSON.parse(localStorage.getItem(FS_STUDIO_HUB_KEY)||'null');if(saved&&typeof saved==='object')fsStudioHubState={...fsStudioHubState,...saved}}catch(e){}
 function fsStudioHubSave(){try{localStorage.setItem(FS_STUDIO_HUB_KEY,JSON.stringify(fsStudioHubState))}catch(e){say('Studio Hub could not save · device storage may be full.')}}
 function fsStudioHubSeed(){
- if(fsStudioHubState.seeded)return;
- fsStudioHubState.seeded=true;
- fsStudioHubState.messages=[
-  {id:'rae-studio-visit',from:'Rae · Sound Engineer',subject:'Studio visit request',body:'I would love to hear your latest beat. Can I stop by your home studio when you are ready?',kind:'visit',status:'unread'},
-  {id:'producer-session-invite',from:'Studio Producer',subject:'Recording session invitation',body:'I have a recording project coming up. Interested in working together at your studio?',kind:'session',status:'unread'},
-  {id:'sol-collectible-lead',from:'Sol · Garden Producer',subject:'Rare collectible lead',body:'I have a lead on another rare music collectible. Check your outstanding collector requests.',kind:'delivery',status:'unread'}
- ];
+ if(!fsStudioHubState.seeded){
+  fsStudioHubState.seeded=true;
+  fsStudioHubState.messages=[
+   {id:'rae-studio-visit',from:'Rae · Sound Engineer',subject:'Studio visit request',body:'I would love to hear your latest beat. Can I stop by your home studio when you are ready?',kind:'visit',status:'unread'},
+   {id:'producer-session-invite',from:'Studio Producer',subject:'Recording session invitation',body:'I have a recording project coming up. Interested in working together at your studio?',kind:'session',status:'unread'},
+   {id:'sol-collectible-lead',from:'Sol · Garden Producer',subject:'Rare collectible lead',body:'I have a lead on another rare music collectible. Check your outstanding collector requests.',kind:'delivery',status:'unread'}
+  ];
+ }
+ if(!fsStudioHubState.messages.some(m=>m.id==='artist-studio-visit')){
+  fsStudioHubState.messages.push({id:'artist-studio-visit',from:'Nova · Recording Artist',subject:'Vocal recording visit',body:'I have a hook ready and need a quiet place to record. Can I come by your home studio?',kind:'visit',status:'unread'});
+ }
+ fsStudioHubState.relationships=fsStudioHubState.relationships||{};
  fsStudioHubSave();
 }
 
@@ -3286,7 +3298,7 @@ window.fsStudioHubWelcome=(id)=>{
  if(fsStudioHubVisitor&&fsStudioHubActiveVisitorId!==id){say('FINISH YOUR CURRENT STUDIO VISIT FIRST.');return}
  if(!fsStudioHubVisitor){
   const name=appointment.from.includes('Rae')?'Rae · Sound Engineer':appointment.from.includes('Studio Producer')?'Studio Producer':appointment.from;
-  const color=name.includes('Rae')?0x4a596c:0x9a8057;
+  const color=name.includes('Rae')?0x4a596c:name.includes('Nova')?0x9b5b79:0x9a8057;
   const visitor=npc(0,0,color,name);
   city.remove(visitor);
   const cityIndex=npcs.indexOf(visitor);if(cityIndex>=0)npcs.splice(cityIndex,1);
@@ -3308,9 +3320,66 @@ window.fsStudioHubWelcome=(id)=>{
 window.fsStudioHubStartSession=(id)=>{
  if(!inRoom||activeBuilding?.type!=='apartment'||!fsStudioHubVisitor||Array.isArray(fsStudioHubVisitor.userData.fsWalkPath)||fsStudioHubActiveVisitorId!==id){say('WELCOME YOUR GUEST HOME BEFORE STARTING A SESSION.');return}
  const appointment=fsStudioHubState.appointments.find(a=>a.id===id);if(!appointment)return;
- appointment.status='in-session';fsStudioHubSave();
- say(appointment.from+' is here at your home studio. You begin a relaxed session together.');
- window.openStudioHub();
+ appointment.status='in-session';appointment.sessionStartedAt=Date.now();appointment.sessionType=appointment.from.includes('Nova')?'artist':'producer';fsStudioHubSave();
+ window.fsStudioHubOpenSession(id);
+};
+function fsStudioHubRelationship(name,addPoints=0){
+ fsStudioHubState.relationships=fsStudioHubState.relationships||{};
+ const key=String(name||'Producer').split('·')[0].trim();
+ const rel=fsStudioHubState.relationships[key]||{points:0,level:1};
+ if(addPoints>0)rel.points=(Number(rel.points)||0)+addPoints;
+ const tiers=[0,3,7,12,18];let level=1;tiers.forEach((v,i)=>{if(rel.points>=v)level=i+1});
+ rel.level=level;rel.title=['New Contact','Familiar Face','Trusted Collaborator','Studio Partner','Inner Circle'][level-1];
+ fsStudioHubState.relationships[key]=rel;return rel;
+}
+window.fsStudioHubOpenSession=id=>{
+ if(!inRoom||activeBuilding?.type!=='apartment'){say('STUDIO SESSIONS ARE ONLY AVAILABLE AT HOME.');return}
+ const a=fsStudioHubState.appointments.find(x=>x.id===id);if(!a||a.status!=='in-session')return;
+ const esc=safeMusicText,rel=fsStudioHubRelationship(a.from);
+ if(a.sessionType==='artist'){
+  show('<h2>🎙️ ARTIST RECORDING SESSION</h2><p><b>'+esc(a.from)+'</b> is ready to record a vocal take in your home studio.</p><div class="card"><b>SESSION OBJECTIVE</b><p>Open your Home Vocal Booth, record and save at least one new vocal take, then return here to finish the session.</p><p class="streetNote">RELATIONSHIP · LEVEL '+rel.level+' · '+esc(rel.title)+'</p></div><button onclick="window.openHomeVocalBooth()">OPEN HOME VOCAL BOOTH</button><button onclick="window.fsStudioHubCompleteArtistSession(&quot;'+id+'&quot;)">CHECK TAKE & COMPLETE SESSION</button><button onclick="window.openStudioHub()">BACK TO STUDIO HUB</button>');
+  return;
+ }
+ const beats=savedBeats.map((b,i)=>'<div class="card"><b>'+esc(b.name)+'</b><p>'+Number(b.bpm||90)+' BPM · '+(Array.isArray(b.tracks)?b.tracks.reduce((n,t)=>n+(t.steps||[]).length,0):0)+' drum hits</p><button onclick="window.fsStudioHubPlayBeat(&quot;'+id+'&quot;,'+i+')">▶ PLAY THIS BEAT FOR THE PRODUCER</button></div>').join('');
+ const selected=a.selectedBeat?'<div class="card"><b>BEING PRESENTED · '+esc(a.selectedBeat.name)+'</b><p>'+Number(a.selectedBeat.bpm||90)+' BPM · '+(a.beatPlayed?'The producer has heard this beat.':'Ready to play.')+'</p>'+(a.feedback?'<h3>'+esc(a.feedback.title)+'</h3><p>'+esc(a.feedback.tip)+'</p><p class="streetNote">PRODUCER SCORE · '+a.feedback.score+'/100</p>':'<button onclick="window.fsStudioHubGiveBeatFeedback(&quot;'+id+'&quot;)">ASK FOR PRODUCER FEEDBACK</button>')+'</div>':'';
+ show('<h2>🎧 PRODUCER LISTENING SESSION</h2><p><b>'+esc(a.from)+'</b> wants to hear one of your saved beats and give you studio feedback.</p><div class="card"><b>SESSION OBJECTIVE</b><p>Choose a saved beat, play it for your visitor, then ask for feedback. You need at least one saved beat.</p><p class="streetNote">RELATIONSHIP · LEVEL '+rel.level+' · '+esc(rel.title)+'</p></div>'+(beats?'<h3>CHOOSE A SAVED BEAT</h3><div class="cards">'+beats+'</div>':'<div class="card"><p>You have no saved beats yet. Make and save a beat in the Beatmaker, then return to this session.</p><button onclick="window.openMyStudio()">OPEN BEAT PRODUCTION</button></div>')+selected+'<button onclick="window.stopPattern()">■ STOP BEAT PLAYBACK</button><button onclick="window.openStudioHub()">BACK TO STUDIO HUB</button>');
+};
+window.fsStudioHubPlayBeat=(id,index)=>{
+ const a=fsStudioHubState.appointments.find(x=>x.id===id),b=savedBeats[index];if(!a||a.status!=='in-session'||!b||!Array.isArray(b.tracks))return;
+ window.stopPattern?.();seqBpm=Number(b.bpm)||90;
+ b.tracks.forEach((t,j)=>{if(seqTracks[j])seqTracks[j].steps=Array.isArray(t.steps)?[...t.steps]:[]});
+ a.selectedBeat={name:b.name,bpm:seqBpm,tracks:b.tracks.map(t=>({name:t.name,steps:[...(t.steps||[])]}))};a.beatPlayed=true;a.feedback=null;
+ fsStudioHubSave();window.playPattern();window.fsStudioHubOpenSession(id);
+};
+window.fsStudioHubGiveBeatFeedback=id=>{
+ const a=fsStudioHubState.appointments.find(x=>x.id===id),b=a?.selectedBeat;if(!a||a.status!=='in-session'||!a.beatPlayed||!b)return;
+ const tracks=b.tracks||[],count=re=>tracks.find(t=>re.test(t.name))?.steps?.length||0,kick=count(/kick/i),snare=count(/snare/i),hat=count(/hat/i),hits=tracks.reduce((n,t)=>n+(t.steps||[]).length,0);
+ let title='SOLID START',tip='Try a small drum variation every four bars and leave room for the sounds to breathe.',score=68;
+ if(!hits||!kick){title='BUILD THE FOUNDATION';tip='Start with a clear kick pattern. Give the beat a pulse before adding extra layers.';score=35}
+ else if(!snare){title='FIND THE BACKBEAT';tip='Add a snare pattern to give the groove a stronger pocket and a point of reference.';score=48}
+ else if(!hat){title='ADD SOME MOVEMENT';tip='Closed hi-hats can give the rhythm energy. Start simply, then experiment with accents.';score=57}
+ else if(kick>6||hat>12||hits>35){title='MAKE SPACE IN THE GROOVE';tip='The pattern is crowded. Remove a few hits and let the kick, snare and melody breathe.';score=63}
+ else if(kick>=3&&snare>=2&&hat>=4){title='NICE POCKET';tip='The core rhythm is working. Try a second section with a small variation so the beat develops.';score=88}
+ if(b.bpm<75||b.bpm>125){tip+=' Check the tempo too: '+b.bpm+' BPM may need a deliberate feel to keep the groove locked.';score=Math.max(40,score-5)}
+ if(a.from.includes('Rae'))tip+=' Rae’s note: pay attention to balance and leave space for the artist’s vocal.';
+ else tip+=' Studio Producer’s note: make the main groove memorable before adding extra layers.';
+ a.feedback={title,tip,score,createdAt:Date.now()};fsStudioHubSave();window.fsStudioHubOpenSession(id);
+};
+window.fsStudioHubCompleteProducerSession=id=>{
+ const a=fsStudioHubState.appointments.find(x=>x.id===id);if(!a||a.status!=='in-session'||!a.feedback||a.rewarded)return;
+ a.rewarded=true;a.status='session-complete';const rel=fsStudioHubRelationship(a.from,2);
+ award(75,35);careerRep+=12;fsStudioHubSave();window.savePlayer?.();
+ say('STUDIO SESSION COMPLETE · +75 XP · +35 COINS · '+rel.title.toUpperCase());window.openStudioHub();
+};
+window.fsStudioHubCompleteArtistSession=async id=>{
+ const a=fsStudioHubState.appointments.find(x=>x.id===id);if(!a||a.status!=='in-session'||a.sessionType!=='artist')return;
+ const db=window.fsVocalDb;if(!db){say('OPEN THE HOME VOCAL BOOTH AND RECORD A NEW TAKE FIRST.');return}
+ const rows=await new Promise((resolve,reject)=>{const q=db.transaction('takes','readonly').objectStore('takes').getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});
+ const take=rows.filter(r=>(r.savedAt||0)>=a.sessionStartedAt).sort((x,y)=>(y.savedAt||0)-(x.savedAt||0))[0];
+ if(!take){say('NO NEW VOCAL TAKE FOUND · RECORD AND SAVE A TAKE FOR THIS SESSION.');return}
+ a.vocalTakeName=take.name||'Vocal Take';a.rewarded=true;a.status='session-complete';const rel=fsStudioHubRelationship(a.from,2);
+ award(90,40);careerRep+=14;fsStudioHubSave();window.savePlayer?.();
+ say('ARTIST RECORDING COMPLETE · +90 XP · +40 COINS · '+rel.title.toUpperCase());window.openStudioHub();
 };
 window.fsStudioHubEndVisit=(id)=>{
  if(!inRoom||activeBuilding?.type!=='apartment')return;
@@ -3349,13 +3418,14 @@ window.openStudioHub=()=>{
     :'<span class="streetNote">'+esc(m.status.toUpperCase())+'</span>';
   return '<div class="card"><b>'+esc(m.from)+'</b><h3>'+esc(m.subject)+'</h3><p>'+esc(m.body)+'</p><p class="streetNote">'+(m.status==='unread'?'NEW MESSAGE':'MESSAGE · '+esc(m.status.toUpperCase()))+'</p>'+action+'</div>';
  }).join('');
- const appointments=fsStudioHubState.appointments.map(a=>'<div class="card"><b>'+esc(a.from)+'</b><h3>'+esc(a.title)+'</h3><p>'+esc(a.details)+'</p><p class="streetNote">'+esc(a.when)+' · '+esc(a.status.toUpperCase())+'</p>'+(a.status==='upcoming'?'<button onclick="window.fsStudioHubWelcome(&quot;'+a.id+'&quot;)">WELCOME VISITOR HOME</button>':a.status==='arriving'?'<p>YOUR GUEST IS WALKING IN FROM THE APARTMENT ENTRANCE…</p>':a.status==='visiting'?'<button onclick="window.fsStudioHubStartSession(&quot;'+a.id+'&quot;)">START STUDIO SESSION</button><button onclick="window.fsStudioHubEndVisit(&quot;'+a.id+'&quot;)">END VISIT</button>':a.status==='in-session'?'<p>YOUR GUEST IS HERE · SESSION IN PROGRESS</p><button onclick="window.fsStudioHubEndVisit(&quot;'+a.id+'&quot;)">END SESSION & SAY GOODBYE</button>':'<p>VISIT COMPLETED</p>')+'</div>').join('');
+ const appointments=fsStudioHubState.appointments.map(a=>'<div class="card"><b>'+esc(a.from)+'</b><h3>'+esc(a.title)+'</h3><p>'+esc(a.details)+'</p><p class="streetNote">'+esc(a.when)+' · '+esc(a.status.toUpperCase())+'</p>'+(a.status==='upcoming'?'<button onclick="window.fsStudioHubWelcome(&quot;'+a.id+'&quot;)">WELCOME VISITOR HOME</button>':a.status==='arriving'?'<p>YOUR GUEST IS WALKING IN FROM THE APARTMENT ENTRANCE…</p>':a.status==='visiting'?'<button onclick="window.fsStudioHubStartSession(&quot;'+a.id+'&quot;)">START STUDIO SESSION</button><button onclick="window.fsStudioHubEndVisit(&quot;'+a.id+'&quot;)">END VISIT</button>':a.status==='in-session'?'<p>YOUR GUEST IS HERE · SESSION IN PROGRESS</p><button onclick="window.fsStudioHubOpenSession(&quot;'+a.id+'&quot;)">OPEN PLAYABLE SESSION</button><button onclick="window.fsStudioHubEndVisit(&quot;'+a.id+'&quot;)">END SESSION & SAY GOODBYE</button>':a.status==='session-complete'?'<p>SESSION OBJECTIVE COMPLETE · '+(a.selectedBeat?'BEAT · '+esc(a.selectedBeat.name):a.vocalTakeName?'TAKE · '+esc(a.vocalTakeName):'RECORDING COMPLETE')+'</p><button onclick="window.fsStudioHubEndVisit(&quot;'+a.id+'&quot;)">END VISIT & SAVE HISTORY</button>':'<p>VISIT COMPLETED</p>')+'</div>').join('');
  const deliveries=['Studio Producer','Sol · Garden Producer'].map(name=>{
   const st=producerRequestState?.[name]||{},pending=Array.isArray(st.current)?st.current:(st.current?[st.current]:[]),done=Array.isArray(st.completed)?st.completed:[];
   return '<div class="card"><h3>'+esc(name)+'</h3><p><b>Outstanding:</b> '+(pending.length?pending.map(x=>esc(x.name)).join(' · '):'No active requests saved')+'</p><p><b>Delivered:</b> '+(done.length?done.slice(-6).map(esc).join(' · '):'No completed deliveries recorded yet')+'</p><button onclick="window.openProducerDeliveries(&quot;'+name+'&quot;)">OPEN REQUESTS & DELIVER ITEMS</button></div>';
  }).join('');
  const history=fsStudioHubState.history.slice(0,6).map(h=>'<p class="streetNote">COMPLETED · '+esc(h.title)+' · '+esc(h.from)+'</p>').join('');
- show('<h2>STUDIO HUB</h2><p>Your home music headquarters · calendar, inbox, collaborations and deliveries in one place.</p><div class="card"><h3>STUDIO INBOX · '+unread+' UNREAD</h3>'+(inbox||'<p>No messages right now.</p>')+'</div><div class="card"><h3>STUDIO CALENDAR</h3><p>Accepted visits and sessions wait here until you are ready. NPCs never arrive or interrupt you automatically.</p>'+(appointments||'<p>No upcoming visits or sessions. Check your inbox for invitations.</p>')+history+'</div><div class="card"><h3>PRODUCER DELIVERIES</h3><p>Outstanding requests and your recorded delivery history.</p>'+deliveries+'</div><button onclick="window.openMyStudio()">OPEN BEAT PRODUCTION</button><button onclick="window.closeDialog()">CLOSE STUDIO HUB</button>');
+ const relationships=Object.entries(fsStudioHubState.relationships||{}).map(([name,r])=>'<p class="streetNote">'+esc(name)+' · LEVEL '+Number(r.level||1)+' · '+esc(r.title||'New Contact')+' · '+Number(r.points||0)+' TRUST</p>').join('');
+ show('<h2>STUDIO HUB</h2><p>Your home music headquarters · calendar, inbox, collaborations and deliveries in one place.</p><div class="card"><h3>STUDIO INBOX · '+unread+' UNREAD</h3>'+(inbox||'<p>No messages right now.</p>')+'</div><div class="card"><h3>STUDIO CALENDAR</h3><p>Accepted visits and sessions wait here until you are ready. NPCs never arrive or interrupt you automatically.</p>'+(appointments||'<p>No upcoming visits or sessions. Check your inbox for invitations.</p>')+history+'</div><div class="card"><h3>PRODUCER DELIVERIES</h3><p>Outstanding requests and your recorded delivery history.</p>'+deliveries+'</div><div class="card"><h3>PRODUCER & ARTIST RELATIONSHIPS</h3><p>Every contact builds trust independently through completed studio work.</p>'+(relationships||'<p>No studio relationships built yet. Complete a visit to get started.</p>')+'</div><button onclick="window.openMyStudio()">OPEN BEAT PRODUCTION</button><button onclick="window.closeDialog()">CLOSE STUDIO HUB</button>');
 };
 
 window.kit=openKit;window.jam=openJam;window.searchRoom=()=>{const roomName=selectedBuilding?.userData?.name||activeBuilding?.name||'Studio',key=roomName||'city-studio';if(searchedRooms.has(key)){say('You have already searched this location.');return}searchedRooms.add(key);const canonical=['Attic Studio','Basement Studio','Backyard Studio'].find(n=>n.toLowerCase()===String(roomName).trim().toLowerCase());if(canonical){const doneNames=Array.isArray(careerCounts.city_explorer_studios_searched)?careerCounts.city_explorer_studios_searched:[];if(!doneNames.some(n=>String(n).toLowerCase()===canonical.toLowerCase())){if(activeCareerMission==='city_explorer')careerProgress('studio_searched',1,canonical);else{doneNames.push(canonical);careerCounts.city_explorer_studios_searched=doneNames;window.refreshMissionProgressHud?.()}}}inventory.push(roomName+' discovery');careerProgress('gear_found');award(15,8);window.savePlayer?.();close();say(canonical?'STUDIO SEARCHED · '+canonical:'You discovered a new item.')};
