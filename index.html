@@ -360,7 +360,7 @@ g.userData={name:n,type,front:f,width:w,depth:d,door:new THREE.Vector3(x,0,z+f*(
 bench(x+doorW/2+(w-doorW)/4,z+f*(d/2+.62),f>0?0:Math.PI);
 }
 startupStage='placing the main city buildings';
-building('Bedroom Studio',-11,-20,12,10,9,0x80513d,'studio');building('Corner Records',5,-20,11,10,7,0x70503e,'record');building('Beat Supplies',21,-20,10,10,8,0x596357,'gear');building('Studio Equipment Store',-58,-20,11,10,8,0x596357,'gear');building('Furniture & Decor',-58,-40,12,10,8,0x75634d,'furniture');building('Apartment Block',-31,-20,11,12,14,0x887665,'apartment');building('Basement Studio',-37,3,12,12,7,0x5d5148,'studio',1);building('Attic Studio',-88,18,12,10,8,0x6a5a70,'studio',1);building('Backyard Studio',98,0,12,10,7,0x526d5b,'studio',-1);building('Producer Hangout',-12,21,13,11,8,0x785343,'hangout',1);building('Vinyl & Tapes',7,21,11,11,7,0x876343,'record',1);building('Garage Studio',27,21,12,11,6,0x68665d,'studio',1);building('Backstreet Storage',43,3,12,12,8,0x66584d,'storage');building('Fresh Fits Clothing',-78,-20,12,10,8,0x684d67,'clothing');building('BLOCK HUT · Board & Bike Shop',100,-34,11,8,6,0x75583b,'rental',-1);
+building('Bedroom Studio',-11,-20,12,10,9,0x80513d,'studio');building('Corner Records',5,-20,11,10,7,0x70503e,'record');building('Beat Supplies',21,-20,10,10,8,0x596357,'gear');building('Studio Equipment Store',-58,-20,11,10,8,0x596357,'gear');building('Furniture & Decor',-58,-40,12,10,8,0x75634d,'furniture');building('Apartment Block',-31,-20,11,12,14,0x887665,'apartment');building('Basement Studio',-37,3,12,12,7,0x5d5148,'studio',1);building('Attic Studio',-88,18,12,10,8,0x6a5a70,'studio',1);building('Backyard Studio',98,0,12,10,7,0x526d5b,'studio',-1);building('Producer Hangout',-12,21,13,11,8,0x785343,'hangout',1);building('Studio Supply Store',7,21,11,11,7,0x876343,'record',1);building('Garage Studio',27,21,12,11,6,0x68665d,'studio',1);building('Backstreet Storage',43,3,12,12,8,0x66584d,'storage');building('Fresh Fits Clothing',-78,-20,12,10,8,0x684d67,'clothing');building('BLOCK HUT · Board & Bike Shop',100,-34,11,8,6,0x75583b,'rental',-1);
 startupStage='building the expanded music districts';
  // Three new connected districts extend the original city without replacing its core.
 // Producer Quarter — a northern crate-digging quarter.
@@ -1289,7 +1289,7 @@ function buildInterior(type,name){
   const studioRim=new THREE.PointLight(studioPalette[(studioStyle+1)%4],.42,11);studioRim.position.set(studioStyle%2?7:-7,2.8,0);interiorRoom.add(studioRim);
  }
  // District-specific visual signatures.
- if(name.includes('Pressing')||name.includes('Needle')||name.includes('Vinyl')||name.includes('Records')){
+ if(name.includes('Producer Exchange')||name.includes('Beat Supply')||name.includes('Supply Store')){
   for(let x of [-7,7]){cyl(interiorRoom,x,3.6,-6.35,.38,.38,.08,M.gold);cyl(interiorRoom,x,3.65,-6.35,.12,.12,.09,M.dark)}
  }
  if(name.includes('Sample')||name.includes('Greenhouse')){
@@ -1315,12 +1315,12 @@ function buildInterior(type,name){
  }
  if(isHangout){
   const lpPositions=[[-6.7,4.65],[6.9,-3.15],[0,5.25]];
-  lpPositions.forEach((p,i)=>{const key=(name||'hangout')+':lp:'+i;if(hangoutCollectiblesFound.has(key))return;const lp=new THREE.Group();lp.position.set(p[0],.18,p[1]);interiorRoom.add(lp);cyl(lp,0,0,0,.34,.34,.055,mat(0x252a2d,.35,.55));cyl(lp,0,.035,0,.075,.075,.065,M.gold);const glint=box(lp,0,.07,0,.035,.012,.52,glow);glint.rotation.y=.35;lp.userData={key,label:['Rare Break LP','Soul Loop Vinyl','Hidden Beat Tape'][i],kind:'hangout'};interiorHiddenCollectibles.push(lp)});
+  lpPositions.forEach((p,i)=>{const key=(name||'hangout')+':lp:'+i;if(hangoutCollectiblesFound.has(key))return;const lp=new THREE.Group();lp.position.set(p[0],.18,p[1]);interiorRoom.add(lp);cyl(lp,0,0,0,.34,.34,.055,mat(0x252a2d,.35,.55));cyl(lp,0,.035,0,.075,.075,.065,M.gold);const glint=box(lp,0,.07,0,.035,.012,.52,glow);glint.rotation.y=.35;lp.userData={key,label:['Dusty Soul Sample Pack','Vintage Drum Machine Knob','Hidden Beatbox FX Pack'][i],kind:'hangout'};interiorHiddenCollectibles.push(lp)});
  }
  // Only a selection of studios hide a bonus collectible. The selection and location
  // are stable per studio name, so it stays discoverable after rebuilding the room.
  if(type==='studio'){
-  const slot=studioCollectibleSlot(name),studioItems=[['Rare Break LP',-7.15,3.75],['Soul Sample Tape',7.1,-3.85],['Producer Drum Key',0,5.15]];
+  const slot=studioCollectibleSlot(name),studioItems=[['Dusty Soul Sample Pack',-7.15,3.75],['Compact Sampler',7.1,-3.85],['Producer Drum Key',0,5.15]];
   if(slot>=0){const [label,x,z]=studioItems[slot],key=(name||'studio')+':find:'+slot;if(!studioCollectiblesFound.has(key)){const item=new THREE.Group();item.position.set(x,.18,z);interiorRoom.add(item);if(slot===0){cyl(item,0,0,0,.34,.34,.055,mat(0x252a2d,.35,.55));cyl(item,0,.035,0,.075,.075,.065,M.gold)}else if(slot===1){box(item,0,0,0,.52,.09,.34,M.dark);box(item,0,.052,0,.42,.025,.27,M.gold);for(const dx of [-.12,.12])cyl(item,dx,.07,0,.07,.07,.025,M.dark)}else{box(item,0,0,0,.36,.18,.3,M.dark);box(item,0,.075,0,.28,.025,.22,glow);for(const dx of [-.09,.09])cyl(item,dx,.13,0,.045,.045,.02,M.gold)}item.userData={key,label,kind:'studio'};interiorHiddenCollectibles.push(item)}}
  }
 
@@ -1890,7 +1890,7 @@ const careerMissions=[
  {id:'build_your_beat',cat:'PRODUCTION',title:'Build Your Beat',desc:'Turn your first drum idea into a complete saved beat.',objective:'Save a beat from the studio sequencer.',event:'beat_saved',target:1,reward:100,item:'Starter Monitor Speakers',action:'kit',requiredRank:'Newcomer',difficulty:'Beginner',startingNpc:'Milo Boom Bap',startLocation:'Starter Home Studio'},
  {id:'producer_signature',cat:'PRODUCTION',title:'Find Your Signature',desc:'Experiment with different arrangements until your production has its own identity.',objective:'Save 3 different beat variations.',event:'style_saved',target:3,reward:210,item:'Signature Producer Jacket',action:'kit',requiredRank:'Beat Hunter',difficulty:'Intermediate',startingNpc:'Nova Club Groove',startLocation:'Southside Sound Lab',prerequisite:'build_your_beat'},
  {id:'studio_regular',cat:'WORLD EXPLORATION',title:'Studio Passport',desc:'Visit different production spaces and learn how each studio shapes a sound.',objective:'Enter 5 different studios.',event:'studio_visit',target:5,reward:175,item:'All-Access Studio Lanyard',action:'explore',requiredRank:'Beat Hunter',difficulty:'Intermediate',startingNpc:'Rae Funk Break',startLocation:'City Studios'},
- {id:'rare_crate_hunter',cat:'CRATE DIGGING',title:'Rare Crate Hunter',desc:'Search the city’s record shops for a rare pressing or hidden sound pack.',objective:'Discover 5 collectible records, tapes or sample packs.',event:'record_found',target:5,reward:180,item:'Rare Crate Digger Gloves',action:'explore',requiredRank:'Beat Hunter',difficulty:'Intermediate',startingNpc:'Mara',startLocation:'Corner Records',prerequisite:'crate_digging'},
+ {id:'rare_crate_hunter',cat:'CRATE DIGGING',title:'Rare Supply Hunter',desc:'Search the city’s music supply shops for rare production gear and hidden sound packs.',objective:'Discover 5 pieces of studio gear or sound packs.',event:'gear_found',target:5,reward:180,item:'Rare Crate Digger Gloves',action:'explore',requiredRank:'Beat Hunter',difficulty:'Intermediate',startingNpc:'Mara',startLocation:'Mara’s Supply Exchange',prerequisite:'crate_digging'},
  {id:'sample_surgeon',cat:'PRODUCTION',title:'Sample Surgeon',desc:'Learn to cut, rearrange and reshape a sound into a new phrase.',objective:'Complete the sample-chopping lesson.',event:'chop_complete',target:1,reward:150,item:'Gold Sample Chopper',action:'chop',requiredRank:'Beat Hunter',difficulty:'Intermediate',startingNpc:'DJ Grandmaster Sol',startLocation:'Southside Sound Lab'},
  {id:'gear_collector',cat:'WORLD EXPLORATION',title:'Gear Collector',desc:'Explore workshops and hidden equipment spots to build your production setup.',objective:'Discover 3 pieces of production gear.',event:'gear_found',target:3,reward:190,item:'Portable MPC Case',action:'explore',requiredRank:'Sound Master',difficulty:'Advanced',startingNpc:'Jax Dusty Break',startLocation:'Underground Workshop'},
  {id:'fusion_specialist',cat:'COLLECTIBLES',title:'Fusion Specialist',desc:'Discover a compatible recipe and create a new collectible edition.',objective:'Successfully fuse two compatible collectibles.',event:'record_enhanced',target:1,reward:160,item:'Fusion Lab Access Patch',action:'enhancer',requiredRank:'Beat Hunter',difficulty:'Intermediate',startingNpc:'Mara',startLocation:'Fusion Lab'},
@@ -1919,7 +1919,7 @@ const careerMentors=[
  {name:'DJ Grandmaster Sol',role:'The Legendary Producer',specialty:'Career guidance · advanced production · hidden studios',personality:'Quiet, respected and demanding in the best way',look:'Classic gold details · vinyl crate · legendary studio presence',line:'Reputation is earned in the work nobody sees.',unlock:'Secret studio missions and expert career trials'},
  {name:'B-Bop',role:'The Beatbox Mentor',specialty:'Individual sounds · rhythm recreation',personality:'Playful, sharp and supportive',look:'Street-cypher style · portable mic setup',line:'Make every sound count. Clean timing beats loud noise.',unlock:'Beatbox kit-building challenges'},
  {name:'Loopz',role:'The Cypher Mentor',specialty:'Beatbox cyphers · consistency',personality:'Competitive, witty and community-driven',look:'Bold colours · cypher-stage accessories',line:'One clean round gets you in. Consistency keeps you there.',unlock:'Advanced beatbox cyphers'},
- {name:'Mara',role:'The Record Dealer',specialty:'Vinyl · cassettes · collectible discovery',personality:'Knowledgeable, direct and protective of rare pressings',look:'Record-store apron · vinyl wall · collector details',line:'Know what you’re holding before you trade it.',unlock:'Rare crate hunts and collectible recipes'}
+ {name:'Mara',role:'The Studio Supply Dealer',specialty:'Studio equipment · sample packs · production supplies',personality:'Knowledgeable, direct and focused on helping producers build their setup',look:'Studio supply apron · equipment wall · producer details',line:'Choose gear that helps you build your sound.',unlock:'Rare crate hunts and collectible recipes'}
 ];
 careerMissions.push(
  {id:'fs_local_voices',cat:'WORLD EXPLORATION',title:'Voices of the Districts',desc:'Meet local music people and listen to their stories.',objective:'Hear rumours from 3 different district locals.',event:'district_rumour',target:3,reward:110,cashReward:35,repReward:12,item:'Local Legend Patch',action:'explore',requiredRank:'Newcomer',difficulty:'Beginner',startingNpc:'Local producers',startLocation:'Across the city'},
@@ -2055,9 +2055,9 @@ function careerBoard(){
  syncPassiveMissionEvidence();
  const rank=careerRankForXP(),next=careerRanks.find(r=>r.min>xp),previous=rank.min,span=next?next.min-previous:1,progress=next?Math.max(0,Math.min(100,Math.round((xp-previous)/span*100))):100;
  const mainStoryIds=['city_explorer','sound_recreation','rhythm_hero'];const completed=careerMissions.filter(m=>careerDone.has(m.id)&&!mainStoryIds.includes(m.id)),active=careerMissions.filter(m=>activeCareerMission===m.id&&!mainStoryIds.includes(m.id)),locked=careerMissions.filter(m=>!careerDone.has(m.id)&&!mainStoryIds.includes(m.id)&&(!careerRankMeets(m.requiredRank)||(m.prerequisite&&!careerDone.has(m.prerequisite)))),available=careerMissions.filter(m=>!careerDone.has(m.id)&&!mainStoryIds.includes(m.id)&&activeCareerMission!==m.id&&careerRankMeets(m.requiredRank)&&(!m.prerequisite||careerDone.has(m.prerequisite)));
- const itemCounts={};inventory.forEach(n=>itemCounts[n]=(itemCounts[n]||0)+1);const categories={vinyl:0,cd:0,cassette:0,graffiti:0,drumkit:0,samplepack:0,equipment:0};Object.keys(itemCounts).forEach(n=>{const c=fusionCategory(n);if(categories[c]!==undefined)categories[c]+=itemCounts[n]});
+ const itemCounts={};inventory.forEach(n=>itemCounts[n]=(itemCounts[n]||0)+1);const categories={graffiti:0,drumkit:0,samplepack:0,equipment:0};Object.keys(itemCounts).forEach(n=>{const c=fusionCategory(n);if(categories[c]!==undefined)categories[c]+=itemCounts[n]});
  const hits=beat=>Array.isArray(beat.tracks)?beat.tracks.reduce((v,t)=>v+(Array.isArray(t.steps)?t.steps.length:0),0):0;const best=[...savedBeats].sort((x,y)=>hits(y)-hits(x))[0],gearOwned=studioOwnedGear().length,recipeCount=discoveredFusionRecipes.length;
- const achievements=[['FIRST FLIP',savedBeats.length>0,'Save your first beat'],['STUDIO BUILDER',gearOwned>=3,'Own three pieces of studio gear'],['CRATE CONNOISSEUR',categories.vinyl+categories.cd+categories.cassette>=5,'Collect five music formats'],['FUSION DISCOVERER',recipeCount>0,'Discover a fusion recipe'],['SCENE REGULAR',careerDone.size>=5,'Complete five career missions'],['SOUND SIGNATURE',savedBeats.length>=5,'Save five beats']];
+ const achievements=[['FIRST FLIP',savedBeats.length>0,'Save your first beat'],['STUDIO BUILDER',gearOwned>=3,'Own three pieces of studio gear'],['SOUND COLLECTOR',categories.samplepack+categories.drumkit+categories.equipment>=5,'Collect five production upgrades or sound packs'],['FUSION DISCOVERER',recipeCount>0,'Discover a fusion recipe'],['SCENE REGULAR',careerDone.size>=5,'Complete five career missions'],['SOUND SIGNATURE',savedBeats.length>=5,'Save five beats']];
  const achievementCards=achievements.map(x=>'<div class="card"><b>'+(x[1]?'🏆 ':'🔒 ')+x[0]+'</b><p>'+x[2]+'</p><small>'+(x[1]?'UNLOCKED':'NOT YET EARNED')+'</small></div>').join('');
  const chapters=careerRanks.map((r,i)=>'<div class="card"><div class="careerTag">CHAPTER '+String(i+1).padStart(2,'0')+'</div><h3>'+r.name+'</h3><p>'+r.min+' XP required</p><small>'+(xp>=r.min?'✓ REACHED':next&&r.name===next.name?'▶ CURRENT GOAL':'🔒 UPCOMING')+'</small></div>').join('');
  const missionCards=list=>list.length?'<div class="careerMissionGrid">'+list.map(m=>'<div class="careerMission"><div class="careerTag">'+m.cat+' · '+m.difficulty.toUpperCase()+'</div><h3>'+m.title+'</h3><p>'+m.desc+'</p><small>'+m.startingNpc+' · '+m.startLocation+'</small><p>'+m.reward+' XP · '+m.repReward+' REP</p><button onclick="window.startCareerMission(\''+m.id+'\')">'+(careerDone.has(m.id)?'COMPLETED':'OPEN MISSION')+'</button></div>').join('')+'</div>':'<p class="seqHint">Nothing in this section yet. Keep exploring the block.</p>';
@@ -3194,24 +3194,9 @@ window.openHangOut=()=>{const tracks=importedLibrary.map(t=>'<div class="card"><
 window.board=board;window.skills=()=>window.openPlayerOptions();let fsInventoryActiveTab='All';
 function fsInventoryCategory(name){
  const n=String(name||'').toLowerCase();
- // Items from the crate-digging lists already know their own type: use that first.
- const known=Object.values(typeof storeDigLoot==='object'&&storeDigLoot?storeDigLoot:{}).flat().find(x=>String(x?.name||'').toLowerCase()===n);
- if(known){
-  const t=String(known.type||'').toLowerCase();
-  if(known.pack||/sound pack/.test(t))return 'Sample Packs';
-  if(/\bcd\b|minidisc/.test(t))return 'CDs';
-  if(/cassette|tape|mixtape/.test(t))return 'Mixtapes';
-  if(/vinyl|record|\blp\b|\bep\b|pressing|picture disc|white label|album|box set/.test(t))return 'Vinyl';
-  if(/production gear/.test(t))return 'Studio Equipment';
-  return 'Other';
- }
  if(/sample pack|sound pack|fx pack|breaks pack|drum pack|hidden pack|soul chops|vocal texture/.test(n))return 'Sample Packs';
- if(/\bcd\b|compact disc|minidisc|full album/.test(n))return 'CDs';
- if(/mixtape|cassette|tape/.test(n))return 'Mixtapes';
- if(/\bpin\b|sleeve|sticker|patch|charm|badge/.test(n))return 'Other';
- if(/vinyl|\b45\b|record|\blp\b|pressing|picture disc/.test(n))return 'Vinyl';
- if(/gloves|unlock/.test(n))return 'Other';
  if(/mixer|drum machine|drum computer|keyboard|sampler|mpc|controller|studio cable|audio interface|microphone|monitor|turntable|headphones|production computer|production desk|synth|equipment|midi/.test(n))return 'Studio Equipment';
+ if(/skate|bmx|bike|board/.test(n))return 'Rides';
  return 'Other';
 }
 window.setInventoryTab=tab=>{fsInventoryActiveTab=tab;window.inventoryScreen()};
