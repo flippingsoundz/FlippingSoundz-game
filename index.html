@@ -1429,7 +1429,7 @@ function fsStudioUpdateSelection(){
  const controls=document.getElementById('fsStudioFixtureControls'),isLight=!!fsStudioSelected&&['lamp','ledStrip'].includes(fsStudioSelected.userData.fsStudioKind);
  if(controls){controls.style.display=isLight?'block':'none';if(isLight){const color=document.getElementById('fsFixtureColor'),power=document.getElementById('fsFixturePower');if(color)color.value=fsStudioSelected.userData.fsStudioLightColor||(fsStudioSelected.userData.fsStudioKind==='lamp'?'#ffd58a':'#58d6c5');if(power)power.value=fsStudioSelected.userData.fsStudioLightPower??1}}
 }
-window.fsStudioAdd=kind=>{
+window.fsStudioAdd=(kind,descriptor={})=>{
  if(!fsStudioEditor||!fsStudioCatalog[kind])return;if(!inventory.includes('FS Furniture: '+kind)){say('Visit the Studio Equipment Store and purchase '+fsStudioCatalog[kind].label+' first.');return;}
  const wallMounted=fsStudioIsWallKind(kind),o=fsStudioMakeObject(kind,{x:wallMounted?0:0,y:wallMounted?1.8:0,z:wallMounted?-6.25:0,customText:descriptor.customText});if(wallMounted){o.userData.fsStudioWallMounted=true;o.rotation.y=0}if(['lamp','ledStrip'].includes(kind))fsStudioApplyFixtureLight(o,o.userData.fsStudioLightColor,o.userData.fsStudioLightPower);interiorRoom.add(o);interiorRoom.userData.fsStudioObjects.push(o);fsStudioSelected=o;fsStudioDragging=false;fsStudioUpdateSelection();say(fsStudioCatalog[kind].label+(wallMounted?' mounted on the wall · drag it along a wall to position it.':' added · tap it in the room, then drag to place it.'));
 };
