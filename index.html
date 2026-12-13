@@ -1722,7 +1722,7 @@ window.setGameLanguage=v=>{gameSettings.language=GAME_LANGUAGE_CODES.includes(v)
 window.setGameGraphics=v=>{gameSettings.graphics=['low','medium','high'].includes(v)?v:'high';applyGraphics();persistGameSettings();window.openGameSettings()};
 function ensureMasterAudio(){if(audio&&!audio.masterGain){audio.masterGain=audio.createGain();audio.masterGain.gain.value=gameSettings.volume/100;audio.masterGain.connect(audio.destination)}}
 let ambientSoundscape=null,ambientStarted=false;
-function startAmbientSoundscape(){/* Continuous brown/pink noise ambience disabled to prevent persistent static. Gameplay sound effects remain enabled. */}
+function startAmbientSoundscape(){/* Start the nearby neighbourhood's existing NPC boombox loops after the player's first interaction unlocks browser audio. */window.startNpcStreetMusic?.()}
 ['pointerdown','keydown','touchstart'].forEach(eventName=>addEventListener(eventName,startAmbientSoundscape,{once:true,passive:true}));
 window.setGameVolume=v=>{gameSettings.volume=THREE.MathUtils.clamp(Number(v)||0,0,100);if(audio&&audio.masterGain)audio.masterGain.gain.setTargetAtTime(gameSettings.volume/100,audio.currentTime,.025);persistGameSettings();const n=document.querySelector('#volumeValue');if(n)n.textContent=gameSettings.volume+'%'};
 // Reset account (in the menu, Escape): asks once more with a warning, then deletes every FlippingSoundz save in this browser
@@ -2340,7 +2340,7 @@ function startNpcStreetMusic(){
      .map(n=>({npc:n,d:avatar.position.distanceTo(n.position)})).filter(x=>x.d<38).sort((a,b)=>a.d-b.d).slice(0,3);
     nearby.forEach((entry,index)=>{
      const u=entry.npc.userData;
-     if(!u.streetMusicPattern){u.streetMusicPattern=npcStreetPatterns[Math.abs((entry.npc.userData.name||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0))%npcStreetPatterns.length];u.streetMusicStep=(index*5)%16}
+     if(!u.streetMusicPattern){const culture=String(u.musicCulture||u.homeDistrict||'').toLowerCase();const styleIndex=/sample|ambient|soul|funk/.test(culture)?2:/underground|bass|breakbeat|foundry|electronic/.test(culture)?1:/beat street|club|southside|live/.test(culture)?0:Math.abs((entry.npc.userData.name||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0))%npcStreetPatterns.length;u.streetMusicPattern=npcStreetPatterns[styleIndex];u.streetMusicStep=(index*5)%16}
      const p=u.streetMusicPattern,step=u.streetMusicStep||0,fade=Math.max(0,1-entry.d/38),level=.22*fade/(1+index*.5);
      for(const [instrument,steps] of Object.entries(p.tracks))if(steps.includes(step))playNpcDrum(instrument,level);
      u.streetMusicStep=(step+1)%16;
