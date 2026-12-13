@@ -2764,7 +2764,8 @@ const fsDistrictCacheDefs=[
  {id:'dj_decor',district:'BEAT STREET',x:43,z:47,label:'Touring DJ Flight-Case Display',kind:'decor',event:'hidden_music_gear',desc:'A custom flight-case display for your studio.'},
  {id:'vintage_drum_machine',district:'THE FOUNDRY',x:48,z:-34,label:'Foundry Vintage Drum Machine',kind:'gear',event:'hidden_music_gear',desc:'A rescued vintage drum machine from an abandoned workshop.'},
  {id:'monitor_decor',district:'THE NEIGHBOURHOOD',x:-83,z:-29,label:'Compact Studio Monitor Pair',kind:'decor',event:'hidden_music_gear',desc:'A matched pair of small studio monitors.'},
- {id:'rhythm_crate',district:'RHYTHM BOULEVARD',x:7,z:-19,label:'Boulevard Record Crate',kind:'record',event:'hidden_record_crate',desc:'A crate of forgotten boom-bap records.'}
+ {id:'rhythm_crate',district:'RHYTHM BOULEVARD',x:7,z:-19,label:'Boulevard Record Crate',kind:'record',event:'hidden_record_crate',desc:'A crate of forgotten boom-bap records.'},
+ {id:'neighbourhood_crate',district:'THE NEIGHBOURHOOD',x:-15,z:-18,label:'Backstreet Demo Record Crate',kind:'record',event:'hidden_record_crate',desc:'A box of handmade demo records from local bedroom producers.'}
 ];
 const fsDistrictCacheFound=new Set(Array.isArray(careerCounts.fsDistrictCacheFound)?careerCounts.fsDistrictCacheFound:[]);
 const fsDistrictRumoursHeard=new Set(Array.isArray(careerCounts.fsDistrictRumoursHeard)?careerCounts.fsDistrictRumoursHeard:[]);
@@ -2792,6 +2793,23 @@ function fsCreateDistrictCache(def){
  return g;
 }
 fsDistrictCacheDefs.forEach(fsCreateDistrictCache);
+// Give every local a recognisable district look without replacing their existing character model.
+const fsDistrictStyleColors={'VINYL HEIGHTS':0xc18a4d,'SAMPLE GARDENS':0x5b9c78,'THE UNDERGROUND':0x6a7892,'SOUTHSIDE SESSIONS':0xb56b4d,'BEAT STREET':0x4d9d9a,'THE FOUNDRY':0x9a7046,'THE NEIGHBOURHOOD':0x6c8c9d,'RHYTHM BOULEVARD':0xb18a50};
+function fsInferNpcDistrict(n){
+ const x=n.position.x,z=n.position.z;
+ return z<-50?'VINYL HEIGHTS':x>52&&z>17&&z<95?'SAMPLE GARDENS':x<-52&&z>18?'THE UNDERGROUND':z>56&&x>=-45&&x<=45?'SOUTHSIDE SESSIONS':z>14&&z<56&&x>=-52&&x<=52?'BEAT STREET':x>25&&z<=17&&z>=-48?'THE FOUNDRY':x<-25?'THE NEIGHBOURHOOD':'RHYTHM BOULEVARD';
+}
+npcs.forEach((n,i)=>{
+ const u=n.userData||{};if(u.police||u.trader||u.fsDistrictStyled)return;
+ if(!u.homeDistrict)u.homeDistrict=fsInferNpcDistrict(n);
+ const color=fsDistrictStyleColors[u.homeDistrict]||0x8c795b;
+ const accent=mat(color,.48,.25);
+ box(n,0,1.27,.228,.39,.085,.035,accent);
+ const band=box(n,0,1.91,.222,.34,.045,.045,accent);band.rotation.z=(i%2?.035:-.035);
+ if(i%3===0){const strap=box(n,.19,1.08,.12,.065,.42,.045,mat(0x282e31,.72,.08));strap.rotation.z=-.16;}
+ u.fsDistrictStyled=true;
+});
+
 function fsSaveDistrictExploration(){careerCounts.fsDistrictCacheFound=[...fsDistrictCacheFound];careerCounts.fsDistrictRumoursHeard=[...fsDistrictRumoursHeard];window.savePlayer?.();}
 function fsCollectDistrictCache(g){
  const u=g?.userData;if(!u?.fsDistrictCache||fsDistrictCacheFound.has(u.id))return false;
