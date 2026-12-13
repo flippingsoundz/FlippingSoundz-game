@@ -3010,11 +3010,11 @@ window.openGearStore=()=>{
   body='<h3>INSTRUMENTS & MUSIC-MAKING TOOLS</h3><p>All creative tools are available to purchase. Career progression does not lock sounds or creative access.</p><div class="cards">'+rows+'</div>';
  }else if(tab==='equipment'){
   const rows=studioShopStock.map((it,i)=>instrumentNames.includes(it.name)?'':itemCard(it,i,'equipment')).join('');
-  body='<h3>STUDIO EQUIPMENT</h3><p>Recording, monitoring, mixing and studio setup equipment.</p><div class="cards">'+rows+'</div>';
+  body='<h3>STUDIO EQUIPMENT</h3><p>Monitors, mixers, microphones, headphones, audio interfaces, recording gear and studio hardware.</p><div class="cards">'+rows+'</div>';
  }else if(tab==='accessories'){
-  const accessoryNames=['Studio Cable Bundle','XLR Microphone Cable','MIDI Cable','Audio Jack Adapter Set','Studio Headphones','Microphone Stand','Pop Filter','Acoustic Foam Panels','External Sample Drive'];
-  const rows=studioSupplyStock.map((it,i)=>accessoryNames.includes(it.name)?'<div class="card"><h3>'+it.name+'</h3><p>'+it.desc+'</p><p><b>'+it.price+' coins</b> · ACCESSORY</p><button '+(cash<it.price?'disabled':'')+' onclick="window.buyStudioSupply('+i+')">'+(cash<it.price?'NEED MORE COINS':'BUY ACCESSORY')+'</button></div>':'').join('');
-  body='<h3>STUDIO ACCESSORIES</h3><p>Cables, headphones, room treatment and practical studio essentials.</p><div class="cards">'+rows+'</div>'+(window.fsFurnitureShopMarkup?window.fsFurnitureShopMarkup():'');
+  const accessoryNames=['Studio Cable Bundle','XLR Microphone Cable','MIDI Cable','Audio Jack Adapter Set','External Sample Drive','Copper Wire','Scrap Metal','Sample Card','Raw Soul Sample','Circuit Board','Rubber Drum Pads'];
+  const rows=studioSupplyStock.map((it,i)=>accessoryNames.includes(it.name)?'<div class="card"><h3>'+it.name+'</h3><p>'+it.desc+'</p><p><b>'+it.price+' coins</b> · ACCESSORY / MATERIAL</p><button '+(cash<it.price?'disabled':'')+' onclick="window.buyStudioSupply('+i+')">'+(cash<it.price?'NEED MORE COINS':'BUY ACCESSORY')+'</button></div>':'').join('');
+  body='<h3>STUDIO ACCESSORIES & BUILDING MATERIALS</h3><p>Cables, plugs, connectors, drum pads and the small parts used to build or customise studio gear.</p><div class="cards">'+rows+'</div>'+(window.fsFurnitureShopMarkup?window.fsFurnitureShopMarkup():'');
  }else if(tab==='usb'){
   body='<h3>USB MUSIC STICKS</h3><p>Portable storage for beats you have created and saved. Choose a capacity, then manage your sticks and copy saved beats onto them.</p>'+(window.fsUsbOfferMarkup?.()||'')+'<button onclick="window.openUsbMusicSticks()">MANAGE MY USB STICKS</button>';
  }
