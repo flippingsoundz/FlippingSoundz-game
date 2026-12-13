@@ -3304,6 +3304,31 @@ const producerRequestPools={
   {name:'Compact Sampler',kind:'gear'},{name:'Portable Drum Machine',kind:'gear'},{name:'61-Key MIDI Keyboard',kind:'gear'},
   {name:'Audio Interface',kind:'gear'},{name:'Acoustic Foam Panels',kind:'accessory'},{name:'Monitor Speakers',kind:'gear'}
  ],
+ 'Rae':[
+  {name:'Studio Headphones',kind:'gear'},{name:'Monitor Speakers',kind:'gear'},{name:'Audio Interface',kind:'gear'},
+  {name:'Studio Microphone',kind:'gear'},{name:'Pop Filter',kind:'accessory'},{name:'Microphone Stand',kind:'accessory'},
+  {name:'XLR Microphone Cable',kind:'accessory'},{name:'Acoustic Foam Panels',kind:'accessory'},{name:'Studio Cable Bundle',kind:'accessory'},
+  {name:'Audio Jack Adapter Set',kind:'accessory'},{name:'MIDI Cable',kind:'accessory'}
+ ],
+ 'Milo · Beatmaker':[
+  {name:'Compact Sampler',kind:'gear'},{name:'MPC Pad Controller',kind:'gear'},{name:'Analog Drum Machine',kind:'gear'},
+  {name:'Portable Drum Machine',kind:'gear'},{name:'Raw Soul Sample',kind:'music'},{name:'External Sample Drive',kind:'accessory'},
+  {name:'Sample Card',kind:'accessory'},{name:'Rubber Drum Pads',kind:'accessory'},{name:'Studio Cable Bundle',kind:'accessory'},
+  {name:'Dusty Soul Classics · Vinyl LP',kind:'music'},{name:'Basement Breaks · Mixtape',kind:'music'}
+ ],
+ 'Nova · DJ':[
+  {name:'Pro Turntable',kind:'gear'},{name:'DJ Mixer',kind:'gear'},{name:'DJ Headphones',kind:'gear'},
+  {name:'MIDI Cable',kind:'accessory'},{name:'Audio Jack Adapter Set',kind:'accessory'},{name:'External Sample Drive',kind:'accessory'},
+  {name:'Studio Cable Bundle',kind:'accessory'},{name:'Rare Funk 45 · Vinyl Single',kind:'music'},
+  {name:'Sunday Soul · 7-Inch Vinyl Single',kind:'music'},{name:'Southside Radio Edit · CD Single',kind:'music'}
+ ],
+ 'Jax · Crate Digger':[
+  {name:'Golden Era Soul · Vinyl LP',kind:'music'},{name:'Midnight Jazz · Vinyl LP',kind:'music'},
+  {name:'Rare Funk 45 · Vinyl Single',kind:'music'},{name:'Dusty Soul Classics · Vinyl LP',kind:'music'},
+  {name:'Basement Breaks · Mixtape',kind:'music'},{name:'Underground Beat Tape · Mixtape',kind:'music'},
+  {name:'Producer’s First Pressing · Vinyl LP',kind:'music'},{name:'External Sample Drive',kind:'accessory'},
+  {name:'Sample Card',kind:'accessory'},{name:'Raw Soul Sample',kind:'music'}
+ ],
  'Sol · Garden Producer':[
   {name:'Golden Era Soul · Vinyl LP',kind:'music'},{name:'Midnight Jazz · Vinyl LP',kind:'music'},{name:'Rare Funk 45 · Vinyl Single',kind:'music'},
   {name:'Producer’s First Pressing · Vinyl LP',kind:'music'},{name:'Basement Breaks · Mixtape',kind:'music'},{name:'Southside Sessions · Mixtape',kind:'music'},
@@ -3319,7 +3344,9 @@ let producerRequestState={};
 try{const saved=JSON.parse(localStorage.getItem(PRODUCER_REQUESTS_KEY)||'{}');if(saved&&typeof saved==='object')producerRequestState=saved}catch(e){}
 function saveProducerRequestState(){try{localStorage.setItem(PRODUCER_REQUESTS_KEY,JSON.stringify(producerRequestState))}catch(e){}}
 function producerRequestFor(producer){
- const pool=producerRequestPools[producer]||producerRequestPools['Studio Producer'];
+ const producerName=String(producer||'Studio Producer');
+ const poolKey=Object.keys(producerRequestPools).find(name=>producerName.toLowerCase().includes(name.toLowerCase()))||'Studio Producer';
+ const pool=producerRequestPools[poolKey]||producerRequestPools['Studio Producer'];
  let state=producerRequestState[producer];
  if(!state||(!Array.isArray(state.current)&&!state.current)){
   state={...(state||{}),completed:Array.isArray(state?.completed)?state.completed:[],current:[]};
@@ -3331,7 +3358,7 @@ function producerRequestFor(producer){
   let used=Array.isArray(state.completed)?state.completed:[];
   let choices=pool.filter(x=>!used.includes(x.name));
   if(choices.length<1){state.completed=[];used=[];choices=pool.slice()}
-  const maxBatch=producer==='Sol · Garden Producer'?4:3;
+  const maxBatch=poolKey==='Sol · Garden Producer'||poolKey==='Jax · Crate Digger'?4:3;
   const minBatch=1;
   const batchSize=Math.min(choices.length,minBatch+Math.floor(Math.random()*maxBatch));
   const batch=[];
@@ -3376,13 +3403,19 @@ window.deliverProducerCollectable=(index,producer='Studio Producer',requestIndex
 
 /* PRODUCER PERSONALITIES · distinct values and expectations for existing hip-hop contacts */
 const FS_PRODUCER_PERSONALITIES={
- 'Studio Producer':{style:'The Technician',personality:'Practical, focused and direct. Respects preparation, consistency and a strong pocket.',values:'Tight drum foundations · clear arrangements · dependable delivery',expects:'A solid kick and backbeat, controlled layers and a beat that develops without overcrowding.',feedback:'Keep the groove focused. Make every drum hit earn its place, then build a clear variation.',requestFocus:'Studio equipment and production essentials.'},
- 'Rae':{style:'The Sound Engineer',personality:'Patient, detail-oriented and thoughtful. Notices the small choices that make a beat sit well.',values:'Clarity · balance · space for the artist',expects:'A balanced rhythm, room in the arrangement and careful attention to the mix.',feedback:'Listen for space and balance. Let the low end support the groove without masking the other parts.',requestFocus:'Careful recording preparation and clean studio technique.'},
+ 'Studio Producer':{style:'The Technician',personality:'Practical, focused and direct. Respects preparation, consistency and a strong pocket.',values:'Tight drum foundations · clear arrangements · dependable delivery',expects:'A solid kick and backbeat, controlled layers and a beat that develops without overcrowding.',feedback:'Keep the groove focused. Make every drum hit earn its place, then build a clear variation.',requestFocus:'Core production gear, drum machines, samplers and dependable studio essentials.'},
+ 'Rae':{style:'The Sound Engineer',personality:'Patient, detail-oriented and thoughtful. Notices the small choices that make a beat sit well.',values:'Clarity · balance · space for the artist',expects:'A balanced rhythm, room in the arrangement and careful attention to the mix.',feedback:'Listen for space and balance. Let the low end support the groove without masking the other parts.',requestFocus:'Monitoring, recording chains, cables, acoustic treatment and clean studio technique.'},
+ 'Milo':{style:'The Raw Beatmaker',personality:'Hands-on and sample-first. Loves tactile gear, hard-hitting drums and flipping a great source.',values:'Sampler workflow · drum feel · chopped samples',expects:'A memorable loop, confident chops and drums with character. More layers are never automatically better.',feedback:'Find the strongest part of the sample and make the drums lock to it.',requestFocus:'Samplers, MPC-style pads, drum machines, sample cards and dusty source material.'},
+ 'Nova':{style:'The DJ & Groove Specialist',personality:'Energetic, social and rhythm-minded. Thinks in blends, cuts, transitions and crowd movement.',values:'Turntable craft · timing · funky records · movement',expects:'A groove that moves, clean transitions and musical choices that feel alive.',feedback:'Try a DJ-style cut or rhythmic switch-up that gives the loop a new lift.',requestFocus:'Turntables, DJ mixers, headphones, adapters, cables and funk singles.'},
+ 'Jax':{style:'The Deep Crate Digger',personality:'Patient, curious and obsessive about finding overlooked records and unusual musical details.',values:'Rare records · obscure breaks · source discovery',expects:'A distinctive source and a fresh flip, not expensive equipment or a crowded arrangement.',feedback:'Dig one layer deeper. The right two seconds of a record can become the whole beat.',requestFocus:'Rare vinyl, mixtapes, sample drives, sample cards and forgotten breaks.'},
  'Sol':{style:'The Crate-Digging Curator',personality:'Curious, warm and selective. Loves musical history, unusual finds and producers who dig deeper.',values:'Originality · sample discovery · musical character',expects:'Distinctive source material, an interesting idea and a beat that does not feel generic.',feedback:'Look beyond the obvious loop. Find a distinctive texture and make the sample feel like your own.',requestFocus:'Rare vinyl, LPs, singles, CDs, mixtapes and beat tapes.'}
 };
 function fsStudioHubProducerProfile(name){
  const value=String(name||'').toLowerCase();
  if(value.includes('rae'))return FS_PRODUCER_PERSONALITIES.Rae;
+ if(value.includes('milo'))return FS_PRODUCER_PERSONALITIES.Milo;
+ if(value.includes('nova'))return FS_PRODUCER_PERSONALITIES.Nova;
+ if(value.includes('jax'))return FS_PRODUCER_PERSONALITIES.Jax;
  if(value.includes('sol'))return FS_PRODUCER_PERSONALITIES.Sol;
  return FS_PRODUCER_PERSONALITIES['Studio Producer'];
 }
@@ -3579,7 +3612,7 @@ window.openStudioHub=()=>{
  }).join('');
  const history=fsStudioHubState.history.slice(0,6).map(h=>'<p class="streetNote">COMPLETED · '+esc(h.title)+' · '+esc(h.from)+'</p>').join('');
  const relationships=Object.entries(fsStudioHubState.relationships||{}).map(([name,r])=>'<p class="streetNote">'+esc(name)+' · LEVEL '+Number(r.level||1)+' · '+esc(r.title||'New Contact')+' · '+Number(r.points||0)+' TRUST</p>').join('');
- const personalities=Object.entries(FS_PRODUCER_PERSONALITIES).map(([name,p])=>'<div class="card"><h3>'+esc(name)+' · '+esc(p.style)+'</h3><p>'+esc(p.personality)+'</p><p><b>VALUES</b><br>'+esc(p.values)+'</p><p><b>EXPECTATIONS</b><br>'+esc(p.expects)+'</p><p class="streetNote">FOCUS · '+esc(p.requestFocus)+'</p></div>').join('');
+ const personalities=Object.entries(FS_PRODUCER_PERSONALITIES).map(([name,p])=>'<div class="card"><h3>'+esc(name)+' · '+esc(p.style)+'</h3><p>'+esc(p.personality)+'</p><p><b>VALUES</b><br>'+esc(p.values)+'</p><p><b>EXPECTATIONS</b><br>'+esc(p.expects)+'</p><p class="streetNote">PERSONAL REQUEST FOCUS · '+esc(p.requestFocus)+'</p></div>').join('');
  show('<h2>STUDIO HUB</h2><p>Your home music headquarters · calendar, inbox, collaborations and deliveries in one place.</p><div class="card"><h3>STUDIO INBOX · '+unread+' UNREAD</h3>'+(inbox||'<p>No messages right now.</p>')+'</div><div class="card"><h3>STUDIO CALENDAR</h3><p>Accepted visits and sessions wait here until you are ready. NPCs never arrive or interrupt you automatically.</p>'+(appointments||'<p>No upcoming visits or sessions. Check your inbox for invitations.</p>')+history+'</div><div class="card"><h3>PRODUCER DELIVERIES</h3><p>Outstanding requests and your recorded delivery history.</p>'+deliveries+'</div><div class="card"><h3>PRODUCER PERSONALITIES & EXPECTATIONS</h3><p>Different contacts value different things. Their feedback and requests reflect what matters to them.</p>'+personalities+'</div><div class="card"><h3>PRODUCER & ARTIST RELATIONSHIPS</h3><p>Every contact builds trust independently through completed studio work.</p>'+(relationships||'<p>No studio relationships built yet. Complete a visit to get started.</p>')+'</div><button onclick="window.openMyStudio()">OPEN BEAT PRODUCTION</button><button onclick="window.closeDialog()">CLOSE STUDIO HUB</button>');
 };
 
