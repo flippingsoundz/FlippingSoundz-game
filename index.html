@@ -3390,7 +3390,12 @@ function fsStudioHubProducerProfile(name){
 /* HOME-ONLY STUDIO HUB · calendar, inbox, invitations and delivery history */
 const FS_STUDIO_HUB_KEY='FS_STUDIO_HUB_V1';
 let fsStudioHubState={messages:[],appointments:[],history:[],seeded:false};
-try{const saved=JSON.parse(localStorage.getItem(FS_STUDIO_HUB_KEY)||'null');if(saved&&typeof saved==='object')fsStudioHubState={...fsStudioHubState,...saved}}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem(FS_STUDIO_HUB_KEY)||'null');if(saved&&typeof saved==='object'&&!Array.isArray(saved))fsStudioHubState={...fsStudioHubState,...saved}}catch(e){}
+fsStudioHubState.messages=Array.isArray(fsStudioHubState.messages)?fsStudioHubState.messages.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):[];
+fsStudioHubState.appointments=Array.isArray(fsStudioHubState.appointments)?fsStudioHubState.appointments.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):[];
+fsStudioHubState.history=Array.isArray(fsStudioHubState.history)?fsStudioHubState.history.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):[];
+fsStudioHubState.relationships=fsStudioHubState.relationships&&typeof fsStudioHubState.relationships==='object'&&!Array.isArray(fsStudioHubState.relationships)?fsStudioHubState.relationships:{};
+fsStudioHubState.seeded=!!fsStudioHubState.seeded;
 function fsStudioHubSave(){try{localStorage.setItem(FS_STUDIO_HUB_KEY,JSON.stringify(fsStudioHubState))}catch(e){say('Studio Hub could not save · device storage may be full.')}}
 function fsStudioHubSeed(){
  if(!fsStudioHubState.seeded){
