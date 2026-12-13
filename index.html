@@ -2111,16 +2111,21 @@ function board(){window.openMissionTab?.()}
 const fusionRarities=['Common','Uncommon','Rare','Epic','Legendary','Mythic'];
 let discoveredFusionRecipes=[];
 let pendingFusion=null;
-function fusionRarity(name){const m=String(name).match(/^\[(Common|Uncommon|Rare|Epic|Legendary|Mythic)\]\s*/i);if(m)return fusionRarities.find(x=>x.toLowerCase()===m[1].toLowerCase())||'Common';if(/mythic/i.test(name))return'Mythic';if(/legendary|golden era|first press/i.test(name))return'Legendary';if(/unreleased|lost frequencies|vintage 909|analog synth|rare soul|chrome|neon|soul/i.test(name))return'Epic';if(/vinyl|45|cassette|mixtape|record|tape|disc/i.test(name))return'Uncommon';return'Common';}
+function fusionRarity(name){
+ const m=String(name||'').match(/^\[(Common|Uncommon|Rare|Epic|Legendary|Mythic)\]\s*/i);
+ if(m)return fusionRarities.find(x=>x.toLowerCase()===m[1].toLowerCase())||'Common';
+ if(/mythic/i.test(name))return'Mythic';
+ if(/legendary|golden era/i.test(name))return'Legendary';
+ if(/unreleased|lost frequencies|vintage 909|analog synth|rare soul|chrome|neon|soul/i.test(name))return'Epic';
+ if(/sample pack|sound pack|sampler|keyboard|synth|mpc|drum machine|mixer|headphones|monitor|studio gear/i.test(name))return'Uncommon';
+ return'Common';
+}
 function fusionCategory(name){
  const n=String(name||'').toLowerCase();
  if(/graffiti|mural|street art|tag design|spray design/.test(n))return'graffiti';
  if(/drum kit|drumkit|808 kit|909 kit|drum machine|beat kit/.test(n))return'drumkit';
  if(/sample pack|sound pack|breaks|soul chops|vocal pack|sample library|unreleased pack/.test(n))return'samplepack';
- if(/\bcds?\b|compact discs?/.test(n))return'cd';
- if(/cassette|mixtape|tape/.test(n))return'cassette';
- if(/vinyl|45|record|lp\b/.test(n))return'vinyl';
- if(/sampler|keyboard|synth|mpc|turntable|headphones|monitor|studio gear/.test(n))return'equipment';
+ if(/sampler|keyboard|synth|mpc|headphones|monitor|mixer|studio gear|audio interface/.test(n))return'equipment';
  return'';
 }
 function isFusionMaterial(name){return !!fusionCategory(name)&&!/spray can|sticker|pin|patch|sneaker|jacket|hat|chain/i.test(String(name));}
@@ -2128,19 +2133,14 @@ function fusionCleanName(name){return String(name).replace(/^\[(Common|Uncommon|
 function fusionKey(a,b){return [fusionCleanName(a).toLowerCase(),fusionCleanName(b).toLowerCase()].sort().join('::');}
 function fusionPlan(a,b){
  const ca=fusionCategory(a),cb=fusionCategory(b);if(!ca||!cb)return null;
- const key=fusionKey(a,b),special={
-  'blue note alley 45::first press boom bap vinyl':{name:'Golden Era Double-Press Vinyl',category:'vinyl',bonus:1},
-  'golden era mixtape::underground radio cassette':{name:'Underground Radio Gold Tape',category:'cassette',bonus:1}
- };
+ const key=fusionKey(a,b),special={};
  if(special[key])return special[key];
  const pair=[ca,cb].sort().join('::');
  const cross={
-  'cassette::vinyl':{name:'Analog Archive Box',category:'archive',bonus:1},
-  'cd::vinyl':{name:'Double-Format Collector Edition',category:'archive',bonus:1},
   'drumkit::samplepack':{name:'Hybrid Beatmaker Kit',category:'producer-kit',bonus:1,requiresMission:'sample_surgeon'}
  };
  if(ca!==cb)return cross[pair]||null;
- const names={vinyl:'Collector Press Vinyl',cd:'Remastered Collector CD',cassette:'Limited-Run Mixtape',graffiti:'Signature Graffiti Blueprint',drumkit:'Custom Producer Drum Kit',samplepack:'Exclusive Sample Vault',equipment:'Studio Upgrade Module'};
+ const names={graffiti:'Signature Graffiti Blueprint',drumkit:'Custom Producer Drum Kit',samplepack:'Exclusive Sample Vault',equipment:'Studio Upgrade Module'};
  return {name:names[ca]||'Fusion Collectible',category:ca,bonus:0};
 }
 function fusionResult(a,b){
