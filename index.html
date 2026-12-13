@@ -1994,6 +1994,7 @@ function trackPassiveSideMissionEvent(event,amount=1,detail=''){
   if(value>=target){
    careerDone.add(sm.id);const index=careerMissions.findIndex(x=>x.id===sm.id);done.add(100+index);window.syncMissionRings?.();
    award(sm.reward,sm.cashReward||18);careerRep+=sm.repReward||10;if(sm.item&&!inventory.includes(sm.item))inventory.push(sm.item);
+   fsNpcMemoryRememberMission(sm);
    say('SIDE MISSION COMPLETE · '+sm.title+' · '+sm.reward+' XP');
   }
  });
@@ -2019,6 +2020,7 @@ function syncPassiveMissionEvidence(){
   if(evidence>=target){
    careerDone.add(sm.id);const index=careerMissions.findIndex(x=>x.id===sm.id);done.add(100+index);window.syncMissionRings?.();
    award(sm.reward,sm.cashReward||18);careerRep+=sm.repReward||10;if(sm.item&&!inventory.includes(sm.item))inventory.push(sm.item);
+   fsNpcMemoryRememberMission(sm);
    say('SIDE MISSION COMPLETE · '+sm.title+' · '+sm.reward+' XP');
   }
  });
@@ -2033,7 +2035,7 @@ function careerProgress(event,amount=1,detail=''){
   const studioNames=Array.isArray(careerCounts.city_explorer_studios_searched)?careerCounts.city_explorer_studios_searched:[],studioProgress=Math.min(3,new Set(studioNames.map(name=>String(name).trim().toLowerCase()).filter(name=>/^(attic|basement|backyard) studio$/.test(name))).size);
   const objectiveTotals=missionObjectiveData(m),doneCount=objectiveTotals.reduce((sum,o)=>sum+Math.min(o.value,o.total),0),total=11;careerCounts.city_explorer_exploration_found=objectiveTotals[2].value;careerCounts.city_explorer_collectible_found=objectiveTotals[0].value;careerCounts.city_explorer_studio_searched=objectiveTotals[1].value;
   careerCounts.city_explorer=doneCount;careerCounts.city_explorer_studio_searched=studioProgress;
-  window.refreshMissionProgressHud?.();if(doneCount>=total){careerDone.add(m.id);careerCounts.lastCompletedMainMission=m.id;careerCounts.city_explorer_reward_claimed=true;const index=careerMissions.findIndex(x=>x.id===m.id);done.add(100+index);window.syncMissionRings?.();award(m.reward,m.cashReward||18);careerRep+=m.repReward||10;if(m.item&&!inventory.includes(m.item))inventory.push(m.item);activeCareerMission='';careerCounts[m.id]=total;window.refreshMissionProgressHud?.();say('MISSION 1 COMPLETE · EXPLORE & COLLECT · '+m.reward+' XP · '+m.cashReward+' COINS')}
+  window.refreshMissionProgressHud?.();if(doneCount>=total){careerDone.add(m.id);careerCounts.lastCompletedMainMission=m.id;careerCounts.city_explorer_reward_claimed=true;const index=careerMissions.findIndex(x=>x.id===m.id);done.add(100+index);window.syncMissionRings?.();award(m.reward,m.cashReward||18);careerRep+=m.repReward||10;if(m.item&&!inventory.includes(m.item))inventory.push(m.item);activeCareerMission='';careerCounts[m.id]=total;window.refreshMissionProgressHud?.();fsNpcMemoryRememberMission(m);say('MISSION 1 COMPLETE · EXPLORE & COLLECT · '+m.reward+' XP · '+m.cashReward+' COINS')}
   else say('MISSION 1 · EXPLORE & COLLECT · '+doneCount+'/'+total+' objectives complete');window.savePlayer?.();return true;
  }
  if(m.event!==event)return passiveChanged;
@@ -2048,6 +2050,7 @@ function careerProgress(event,amount=1,detail=''){
   careerDone.add(m.id);if(['city_explorer','sound_recreation','rhythm_hero'].includes(m.id))careerCounts.lastCompletedMainMission=m.id;const index=careerMissions.findIndex(x=>x.id===m.id);done.add(100+index);window.syncMissionRings?.();
   award(m.reward,m.cashReward||18);careerRep+=m.repReward||10;if(m.item&&!inventory.includes(m.item))inventory.push(m.item);
   activeCareerMission='';careerCounts[m.id]=m.target;window.refreshMissionProgressHud?.();
+  fsNpcMemoryRememberMission(m);
   say('MISSION COMPLETE · '+m.title+' · '+m.reward+' XP');
   window.savePlayer?.();
  }else say(m.title+' · '+value+'/'+m.target);
@@ -2840,6 +2843,16 @@ function fsNpcMemoryRemember(name,kind,detail){
  person.memories.unshift({kind:String(kind||'moment').slice(0,32),detail:clean,at:Date.now()});
  person.memories=person.memories.slice(0,5);
  fsNpcMemorySave();
+}
+
+function fsNpcMemoryRememberMission(mission){
+ if(!mission||!mission.startingNpc)return false;
+ const source=String(mission.startingNpc).trim();
+ const sourceKey=fsNpcMemoryKey(source);
+ const npcMatch=Array.isArray(npcs)?npcs.find(n=>fsNpcMemoryKey(n?.userData?.name)===sourceKey):null;
+ if(!npcMatch)return false;
+ fsNpcMemoryRemember(npcMatch.userData.name,'career_mission','the '+String(mission.title||'mission').trim().slice(0,55)+' project we completed together');
+ return true;
 }
 function fsNpcMemoryMeet(npc){
  const name=npc?.name||'Neighbour',key=fsNpcMemoryKey(name),person=fsNpcMemoryState.people[key]||(fsNpcMemoryState.people[key]={name,visits:0,memories:[]});
