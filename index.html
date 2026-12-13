@@ -307,7 +307,30 @@ for(const side of [-1,1]){const px=side*(w/2-.24);cyl(g,px,h*.47,f*(d/2+.19),.06
 box(g,-w*.31,h+.49,-d*.22,w*.18,.42,d*.22,dirtySteel);box(g,-w*.31,h+.72,-d*.22,w*.2,.08,d*.24,rustSteel);for(let vent=0;vent<4;vent++)box(g,-w*.31-w*.075+vent*w*.05,h+.77,-d*.22,.025,.025,d*.16,M.metal);
 box(g,0,doorH+.11,f*(d/2+.27),doorW+.55,.055,.08,rustSteel);
 
-g.userData={name:n,type,front:f,width:w,depth:d,door:new THREE.Vector3(x,0,z+f*(d/2+.35))};buildings.push(g);
+
+ // Give each storefront a readable architectural identity instead of repeating one generic facade.
+ if(['record','gear','clothing','rental'].includes(type)){
+  const awningMat=mat(type==='record'?0x76513b:type==='gear'?0x3c7774:type==='clothing'?0x59666c:0x8b6842,.72,.12);
+  box(g,0,doorH+.72,f*(d/2+.62),w*.82,.16,1.05,awningMat);
+  for(let stripe=-4;stripe<=4;stripe++)box(g,stripe*w*.082,doorH+.61,f*(d/2+.92),w*.055,.08,.08,stripe%2===0?M.cream:M.gold);
+  for(const side of [-1,1]){
+   const sconce=new THREE.Group();sconce.position.set(side*(w*.39),2.95,f*(d/2+.28));g.add(sconce);
+   box(sconce,0,0,0,.18,.42,.14,M.dark);const glowLamp=add(sconce,new THREE.SphereGeometry(.13,12,10),new THREE.MeshBasicMaterial({color:0xffd49a}),0,-.12,.1);
+   glowLamp.material.toneMapped=false;
+  }
+  if(type==='gear'){
+   // Guitar-shaped brass sign silhouette above the entrance.
+   const signBody=add(g,new THREE.SphereGeometry(.34,18,14),M.gold,-w*.34,h+.72,f*(d/2+.32));signBody.scale.set(.72,1.05,.12);
+   box(g,-w*.34,h+1.18,f*(d/2+.32),.12,.72,.12,M.gold);
+  }
+ }else if(type==='studio'){
+  // Studio fronts use acoustic fins and a framed soundproof entry.
+  for(let fin=-3;fin<=3;fin++)box(g,fin*.58,2.1,f*(d/2+.22),.11,2.65,.16,mat(0x343e42,.86,.22));
+  box(g,0,doorH+.56,f*(d/2+.35),w*.72,.12,.42,M.dark);
+  for(let x of [-w*.31,w*.31]){const exteriorGlow=add(g,new THREE.BoxGeometry(.12,.12,.12),M.neon,x,3.95,f*(d/2+.35));}
+ }
+ 
+ g.userData={name:n,type,front:f,width:w,depth:d,door:new THREE.Vector3(x,0,z+f*(d/2+.35))};buildings.push(g);
 // One accessible seat sits beside the entrance, beneath the adjacent front window—not across the doorway.
 bench(x+doorW/2+(w-doorW)/4,z+f*(d/2+.62),f>0?0:Math.PI);
 }
@@ -950,6 +973,52 @@ function buildInterior(type,name){
   const gearSalesman=new THREE.Group();gearSalesman.position.set(0,0,-6.05);interiorRoom.add(gearSalesman);addNpcNameplate(gearSalesman,'Studio Gear Salesman');cyl(gearSalesman,0,1.05,0,.28,.32,.9,mat(0x47756f));add(gearSalesman,new THREE.SphereGeometry(.24,14,12),mat(0x9b7056),0,1.72,0);add(gearSalesman,new THREE.SphereGeometry(.25,14,8,0,Math.PI*2,0,Math.PI/2),mat(0x211d1b),0,1.86,0);for(const side of [-1,1]){const arm=cyl(gearSalesman,side*.34,1.12,0,.07,.09,.58,mat(0x47756f));arm.rotation.z=side*-.2}
   for(let z of [-4.7,-2.7,-.7,1.3]){box(interiorRoom,8.15,1.25,z,.32,2.1,1.25,M.wood);box(interiorRoom,7.93,2.15,z,.08,.08,1.2,M.gold);for(let k=-1;k<=1;k++){const coil=cyl(interiorRoom,7.9,1.05,z+k*.32,.16,.16,.06,M.metal);coil.rotation.x=Math.PI/2}}
   // Removed the entrance-side cable table: keep the doorway and main aisle clear.
+ 
+  // Beat Supplies specialist showroom: individually lit, named instrument displays.
+  if(name==='Beat Supplies'){
+   const standMat=mat(0x20282c,.34,.62),feltMat=mat(0x263c3c,.92,.05),brassMat=mat(0xb78b4e,.28,.82);
+   const makePlinth=(x,z,label)=>{const p=new THREE.Group();p.position.set(x,0,z);interiorRoom.add(p);box(p,0,.13,0,2.25,.22,1.35,standMat);box(p,0,.255,0,2.18,.035,1.28,brassMat);box(p,0,.28,0,2.08,.025,1.18,feltMat);const tag=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.3),sign(label));tag.position.set(0,.34,.55);p.add(tag);const light=new THREE.PointLight(0xffd69a,.52,5);light.position.set(0,3.3,0);p.add(light);return p;};
+   // Electric guitar: sculpted double-cutaway body, maple neck, fretboard, bridge and six strings.
+   const guitar=makePlinth(-5.65,3.65,'ELECTRIC GUITARS');
+   const bodyMat=mat(0x9a4935,.3,.38),neckMat=mat(0xb78b5c,.48,.2),boardMat=mat(0x211d1a,.3,.25);
+   const body=add(guitar,new THREE.SphereGeometry(1,32,24),bodyMat,0,1.02,0);body.scale.set(.66,.83,.19);
+   const horn1=add(guitar,new THREE.SphereGeometry(1,20,16),bodyMat,-.39,1.57,0);horn1.scale.set(.22,.38,.16);
+   const horn2=add(guitar,new THREE.SphereGeometry(1,20,16),bodyMat,.39,1.57,0);horn2.scale.set(.22,.38,.16);
+   box(guitar,0,2.18,0,.19,1.55,.16,neckMat);box(guitar,0,2.18,.095,.15,1.52,.025,boardMat);
+   box(guitar,0,3.02,0,.32,.3,.18,neckMat);
+   for(let f=0;f<13;f++)box(guitar,0,1.53+f*.105,.112,.155,.018,.018,brassMat);
+   for(let st=0;st<6;st++)box(guitar,-.075+st*.03,2.13,.132,.009,1.78,.008,M.cream);
+   box(guitar,0,.66,.205,.48,.08,.035,brassMat);box(guitar,0,1.02,.205,.48,.09,.035,M.dark);
+   // Four-string bass with a longer neck and separate pickup details.
+   const bass=makePlinth(-1.9,3.65,'BASS GUITARS');
+   const bassBody=add(bass,new THREE.SphereGeometry(1,28,20),mat(0x466e70,.28,.42),0,.95,0);bassBody.scale.set(.62,.78,.18);
+   box(bass,0,2.2,0,.17,1.78,.15,neckMat);box(bass,0,2.2,.09,.13,1.74,.025,boardMat);box(bass,0,3.18,0,.29,.26,.17,neckMat);
+   for(let f=0;f<15;f++)box(bass,0,1.4+f*.105,.112,.14,.016,.018,brassMat);
+   for(let st=0;st<4;st++)box(bass,-.045+st*.03,2.22,.13,.009,2.15,.008,M.cream);
+   for(let p=0;p<2;p++)box(bass,0,.83+p*.25,.19,.4,.075,.035,M.dark);
+   // Upright violin with carved bouts, ebony fingerboard, bridge, strings and bow.
+   const violin=makePlinth(1.85,3.65,'VIOLINS & STRINGS');
+   const violinBody=add(violin,new THREE.SphereGeometry(1,28,20),mat(0x925c32,.28,.4),0,1.02,0);violinBody.scale.set(.34,.66,.13);
+   const upperBout=add(violin,new THREE.SphereGeometry(1,20,16),mat(0x925c32,.28,.4),0,1.43,0);upperBout.scale.set(.29,.34,.13);
+   const finger=box(violin,0,2.02,0,.105,.92,.09,boardMat);box(violin,0,2.58,0,.16,.19,.12,neckMat);
+   for(let st=0;st<4;st++)box(violin,-.036+st*.024,1.95,.067,.006,1.55,.006,M.cream);
+   box(violin,0,1.05,.14,.23,.055,.035,brassMat);
+   const bow=box(violin,.62,1.55,.08,.045,2.05,.045,neckMat);bow.rotation.z=-.12;
+   // Digital piano on a proper furniture stand with weighted keys and control surface.
+   const piano=makePlinth(5.55,3.65,'PIANOS & KEYS');
+   box(piano,0,1.15,0,2.05,.22,.72,mat(0x171d21,.22,.62));
+   box(piano,0,1.28,.02,1.98,.08,.68,M.dark);
+   for(let k=0;k<22;k++){const x=-.94+k*.089;box(piano,x,1.34,.34,.082,.07,.29,M.cream);if(k%7!==2&&k%7!==6)box(piano,x+.04,1.39,.19,.045,.08,.19,boardMat)}
+   for(let k=0;k<8;k++)cyl(piano,-.75+k*.21,1.43,-.22,.045,.045,.045,brassMat);
+   for(const x of [-.78,.78])box(piano,x,.76,0,.1,.68,.12,M.metal);
+   // Track lighting, wall-mounted product categories and a warm showroom wash.
+   box(interiorRoom,0,3.95,4.55,14.8,.08,.12,brassMat);
+   for(const x of [-6,-2,2,6]){const head=add(interiorRoom,new THREE.CylinderGeometry(.13,.19,.32,12),M.dark,x,3.72,4.55);head.rotation.x=Math.PI/2;const beam=new THREE.PointLight(0xffd7a1,.42,5);beam.position.set(x,3.55,3.7);interiorRoom.add(beam)}
+   box(interiorRoom,0,3.15,-6.76,8.2,.72,.12,M.dark);
+   const header=new THREE.Mesh(new THREE.PlaneGeometry(7.8,.54),sign('THE INSTRUMENT SHOWROOM'));header.position.set(0,3.15,-6.68);interiorRoom.add(header);
+   const subtitle=new THREE.Mesh(new THREE.PlaneGeometry(5.8,.28),sign('TRY · COMPARE · FIND YOUR SOUND'));subtitle.position.set(0,2.62,-6.68);interiorRoom.add(subtitle);
+  }
+ 
  }else if(type==='hangout'){
   box(interiorRoom,0,.55,-3,5,.6,1.4,M.wood);box(interiorRoom,0,1.15,-3,5,.55,.3,glow);box(interiorRoom,0,.45,1,3,.25,1.5,M.dark);for(let x of [-3,3])cyl(interiorRoom,x,.45,1,.45,.45,.12,M.gold);
  }else if(type==='apartment'){
@@ -1086,6 +1155,39 @@ function buildInterior(type,name){
   const deskWood=mat([0x654936,0x343b42,0x72523d,0x4b5149][studioStyle],.72,.18);
   const panelMat=mat([0x25363b,0x302b32,0x292d42,0x293a35][studioStyle],.94);
   const speakerMat=mat(0x171d22,.38,.55),screenMat=mat(0x142a32,.28,.5);
+  // Location-specific studio dressing: each room gets its own architecture and production culture.
+  const studioName=String(name||'').toLowerCase();
+  const themeIndex=studioName.includes('bedroom')?0:studioName.includes('basement')||studioName.includes('underground')||studioName.includes('bassline')?1:studioName.includes('attic')?2:studioName.includes('backyard')||studioName.includes('garden')?3:studioName.includes('garage')?4:studioStyle;
+  const themeAccent=[0xe7b77b,0x52c9c4,0xd7b47a,0x91c78e,0xb0a18a][themeIndex];
+  const themeGlow=mat(themeAccent,.34,.32);
+  if(themeIndex===0){
+   // Bedroom: warm domestic lighting, framed records and soft furnishings.
+   box(interiorRoom,-6.7,2.35,-6.72,1.1,1.35,.08,M.wood);for(let y of [2.05,2.4,2.75])box(interiorRoom,-6.7,y,-6.65,.78,.035,.025,themeGlow);
+   const bedside=new THREE.PointLight(0xffbd80,.72,8);bedside.position.set(6.7,2.2,2.1);interiorRoom.add(bedside);
+   box(interiorRoom,5.9,.035,3.15,2.3,.04,1.5,mat(0x76513e,.98));
+  }else if(themeIndex===1){
+   // Basement: exposed service pipework, heavy bass cabinets and raw concrete details.
+   for(let x of [-7.8,-5.8,5.8,7.8])cyl(interiorRoom,x,4.42,-.8,.09,.09,5.8,M.metal);
+   for(let x of [-6.4,6.4]){box(interiorRoom,x,1.45,-5.9,1.35,2.65,.7,M.dark);for(let y of [.85,1.55,2.2]){const cone=cyl(interiorRoom,x,y,-5.51,.28,.28,.08,themeGlow);cone.rotation.x=Math.PI/2}}
+   box(interiorRoom,0,3.25,-6.68,5.8,.42,.12,M.dark);
+   const basementSign=new THREE.Mesh(new THREE.PlaneGeometry(5.4,.28),sign('THE UNDERGROUND · LIVE ROOM'));basementSign.position.set(0,3.25,-6.59);interiorRoom.add(basementSign);
+  }else if(themeIndex===2){
+   // Attic: timber rafters and skylight-like roof glazing.
+   for(let x of [-7,-4.7,-2.35,0,2.35,4.7,7]){const beam=box(interiorRoom,x,4.32,-.1,.13,.22,12.4,mat(0x795b3c,.8));beam.rotation.z=x*.018}
+   box(interiorRoom,0,4.96,-1.2,3.6,.035,2.2,new THREE.MeshStandardMaterial({color:0x9bc7d0,roughness:.18,metalness:.1,transparent:true,opacity:.48,emissive:0x355d68,emissiveIntensity:.3}));
+   for(let x of [-1.6,1.6])box(interiorRoom,x,4.89,-1.2,.08,.08,2.25,M.gold);
+  }else if(themeIndex===3){
+   // Backyard: garden-facing timber slats, plants and warm festoon bulbs.
+   for(let x of [-7,-5,-3,3,5,7]){box(interiorRoom,x,2.5,-6.72,.16,4.3,.08,mat(0x76583b,.9));const pot=cyl(interiorRoom,x,.24,5.1,.25,.28,.4,mat(0x76513c));add(interiorRoom,new THREE.IcosahedronGeometry(.34,1),M.leaf,x,.78,5.1)}
+   for(let x=-6;x<=6;x+=2){const bulb=add(interiorRoom,new THREE.SphereGeometry(.09,10,8),themeGlow,x,4.2,3.8);bulb.material.emissive.setHex(themeAccent);bulb.material.emissiveIntensity=.65}
+  }else if(themeIndex===4){
+   // Garage: metal tool storage, industrial safety striping and rugged utility lighting.
+   box(interiorRoom,-7.2,1.45,-5.7,1.15,2.6,.65,mat(0x454c4e,.58,.52));
+   for(let y=.6;y<2.6;y+=.42)box(interiorRoom,-6.6,y,-5.33,.08,.035,.04,M.gold);
+   for(let x=-6;x<=6;x+=1.2)box(interiorRoom,x,.025,5.9,.55,.018,.12,themeGlow);
+   for(let x of [-7,7]){const work=box(interiorRoom,x,.92,3.1,1.1,.12,1.8,M.metal);box(interiorRoom,x,1.55,3.1,1.05,1.05,.12,M.dark)}
+  }
+ 
   // Solid timber workstation with metal frame, cable tray and layered desktop.
   box(interiorRoom,0,.72,-2.72,7.05,.2,1.72,deskWood);
   box(interiorRoom,0,.84,-2.72,7.12,.055,1.76,studioTrim);
