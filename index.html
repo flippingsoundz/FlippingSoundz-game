@@ -4441,6 +4441,135 @@ window.fsTrk={tick,st,bank,flip,grab,grindKey,manualKey,total:comboTotal};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',autoReconnect,{once:true});else autoReconnect();
 })();
 
+ 
+/* FLIPPINGSOUNDZ · CONNECTED PRODUCER IDENTITY, RECOGNITION & RIVALRY SYSTEM */
+const FS_PRODUCER_IDENTITY_KEY='FS_PRODUCER_IDENTITY_V1';
+let fsProducerIdentityState={version:1,player:{beatsCreated:0,tags:[],signature:'Your sound is still developing.',history:[]},npcMemory:{},rivalries:{},offer:null,careerDirection:'open',events:[]};
+try{const saved=JSON.parse(localStorage.getItem(FS_PRODUCER_IDENTITY_KEY)||'null');if(saved&&typeof saved==='object'&&!Array.isArray(saved))fsProducerIdentityState={...fsProducerIdentityState,...saved}}catch(e){}
+fsProducerIdentityState.player=fsProducerIdentityState.player&&typeof fsProducerIdentityState.player==='object'?fsProducerIdentityState.player:{beatsCreated:0,tags:[],signature:'Your sound is still developing.',history:[]};
+fsProducerIdentityState.npcMemory=fsProducerIdentityState.npcMemory&&typeof fsProducerIdentityState.npcMemory==='object'?fsProducerIdentityState.npcMemory:{};
+fsProducerIdentityState.rivalries=fsProducerIdentityState.rivalries&&typeof fsProducerIdentityState.rivalries==='object'?fsProducerIdentityState.rivalries:{};
+fsProducerIdentityState.events=Array.isArray(fsProducerIdentityState.events)?fsProducerIdentityState.events:[];
+function fsProducerIdentitySave(){try{localStorage.setItem(FS_PRODUCER_IDENTITY_KEY,JSON.stringify(fsProducerIdentityState))}catch(e){console.warn('Producer identity could not be saved locally',e)}}
+function fsProducerIdentityEsc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+const FS_NPC_PRODUCER_STYLES={
+ 'Milo · Beatmaker':{sound:'Raw, sample-led Boom Bap',philosophy:'The sample and the pocket come first. Keep the drums honest and let the loop speak.',tags:['sample-led','raw drums','dusty breaks']},
+ 'Nova · DJ':{sound:'Funky, DJ-led Boom Bap',philosophy:'A beat needs movement. Find the groove, work the cuts and make the rhythm feel alive.',tags:['funk groove','dj cuts','rhythm']},
+ 'Jax · Crate Digger':{sound:'Dusty crate-digger Boom Bap',philosophy:'The best idea might be buried in a record nobody else picked up.',tags:['sample discovery','soul chops','dusty breaks']},
+ 'Rae · Sound Engineer':{sound:'Warm, texture-conscious Boom Bap',philosophy:'Space, tone and feel matter. Nothing needs to be added just to fill a track.',tags:['warm texture','space','laid-back']},
+ 'DJ Grandmaster Sol · The OG':{sound:'Classic 90s sample-based Boom Bap',philosophy:'Respect the source. A strong sample, a break and the right pocket can say everything.',tags:['sample-led','classic breaks','minimal arrangement']}
+};
+npcs.filter(n=>n.userData.musicMaker).forEach(n=>{
+ const profile=FS_NPC_PRODUCER_STYLES[n.userData.name]||{sound:(n.userData.jamStyle||'BOOM BAP')+'-influenced Boom Bap',philosophy:'Make the sound your own. There is more than one way to make a great beat.',tags:[String(n.userData.jamStyle||'boom bap').toLowerCase(),'individual approach']};
+ n.userData.fsProducerIdentity={sound:profile.sound,philosophy:profile.philosophy,tags:[...profile.tags]};
+});
+function fsAnalyzeProducerBeat(beat){
+ const tracks=Array.isArray(beat?.tracks)?beat.tracks:[];
+ const names=tracks.map(t=>String(t.name||'').toLowerCase());
+ const tags=[];
+ const hasSample=tracks.some(t=>!!t.sampleId);
+ if(hasSample)tags.push('sample-led');
+ if(names.some(n=>/kick|snare|hat|clap|perc/.test(n)))tags.push('drum-focused');
+ if(names.some(n=>/bass|808|sub/.test(n)))tags.push('bass-driven');
+ if(names.some(n=>/piano|keys|keyboard|organ|synth|guitar|horn|brass|strings/.test(n)))tags.push('melodic layers');
+ if(Number(beat?.bpm)<=86)tags.push('laid-back');
+ if(Number(beat?.bpm)>=97)tags.push('up-tempo');
+ if(tracks.length>0&&tracks.length<=3)tags.push('minimal arrangement');
+ if(hasSample&&tracks.length<=3)return {tags,signature:'Minimal, sample-led Boom Bap'};
+ if(hasSample)return {tags,signature:'Sample-driven Boom Bap'};
+ if(tags.includes('bass-driven'))return {tags,signature:'Groove-led Boom Bap'};
+ if(tags.includes('laid-back'))return {tags,signature:'Laid-back Boom Bap'};
+ if(tags.includes('melodic layers'))return {tags,signature:'Melodic Boom Bap'};
+ return {tags,signature:'Drum-led Boom Bap'};
+}
+function fsRefreshPlayerProducerIdentity(){
+ const beats=savedBeats.slice(-12),counts={};
+ beats.forEach(b=>fsAnalyzeProducerBeat(b).tags.forEach(t=>counts[t]=(counts[t]||0)+1));
+ const tags=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+ const latest=beats.length?fsAnalyzeProducerBeat(beats[beats.length-1]):null;
+ const signature=beats.length<2?'Your sound is still developing. Make beats your way; patterns will emerge naturally.':(latest?.signature||'Boom Bap producer');
+ fsProducerIdentityState.player={...fsProducerIdentityState.player,beatsCreated:savedBeats.length,tags,signature,history:beats.map(b=>({name:b.name,bpm:b.bpm,signature:fsAnalyzeProducerBeat(b).signature,savedAt:b.savedAt}))};
+ return fsProducerIdentityState.player;
+}
+function fsProducerIdentityEvent(message){fsProducerIdentityState.events.unshift({message,at:Date.now()});fsProducerIdentityState.events=fsProducerIdentityState.events.slice(0,20)}
+function fsRecordProducerBeat(beat){
+ const profile=fsRefreshPlayerProducerIdentity(),analysis=fsAnalyzeProducerBeat(beat);
+ const producers=npcs.filter(n=>n.userData.musicMaker&&n.userData.fsProducerIdentity);
+ if(!producers.length)return;
+ const npc=producers[(profile.beatsCreated-1)%producers.length],identity=npc.userData.fsProducerIdentity;
+ const shared=analysis.tags.filter(t=>identity.tags.includes(t));
+ const key=npc.userData.name,memory=fsProducerIdentityState.npcMemory[key]||{heardBeats:[],recognition:0};
+ if(!memory.heardBeats.includes(beat.name+'|'+beat.savedAt)){
+  memory.heardBeats.push(beat.name+'|'+beat.savedAt);memory.heardBeats=memory.heardBeats.slice(-30);memory.recognition++;
+  fsProducerIdentityState.npcMemory[key]=memory;
+  const reaction=shared.length
+   ?key+' recognises something familiar in "'+beat.name+'": '+shared.join(', ')+'.'
+   :key+' noticed "'+beat.name+'" and respects that you approach Boom Bap differently.';
+  fsProducerIdentityEvent(reaction);
+  if(typeof fsStudioHubRelationship==='function'){fsStudioHubRelationship(key,1);fsStudioHubSave?.()}
+  if(!shared.length&&profile.beatsCreated>=2){
+   const rival=fsProducerIdentityState.rivalries[key]||{sparks:0,status:'friendly rivalry',wins:0,losses:0};
+   rival.sparks++;rival.status='friendly rivalry';rival.lastBeat=beat.name;rival.lastUpdated=Date.now();
+   fsProducerIdentityState.rivalries[key]=rival;
+   fsProducerIdentityEvent('A friendly producer rivalry is growing with '+key+'. You have different ideas about what makes a great beat.');
+  }
+ }
+ if(profile.beatsCreated>=2&&!fsProducerIdentityState.offer){
+  fsProducerIdentityState.offer={npc:key,title:shared.length?'A studio collaboration invitation':'A friendly beat philosophy challenge',description:shared.length?'Your approach caught their attention. They want to explore what you could create together.':'Your approaches differ, and they want to hear you defend your sound through a friendly creative challenge.',status:'pending',createdAt:Date.now()};
+ }
+ fsProducerIdentitySave();
+}
+window.fsChooseProducerCareerPath=choice=>{
+ const offer=fsProducerIdentityState.offer;
+ if(!offer||offer.status!=='pending')return;
+ const npc=offer.npc;
+ if(choice==='collaborate'){
+  offer.status='accepted';fsProducerIdentityState.careerDirection='collaboration';
+  if(typeof fsStudioHubRelationship==='function'){fsStudioHubRelationship(npc,2);fsStudioHubSave?.()}
+  fsProducerIdentityEvent('You chose to explore a collaboration with '+npc+'. Your own sound remains yours.');
+  say('COLLABORATION PATH CHOSEN · '+npc+' will remember your decision.');
+ }else{
+  offer.status='passed';fsProducerIdentityState.careerDirection='independent';
+  fsProducerIdentityEvent('You chose to keep developing independently instead of taking '+npc+'’s invitation. No relationship penalty.');
+  say('INDEPENDENT PATH CHOSEN · Your creative direction stays in your hands.');
+ }
+ fsProducerIdentitySave();window.openProducerIdentityHQ();
+};
+window.openProducerIdentityHQ=()=>{
+ const player=fsRefreshPlayerProducerIdentity(),beats=player.history.slice(-6).reverse();
+ const beatCards=beats.map(b=>'<div class="card"><b>'+fsProducerIdentityEsc(b.name)+'</b><p>'+fsProducerIdentityEsc(b.signature)+' · '+Number(b.bpm||0)+' BPM</p></div>').join('');
+ const producerCards=npcs.filter(n=>n.userData.musicMaker&&n.userData.fsProducerIdentity).map(n=>{
+  const p=n.userData.fsProducerIdentity,mem=fsProducerIdentityState.npcMemory[n.userData.name]||{recognition:0};
+  const rivalry=fsProducerIdentityState.rivalries[n.userData.name];
+  return '<div class="card"><h3>'+fsProducerIdentityEsc(n.userData.name)+'</h3><p><b>'+fsProducerIdentityEsc(p.sound)+'</b></p><p>'+fsProducerIdentityEsc(p.philosophy)+'</p><p class="streetNote">REMEMBERED BEATS · '+Number(mem.recognition||0)+(rivalry?' · FRIENDLY RIVALRY · '+Number(rivalry.sparks||0)+' SPARKS':'')+'</p></div>';
+ }).join('');
+ const rivalCards=Object.entries(fsProducerIdentityState.rivalries).map(([name,r])=>'<div class="card"><h3>⚡ '+fsProducerIdentityEsc(name)+'</h3><p>Friendly rivalry · '+Number(r.sparks||0)+' shared creative sparks.</p><p>Different production philosophies create competition without declaring either style better.</p></div>').join('');
+ const offer=fsProducerIdentityState.offer;
+ const offerCard=offer?.status==='pending'?'<div class="card"><h3>📨 '+fsProducerIdentityEsc(offer.title)+'</h3><p>'+fsProducerIdentityEsc(offer.npc)+' · '+fsProducerIdentityEsc(offer.description)+'</p><button onclick="window.fsChooseProducerCareerPath(\'collaborate\')">EXPLORE THE COLLABORATION</button><button onclick="window.fsChooseProducerCareerPath(\'independent\')">KEEP MY OWN DIRECTION</button></div>':offer?'<div class="card"><h3>CAREER CHOICE RECORDED</h3><p>'+fsProducerIdentityEsc(offer.title)+' · '+fsProducerIdentityEsc(offer.status.toUpperCase())+'</p><p>Current direction · '+fsProducerIdentityEsc(fsProducerIdentityState.careerDirection)+'</p></div>':'<div class="card"><p>Save a couple of beats to start attracting opportunities based on your own production approach.</p></div>';
+ const events=fsProducerIdentityState.events.slice(0,6).map(e=>'<p class="streetNote">• '+fsProducerIdentityEsc(e.message)+'</p>').join('');
+ show('<h2>🎧 PRODUCER HEADQUARTERS</h2><p>Your professional music headquarters. Your identity develops from the beats you actually make — not a forced genre choice.</p><div class="card"><h3>YOUR PRODUCER IDENTITY</h3><p><b>'+fsProducerIdentityEsc(player.signature)+'</b></p><p>Saved beats · '+savedBeats.length+' · Producer reputation · '+Number(producerRep||0)+'</p><p class="streetNote">OBSERVED TRAITS · '+(player.tags.length?player.tags.map(fsProducerIdentityEsc).join(' · '):'Not enough beats yet')+'</p><p>These are descriptions, not scores. A simple sample flip is never worth less because it has fewer layers.</p></div><h3>CAREER OPPORTUNITY</h3>'+offerCard+'<h3>YOUR BEAT CATALOGUE</h3>'+(beatCards||'<p>No saved beats yet. Open your sequencer and save your first beat.</p>')+'<h3>PRODUCERS AROUND YOU</h3><p>Every producer has a different sound, memory and musical philosophy.</p>'+producerCards+'<h3>FRIENDLY RIVALRIES</h3>'+(rivalCards||'<p>Rivalries will emerge naturally when producers with different approaches start paying attention to your work.</p>')+'<h3>INDUSTRY ACTIVITY</h3>'+(events||'<p>No industry activity yet. Keep making beats.</p>')+'<button onclick="window.openStudioHub()">BACK TO STUDIO HUB</button>');
+};
+const fsOriginalSaveBeat=window.saveBeat;
+if(typeof fsOriginalSaveBeat==='function'){
+ window.saveBeat=function(){
+  const before=savedBeats.length;
+  fsOriginalSaveBeat();
+  if(savedBeats.length>before)fsRecordProducerBeat(savedBeats[savedBeats.length-1]);
+ };
+}
+const fsOriginalOpenStudioHub=window.openStudioHub;
+if(typeof fsOriginalOpenStudioHub==='function'){
+ window.openStudioHub=function(){
+  fsOriginalOpenStudioHub();
+  const root=document.querySelector('#content');
+  if(root&&!root.innerHTML.includes('OPEN PRODUCER HEADQUARTERS')){
+   root.innerHTML=root.innerHTML.replace('<h2>STUDIO HUB</h2>','<h2>STUDIO HUB</h2><button onclick="window.openProducerIdentityHQ()">🎧 OPEN PRODUCER HEADQUARTERS</button>');
+  }
+ }
+}
+fsRefreshPlayerProducerIdentity();
+
+
  })();
  }catch(error){
  gameStarted=false;
