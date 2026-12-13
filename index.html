@@ -3181,13 +3181,28 @@ function saveProducerRequestState(){try{localStorage.setItem(PRODUCER_REQUESTS_K
 function producerRequestFor(producer){
  const pool=producerRequestPools[producer]||producerRequestPools['Studio Producer'];
  let state=producerRequestState[producer];
- if(!state||!state.current||!pool.some(x=>x.name===state.current.name)){
-  const used=Array.isArray(state?.completed)?state.completed:[];
-  let choices=pool.filter(x=>!used.includes(x.name));if(!choices.length){state={completed:[]};choices=pool.slice()}
-  const next=choices[Math.floor(Math.random()*choices.length)];
-  state={...(state||{}),completed:state?.completed||[],current:{...next}};
+ if(!state||(!Array.isArray(state.current)&&!state.current)){
+  state={...(state||{}),completed:Array.isArray(state?.completed)?state.completed:[],current:[]};
+ }
+ // Migrate requests saved by the earlier single-item version.
+ if(state.current&&!Array.isArray(state.current))state.current=[state.current];
+ if(!Array.isArray(state.current))state.current=[];
+ if(!state.current.length){
+  let used=Array.isArray(state.completed)?state.completed:[];
+  let choices=pool.filter(x=>!used.includes(x.name));
+  if(choices.length<1){state.completed=[];used=[];choices=pool.slice()}
+  const maxBatch=producer==='Sol · Garden Producer'?4:3;
+  const minBatch=1;
+  const batchSize=Math.min(choices.length,minBatch+Math.floor(Math.random()*maxBatch));
+  const batch=[];
+  while(batch.length<batchSize&&choices.length){
+   const pick=Math.floor(Math.random()*choices.length);
+   batch.push({...choices.splice(pick,1)[0]});
+  }
+  state.current=batch;
   producerRequestState[producer]=state;saveProducerRequestState();
  }
+ producerRequestState[producer]=state;
  return state.current;
 }
 function producerDeliveryReward(name,kind){
@@ -3196,18 +3211,24 @@ function producerDeliveryReward(name,kind){
  return {xp:base[0]+bonus[0],coins:base[1]+bonus[1],rep:base[2]+bonus[2],rarity};
 }
 window.openProducerDeliveries=(producer='Studio Producer')=>{
- const request=producerRequestFor(producer),matches=inventory.map((name,index)=>({name,index})).filter(x=>x.name===request.name&&!studioEquipment.includes(x.name));
- const reward=producerDeliveryReward(request.name,request.kind);
- const matchRows=matches.map(x=>'<div class="card"><h3>'+safeMusicText(x.name)+'</h3><p>Requested item · '+reward.rarity+'</p><button onclick="window.deliverProducerCollectable('+x.index+',&#39;'+safeMusicText(producer)+'&#39;)">DELIVER REQUEST</button></div>').join('');
- const source=request.kind==='music'?'Search the record-store crate-digging spots and check Mara’s pending finds.':'Check the studio equipment shops, Mara’s supply exchange and street suppliers.';
- show('<h2>🎛️ PRODUCER REQUEST · '+safeMusicText(producer)+'</h2><p>“I’m missing one thing for my next session. Bring me exactly what I need and I’ll make it worth your while.”</p><div class="card"><b>CURRENT REQUEST</b><h3>'+safeMusicText(request.name)+'</h3><p>'+request.kind.toUpperCase()+' · '+reward.rarity+'</p><p>REWARD · +'+reward.xp+' XP · +'+reward.coins+' COINS · +'+reward.rep+' REP</p><p class="seqHint">'+source+'</p></div><h3>YOUR MATCHING ITEMS · '+matches.length+'</h3><div class="cards">'+(matchRows||'<p>You do not have this item yet. Keep exploring and check the relevant shops or crate finds.</p>')+'</div><button onclick="window.closeDialog()">BACK</button>');
+ const requests=producerRequestFor(producer);
+ const requestRows=requests.map((request,requestIndex)=>{
+  const matches=inventory.map((name,index)=>({name,index})).filter(x=>x.name===request.name&&!studioEquipment.includes(x.name));
+  const reward=producerDeliveryReward(request.name,request.kind);
+  const buttons=matches.map(x=>'<button onclick="window.deliverProducerCollectable('+x.index+',&#39;'+safeMusicText(producer)+'&#39;,'+requestIndex+')">DELIVER THIS ITEM</button>').join('');
+  const source=request.kind==='music'?'Find it through record-store crate digging or collector discoveries.':'Check studio equipment shops, Mara’s supply exchange and street suppliers.';
+  return '<div class="card"><b>REQUEST '+(requestIndex+1)+' OF '+requests.length+'</b><h3>'+safeMusicText(request.name)+'</h3><p>'+request.kind.toUpperCase()+' · '+reward.rarity+'</p><p>REWARD · +'+reward.xp+' XP · +'+reward.coins+' COINS · +'+reward.rep+' REP</p><p class="seqHint">'+source+'</p>'+(matches.length?'<p>YOU HAVE '+matches.length+' · '+buttons+'</p>':'<p>You do not have this item yet.</p>')+'</div>';
+ }).join('');
+ const haveCount=requests.filter(request=>inventory.some(name=>name===request.name&&!studioEquipment.includes(name))).length;
+ show('<h2>🎛️ PRODUCER REQUESTS · '+safeMusicText(producer)+'</h2><p>“I’ve got a few things I’m looking for. You can bring them over one by one — no need to find everything at once.”</p><p>'+haveCount+' of '+requests.length+' requested item types currently in your inventory.</p><div class="cards">'+requestRows+'</div><button onclick="window.closeDialog()">BACK</button>');
 };
-window.deliverProducerCollectable=(index,producer='Studio Producer')=>{
- const state=producerRequestState[producer],request=producerRequestFor(producer),name=inventory[index];
- if(!state||!request||name!==request.name||studioEquipment.includes(name)){say('That is not the item this producer requested.');window.openProducerDeliveries(producer);return}
+window.deliverProducerCollectable=(index,producer='Studio Producer',requestIndex=0)=>{
+ const state=producerRequestState[producer],requests=producerRequestFor(producer),request=requests[requestIndex],name=inventory[index];
+ if(!state||!request||name!==request.name||studioEquipment.includes(name)){say('That is not one of this producer’s current requests.');window.openProducerDeliveries(producer);return}
  const reward=producerDeliveryReward(name,request.kind);
  inventory.splice(index,1);award(reward.xp,reward.coins);producerRep+=reward.rep;try{localStorage.setItem(PRODUCER_REP_KEY,String(producerRep))}catch(e){}
- state.completed=Array.isArray(state.completed)?state.completed:[];state.completed.push(name);state.current=null;
+ state.completed=Array.isArray(state.completed)?state.completed:[];state.completed.push(name);
+ state.current.splice(requestIndex,1);
  saveProducerRequestState();window.savePlayer?.();
  say('DELIVERY ACCEPTED · '+name+' · +'+reward.xp+' XP · +'+reward.coins+' COINS · +'+reward.rep+' REP');
  window.openProducerDeliveries(producer);
