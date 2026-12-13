@@ -1371,11 +1371,11 @@ function fsStudioAll(){return (interiorRoom.userData.fsStudioObjects||[]).filter
 function fsStudioApplyFixtureLight(group,color,power){
  if(!group)return;const normalized=String(color||'#58d6c5').toLowerCase(),level=Math.max(0,Math.min(2.5,Number(power)||0));
  group.userData.fsStudioLightColor=normalized;group.userData.fsStudioLightPower=level;
- group.traverse(o=>{if(o.userData.fsStudioLightEmitter&&o.material?.color){o.material.color.set(normalized);if(o.material.emissive){o.material.emissive.set(normalized);o.material.emissiveIntensity=.3+level*.9}}if(o.userData.fsStudioFixtureLight){o.color.set(normalized);o.intensity=level}});
+ group.traverse(o=>{if(o.userData.fsStudioLightEmitter&&o.material?.color){o.material.color.set(normalized);if(o.material.emissive){o.material.emissive.set(normalized);o.material.emissiveIntensity=level}}if(o.userData.fsStudioFixtureLight){o.color.set(normalized);o.intensity=level}});
 }
 function fsStudioPersist(){
  if(!inRoom||!activeBuilding)return;
- const data={objects:fsStudioAll().map(o=>({kind:o.userData.fsStudioKind,x:o.position.x,y:o.position.y,z:o.position.z,rotation:o.rotation.y,scale:o.scale.x,color:o.children.find(c=>c.material?.color)?.material.color.getHex(),lightColor:o.userData.fsStudioLightColor,lightPower:o.userData.fsStudioLightPower})),wallColor:interiorRoom.userData.fsWallColor||null,floorStyle:interiorRoom.userData.fsFloorStyle||'default',lightColor:interiorRoom.userData.fsLightColor||'#58d6c5',lightPower:interiorRoom.userData.fsLightPower??.8};
+ const data={objects:fsStudioAll().map(o=>({kind:o.userData.fsStudioKind,x:o.position.x,y:o.position.y,z:o.position.z,rotation:o.rotation.y,scale:o.scale.x,color:o.children.find(c=>c.material?.color)?.material.color.getHex(),meshColors:(()=>{const colors=[];o.traverse(m=>{if(m.isMesh&&m.material?.color)colors.push(m.material.color.getHex())});return colors})(),lightColor:o.userData.fsStudioLightColor,lightPower:o.userData.fsStudioLightPower})),wallColor:interiorRoom.userData.fsWallColor||null,floorStyle:interiorRoom.userData.fsFloorStyle||'default',lightColor:interiorRoom.userData.fsLightColor||'#58d6c5',lightPower:interiorRoom.userData.fsLightPower??.8};
  try{localStorage.setItem(fsStudioKey(),JSON.stringify(data))}catch(e){say('Studio save failed · device storage may be full.')}
 }
 function fsStudioLoad(name){
@@ -1383,7 +1383,7 @@ function fsStudioLoad(name){
  if(!['apartment','studio','gear'].includes(activeBuilding?.type))return;
  let data={};try{data=JSON.parse(localStorage.getItem(fsStudioKey())||'{}')}catch(e){}
  interiorRoom.userData.fsStudioObjects=[];
- (data.objects||[]).forEach(d=>{if(!fsStudioCatalog[d.kind])return;const o=fsStudioMakeObject(d.kind,d);if(Number.isFinite(d.color))o.traverse(mesh=>{if(mesh.isMesh&&mesh.material?.color)mesh.material.color.setHex(d.color)});if(['lamp','ledStrip'].includes(d.kind))fsStudioApplyFixtureLight(o,d.lightColor||o.userData.fsStudioLightColor,d.lightPower??o.userData.fsStudioLightPower);interiorRoom.add(o);interiorRoom.userData.fsStudioObjects.push(o)});
+ (data.objects||[]).forEach(d=>{if(!fsStudioCatalog[d.kind])return;const o=fsStudioMakeObject(d.kind,d);if(Array.isArray(d.meshColors)){let index=0;o.traverse(mesh=>{if(mesh.isMesh&&mesh.material?.color){const saved=d.meshColors[index++];if(Number.isFinite(saved))mesh.material.color.setHex(saved)}})}else if(Number.isFinite(d.color))o.traverse(mesh=>{if(mesh.isMesh&&mesh.material?.color)mesh.material.color.setHex(d.color)});if(['lamp','ledStrip'].includes(d.kind))fsStudioApplyFixtureLight(o,d.lightColor||o.userData.fsStudioLightColor,d.lightPower??o.userData.fsStudioLightPower);interiorRoom.add(o);interiorRoom.userData.fsStudioObjects.push(o)});
  if(data.wallColor)fsStudioSetWalls(data.wallColor,false);
  fsStudioSetFloor(data.floorStyle||'default',false);
  fsStudioSetLight(data.lightColor||'#58d6c5',data.lightPower??.8,false);
@@ -1416,7 +1416,7 @@ function fsStudioUpdateSelection(){
 }
 window.fsStudioAdd=kind=>{
  if(!fsStudioEditor||!fsStudioCatalog[kind])return;if(!inventory.includes('FS Furniture: '+kind)){say('Visit the Studio Equipment Store and purchase '+fsStudioCatalog[kind].label+' first.');return;}
- const o=fsStudioMakeObject(kind,{x:0,y:0,z:0});interiorRoom.add(o);interiorRoom.userData.fsStudioObjects.push(o);fsStudioSelected=o;fsStudioDragging=false;fsStudioUpdateSelection();say(fsStudioCatalog[kind].label+' added · tap it in the room, then drag to place it.');
+ const o=fsStudioMakeObject(kind,{x:0,y:0,z:0});if(['lamp','ledStrip'].includes(kind))fsStudioApplyFixtureLight(o,o.userData.fsStudioLightColor,o.userData.fsStudioLightPower);interiorRoom.add(o);interiorRoom.userData.fsStudioObjects.push(o);fsStudioSelected=o;fsStudioDragging=false;fsStudioUpdateSelection();say(fsStudioCatalog[kind].label+' added · tap it in the room, then drag to place it.');
 };
 window.fsStudioRotate=angle=>{if(fsStudioSelected){fsStudioSelected.rotation.y+=angle;fsStudioPersist()}};
 window.fsStudioDelete=()=>{if(!fsStudioSelected)return;interiorRoom.remove(fsStudioSelected);interiorRoom.userData.fsStudioObjects=fsStudioAll().filter(o=>o!==fsStudioSelected);fsStudioSelected=null;fsStudioUpdateSelection();fsStudioPersist()};
