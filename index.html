@@ -325,7 +325,7 @@ box(g,0,doorH+.11,f*(d/2+.27),doorW+.55,.055,.08,rustSteel);
   }
  }else if(type==='studio'){
   // Studio fronts use acoustic fins and a framed soundproof entry.
-  for(let fin=-3;fin<=3;fin++)box(g,fin*.58,2.1,f*(d/2+.22),.11,2.65,.16,mat(0x343e42,.86,.22));
+  for(let fin=-3;fin<=3;fin++){if(Math.abs(fin)<=1)continue;box(g,fin*.58,2.1,f*(d/2+.22),.11,2.65,.16,mat(0x343e42,.86,.22));}
   box(g,0,doorH+.56,f*(d/2+.35),w*.72,.12,.42,M.dark);
   for(let x of [-w*.31,w*.31]){const exteriorGlow=add(g,new THREE.BoxGeometry(.12,.12,.12),M.neon,x,3.95,f*(d/2+.35));}
  }
