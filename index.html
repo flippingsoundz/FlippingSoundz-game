@@ -2994,6 +2994,7 @@ window.fsEquipmentStoreTab=window.fsEquipmentStoreTab||'requirements';
 window.openGearStoreTab=tab=>{if(!['requirements','instruments','equipment','accessories','usb'].includes(tab))return;window.fsEquipmentStoreTab=tab;window.openGearStore()};
 window.openGearStore=()=>{
  shuffleStock(studioShopStock);shuffleStock(studioSupplyStock);
+ window.fsRefreshUsbShop=()=>window.openGearStore();
  const tab=window.fsEquipmentStoreTab||'requirements';
  const nav=[['requirements','REQUIREMENTS INBOX'],['instruments','INSTRUMENTS'],['equipment','EQUIPMENT'],['accessories','STUDIO ACCESSORIES'],['usb','USB STICKS']];
  const tabs='<nav class="fsStoreTabs" aria-label="Store categories">'+nav.map(([key,label])=>'<button class="'+(tab===key?'active':'')+'" onclick="window.openGearStoreTab(\''+key+'\')">'+label+'</button>').join('')+'</nav>';
@@ -4094,7 +4095,7 @@ window.buyInstrument=index=>{
  const earned=purchaseReward(it.name,it.price,qty>0);if(earned)award(earned,0);
  const cashEl=document.querySelector('#cash');if(cashEl)cashEl.textContent=cash;
  careerProgress('gear_found');window.savePlayer?.();
- window.openInstrumentStore();transactionNotice('BOUGHT',it.name,it.price);
+ window.openGearStoreTab('instruments');transactionNotice('BOUGHT',it.name,it.price);
  if(earned)say('FIRST-TIME PURCHASE · +'+earned+' XP');
 };
 /* MIDI controllers only connect after the player explicitly grants browser access. */
