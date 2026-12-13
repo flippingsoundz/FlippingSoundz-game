@@ -4444,12 +4444,13 @@ window.fsTrk={tick,st,bank,flip,grab,grindKey,manualKey,total:comboTotal};
  
 /* FLIPPINGSOUNDZ · CONNECTED PRODUCER IDENTITY, RECOGNITION & RIVALRY SYSTEM */
 const FS_PRODUCER_IDENTITY_KEY='FS_PRODUCER_IDENTITY_V1';
-let fsProducerIdentityState={version:1,player:{beatsCreated:0,tags:[],signature:'Your sound is still developing.',history:[]},npcMemory:{},rivalries:{},offer:null,careerDirection:'open',events:[]};
+let fsProducerIdentityState={version:1,player:{beatsCreated:0,tags:[],signature:'Your sound is still developing.',history:[]},npcMemory:{},rivalries:{},offer:null,challenge:null,careerDirection:'open',events:[]};
 try{const saved=JSON.parse(localStorage.getItem(FS_PRODUCER_IDENTITY_KEY)||'null');if(saved&&typeof saved==='object'&&!Array.isArray(saved))fsProducerIdentityState={...fsProducerIdentityState,...saved}}catch(e){}
 fsProducerIdentityState.player=fsProducerIdentityState.player&&typeof fsProducerIdentityState.player==='object'?fsProducerIdentityState.player:{beatsCreated:0,tags:[],signature:'Your sound is still developing.',history:[]};
 fsProducerIdentityState.npcMemory=fsProducerIdentityState.npcMemory&&typeof fsProducerIdentityState.npcMemory==='object'?fsProducerIdentityState.npcMemory:{};
 fsProducerIdentityState.rivalries=fsProducerIdentityState.rivalries&&typeof fsProducerIdentityState.rivalries==='object'?fsProducerIdentityState.rivalries:{};
 fsProducerIdentityState.events=Array.isArray(fsProducerIdentityState.events)?fsProducerIdentityState.events:[];
+fsProducerIdentityState.challenge=fsProducerIdentityState.challenge&&typeof fsProducerIdentityState.challenge==='object'?fsProducerIdentityState.challenge:null;
 function fsProducerIdentitySave(){try{localStorage.setItem(FS_PRODUCER_IDENTITY_KEY,JSON.stringify(fsProducerIdentityState))}catch(e){console.warn('Producer identity could not be saved locally',e)}}
 function fsProducerIdentityEsc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 const FS_NPC_PRODUCER_STYLES={
@@ -4514,11 +4515,27 @@ function fsRecordProducerBeat(beat){
    fsProducerIdentityEvent('A friendly producer rivalry is growing with '+key+'. You have different ideas about what makes a great beat.');
   }
  }
- if(profile.beatsCreated>=2&&!fsProducerIdentityState.offer){
-  fsProducerIdentityState.offer={npc:key,title:shared.length?'A studio collaboration invitation':'A friendly beat philosophy challenge',description:shared.length?'Your approach caught their attention. They want to explore what you could create together.':'Your approaches differ, and they want to hear you defend your sound through a friendly creative challenge.',status:'pending',createdAt:Date.now()};
+ const priorOffer=fsProducerIdentityState.offer,nextOfferAt=priorOffer?Number(priorOffer.beatCount||2)+2:2;
+ if(profile.beatsCreated>=2&&(!priorOffer||priorOffer.status!=='pending')&&profile.beatsCreated>=nextOfferAt){
+  fsProducerIdentityState.offer={npc:key,title:shared.length?'A studio collaboration invitation':'A friendly beat philosophy challenge',description:shared.length?'Your approach caught their attention. They want to explore what you could create together.':'Your approaches differ, and they want to hear you defend your sound through a friendly creative challenge.',status:'pending',createdAt:Date.now(),beatCount:profile.beatsCreated};
+ }
+ const challenge=fsProducerIdentityState.challenge;
+ if(challenge?.status==='active'&&savedBeats.length>Number(challenge.baselineBeatCount||0)){
+  challenge.status='completed';challenge.beat=beat.name;challenge.completedAt=Date.now();
+  const rivalState=fsProducerIdentityState.rivalries[challenge.npc]||{sparks:0,status:'friendly rivalry',wins:0,losses:0};rivalState.sparks++;rivalState.lastBeat=beat.name;rivalState.lastUpdated=Date.now();fsProducerIdentityState.rivalries[challenge.npc]=rivalState;
+  if(typeof fsStudioHubRelationship==='function'){fsStudioHubRelationship(challenge.npc,2);fsStudioHubSave?.()}
+  fsProducerIdentityEvent('You completed a friendly beat challenge with '+challenge.npc+' using your own production approach. No genre or layering requirement.');
+  say('FRIENDLY BEAT CHALLENGE COMPLETE · '+challenge.npc+' respects your approach.');
  }
  fsProducerIdentitySave();
 }
+window.fsStartProducerRivalryChallenge=name=>{
+ const rival=fsProducerIdentityState.rivalries[name];if(!rival){say('That producer rivalry is not active yet.');return}
+ if(fsProducerIdentityState.challenge?.status==='active'){say('Finish your current friendly beat challenge first.');return}
+ fsProducerIdentityState.challenge={npc:name,status:'active',baselineBeatCount:savedBeats.length,startedAt:Date.now()};
+ fsProducerIdentityEvent('You accepted a friendly beat challenge from '+name+'. Make a new beat in your own style, with no required genre, instrument count or arrangement.');
+ fsProducerIdentitySave();say('CHALLENGE ACCEPTED · Make a new beat your way, then save it.');window.openProducerIdentityHQ();
+};
 window.fsChooseProducerCareerPath=choice=>{
  const offer=fsProducerIdentityState.offer;
  if(!offer||offer.status!=='pending')return;
@@ -4543,11 +4560,11 @@ window.openProducerIdentityHQ=()=>{
   const rivalry=fsProducerIdentityState.rivalries[n.userData.name];
   return '<div class="card"><h3>'+fsProducerIdentityEsc(n.userData.name)+'</h3><p><b>'+fsProducerIdentityEsc(p.sound)+'</b></p><p>'+fsProducerIdentityEsc(p.philosophy)+'</p><p class="streetNote">REMEMBERED BEATS · '+Number(mem.recognition||0)+(rivalry?' · FRIENDLY RIVALRY · '+Number(rivalry.sparks||0)+' SPARKS':'')+'</p></div>';
  }).join('');
- const rivalCards=Object.entries(fsProducerIdentityState.rivalries).map(([name,r])=>'<div class="card"><h3>⚡ '+fsProducerIdentityEsc(name)+'</h3><p>Friendly rivalry · '+Number(r.sparks||0)+' shared creative sparks.</p><p>Different production philosophies create competition without declaring either style better.</p></div>').join('');
+ const rivalCards=Object.entries(fsProducerIdentityState.rivalries).map(([name,r])=>'<div class="card"><h3>⚡ '+fsProducerIdentityEsc(name)+'</h3><p>Friendly rivalry · '+Number(r.sparks||0)+' shared creative sparks.</p><p>Different production philosophies create competition without declaring either style better.</p><button onclick="window.fsStartProducerRivalryChallenge(\''+fsProducerIdentityEsc(name)+'\')">START A FRIENDLY BEAT CHALLENGE</button></div>').join('');
  const offer=fsProducerIdentityState.offer;
  const offerCard=offer?.status==='pending'?'<div class="card"><h3>📨 '+fsProducerIdentityEsc(offer.title)+'</h3><p>'+fsProducerIdentityEsc(offer.npc)+' · '+fsProducerIdentityEsc(offer.description)+'</p><button onclick="window.fsChooseProducerCareerPath(\'collaborate\')">EXPLORE THE COLLABORATION</button><button onclick="window.fsChooseProducerCareerPath(\'independent\')">KEEP MY OWN DIRECTION</button></div>':offer?'<div class="card"><h3>CAREER CHOICE RECORDED</h3><p>'+fsProducerIdentityEsc(offer.title)+' · '+fsProducerIdentityEsc(offer.status.toUpperCase())+'</p><p>Current direction · '+fsProducerIdentityEsc(fsProducerIdentityState.careerDirection)+'</p></div>':'<div class="card"><p>Save a couple of beats to start attracting opportunities based on your own production approach.</p></div>';
  const events=fsProducerIdentityState.events.slice(0,6).map(e=>'<p class="streetNote">• '+fsProducerIdentityEsc(e.message)+'</p>').join('');
- show('<h2>🎧 PRODUCER HEADQUARTERS</h2><p>Your professional music headquarters. Your identity develops from the beats you actually make — not a forced genre choice.</p><div class="card"><h3>YOUR PRODUCER IDENTITY</h3><p><b>'+fsProducerIdentityEsc(player.signature)+'</b></p><p>Saved beats · '+savedBeats.length+' · Producer reputation · '+Number(producerRep||0)+'</p><p class="streetNote">OBSERVED TRAITS · '+(player.tags.length?player.tags.map(fsProducerIdentityEsc).join(' · '):'Not enough beats yet')+'</p><p>These are descriptions, not scores. A simple sample flip is never worth less because it has fewer layers.</p></div><h3>CAREER OPPORTUNITY</h3>'+offerCard+'<h3>YOUR BEAT CATALOGUE</h3>'+(beatCards||'<p>No saved beats yet. Open your sequencer and save your first beat.</p>')+'<h3>PRODUCERS AROUND YOU</h3><p>Every producer has a different sound, memory and musical philosophy.</p>'+producerCards+'<h3>FRIENDLY RIVALRIES</h3>'+(rivalCards||'<p>Rivalries will emerge naturally when producers with different approaches start paying attention to your work.</p>')+'<h3>INDUSTRY ACTIVITY</h3>'+(events||'<p>No industry activity yet. Keep making beats.</p>')+'<button onclick="window.openStudioHub()">BACK TO STUDIO HUB</button>');
+ show('<h2>🎧 PRODUCER HEADQUARTERS</h2><p>Your professional music headquarters. Your identity develops from the beats you actually make — not a forced genre choice.</p><div class="card"><h3>YOUR PRODUCER IDENTITY</h3><p><b>'+fsProducerIdentityEsc(player.signature)+'</b></p><p>Saved beats · '+savedBeats.length+' · Producer reputation · '+Number(producerRep||0)+'</p><p class="streetNote">OBSERVED TRAITS · '+(player.tags.length?player.tags.map(fsProducerIdentityEsc).join(' · '):'Not enough beats yet')+'</p><p>These are descriptions, not scores. A simple sample flip is never worth less because it has fewer layers.</p></div><h3>CAREER OPPORTUNITY</h3>'+offerCard+(fsProducerIdentityState.challenge?.status==='active'?'<div class="card"><h3>⚡ FRIENDLY BEAT CHALLENGE IN PROGRESS</h3><p>Challenge from '+fsProducerIdentityEsc(fsProducerIdentityState.challenge.npc)+'. Save one new beat in your own style. No forced genre or extra layers.</p></div>':fsProducerIdentityState.challenge?.status==='completed'?'<div class="card"><h3>CHALLENGE COMPLETED</h3><p>'+fsProducerIdentityEsc(fsProducerIdentityState.challenge.npc)+' heard "'+fsProducerIdentityEsc(fsProducerIdentityState.challenge.beat)+'". Your creative approach was respected.</p></div>':'')+'<h3>YOUR BEAT CATALOGUE</h3>'+(beatCards||'<p>No saved beats yet. Open your sequencer and save your first beat.</p>')+'<h3>PRODUCERS AROUND YOU</h3><p>Every producer has a different sound, memory and musical philosophy.</p>'+producerCards+'<h3>FRIENDLY RIVALRIES</h3>'+(rivalCards||'<p>Rivalries will emerge naturally when producers with different approaches start paying attention to your work.</p>')+'<h3>INDUSTRY ACTIVITY</h3>'+(events||'<p>No industry activity yet. Keep making beats.</p>')+'<button onclick="window.openStudioHub()">BACK TO STUDIO HUB</button>');
 };
 const fsOriginalSaveBeat=window.saveBeat;
 if(typeof fsOriginalSaveBeat==='function'){
