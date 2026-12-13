@@ -2862,7 +2862,16 @@ const storeDigLoot={
   {name:'Basement Breaks · Mixtape',rarity:'RARE',type:'Music collectible'},
   {name:'Southside Sessions · Mixtape',rarity:'EPIC',type:'Music collectible'},
   {name:'Underground Beat Tape · Mixtape',rarity:'RARE',type:'Music collectible'},
-  {name:'Dusty Soul Classics · Vinyl LP',rarity:'UNCOMMON',type:'Music collectible'}
+  {name:'Dusty Soul Classics · Vinyl LP',rarity:'UNCOMMON',type:'Music collectible'},
+  {name:'Midnight City · CD Album',rarity:'UNCOMMON',type:'Music collectible'},
+  {name:'Golden Era Hip-Hop · CD Album',rarity:'RARE',type:'Music collectible'},
+  {name:'The Foundry Sessions · CD Single',rarity:'COMMON',type:'Music collectible'},
+  {name:'Southside Radio Edit · CD Single',rarity:'UNCOMMON',type:'Music collectible'},
+  {name:'Producer’s Choice · 12-Inch Vinyl Single',rarity:'RARE',type:'Music collectible'},
+  {name:'Sunday Soul · 7-Inch Vinyl Single',rarity:'UNCOMMON',type:'Music collectible'},
+  {name:'Underground Anthems · Double LP',rarity:'EPIC',type:'Music collectible'},
+  {name:'Backyard Freestyles · Mixtape',rarity:'RARE',type:'Music collectible'},
+  {name:'Late Night Beats · Limited Mixtape',rarity:'EPIC',type:'Music collectible'}
  ],
  gear:[
   {name:'Circuit Board',rarity:'UNCOMMON',type:'Crafting material'},
@@ -2938,7 +2947,7 @@ window.openRecordStore=()=>{
  const sellRows=inventory.map((name,index)=>({name,index,qty:inventory.filter(x=>x===name).length,price:window.recordSellValue(name)})).filter(x=>x.price>0).filter(x=>x.qty>1||!(/drum machine|drum computer|keyboard|sampler|mpc|controller|turntable|monitor speakers|audio interface|mixer|mixing console/i.test(x.name)&&x.qty<=1));const seenSell=new Set();const sells=sellRows.filter(x=>{const key=x.name+'|'+(x.qty>1?'duplicate':'single');if(seenSell.has(key))return false;seenSell.add(key);return true}).map(x=>'<div class="card"><b>'+x.name+'</b><p>Quantity: '+x.qty+' · '+(x.qty>1?'Duplicate / spare':'Sell offer')+' · '+x.price+' coins each</p><button type="button" onclick="window.sellInventoryItem('+x.index+')">'+(x.qty>1?'SELL ONE DUPLICATE':'SELL ITEM')+'</button></div>').join('')||'<p>No spare items or accepted materials to sell. Your last copy of studio gear is protected.</p>';
  show('<div class="maraShop"><h2>MARA’S STUDIO SUPPLY EXCHANGE</h2><p>Production gear and sound packs are available to buy. Crate finds are discoveries only until you pay Mara. Wallet: <b>'+cash+' coins</b></p><h3>MARA’S CRATE FINDS · BUY BEFORE YOU OWN</h3><div class="cards">'+discovered+'</div><div class="seqActions"><button onclick="window.showRecordGuide()">STUDIO GEAR GUIDE</button><button onclick="window.openRecordEnhancer()">FUSE YOUR GEAR</button><button onclick="window.openStoreBoombox()">▶ LISTEN TO YOUR COLLECTION</button></div><h3>PRODUCTION GEAR & ACCESSORIES · BUY</h3><div class="cards">'+buys+'</div><h3>MARA’S STUDIO MATERIALS · BUY</h3><div class="cards">'+maraSupplies+'</div><h3>YOUR STUDIO COLLECTION · '+records.length+'</h3><div class="cards">'+recordCards+'</div><h3>SELL TO THE CLERK</h3><div class="cards">'+sells+'</div><p class="seqHint">Sleeve details and sample descriptions are prototype data. Licensed track previews are not connected.</p><button onclick="window.exitBuilding()">🚪 EXIT SUPPLY STORE · BACK TO STREET</button></div>');
 };
-window.recordSellValue=name=>{if(!name)return 0;if(collectibleBuyback[name])return collectibleBuyback[name];const supply=studioSupplyStock.find(x=>x.name===name);if(supply)return Math.max(2,Math.round(supply.price*.4));const gear=studioShopStock.find(x=>x.name===name);if(gear)return Math.max(5,Math.round(gear.price*.45));const materialValues={'Copper Wire':4,'Scrap Metal':3,'Raw Soul Sample':5,'Circuit Board':6,'Rubber Drum Pads':4,'Studio Cable Bundle':9,'XLR Microphone Cable':5,'MIDI Cable':4,'Audio Jack Adapter Set':3,'Studio Headphones':15,'Microphone Stand':11,'Pop Filter':5,'Acoustic Foam Panels':12,'External Sample Drive':16};if(materialValues[name])return materialValues[name];return /sample pack|sound pack|sample|patch|sticker|pin|charm|vinyl|mixtape|beat tape|record|pressing/i.test(String(name))?10:0};
+window.recordSellValue=name=>{if(!name)return 0;if(collectibleBuyback[name])return collectibleBuyback[name];const supply=studioSupplyStock.find(x=>x.name===name);if(supply)return Math.max(2,Math.round(supply.price*.4));const gear=studioShopStock.find(x=>x.name===name);if(gear)return Math.max(5,Math.round(gear.price*.45));const materialValues={'Copper Wire':4,'Scrap Metal':3,'Raw Soul Sample':5,'Circuit Board':6,'Rubber Drum Pads':4,'Studio Cable Bundle':9,'XLR Microphone Cable':5,'MIDI Cable':4,'Audio Jack Adapter Set':3,'Studio Headphones':15,'Microphone Stand':11,'Pop Filter':5,'Acoustic Foam Panels':12,'External Sample Drive':16};if(materialValues[name])return materialValues[name];return /sample pack|sound pack|sample|patch|sticker|pin|charm|vinyl|mixtape|beat tape|record|pressing|\bcd\b|cd album|cd single|double lp|single/i.test(String(name))?10:0};
 window.sellInventoryItem=index=>{const n=Number(index),name=inventory[n],price=window.recordSellValue(name);if(!Number.isInteger(n)||n<0||!name||price<=0){say('This item cannot be sold here.');return}const qty=inventory.filter(x=>x===name).length;if(/drum machine|drum computer|keyboard|sampler|mpc|controller|turntable|monitor speakers|audio interface|mixer|mixing console/i.test(name)&&qty<=1){say('Keep your last piece of studio equipment for your home studio.');return}inventory.splice(n,1);cash+=price;const cashEl=document.querySelector('#cash');if(cashEl)cashEl.textContent=cash;window.savePlayer?.();window.openRecordStore();transactionNotice('SOLD',name,price)};
 
 const bunkerSampleStock=[
@@ -3158,7 +3167,12 @@ const producerRequestPools={
  'Sol · Garden Producer':[
   {name:'Golden Era Soul · Vinyl LP',kind:'music'},{name:'Midnight Jazz · Vinyl LP',kind:'music'},{name:'Rare Funk 45 · Vinyl Single',kind:'music'},
   {name:'Producer’s First Pressing · Vinyl LP',kind:'music'},{name:'Basement Breaks · Mixtape',kind:'music'},{name:'Southside Sessions · Mixtape',kind:'music'},
-  {name:'Underground Beat Tape · Mixtape',kind:'music'},{name:'Dusty Soul Classics · Vinyl LP',kind:'music'}
+  {name:'Underground Beat Tape · Mixtape',kind:'music'},{name:'Dusty Soul Classics · Vinyl LP',kind:'music'},
+  {name:'Midnight City · CD Album',kind:'music'},{name:'Golden Era Hip-Hop · CD Album',kind:'music'},
+  {name:'The Foundry Sessions · CD Single',kind:'music'},{name:'Southside Radio Edit · CD Single',kind:'music'},
+  {name:'Producer’s Choice · 12-Inch Vinyl Single',kind:'music'},{name:'Sunday Soul · 7-Inch Vinyl Single',kind:'music'},
+  {name:'Underground Anthems · Double LP',kind:'music'},{name:'Backyard Freestyles · Mixtape',kind:'music'},
+  {name:'Late Night Beats · Limited Mixtape',kind:'music'}
  ]
 };
 let producerRequestState={};
