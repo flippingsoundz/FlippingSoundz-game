@@ -3472,9 +3472,9 @@ window.fsStudioHubOpenSession=id=>{
 };
 window.fsStudioHubPlayBeat=(id,index)=>{
  const a=fsStudioHubState.appointments.find(x=>x.id===id),b=savedBeats[index];if(!a||a.status!=='in-session'||!b||!Array.isArray(b.tracks))return;
- window.stopPattern?.();seqBpm=Number(b.bpm)||90;
- b.tracks.forEach((t,j)=>{if(seqTracks[j])seqTracks[j].steps=Array.isArray(t.steps)?[...t.steps]:[]});
- a.selectedBeat={name:b.name,bpm:seqBpm,tracks:b.tracks.map(t=>({name:t.name,steps:[...(t.steps||[])]}))};a.beatPlayed=true;a.feedback=null;
+ window.stopPattern?.();seqBpm=THREE.MathUtils.clamp(Number(b.bpm)||90,65,150);
+ const defaults=seqTracks.slice(),restored=b.tracks.slice(0,12).map((t,j)=>{const base=defaults.find(x=>x.name===t.name)||defaults[j]||{},sampleId=Number(t.sampleId);return {...base,...t,name:String(t.name||base.name||'TRACK').slice(0,20),steps:Array.isArray(t.steps)?t.steps.filter(n=>Number.isInteger(n)&&n>=0&&n<16):[],...(Number.isFinite(sampleId)&&sampleId>0?{sampleId,type:'sample'}:{})}});if(restored.length)seqTracks.splice(0,seqTracks.length,...restored);
+ a.selectedBeat={name:b.name,bpm:seqBpm,tracks:restored.map(t=>({...t,steps:[...t.steps]}))};a.beatPlayed=true;a.feedback=null;
  fsStudioHubSave();window.playPattern();window.fsStudioHubOpenSession(id);
 };
 window.fsStudioHubGiveBeatFeedback=id=>{
