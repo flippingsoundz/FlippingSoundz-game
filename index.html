@@ -2867,8 +2867,10 @@ let fsNpcMemoryState={people:{}};
 try{const saved=JSON.parse(localStorage.getItem(FS_NPC_MEMORY_KEY)||'null');if(saved&&typeof saved==='object'&&saved.people&&typeof saved.people==='object')fsNpcMemoryState=saved}catch(e){}
 function fsNpcMemorySave(){try{localStorage.setItem(FS_NPC_MEMORY_KEY,JSON.stringify(fsNpcMemoryState))}catch(e){}}
 function fsNpcMemoryKey(name){
- const base=String(name||'Neighbour').split('·')[0].trim().split(/\s+/)[0].toLowerCase();
- return base.replace(/[^a-z0-9_-]/g,'').slice(0,32)||'neighbour';
+ const raw=String(name||'Neighbour').trim(),base=raw.split('·')[0].trim(),first=base.split(/\s+/)[0].toLowerCase();
+ const duplicates=Array.isArray(npcs)?npcs.filter(n=>String(n?.userData?.name||'').split('·')[0].trim().split(/\s+/)[0].toLowerCase()===first):[];
+ const identity=duplicates.length>1?raw:base.split(/\s+/)[0];
+ return identity.toLowerCase().replace(/[^a-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,32)||'neighbour';
 }
 function fsNpcMemoryRemember(name,kind,detail){
  const key=fsNpcMemoryKey(name),person=fsNpcMemoryState.people[key]||(fsNpcMemoryState.people[key]={name:String(name||'Neighbour').slice(0,64),visits:0,memories:[]});
@@ -2881,9 +2883,9 @@ function fsNpcMemoryRemember(name,kind,detail){
 
 function fsNpcMemoryRememberMission(mission){
  if(!mission||!mission.startingNpc)return false;
- const source=String(mission.startingNpc).trim();
- const sourceKey=fsNpcMemoryKey(source);
- const npcMatch=Array.isArray(npcs)?npcs.find(n=>fsNpcMemoryKey(n?.userData?.name)===sourceKey):null;
+ const source=String(mission.startingNpc).trim(),sourceLower=source.toLowerCase(),first=source.split('·')[0].trim().split(/\s+/)[0].toLowerCase();
+ const matches=Array.isArray(npcs)?npcs.filter(n=>String(n?.userData?.name||'').split('·')[0].trim().split(/\s+/)[0].toLowerCase()===first):[];
+ const npcMatch=matches.find(n=>String(n.userData.name||'').toLowerCase()===sourceLower||String(n.userData.name||'').split('·')[0].trim().toLowerCase()===sourceLower)||(matches.length===1?matches[0]:null);
  if(!npcMatch)return false;
  fsNpcMemoryRemember(npcMatch.userData.name,'career_mission','the '+String(mission.title||'mission').trim().slice(0,55)+' project we completed together');
  return true;
