@@ -3300,9 +3300,9 @@ const PRODUCER_REQUESTS_KEY='FS_PRODUCER_REQUESTS_V1';
 const producerRequestPools={
  'Studio Producer':[
   {name:'Studio Microphone',kind:'gear'},{name:'Studio Headphones',kind:'gear'},{name:'XLR Microphone Cable',kind:'accessory'},
-  {name:'Pop Filter',kind:'accessory'},{name:'MIDI Cable Bundle',kind:'accessory'},{name:'Microphone Stand',kind:'accessory'},
+  {name:'Pop Filter',kind:'accessory'},{name:'Studio Cable Bundle',kind:'accessory'},{name:'Microphone Stand',kind:'accessory'},
   {name:'Compact Sampler',kind:'gear'},{name:'Portable Drum Machine',kind:'gear'},{name:'61-Key MIDI Keyboard',kind:'gear'},
-  {name:'Audio Interface',kind:'gear'},{name:'Acoustic Foam Panels',kind:'accessory'},{name:'Monitor Speakers',kind:'gear'}
+  {name:'Studio Audio Interface',kind:'gear'},{name:'Acoustic Foam Panels',kind:'accessory'},{name:'Monitor Speakers',kind:'gear'}
  ],
  'Rae':[
   {name:'Studio Headphones',kind:'gear'},{name:'Monitor Speakers',kind:'gear'},{name:'Audio Interface',kind:'gear'},
@@ -3317,7 +3317,7 @@ const producerRequestPools={
   {name:'Dusty Soul Classics · Vinyl LP',kind:'music'},{name:'Basement Breaks · Mixtape',kind:'music'}
  ],
  'Nova · DJ':[
-  {name:'Pro Turntable',kind:'gear'},{name:'DJ Mixer',kind:'gear'},{name:'DJ Headphones',kind:'gear'},
+  {name:'Pro Turntable',kind:'gear'},{name:'Vintage 8-Channel Analogue Mixer',kind:'gear'},{name:'Studio Headphones',kind:'gear'},
   {name:'MIDI Cable',kind:'accessory'},{name:'Audio Jack Adapter Set',kind:'accessory'},{name:'External Sample Drive',kind:'accessory'},
   {name:'Studio Cable Bundle',kind:'accessory'},{name:'Rare Funk 45 · Vinyl Single',kind:'music'},
   {name:'Sunday Soul · 7-Inch Vinyl Single',kind:'music'},{name:'Southside Radio Edit · CD Single',kind:'music'}
@@ -3345,7 +3345,8 @@ try{const saved=JSON.parse(localStorage.getItem(PRODUCER_REQUESTS_KEY)||'{}');if
 function saveProducerRequestState(){try{localStorage.setItem(PRODUCER_REQUESTS_KEY,JSON.stringify(producerRequestState))}catch(e){}}
 function producerRequestFor(producer){
  const producerName=String(producer||'Studio Producer');
- const poolKey=Object.keys(producerRequestPools).find(name=>producerName.toLowerCase().includes(name.toLowerCase()))||'Studio Producer';
+ const normalizedName=producerName.toLowerCase();
+ const poolKey=/grandmaster sol|the og/.test(normalizedName)?'Sol · Garden Producer':(Object.keys(producerRequestPools).find(name=>normalizedName.includes(name.toLowerCase()))||'Studio Producer');
  const pool=producerRequestPools[poolKey]||producerRequestPools['Studio Producer'];
  let state=producerRequestState[producer];
  if(!state||(!Array.isArray(state.current)&&!state.current)){
