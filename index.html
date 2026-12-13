@@ -1498,7 +1498,7 @@ window.buyNpcStreetOffer=ni=>{const n=npcs[ni],item=n?.userData.streetOffer,pric
 let buildingReturnPosition=null,buildingReturnYaw=0,buildingExitPosition=null;
 window.enterBuilding=(type,name)=>{if(type==='apartment'&&!apartmentOwned){say('Purchase the apartment before entering.');return}if(activeParkRide)window.dismountParkRide();avatar.userData.isSitting=false;avatar.userData.sitPose='';playerVelX=0;playerVelZ=0;buildingReturnPosition=avatar.position.clone();buildingReturnYaw=yaw;const entryBuilding=buildings.find(b=>b.userData.type===type&&b.userData.name===name);buildingExitPosition=entryBuilding?entryBuilding.userData.door.clone().add(new THREE.Vector3(0,0,entryBuilding.userData.front*3.2)):buildingReturnPosition.clone();activeBuilding={type,name};if(type==='studio'){if(/^(attic|basement|backyard) studio$/i.test(String(name).trim())){careerProgress('studio_searched',1,name);window.refreshMissionProgressHud?.();window.savePlayer?.()}else careerProgress('studio_visit',1,name);if(/attic studio|basement studio|backyard studio/i.test(name)){const found=Array.isArray(careerCounts.city_explorer_hidden_studios)?careerCounts.city_explorer_hidden_studios:[];if(!found.includes(name)){found.push(name);careerCounts.city_explorer_hidden_studios=found;window.savePlayer?.()}}}buildInterior(type,name);if(['apartment','studio','gear'].includes(type))window.loadStudioDesign?.(name);city.visible=false;interiorRoom.visible=true;inRoom=true;if(type==='apartment')rebuildHomeStudio();avatar.position.set(0,0,4.3);yaw=0;close();say('Entered '+name+' · Walk to the front doorway and press E to leave, or press ESC for the menu.')};
 window.buyApartment=()=>{if(apartmentOwned){window.enterBuilding('apartment','Apartment Block');return}const price=85;if(cash<price){say('Apartment costs '+price+' coins · you need '+(price-cash)+' more.');return}cash-=price;apartmentOwned=true;document.querySelector('#cash').textContent=cash;window.savePlayer?.();transactionNotice('BOUGHT','Apartment Block',price);window.enterBuilding('apartment','Apartment Block')};
-window.exitBuilding=()=>{if(!inRoom)return;if(activeBuilding?.type==='apartment'&&fsStudioHubVisitor){interiorRoom.remove(fsStudioHubVisitor);fsStudioHubVisitor=null;fsStudioHubActiveVisitorId=null;const activeVisit=fsStudioHubState.appointments.find(a=>a.status==='arriving'||a.status==='visiting'||a.status==='in-session');if(activeVisit){activeVisit.status='upcoming';fsStudioHubSave()}}avatar.userData.isSitting=false;avatar.userData.sitPose='';playerVelX=0;playerVelZ=0;window.stopStoreSamplePreview?.();window.stopApartmentJukebox?.();inRoom=false;interiorRoom.visible=false;city.visible=true;if(buildingExitPosition)avatar.position.copy(buildingExitPosition);else if(buildingReturnPosition)avatar.position.copy(buildingReturnPosition);else avatar.position.set(0,0,14);yaw=buildingReturnYaw;buildingReturnPosition=null;buildingExitPosition=null;close();say('Back outside · clear of the entrance.')};
+window.exitBuilding=()=>{if(!inRoom)return;if(activeBuilding?.type==='apartment'&&fsStudioHubVisitor){window.stopPattern?.();interiorRoom.remove(fsStudioHubVisitor);fsStudioHubVisitor=null;fsStudioHubActiveVisitorId=null;const activeVisit=fsStudioHubState.appointments.find(a=>a.status==='arriving'||a.status==='visiting'||a.status==='in-session');if(activeVisit){activeVisit.status='upcoming';fsStudioHubSave()}}avatar.userData.isSitting=false;avatar.userData.sitPose='';playerVelX=0;playerVelZ=0;window.stopStoreSamplePreview?.();window.stopApartmentJukebox?.();inRoom=false;interiorRoom.visible=false;city.visible=true;if(buildingExitPosition)avatar.position.copy(buildingExitPosition);else if(buildingReturnPosition)avatar.position.copy(buildingReturnPosition);else avatar.position.set(0,0,14);yaw=buildingReturnYaw;buildingReturnPosition=null;buildingExitPosition=null;close();say('Back outside · clear of the entrance.')};
 
 startupStage='creating the player character and equipment';
  const avatar=new THREE.Group();scene.add(avatar);
@@ -3367,7 +3367,7 @@ window.fsStudioHubGiveBeatFeedback=id=>{
 };
 window.fsStudioHubCompleteProducerSession=id=>{
  const a=fsStudioHubState.appointments.find(x=>x.id===id);if(!a||a.status!=='in-session'||!a.feedback||a.rewarded)return;
- a.rewarded=true;a.status='session-complete';const rel=fsStudioHubRelationship(a.from,2);
+ a.rewarded=true;a.status='session-complete';window.stopPattern?.();const rel=fsStudioHubRelationship(a.from,2);
  award(75,35);careerRep+=12;fsStudioHubSave();window.savePlayer?.();
  say('STUDIO SESSION COMPLETE · +75 XP · +35 COINS · '+rel.title.toUpperCase());window.openStudioHub();
 };
@@ -3384,6 +3384,7 @@ window.fsStudioHubCompleteArtistSession=async id=>{
 window.fsStudioHubEndVisit=(id)=>{
  if(!inRoom||activeBuilding?.type!=='apartment')return;
  const appointment=fsStudioHubState.appointments.find(a=>a.id===id);if(!appointment)return;
+ window.stopPattern?.();
  if(fsStudioHubVisitor){interiorRoom.remove(fsStudioHubVisitor);fsStudioHubVisitor=null}
  fsStudioHubActiveVisitorId=null;
  appointment.status='completed';
