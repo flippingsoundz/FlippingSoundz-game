@@ -1398,7 +1398,7 @@ function fsStudioSnapToWall(object,point){if(!object||!point)return;object.posit
 function fsStudioApplyFixtureLight(group,color,power){
  if(!group)return;const normalized=String(color||'#58d6c5').toLowerCase(),level=Math.max(0,Math.min(2.5,Number(power)||0));
  group.userData.fsStudioLightColor=normalized;group.userData.fsStudioLightPower=level;
- group.traverse(o=>{if(o.userData.fsStudioLightEmitter&&o.material?.color){o.material.color.set(normalized);if(o.material.emissive){o.material.emissive.set(normalized);o.material.emissiveIntensity=level}}if(o.userData.fsStudioFixtureLight){o.color.set(normalized);o.intensity=level}});
+ group.traverse(o=>{if(o.userData.fsStudioLightEmitter&&o.material?.color){/* Studio fixtures must own their materials: fsStudioMat may return a shared world material, and mutating it recolours every matching street lantern. */if(!o.userData.fsStudioOwnedMaterial){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();o.userData.fsStudioOwnedMaterial=true}const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{if(m?.color)m.color.set(normalized);if(m?.emissive){m.emissive.set(normalized);m.emissiveIntensity=level}})}if(o.userData.fsStudioFixtureLight){o.color.set(normalized);o.intensity=level}});
 }
 function fsStudioPersist(){
  if(!fsStudioCanBuild())return;
@@ -3477,7 +3477,9 @@ function producerRequestFor(producer){
  const validNames=new Set(pool.map(x=>x.name));
  const activeElsewhere=new Set();
  Object.entries(producerRequestState).forEach(([otherKey,otherState])=>{
-  if(otherKey===poolKey||otherKey.startsWith('__'))return;
+  // Legacy aliases can point to the exact same state object. Do not count
+  // this producer's own aliased requests as requests owned by someone else.
+  if(otherKey===poolKey||otherKey.startsWith('__')||otherState===state)return;
   (Array.isArray(otherState?.current)?otherState.current:[]).forEach(item=>{if(item?.name)activeElsewhere.add(item.name)});
  });
  state.current=state.current.filter(item=>item&&validNames.has(item.name)&&!activeElsewhere.has(item.name));
