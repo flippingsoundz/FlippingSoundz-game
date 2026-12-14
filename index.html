@@ -1159,7 +1159,10 @@ function buildInterior(type,name){
  }
  if(isStudio){
   // Studio producer NPC invites the player to make a beat.
-  studioHost=new THREE.Group();studioHost.position.set(-3.25,0,1.7);interiorRoom.add(studioHost);addNpcNameplate(studioHost,'Studio Producer');
+  studioHost=new THREE.Group();studioHost.position.set(-3.25,0,1.7);interiorRoom.add(studioHost);
+  studioHost.userData.producerId='Studio Producer · '+String(name||'Unnamed Studio').trim();
+  const studioProducerProfile=fsProducerRequestIdentity(studioHost.userData.producerId);
+  addNpcNameplate(studioHost,studioProducerProfile.display);
   const hostSkin=mat(0x95664e),hostTop=mat(0x47756f),hostHair=mat(0x242326);
   cyl(studioHost,0,1.02,0,.29,.33,.9,hostTop);
   add(studioHost,new THREE.SphereGeometry(.25,16,12),hostSkin,0,1.68,0);
@@ -2080,7 +2083,7 @@ function syncPassiveMissionEvidence(){
 }
 function careerProgress(event,amount=1,detail=''){
  const passiveChanged=trackPassiveSideMissionEvent(event,amount,detail);
- const m=careerMissionById(activeCareerMission);if(!m)return passiveChanged;
+ const m=careerMissionById(activeCareerMission);if(!m)return passiveChanged;if(careerDone.has(m.id)){activeCareerMission='';return passiveChanged;}
  if(m.id==='city_explorer'){
   const req={exploration_found:3,collectible_found:5,studio_searched:3};if(!Object.prototype.hasOwnProperty.call(req,event))return false;
   if(event==='studio_searched'){const names=Array.isArray(careerCounts.city_explorer_studios_searched)?careerCounts.city_explorer_studios_searched:[];const canonical=['Attic Studio','Basement Studio','Backyard Studio'].find(n=>n.toLowerCase()===String(detail||'').trim().toLowerCase());if(!canonical||names.some(n=>String(n).toLowerCase()===canonical.toLowerCase()))return false;names.push(canonical);careerCounts.city_explorer_studios_searched=names}else if(event==='exploration_found'&&Array.isArray(careerCounts.city_explorer_exploration_spots))careerCounts.city_explorer_exploration_found=careerCounts.city_explorer_exploration_spots.length;else careerCounts['city_explorer_'+event]=(careerCounts['city_explorer_'+event]||0)+amount;
@@ -2096,7 +2099,7 @@ function careerProgress(event,amount=1,detail=''){
   const wallId=String(detail||'').trim();if(!wallId)return passiveChanged;
   const key=m.id+'_wallIds',wallIds=Array.isArray(careerCounts[key])?careerCounts[key]:[];if(wallIds.includes(wallId))return passiveChanged;
   wallIds.push(wallId);careerCounts[key]=wallIds;careerCounts[m.id]=Math.min(m.target,wallIds.length);
- }else careerCounts[m.id]=(careerCounts[m.id]||0)+amount;
+ }else careerCounts[m.id]=Math.min(Math.max(1,m.target||1),Math.max(0,Number(careerCounts[m.id])||0)+Math.max(0,Math.floor(Number(amount)||0)));
  const value=careerCounts[m.id]||0;
  window.refreshMissionProgressHud?.();if(value>=m.target){
   careerDone.add(m.id);if(['city_explorer','sound_recreation','rhythm_hero'].includes(m.id))careerCounts.lastCompletedMainMission=m.id;const index=careerMissions.findIndex(x=>x.id===m.id);done.add(100+index);window.syncMissionRings?.();
@@ -2951,7 +2954,11 @@ function interact(){if(panel)return;if(fsTryCollectDistrictCache())return;if(inR
   const dig=storeDigSpots.filter(x=>!x.used&&avatar.position.distanceTo(x.position)<2.65).sort((a,b)=>avatar.position.distanceTo(a.position)-avatar.position.distanceTo(b.position))[0];
   if(dig){window.digStoreSpot(dig.id);return}
   window.openRecordStore();return
-}if(studioHost&&avatar.position.distanceTo(studioHost.position)<4.1){show('<h2>STUDIO PRODUCER</h2><p>“I’m always missing one piece of gear or an accessory before a session. Bring me the item I ask for and I’ll reward you.”</p><button onclick="window.kit()">YEAH · LET’S BUILD A BEAT</button><button onclick="window.openProducerDeliveries(\'Studio Producer\')">📦 VIEW MY GEAR REQUEST</button><button onclick="window.startProducerRecreationChallenge()">🎧 CHALLENGE ME · RECREATE A SOUND (SIDE QUEST)</button><button onclick="window.getProducerBeatFeedback(\'Studio Producer\')">GET FEEDBACK ON MY BEAT</button><button onclick="window.jam()">INVITE ME TO JAM</button><button onclick="window.closeDialog()">NOT RIGHT NOW</button>');return}let t=activeBuilding?.type||'studio';show('<h2>'+activeBuilding.name+'</h2><p>Explore the room and try its music tools.</p>'+(t==='record'?'<button onclick="window.openRecordStore()">TALK TO THE SHOPKEEPER · BUY / SELL ITEMS</button>':'')+'<button onclick="window.kit()">FLIP THE KIT</button><button onclick="window.openBeatLibrary()">MY BEATS LIBRARY</button><button onclick="window.openBeatLibrary()">MY BEATS LIBRARY · ${savedBeats.length} </button><button onclick="window.jam()">JAM SECTION</button><button onclick="window.exitBuilding()">EXIT TO CITY</button>');return}let best=null,dmin=99,type='';for(let p of pickups)if(p.visible){let d=avatar.position.distanceTo(p.position);if(d<dmin){best=p;dmin=d;type='pickup'}}for(let m of missions){let d=avatar.position.distanceTo(new THREE.Vector3(m[3],0,m[4]));if(d<dmin){best=m;dmin=d;type='mission'}}for(let n of npcs){let d=avatar.position.distanceTo(n.position);if(d<dmin){best=n;dmin=d;type=n.userData.trader?'trader':'npc'}}for(let b of buildings){let d=avatar.position.distanceTo(b.userData.door);if(d<dmin){best=b;dmin=d;type='building'}}if(!best||dmin>4.5){say('Nothing close enough.');return}if(type==='mission'){const missionIndex=missions.indexOf(best),missionIds=['city_explorer','sound_recreation','rhythm_hero','piano_recreation','beatbox_breakthrough'],missionId=missionIds[missionIndex];if(!missionId)return;if(careerDone.has(missionId)){say('CAREER MISSION ALREADY COMPLETE');return}if(missionIndex>0&&missionIndex!==3&&missionIndex!==4&&!careerDone.has(missionIds[missionIndex-1])){say('COMPLETE THE PREVIOUS COLOURED CAREER RING FIRST');return}window.startCareerMission(missionId);return}if(type==='building'&&best.userData.type==='rental'){window.enterBuilding('rental',best.userData.name);return}if(type==='building'&&best.userData.type==='apartment'&&!apartmentOwned){window.buyApartment();return}if(type==='pickup'){best.visible=false;const pickedObject=best;clearTimeout(pickedObject.userData.respawnTimer);pickedObject.userData.respawnTimer=setTimeout(()=>respawnStreetCollectible(pickedObject),18000+Math.floor(Math.random()*12000));if(/sample pack/i.test(best.userData.label))window.unlockSamplePack();autoStartExplorerMissionOnFirstCollectible();finds++;inventory.push(best.userData.label);if(activeCareerMission==='city_explorer')careerProgress('collectible_found');else{careerCounts.city_explorer_collectible_found=(careerCounts.city_explorer_collectible_found||0)+1;window.savePlayer?.()}if(/drum machine|sampler|keyboard|equipment/i.test(best.userData.label))careerProgress('gear_found');if(/equipment pack/i.test(best.userData.label))careerProgress('collect_equipment');if(/sample pack/i.test(best.userData.label))careerProgress('collect_sample_pack');document.querySelector('#finds').textContent=finds;const collectiblePayout=collectibleReward(best.userData.label);award(collectiblePayout.xp,collectiblePayout.coins);if(finds===pickups.length){done.add(0);award(75,30);say('CRATE HUNTER completed!')}else say('FOUND '+collectiblePayout.rarity.toUpperCase()+' · '+best.userData.label+' · +'+collectiblePayout.xp+' XP · +'+collectiblePayout.coins+' COINS');return}if(type==='mission'){startMission(missions.indexOf(best));return}if(type==='trader'){const ti=streetTraders.indexOf(best.userData.trader);window.openStreetTrader(ti);return}if(type==='npc'){if(best.userData.role==='event_organiser'){const rep=Number(producerRep)||0,rank=currentProducerRank(),invited=rep>=100;show('<h2>'+best.userData.name+'</h2><p>“The city is always moving. I organise block parties, producer showcases and street competitions. Let’s see what you have been building.”</p><div class="card"><b>EVENT ORGANISER · '+rank.name.toUpperCase()+'</b><p>PRODUCER REP · '+rep+'</p>'+(invited?'<p>“I have heard your name around the studios. You have earned an invitation to the producer showcase. Complete the sound recreation qualifier and show us your skills.”</p><button onclick="window.closeDialog();window.startCareerMission(\'sound_recreation\')">ACCEPT SHOWCASE QUALIFIER</button>':'<p>Build your producer reputation to 100 REP to receive a personal showcase invitation. Save original beats and complete producer challenges.</p><p>INVITATION AT · 100 REP</p>')+'</div><button onclick="window.closeDialog()">I’LL BE BACK</button>');return;}if(best.userData.role==='battle_host'){const rep=Number(producerRep)||0,rank=currentProducerRank(),invited=rep>=300;show('<h2>'+best.userData.name+'</h2><p>“Welcome to the underground. We run beat battles, freestyle sessions and street competitions. Respect is earned in the studio.”</p><div class="card"><b>UNDERGROUND BATTLE HOST · '+rank.name.toUpperCase()+'</b><p>PRODUCER REP · '+rep+'</p>'+(invited?'<p>“You have reached Underground Producer status. Your name is on the list. You are invited to the underground beat battle.”</p><button onclick="window.closeDialog();window.openCompetitionHub()">VIEW BATTLE EVENTS</button>':'<p>Earn 300 Producer REP to unlock your underground beat battle invitation. Save beats and complete producer challenges.</p><p>INVITATION AT · 300 REP</p>')+'</div><button onclick="window.closeDialog()">LET’S GO</button>');return;}if(best.userData.police){best.rotation.y=Math.atan2(avatar.position.x-best.position.x,avatar.position.z-best.position.z);show('<h2>'+best.userData.name+'</h2><p>“I’m on patrol. I’m watching for vandalism, theft and other trouble around the neighbourhood. Keep it clean and stay out of trouble.”</p><p><b>CITY PATROL · CRIME WATCH</b></p><button onclick="window.closeDialog()">UNDERSTOOD</button>');return;}if(best.userData.beatbox){beatboxBoard(best);return;}if(best.userData.activity==='skating'){const lines=['That ledge is begging for a clean 50-50. You got grinds?','Keep your knees loose and pop that ollie clean.','I’m working on my kickflip. Catch the landing, not the pavement.','Try linking a manual into a grind. Build a proper line.','Smooth push, clean carve. That’s how you own the park.'];show('<h2>'+best.userData.name+'</h2><p>“'+lines[Math.floor(Math.random()*lines.length)]+'”</p><p><b>SKATEPARK REGULAR</b></p><button onclick="window.closeDialog()">ROLL ON</button>');return;}if(best.userData.activity==='bmx'){const lines=['Pump the rollers, keep your speed up and let the bike flow.','Bunny hop the lip, then spot your landing.','Try a clean 180 off that little kicker.','Stay light on the bars through the berm.','Link two jumps together and keep the combo alive.'];show('<h2>'+best.userData.name+'</h2><p>“'+lines[Math.floor(Math.random()*lines.length)]+'”</p><p><b>BMX TRACK REGULAR</b></p><button onclick="window.closeDialog()">RIDE ON</button>');return;}if(best.userData.activity==='basketball'){const lines=['Call your screen! I’m cutting to the hoop.','Nothing but net. Keep that jumper consistent.','Box out and grab the rebound!','Work on that crossover before you drive the lane.','We’re running half-court next. You got next?'];show('<h2>'+best.userData.name+'</h2><p>“'+lines[Math.floor(Math.random()*lines.length)]+'”</p><p><b>COURT REGULAR</b></p><button onclick="window.closeDialog()">CHECK</button>');return;}const ni=npcs.indexOf(best),loopActive=npcLoopState?.index===ni,now=Date.now();best.userData.fsMemoryGreeting=fsNpcMemoryMeet(best.userData);const memoryLine='<p class="streetNote">“'+safeMusicText(best.userData.fsMemoryGreeting)+'”</p>';if(!best.userData.nextStreetMoment||now>best.userData.nextStreetMoment){const roll=Math.random();best.userData.streetMood=roll<.22?'busy':roll<.48?'chill':'ready';best.userData.streetOffer=best.userData.name.includes('Jax')&&Math.random()<.58?['Rare Sample Pack', 'Dusty Sample Pack', 'Vintage Drum Machine Knob', 'Studio Cable Bundle'][Math.floor(Math.random()*4)]:'';best.userData.streetOfferPrice=best.userData.streetOffer?15+Math.floor(Math.random()*36):0;best.userData.nextStreetMoment=now+45000+Math.floor(Math.random()*45000)}if(best.userData.streetOffer){const offer=best.userData.streetOffer,price=best.userData.streetOfferPrice;show('<h2>'+best.userData.name+'</h2>'+memoryLine+'<p>“I found something in my crates. Might be your kind of sound.”</p><div class="card"><b>'+offer+'</b><p>One-off street deal · '+price+' coins</p><button onclick="window.buyNpcStreetOffer('+ni+')">BUY FROM JAX · '+price+' COINS</button></div><button onclick="window.closeDialog()">NOT TODAY</button>');return;}if(fsDistrictNpcDialogue(ni))return;if(best.userData.streetMood==='busy'&&!best.userData.musicMaker){show('<h2>'+best.userData.name+'</h2>'+memoryLine+'<p>“Not right now. I’ve got something to handle. Catch me later.”</p>'+(best.userData.boomboxPlayer?'<p>I can still play your music while you chill.</p><button onclick="window.openNpcBoombox('+ni+')">🔊 PLAY YOUR BEATS / IMPORTED MUSIC</button>':'')+'<button onclick="window.closeDialog()">ALL GOOD</button>');return;}if(!best.userData.jamInvite){show(`<h2>${best.userData.name}</h2>${memoryLine}<p>“I'm not looking for a jam session. I'm just here to enjoy the music.”</p><p>Put on something good and I'll listen.</p>${best.userData.boomboxPlayer?'<button onclick="window.openNpcBoombox('+ni+')">🔊 PLAY YOUR BEATS / IMPORTED MUSIC</button>':''}<button onclick="window.closeDialog()">ALL GOOD</button>`);return}show(`<h2>${best.userData.name}</h2>${memoryLine}<p>${best.userData.isOG?'Legendary producer · old-school sample master.':(window.hasAnalogJamGear?.()?'I heard you picked up some analog gear. Want to run a jam session together?':'I’m down to make music. What are we creating?')}</p><button onclick="window.jamWithNpc(${ni})">${window.hasAnalogJamGear?.()?'ACCEPT JAM INVITE · PLAY TOGETHER':'START A JAM · PLAY PIANO TOGETHER'}</button>${best.userData.boomboxPlayer?'<button onclick="window.toggleNpcBeat('+ni+');this.textContent=this.textContent.startsWith(\'STOP\')?\'▶ PLAY MY SAVED BEAT WITH THEM\':\'STOP SAVED BEAT LOOP\'">'+(loopActive?'STOP SAVED BEAT LOOP':'▶ PLAY MY SAVED BEAT WITH THEM')+'</button>'+'<button onclick="window.openNpcBoombox('+ni+')">🔊 OPEN BOOMBOX · MY MUSIC</button>':''}`);return}selectedBuilding=best;show(`<h2>${best.userData.name}</h2><p>${best.userData.type==='record'?'Browse underground vinyl, cassette collectibles and beat tapes.':best.userData.type==='gear'?'Explore MPCs, samplers and studio equipment.':'Walk through the entrance to explore this building and its music spaces.'}</p><button onclick="window.jam()">JAM SECTION</button><button onclick="window.searchRoom()">SEARCH ROOM</button>`)}
+}if(studioHost&&avatar.position.distanceTo(studioHost.position)<4.1){
+ const studioProducerId=studioHost.userData.producerId||'Studio Producer';
+ const studioProducerProfile=fsProducerRequestIdentity(studioProducerId);
+ const producerArg=JSON.stringify(studioProducerId).replace(/"/g,'&quot;');
+ show('<h2>'+safeMusicText(studioProducerProfile.display.toUpperCase())+'</h2><p>'+safeMusicText(studioProducerProfile.intro)+'</p><p class="seqHint">PERSONAL FOCUS · '+safeMusicText(studioProducerProfile.focus)+'</p><button onclick="window.kit()">YEAH · LET’S BUILD A BEAT</button><button onclick="window.openProducerDeliveries('+producerArg+')">📦 VIEW MY PERSONAL REQUESTS</button><button onclick="window.startProducerRecreationChallenge()">🎧 CHALLENGE ME · RECREATE A SOUND (SIDE QUEST)</button><button onclick="window.getProducerBeatFeedback('+producerArg+')">GET FEEDBACK ON MY BEAT</button><button onclick="window.jam()">INVITE ME TO JAM</button><button onclick="window.closeDialog()">NOT RIGHT NOW</button>');return}let t=activeBuilding?.type||'studio';show('<h2>'+activeBuilding.name+'</h2><p>Explore the room and try its music tools.</p>'+(t==='record'?'<button onclick="window.openRecordStore()">TALK TO THE SHOPKEEPER · BUY / SELL ITEMS</button>':'')+'<button onclick="window.kit()">FLIP THE KIT</button><button onclick="window.openBeatLibrary()">MY BEATS LIBRARY</button><button onclick="window.openBeatLibrary()">MY BEATS LIBRARY · ${savedBeats.length} </button><button onclick="window.jam()">JAM SECTION</button><button onclick="window.exitBuilding()">EXIT TO CITY</button>');return}let best=null,dmin=99,type='';for(let p of pickups)if(p.visible){let d=avatar.position.distanceTo(p.position);if(d<dmin){best=p;dmin=d;type='pickup'}}for(let m of missions){let d=avatar.position.distanceTo(new THREE.Vector3(m[3],0,m[4]));if(d<dmin){best=m;dmin=d;type='mission'}}for(let n of npcs){let d=avatar.position.distanceTo(n.position);if(d<dmin){best=n;dmin=d;type=n.userData.trader?'trader':'npc'}}for(let b of buildings){let d=avatar.position.distanceTo(b.userData.door);if(d<dmin){best=b;dmin=d;type='building'}}if(!best||dmin>4.5){say('Nothing close enough.');return}if(type==='mission'){const missionIndex=missions.indexOf(best),missionIds=['city_explorer','sound_recreation','rhythm_hero','piano_recreation','beatbox_breakthrough'],missionId=missionIds[missionIndex];if(!missionId)return;if(careerDone.has(missionId)){say('CAREER MISSION ALREADY COMPLETE');return}if(missionIndex>0&&missionIndex!==3&&missionIndex!==4&&!careerDone.has(missionIds[missionIndex-1])){say('COMPLETE THE PREVIOUS COLOURED CAREER RING FIRST');return}window.startCareerMission(missionId);return}if(type==='building'&&best.userData.type==='rental'){window.enterBuilding('rental',best.userData.name);return}if(type==='building'&&best.userData.type==='apartment'&&!apartmentOwned){window.buyApartment();return}if(type==='pickup'){best.visible=false;const pickedObject=best;clearTimeout(pickedObject.userData.respawnTimer);pickedObject.userData.respawnTimer=setTimeout(()=>respawnStreetCollectible(pickedObject),18000+Math.floor(Math.random()*12000));if(/sample pack/i.test(best.userData.label))window.unlockSamplePack();autoStartExplorerMissionOnFirstCollectible();finds++;inventory.push(best.userData.label);if(activeCareerMission==='city_explorer')careerProgress('collectible_found');else{careerCounts.city_explorer_collectible_found=(careerCounts.city_explorer_collectible_found||0)+1;window.savePlayer?.()}if(/drum machine|sampler|keyboard|equipment/i.test(best.userData.label))careerProgress('gear_found');if(/equipment pack/i.test(best.userData.label))careerProgress('collect_equipment');if(/sample pack/i.test(best.userData.label))careerProgress('collect_sample_pack');document.querySelector('#finds').textContent=finds;const collectiblePayout=collectibleReward(best.userData.label);award(collectiblePayout.xp,collectiblePayout.coins);if(finds===pickups.length){done.add(0);award(75,30);say('CRATE HUNTER completed!')}else say('FOUND '+collectiblePayout.rarity.toUpperCase()+' · '+best.userData.label+' · +'+collectiblePayout.xp+' XP · +'+collectiblePayout.coins+' COINS');return}if(type==='mission'){startMission(missions.indexOf(best));return}if(type==='trader'){const ti=streetTraders.indexOf(best.userData.trader);window.openStreetTrader(ti);return}if(type==='npc'){if(best.userData.role==='event_organiser'){const rep=Number(producerRep)||0,rank=currentProducerRank(),invited=rep>=100;show('<h2>'+best.userData.name+'</h2><p>“The city is always moving. I organise block parties, producer showcases and street competitions. Let’s see what you have been building.”</p><div class="card"><b>EVENT ORGANISER · '+rank.name.toUpperCase()+'</b><p>PRODUCER REP · '+rep+'</p>'+(invited?'<p>“I have heard your name around the studios. You have earned an invitation to the producer showcase. Complete the sound recreation qualifier and show us your skills.”</p><button onclick="window.closeDialog();window.startCareerMission(\'sound_recreation\')">ACCEPT SHOWCASE QUALIFIER</button>':'<p>Build your producer reputation to 100 REP to receive a personal showcase invitation. Save original beats and complete producer challenges.</p><p>INVITATION AT · 100 REP</p>')+'</div><button onclick="window.closeDialog()">I’LL BE BACK</button>');return;}if(best.userData.role==='battle_host'){const rep=Number(producerRep)||0,rank=currentProducerRank(),invited=rep>=300;show('<h2>'+best.userData.name+'</h2><p>“Welcome to the underground. We run beat battles, freestyle sessions and street competitions. Respect is earned in the studio.”</p><div class="card"><b>UNDERGROUND BATTLE HOST · '+rank.name.toUpperCase()+'</b><p>PRODUCER REP · '+rep+'</p>'+(invited?'<p>“You have reached Underground Producer status. Your name is on the list. You are invited to the underground beat battle.”</p><button onclick="window.closeDialog();window.openCompetitionHub()">VIEW BATTLE EVENTS</button>':'<p>Earn 300 Producer REP to unlock your underground beat battle invitation. Save beats and complete producer challenges.</p><p>INVITATION AT · 300 REP</p>')+'</div><button onclick="window.closeDialog()">LET’S GO</button>');return;}if(best.userData.police){best.rotation.y=Math.atan2(avatar.position.x-best.position.x,avatar.position.z-best.position.z);show('<h2>'+best.userData.name+'</h2><p>“I’m on patrol. I’m watching for vandalism, theft and other trouble around the neighbourhood. Keep it clean and stay out of trouble.”</p><p><b>CITY PATROL · CRIME WATCH</b></p><button onclick="window.closeDialog()">UNDERSTOOD</button>');return;}if(best.userData.beatbox){beatboxBoard(best);return;}if(best.userData.activity==='skating'){const lines=['That ledge is begging for a clean 50-50. You got grinds?','Keep your knees loose and pop that ollie clean.','I’m working on my kickflip. Catch the landing, not the pavement.','Try linking a manual into a grind. Build a proper line.','Smooth push, clean carve. That’s how you own the park.'];show('<h2>'+best.userData.name+'</h2><p>“'+lines[Math.floor(Math.random()*lines.length)]+'”</p><p><b>SKATEPARK REGULAR</b></p><button onclick="window.closeDialog()">ROLL ON</button>');return;}if(best.userData.activity==='bmx'){const lines=['Pump the rollers, keep your speed up and let the bike flow.','Bunny hop the lip, then spot your landing.','Try a clean 180 off that little kicker.','Stay light on the bars through the berm.','Link two jumps together and keep the combo alive.'];show('<h2>'+best.userData.name+'</h2><p>“'+lines[Math.floor(Math.random()*lines.length)]+'”</p><p><b>BMX TRACK REGULAR</b></p><button onclick="window.closeDialog()">RIDE ON</button>');return;}if(best.userData.activity==='basketball'){const lines=['Call your screen! I’m cutting to the hoop.','Nothing but net. Keep that jumper consistent.','Box out and grab the rebound!','Work on that crossover before you drive the lane.','We’re running half-court next. You got next?'];show('<h2>'+best.userData.name+'</h2><p>“'+lines[Math.floor(Math.random()*lines.length)]+'”</p><p><b>COURT REGULAR</b></p><button onclick="window.closeDialog()">CHECK</button>');return;}const ni=npcs.indexOf(best),loopActive=npcLoopState?.index===ni,now=Date.now();best.userData.fsMemoryGreeting=fsNpcMemoryMeet(best.userData);const memoryLine='<p class="streetNote">“'+safeMusicText(best.userData.fsMemoryGreeting)+'”</p>';if(!best.userData.nextStreetMoment||now>best.userData.nextStreetMoment){const roll=Math.random();best.userData.streetMood=roll<.22?'busy':roll<.48?'chill':'ready';best.userData.streetOffer=best.userData.name.includes('Jax')&&Math.random()<.58?['Rare Sample Pack', 'Dusty Sample Pack', 'Vintage Drum Machine Knob', 'Studio Cable Bundle'][Math.floor(Math.random()*4)]:'';best.userData.streetOfferPrice=best.userData.streetOffer?15+Math.floor(Math.random()*36):0;best.userData.nextStreetMoment=now+45000+Math.floor(Math.random()*45000)}if(best.userData.streetOffer){const offer=best.userData.streetOffer,price=best.userData.streetOfferPrice;show('<h2>'+best.userData.name+'</h2>'+memoryLine+'<p>“I found something in my crates. Might be your kind of sound.”</p><div class="card"><b>'+offer+'</b><p>One-off street deal · '+price+' coins</p><button onclick="window.buyNpcStreetOffer('+ni+')">BUY FROM JAX · '+price+' COINS</button></div><button onclick="window.closeDialog()">NOT TODAY</button>');return;}if(fsDistrictNpcDialogue(ni))return;if(best.userData.streetMood==='busy'&&!best.userData.musicMaker){show('<h2>'+best.userData.name+'</h2>'+memoryLine+'<p>“Not right now. I’ve got something to handle. Catch me later.”</p>'+(best.userData.boomboxPlayer?'<p>I can still play your music while you chill.</p><button onclick="window.openNpcBoombox('+ni+')">🔊 PLAY YOUR BEATS / IMPORTED MUSIC</button>':'')+'<button onclick="window.closeDialog()">ALL GOOD</button>');return;}if(!best.userData.jamInvite){show(`<h2>${best.userData.name}</h2>${memoryLine}<p>“I'm not looking for a jam session. I'm just here to enjoy the music.”</p><p>Put on something good and I'll listen.</p>${best.userData.boomboxPlayer?'<button onclick="window.openNpcBoombox('+ni+')">🔊 PLAY YOUR BEATS / IMPORTED MUSIC</button>':''}<button onclick="window.closeDialog()">ALL GOOD</button>`);return}show(`<h2>${best.userData.name}</h2>${memoryLine}<p>${best.userData.isOG?'Legendary producer · old-school sample master.':(window.hasAnalogJamGear?.()?'I heard you picked up some analog gear. Want to run a jam session together?':'I’m down to make music. What are we creating?')}</p><button onclick="window.jamWithNpc(${ni})">${window.hasAnalogJamGear?.()?'ACCEPT JAM INVITE · PLAY TOGETHER':'START A JAM · PLAY PIANO TOGETHER'}</button>${best.userData.boomboxPlayer?'<button onclick="window.toggleNpcBeat('+ni+');this.textContent=this.textContent.startsWith(\'STOP\')?\'▶ PLAY MY SAVED BEAT WITH THEM\':\'STOP SAVED BEAT LOOP\'">'+(loopActive?'STOP SAVED BEAT LOOP':'▶ PLAY MY SAVED BEAT WITH THEM')+'</button>'+'<button onclick="window.openNpcBoombox('+ni+')">🔊 OPEN BOOMBOX · MY MUSIC</button>':''}`);return}selectedBuilding=best;show(`<h2>${best.userData.name}</h2><p>${best.userData.type==='record'?'Browse underground vinyl, cassette collectibles and beat tapes.':best.userData.type==='gear'?'Explore MPCs, samplers and studio equipment.':'Walk through the entrance to explore this building and its music spaces.'}</p><button onclick="window.jam()">JAM SECTION</button><button onclick="window.searchRoom()">SEARCH ROOM</button>`)}
 // Record-store crate digging: finds are free, but each station can be searched once per visit.
 const discoveredSoundPacks=[];
 const DISCOVERED_RECORDS_KEY='FS_DISCOVERED_RECORD_OFFERS_V1';
@@ -3284,10 +3291,43 @@ window.applyWardrobePreset=name=>{const presets={streetwear:{hair:'fade',top:'ho
 window.setCharacterColor=(key,color)=>{const c=parseInt(color.slice(1),16);characterStyle[key]=c;const parts=key==='shirt'?[characterParts.torso,...armParts]:key==='pants'?legParts:key==='shoes'?characterParts.shoes:key==='hair'?[characterParts.hair]:key==='skin'?[characterParts.head]:[];parts.forEach(p=>p.material.color.setHex(c));if(key==='eyeColor'||key==='hair')applyCharacterDetails();if(key==='skin')skinDetail.color.setHex(c);window.savePlayer?.();say('Look updated.')};window.setCharacterDetail=(key,value)=>{if(!['bodyType','facialHair','freckles'].includes(key))return;characterStyle[key]=key==='freckles'?!!value:String(value);applyCharacterDetails();window.savePlayer?.()};
 window.setPlayerNick=name=>{window.playerNick=String(name||'').replace(/[<>"&]/g,'').trim().slice(0,18);window.savePlayer?.();say(window.playerNick?'Player name saved: '+window.playerNick:'Player name cleared.')};
 const PLAYER_SAVE_KEY='FS_PLAYER_SAVE_V1';let playerSaveLastAt=0,playerSaveAvailable=false;
-function playerSaveSnapshot(){return {version:1,savedAt:new Date().toISOString(),player:{nick:window.playerNick||'',x:avatar.position.x,z:avatar.position.z,yaw,style:{...characterStyle},wardrobe:{...wardrobeState}},progress:{xp,cash,totalCoinsEarned,finds,fanbase,fanNames:[...fanNames],done:[...done],careerDone:[...careerDone],careerCounts:{...careerCounts},careerRep,activeCareerMission,studioVisits:[...studioVisits],discoveredFusionRecipes:discoveredFusionRecipes.map(x=>({...x,inputs:[...x.inputs]})),inventory:[...inventory],ownedParkRides:[...ownedParkRides],studioEquipment:[...studioEquipment],apartmentOwned,explorerVisited:[...explorerVisited],searchedRooms:[...searchedRooms],discoveredSoundPacks:[...discoveredSoundPacks],samplesUnlocked,pickups:pickups.map(p=>!!p.visible),recreateStages:[...recreateStages],recordStock:recordStoreStock.map(x=>x.qty)},beats:{saved:savedBeats.map(b=>({...b,tracks:b.tracks.map(t=>({...t,steps:[...t.steps]}))})),bpm:seqBpm,tracks:seqTracks.map(t=>({...t,steps:[...t.steps]}))}}}
+function playerSaveSnapshot(){return {version:1,savedAt:new Date().toISOString(),player:{nick:window.playerNick||'',x:avatar.position.x,z:avatar.position.z,yaw,inRoom:!!inRoom,building:inRoom&&activeBuilding?{type:activeBuilding.type,name:activeBuilding.name}:null,returnPosition:buildingReturnPosition?{x:buildingReturnPosition.x,z:buildingReturnPosition.z}:null,returnYaw:buildingReturnYaw,style:{...characterStyle},wardrobe:{...wardrobeState}},progress:{xp,cash,totalCoinsEarned,finds,fanbase,fanNames:[...fanNames],done:[...done],careerDone:[...careerDone],careerCounts:{...careerCounts},careerRep,activeCareerMission,studioVisits:[...studioVisits],discoveredFusionRecipes:discoveredFusionRecipes.map(x=>({...x,inputs:[...x.inputs]})),inventory:[...inventory],ownedParkRides:[...ownedParkRides],studioEquipment:[...studioEquipment],apartmentOwned,explorerVisited:[...explorerVisited],searchedRooms:[...searchedRooms],discoveredSoundPacks:[...discoveredSoundPacks],samplesUnlocked,pickups:pickups.map(p=>!!p.visible),recreateStages:[...recreateStages],recordStock:recordStoreStock.map(x=>x.qty)},beats:{saved:savedBeats.map(b=>({...b,tracks:b.tracks.map(t=>({...t,steps:[...t.steps]}))})),bpm:seqBpm,tracks:seqTracks.map(t=>({...t,steps:[...t.steps]}))}}}
 window.savePlayer=()=>{try{localStorage.setItem(PLAYER_SAVE_KEY,JSON.stringify(playerSaveSnapshot()));playerSaveAvailable=true;playerSaveLastAt=Date.now();return true}catch(e){say('Save unavailable · browser storage may be full or disabled.');return false}};let fsAutosaveTimer=0;setInterval(()=>{if(!document.hidden&&!panel){try{window.savePlayer?.()}catch(e){}}},45000);
 window.loadPlayerSave=(quiet=false)=>{try{const raw=localStorage.getItem(PLAYER_SAVE_KEY);if(!raw){if(!quiet)say('No player save found on this device.');return false}const d=JSON.parse(raw);if(!d||d.version!==1||!d.progress||!d.player)throw new Error('Invalid save');const p=d.progress,b=d.beats||{};
-xp=Math.max(0,Number(p.xp)||0);cash=Math.max(0,Number(p.cash)||0);totalCoinsEarned=Math.max(0,Number(p.totalCoinsEarned)||0);finds=Math.max(0,Number(p.finds)||0);fanbase=Math.max(0,Number(p.fanbase)||0);fanNames.clear();(Array.isArray(p.fanNames)?p.fanNames:[]).forEach(x=>fanNames.add(String(x)));npcs.forEach(n=>{n.userData.everFanned=fanNames.has(n.userData.name)});if(crowdHud.fans)crowdHud.fans.textContent=fanbase;done.clear();(Array.isArray(p.done)?p.done:[]).forEach(x=>done.add(Number(x)));careerDone.clear();(Array.isArray(p.careerDone)?p.careerDone:[]).forEach(x=>careerDone.add(String(x)));window.syncMissionRings?.();careerCounts=p.careerCounts&&typeof p.careerCounts==='object'?p.careerCounts:{};if(careerDone.has('city_explorer')){const explorerCount=Number(careerCounts.city_explorer)||0;if(explorerCount>=10){careerCounts.city_explorer=11;}else{careerDone.delete('city_explorer');done.delete(100+careerMissions.findIndex(x=>x.id==='city_explorer'));}}if(!careerDone.has('city_explorer'))for(const id of ['sound_recreation','rhythm_hero']){careerDone.delete(id);done.delete(100+careerMissions.findIndex(x=>x.id===id))}if(!careerDone.has('sound_recreation')){careerDone.delete('rhythm_hero');done.delete(100+careerMissions.findIndex(x=>x.id==='rhythm_hero'))}window.syncMissionRings?.();careerRep=Math.max(0,Number(p.careerRep)||0);discoveredFusionRecipes.splice(0,discoveredFusionRecipes.length,...(Array.isArray(p.discoveredFusionRecipes)?p.discoveredFusionRecipes.filter(x=>x&&typeof x.key==='string'&&Array.isArray(x.inputs)&&typeof x.result==='string').slice(0,1000):[]));activeCareerMission=careerMissionById(p.activeCareerMission)?.id||'';window.refreshMissionProgressHud?.();studioVisits.clear();(Array.isArray(p.studioVisits)?p.studioVisits:[]).forEach(x=>studioVisits.add(String(x)));inventory=Array.isArray(p.inventory)?p.inventory.filter(x=>typeof x==='string'&&!/midnight vocals/i.test(x)).slice(0,2000):[];ownedParkRides=Array.isArray(p.ownedParkRides)?[...new Set(p.ownedParkRides.filter(x=>typeof x==='string'))].slice(0,40):[];studioEquipment.splice(0,studioEquipment.length,...(Array.isArray(p.studioEquipment)?p.studioEquipment.filter(x=>typeof x==='string'&&studioGearPattern.test(x)&&inventory.includes(x)):[]));apartmentOwned=p.apartmentOwned===undefined?true:!!p.apartmentOwned;explorerVisited.clear();(Array.isArray(p.explorerVisited)?p.explorerVisited:[]).forEach(x=>explorerVisited.add(String(x)));searchedRooms.clear();(p.searchedRooms||[]).forEach(x=>searchedRooms.add(String(x)));discoveredSoundPacks.splice(0,discoveredSoundPacks.length,...(Array.isArray(p.discoveredSoundPacks)?p.discoveredSoundPacks.filter(x=>typeof x==='string'&&!/midnight vocals/i.test(x)):[]));recreateStages.clear();(p.recreateStages||[]).forEach(x=>recreateStages.add(Number(x)));if(Array.isArray(p.pickups))pickups.forEach((x,i)=>{if(typeof p.pickups[i]==='boolean')x.visible=p.pickups[i]});recordStoreStock.forEach(x=>{x.qty=-1});if(p.samplesUnlocked&&!samplesUnlocked)window.unlockSamplePack();const separatelyStoredBeats=savedBeats.slice(),restoredBeats=Array.isArray(b.saved)?b.saved.slice(0,100):[],mergedBeats=restoredBeats.map(saved=>separatelyStoredBeats.find(full=>full.name===saved.name&&full.savedAt&&full.savedAt===saved.savedAt)||saved);separatelyStoredBeats.forEach(full=>{if(!mergedBeats.some(saved=>saved.name===full.name&&saved.savedAt===full.savedAt))mergedBeats.push(full)});savedBeats.splice(0,savedBeats.length,...mergedBeats.slice(-100));persistSavedBeats();if(Array.isArray(b.tracks)){const defaults=seqTracks.slice(),restoredTracks=b.tracks.filter(t=>t&&Array.isArray(t.steps)).slice(0,12).map((t,i)=>{const base=defaults.find(x=>x.name===t.name)||defaults[i]||{},sampleId=Number(t.sampleId);return {...base,...t,name:String(t.name||base.name||'TRACK').slice(0,20),steps:t.steps.filter(n=>Number.isInteger(n)&&n>=0&&n<16),...(Number.isFinite(sampleId)&&sampleId>0?{sampleId,type:'sample'}:{})}});if(restoredTracks.length)seqTracks.splice(0,seqTracks.length,...restoredTracks)}if(Number.isFinite(b.bpm))seqBpm=THREE.MathUtils.clamp(b.bpm,65,150);if(p.playerNick!==undefined)window.playerNick=String(p.playerNick).slice(0,18);if(d.player.style)Object.entries(d.player.style).forEach(([k,v])=>{if(['skin','hair','shirt','pants','shoes','eyeColor'].includes(k)&&Number.isFinite(v))window.setCharacterColor(k,'#'+v.toString(16).padStart(6,'0'));else if(['bodyType','facialHair','freckles'].includes(k))characterStyle[k]=v});if(d.player.wardrobe)Object.entries(d.player.wardrobe).forEach(([k,v])=>{if(wardrobeState[k]!==undefined&&wardrobeCatalog.some(i=>i.c===k&&i.id===v))wardrobeState[k]=v});applyWardrobe();applyCharacterDetails();window.playerNick=String(d.player.nick||'').slice(0,18);avatar.position.set(THREE.MathUtils.clamp(Number(d.player.x)||0,-108,108),0,THREE.MathUtils.clamp(Number(d.player.z)||10,-93,93));yaw=Number.isFinite(d.player.yaw)?d.player.yaw:0;document.querySelector('#xp').textContent=xp;document.querySelector('#cash').textContent=cash;document.querySelector('#finds').textContent=finds;document.querySelector('#rank').textContent=xp>=500?'Beatmaker':xp>=200?'Junior Beatmaker':'Studio Helper';updateXPBar();window.syncMissionRings?.();playerSaveAvailable=true;playerSaveLastAt=Date.now();if(!quiet)say('Player save loaded · welcome back!');return true}catch(e){if(!quiet)say('Could not load player save · save data may be damaged.');return false}};
+xp=Math.max(0,Number(p.xp)||0);cash=Math.max(0,Number(p.cash)||0);totalCoinsEarned=Math.max(0,Number(p.totalCoinsEarned)||0);finds=Math.max(0,Number(p.finds)||0);fanbase=Math.max(0,Number(p.fanbase)||0);fanNames.clear();(Array.isArray(p.fanNames)?p.fanNames:[]).forEach(x=>fanNames.add(String(x)));npcs.forEach(n=>{n.userData.everFanned=fanNames.has(n.userData.name)});if(crowdHud.fans)crowdHud.fans.textContent=fanbase;done.clear();(Array.isArray(p.done)?p.done:[]).forEach(x=>done.add(Number(x)));careerDone.clear();(Array.isArray(p.careerDone)?p.careerDone:[]).forEach(x=>careerDone.add(String(x)));window.syncMissionRings?.();careerCounts=p.careerCounts&&typeof p.careerCounts==='object'?p.careerCounts:{};if(careerDone.has('city_explorer')){const explorerCount=Number(careerCounts.city_explorer)||0;if(explorerCount>=10){careerCounts.city_explorer=11;}else{careerDone.delete('city_explorer');done.delete(100+careerMissions.findIndex(x=>x.id==='city_explorer'));}}if(!careerDone.has('city_explorer'))for(const id of ['sound_recreation','rhythm_hero']){careerDone.delete(id);done.delete(100+careerMissions.findIndex(x=>x.id===id))}if(!careerDone.has('sound_recreation')){careerDone.delete('rhythm_hero');done.delete(100+careerMissions.findIndex(x=>x.id==='rhythm_hero'))}window.syncMissionRings?.();careerRep=Math.max(0,Number(p.careerRep)||0);discoveredFusionRecipes.splice(0,discoveredFusionRecipes.length,...(Array.isArray(p.discoveredFusionRecipes)?p.discoveredFusionRecipes.filter(x=>x&&typeof x.key==='string'&&Array.isArray(x.inputs)&&typeof x.result==='string').slice(0,1000):[]));activeCareerMission=careerMissionById(p.activeCareerMission)?.id||'';window.refreshMissionProgressHud?.();studioVisits.clear();(Array.isArray(p.studioVisits)?p.studioVisits:[]).forEach(x=>studioVisits.add(String(x)));inventory=Array.isArray(p.inventory)?p.inventory.filter(x=>typeof x==='string'&&!/midnight vocals/i.test(x)).slice(0,2000):[];ownedParkRides=Array.isArray(p.ownedParkRides)?[...new Set(p.ownedParkRides.filter(x=>typeof x==='string'))].slice(0,40):[];studioEquipment.splice(0,studioEquipment.length,...(Array.isArray(p.studioEquipment)?p.studioEquipment.filter(x=>typeof x==='string'&&studioGearPattern.test(x)&&inventory.includes(x)):[]));apartmentOwned=p.apartmentOwned===undefined?true:!!p.apartmentOwned;explorerVisited.clear();(Array.isArray(p.explorerVisited)?p.explorerVisited:[]).forEach(x=>explorerVisited.add(String(x)));searchedRooms.clear();(p.searchedRooms||[]).forEach(x=>searchedRooms.add(String(x)));discoveredSoundPacks.splice(0,discoveredSoundPacks.length,...(Array.isArray(p.discoveredSoundPacks)?p.discoveredSoundPacks.filter(x=>typeof x==='string'&&!/midnight vocals/i.test(x)):[]));recreateStages.clear();(p.recreateStages||[]).forEach(x=>recreateStages.add(Number(x)));if(Array.isArray(p.pickups))pickups.forEach((x,i)=>{if(typeof p.pickups[i]==='boolean')x.visible=p.pickups[i]});if(Array.isArray(p.recordStock))recordStoreStock.forEach((x,i)=>{const qty=Number(p.recordStock[i]);if(Number.isFinite(qty))x.qty=Math.max(-1,Math.min(999,Math.floor(qty)))});if(p.samplesUnlocked&&!samplesUnlocked)window.unlockSamplePack();const separatelyStoredBeats=savedBeats.slice(),restoredBeats=Array.isArray(b.saved)?b.saved.slice(0,100):[],mergedBeats=restoredBeats.map(saved=>separatelyStoredBeats.find(full=>full.name===saved.name&&full.savedAt&&full.savedAt===saved.savedAt)||saved);separatelyStoredBeats.forEach(full=>{if(!mergedBeats.some(saved=>saved.name===full.name&&saved.savedAt===full.savedAt))mergedBeats.push(full)});savedBeats.splice(0,savedBeats.length,...mergedBeats.slice(-100));persistSavedBeats();if(Array.isArray(b.tracks)){const defaults=seqTracks.slice(),restoredTracks=b.tracks.filter(t=>t&&Array.isArray(t.steps)).slice(0,12).map((t,i)=>{const base=defaults.find(x=>x.name===t.name)||defaults[i]||{},sampleId=Number(t.sampleId);return {...base,...t,name:String(t.name||base.name||'TRACK').slice(0,20),steps:t.steps.filter(n=>Number.isInteger(n)&&n>=0&&n<16),...(Number.isFinite(sampleId)&&sampleId>0?{sampleId,type:'sample'}:{})}});if(restoredTracks.length)seqTracks.splice(0,seqTracks.length,...restoredTracks)}if(Number.isFinite(b.bpm))seqBpm=THREE.MathUtils.clamp(b.bpm,65,150);if(p.playerNick!==undefined)window.playerNick=String(p.playerNick).slice(0,18);if(d.player.style)Object.entries(d.player.style).forEach(([k,v])=>{if(['skin','hair','shirt','pants','shoes','eyeColor'].includes(k)&&Number.isFinite(v))window.setCharacterColor(k,'#'+v.toString(16).padStart(6,'0'));else if(['bodyType','facialHair','freckles'].includes(k))characterStyle[k]=v});if(d.player.wardrobe)Object.entries(d.player.wardrobe).forEach(([k,v])=>{if(wardrobeState[k]!==undefined&&wardrobeCatalog.some(i=>i.c===k&&i.id===v))wardrobeState[k]=v});applyWardrobe();applyCharacterDetails();window.playerNick=String(d.player.nick||'').slice(0,18);yaw=Number.isFinite(d.player.yaw)?d.player.yaw:0;
+const savedBuilding=d.player.building&&typeof d.player.building==='object'?d.player.building:null;
+const savedType=String(savedBuilding?.type||''),savedName=String(savedBuilding?.name||'');
+const restoreInterior=!!d.player.inRoom&&!!savedBuilding&&buildings.some(b=>b.userData.type===savedType&&b.userData.name===savedName);
+if(restoreInterior){
+ activeBuilding={type:savedType,name:savedName};
+ buildInterior(savedType,savedName);
+ if(['apartment','studio','gear'].includes(savedType))window.loadStudioDesign?.(savedName);
+ city.visible=false;interiorRoom.visible=true;inRoom=true;
+ if(savedType==='apartment')rebuildHomeStudio();
+ rebuildInteriorColliders();
+ const rp=d.player.returnPosition;
+ buildingReturnPosition=rp&&Number.isFinite(Number(rp.x))&&Number.isFinite(Number(rp.z))?new THREE.Vector3(Number(rp.x),0,Number(rp.z)):new THREE.Vector3(0,0,10);
+ buildingReturnYaw=Number.isFinite(d.player.returnYaw)?d.player.returnYaw:0;
+ const entry=buildings.find(b=>b.userData.type===savedType&&b.userData.name===savedName);
+ buildingExitPosition=entry?entry.userData.door.clone().add(new THREE.Vector3(0,0,entry.userData.front*3.2)):buildingReturnPosition.clone();
+ avatar.position.set(THREE.MathUtils.clamp(Number(d.player.x)||0,-8,8),0,THREE.MathUtils.clamp(Number(d.player.z)||4.3,-5.8,5.8));
+ if(interiorBlocked(avatar.position.x,avatar.position.z)){
+  let free=null;
+  for(let radius=.35;radius<=5&&!free;radius+=.25)for(let k=0;k<24&&!free;k++){const angle=k*Math.PI/12,x=THREE.MathUtils.clamp(avatar.position.x+Math.cos(angle)*radius,-8,8),z=THREE.MathUtils.clamp(avatar.position.z+Math.sin(angle)*radius,-5.8,5.8);if(!interiorBlocked(x,z))free=[x,z]}
+  if(free)avatar.position.set(free[0],0,free[1]);else avatar.position.set(0,0,4.3);
+ }
+}else{
+ inRoom=false;activeBuilding=null;city.visible=true;interiorRoom.visible=false;buildingReturnPosition=null;buildingExitPosition=null;buildingReturnYaw=0;
+ const sx=THREE.MathUtils.clamp(Number(d.player.x)||0,-108,108),sz=THREE.MathUtils.clamp(Number(d.player.z)||10,-93,93);
+ avatar.position.set(sx,0,sz);
+ const worldFree=(x,z)=>worldBlockers.every(blocker=>(blocker.top!==undefined&&avatar.position.y>blocker.top-.08)||worldBlockerPenetration(x,z,blocker,.68)<=.001);
+ if(!worldFree(sx,sz)){
+  let free=null;
+  for(let radius=.75;radius<=9&&!free;radius+=.35)for(let k=0;k<32&&!free;k++){const angle=k*Math.PI/16,x=THREE.MathUtils.clamp(sx+Math.cos(angle)*radius,-108,108),z=THREE.MathUtils.clamp(sz+Math.sin(angle)*radius,-93,93);if(worldFree(x,z))free=[x,z]}
+  avatar.position.set(free?free[0]:0,0,free?free[1]:16);
+ }
+}
+document.querySelector('#xp').textContent=xp;document.querySelector('#cash').textContent=cash;document.querySelector('#finds').textContent=finds;document.querySelector('#rank').textContent=xp>=500?'Beatmaker':xp>=200?'Junior Beatmaker':'Studio Helper';updateXPBar();window.syncMissionRings?.();playerSaveAvailable=true;playerSaveLastAt=Date.now();if(!quiet)say('Player save loaded · welcome back!');return true}catch(e){if(!quiet)say('Could not load player save · save data may be damaged.');return false}};
 window.openPlayerSave=()=>{let savedAt='No save found on this device yet.';try{const d=JSON.parse(localStorage.getItem(PLAYER_SAVE_KEY)||'null');if(d?.savedAt)savedAt='Last saved: '+new Date(d.savedAt).toLocaleString()}catch(e){}show('<h2>PLAYER SAVE</h2><p>Your progress is saved on this browser and restored automatically when you return.</p><div class="card"><h3>PLAYER PROFILE</h3><p>DJ name: <b>'+(window.playerNick||'Not set')+'</b></p><p>XP: <b>'+xp+'</b> · Cash: <b>'+cash+'</b> · Inventory: <b>'+inventory.length+' items</b> · Saved beats: <b>'+savedBeats.length+'</b></p><p>'+savedAt+'</p><p class="seqHint">Includes character colours, city position, XP, cash, missions, discoveries, inventory, shop stock and saved beats.</p></div><div class="seqActions"><button onclick="window.savePlayer();window.openPlayerSave()">SAVE NOW</button><button onclick="window.loadPlayerSave();window.openPlayerSave()">LOAD SAVE</button></div><p class="seqHint">This first version is stored locally in this browser/device. It does not yet sync between devices or accounts. Clearing browser site data can erase it.</p>')};
 window.loadPlayerSave(true);
 const STARTER_STUDIO_GRANT_KEY='FS_STARTER_STUDIO_GRANT_V1';try{if(!localStorage.getItem(STARTER_STUDIO_GRANT_KEY)){if(cash<400)cash=400;document.querySelector('#cash').textContent=cash;localStorage.setItem(STARTER_STUDIO_GRANT_KEY,'granted');window.savePlayer();say('STARTER STUDIO FUND · $400 READY · Build your first home studio.')}}catch(e){}
@@ -3299,50 +3339,105 @@ addEventListener('pagehide',()=>window.savePlayer());
 const PRODUCER_REQUESTS_KEY='FS_PRODUCER_REQUESTS_V1';
 const producerRequestPools={
  'Studio Producer':[
-  {name:'Studio Microphone',kind:'gear'},{name:'Studio Headphones',kind:'gear'},{name:'XLR Microphone Cable',kind:'accessory'},
-  {name:'Pop Filter',kind:'accessory'},{name:'MIDI Cable Bundle',kind:'accessory'},{name:'Microphone Stand',kind:'accessory'},
-  {name:'Compact Sampler',kind:'gear'},{name:'Portable Drum Machine',kind:'gear'},{name:'61-Key MIDI Keyboard',kind:'gear'},
-  {name:'Audio Interface',kind:'gear'},{name:'Acoustic Foam Panels',kind:'accessory'},{name:'Monitor Speakers',kind:'gear'}
+  {name:'Studio Production Computer',kind:'gear'},{name:'Production Desk',kind:'gear'},{name:'Studio Keyboard',kind:'gear'},
+  {name:'49-Key MIDI Keyboard',kind:'gear'},{name:'61-Key MIDI Keyboard',kind:'gear'},{name:'Electric Bass Guitar',kind:'gear'},
+  {name:'Acoustic Guitar',kind:'gear'},{name:'Electric Guitar',kind:'gear'},{name:'Violin',kind:'gear'},
+  {name:'Acoustic Piano',kind:'gear'},{name:'Pro 16-Channel Studio Mixer',kind:'gear'},{name:'Adjustable Keyboard Stand',kind:'gear'}
+ ],
+ 'Rae':[
+  {name:'Studio Headphones',kind:'gear'},{name:'Monitor Speakers',kind:'gear'},{name:'Studio Audio Interface',kind:'gear'},
+  {name:'Studio Microphone',kind:'gear'},{name:'Pop Filter',kind:'accessory'},{name:'Microphone Stand',kind:'accessory'},
+  {name:'XLR Microphone Cable',kind:'accessory'},{name:'Acoustic Foam Panels',kind:'accessory'},{name:'Studio Cable Bundle',kind:'accessory'},
+  {name:'Audio Jack Adapter Set',kind:'accessory'},{name:'MIDI Cable',kind:'accessory'}
+ ],
+ 'Milo · Beatmaker':[
+  {name:'Compact Sampler',kind:'gear'},{name:'MPC Pad Controller',kind:'gear'},{name:'Analog Drum Machine',kind:'gear'},
+  {name:'Portable Drum Machine',kind:'gear'},{name:'Raw Soul Sample',kind:'material'},{name:'External Sample Drive',kind:'accessory'},
+  {name:'Sample Card',kind:'accessory'},{name:'Rubber Drum Pads',kind:'accessory'},{name:'Studio Cable Bundle',kind:'accessory'},
+  {name:'Copper Wire',kind:'material'},{name:'Circuit Board',kind:'material'}
+ ],
+ 'Nova · DJ':[
+  {name:'Pro Turntable',kind:'gear'},{name:'Vintage 8-Channel Analogue Mixer',kind:'gear'},{name:'Studio Headphones',kind:'gear'},
+  {name:'MIDI Cable',kind:'accessory'},{name:'Audio Jack Adapter Set',kind:'accessory'},{name:'External Sample Drive',kind:'accessory'},
+  {name:'Studio Cable Bundle',kind:'accessory'},{name:'Rare Funk 45 · Vinyl Single',kind:'music'},
+  {name:'Sunday Soul · 7-Inch Vinyl Single',kind:'music'},{name:'Southside Radio Edit · CD Single',kind:'music'}
+ ],
+ 'Jax · Crate Digger':[
+  {name:'Golden Era Soul · Vinyl LP',kind:'music'},{name:'Midnight Jazz · Vinyl LP',kind:'music'},
+  {name:'Dusty Soul Classics · Vinyl LP',kind:'music'},{name:'Basement Breaks · Mixtape',kind:'music'},
+  {name:'Underground Beat Tape · Mixtape',kind:'music'},{name:'Producer’s First Pressing · Vinyl LP',kind:'music'},
+  {name:'Southside Sessions · Mixtape',kind:'music'},{name:'Late Night Beats · Limited Mixtape',kind:'music'}
  ],
  'Sol · Garden Producer':[
-  {name:'Golden Era Soul · Vinyl LP',kind:'music'},{name:'Midnight Jazz · Vinyl LP',kind:'music'},{name:'Rare Funk 45 · Vinyl Single',kind:'music'},
-  {name:'Producer’s First Pressing · Vinyl LP',kind:'music'},{name:'Basement Breaks · Mixtape',kind:'music'},{name:'Southside Sessions · Mixtape',kind:'music'},
-  {name:'Underground Beat Tape · Mixtape',kind:'music'},{name:'Dusty Soul Classics · Vinyl LP',kind:'music'},
   {name:'Midnight City · CD Album',kind:'music'},{name:'Golden Era Hip-Hop · CD Album',kind:'music'},
-  {name:'The Foundry Sessions · CD Single',kind:'music'},{name:'Southside Radio Edit · CD Single',kind:'music'},
-  {name:'Producer’s Choice · 12-Inch Vinyl Single',kind:'music'},{name:'Sunday Soul · 7-Inch Vinyl Single',kind:'music'},
-  {name:'Underground Anthems · Double LP',kind:'music'},{name:'Backyard Freestyles · Mixtape',kind:'music'},
-  {name:'Late Night Beats · Limited Mixtape',kind:'music'}
- ]
+  {name:'The Foundry Sessions · CD Single',kind:'music'},
+  {name:'Producer’s Choice · 12-Inch Vinyl Single',kind:'music'},
+  {name:'Underground Anthems · Double LP',kind:'music'},{name:'Backyard Freestyles · Mixtape',kind:'music'}]
 };
+
+// Canonical producer identities keep requests and delivery history attached to one person,
+// even when the NPC's display name differs from the original request-board label.
+const FS_PRODUCER_REQUEST_IDENTITIES=[
+ {key:'Studio Producer',aliases:['studio producer'],display:'Studio Producer',voice:'The Technician',intro:'“I’m setting up for a focused session. Bring me reliable gear that helps the work run smoothly.”',thanks:'That’s exactly what I needed for the session. Good preparation makes good records.',focus:'Production computers, desks, keyboards, instruments and studio mixing.'},
+ {key:'Milo · Beatmaker',aliases:['milo','milo · beatmaker'],display:'Milo · Beatmaker',voice:'The Raw Beatmaker',intro:'“I’m after hands-on gear and dusty source material. Give me something I can chop, hit and flip.”',thanks:'Now we’re talking. I can already hear a rough loop coming out of this. You know the feel.',focus:'Samplers, drum machines, pads and raw sample material.'},
+ {key:'Nova · DJ',aliases:['nova','nova · dj'],display:'Nova · DJ',voice:'The DJ & Groove Specialist',intro:'“I need gear and records that keep the groove moving. Nothing stiff — it has to feel alive.”',thanks:'Yes! This has movement. I can work this into a blend and get the whole room moving.',focus:'Turntables, DJ mixing gear, headphones and funk singles.'},
+ {key:'Jax · Crate Digger',aliases:['jax','jax · crate digger'],display:'Jax · Crate Digger',voice:'The Deep Crate Digger',intro:'“I’m hunting sounds people have overlooked. Rare pressings, forgotten breaks — that’s where the magic hides.”',thanks:'That’s a proper find. Most people would have walked straight past it. You’ve got an ear for this.',focus:'Rare vinyl, underground tapes and unusual sample sources.'},
+ {key:'Rae',aliases:['rae','rae · sound engineer'],display:'Rae · Sound Engineer',voice:'The Sound Engineer',intro:'“I’m improving the signal chain. Clean monitoring, good recording and a treated room make all the difference.”',thanks:'Lovely. That will help keep the signal clean and the room honest. Thoughtful choice.',focus:'Monitoring, microphones, cables and acoustic treatment.'},
+ {key:'Sol · Garden Producer',aliases:['sol','sol · garden producer','dj grandmaster sol','dj grandmaster sol · the og','the og'],display:'DJ Grandmaster Sol · The OG',voice:'The Crate-Digging Curator',intro:'“I’m looking for something with history. A special pressing or a forgotten tape can tell a whole story.”',thanks:'A beautiful addition. The history in a record like this deserves to be respected. Well chosen.',focus:'Rare LPs, singles, CDs, mixtapes and beat tapes.'}
+];
+function fsProducerRequestIdentity(producer){
+ const raw=String(producer||'Studio Producer').trim(),value=raw.toLowerCase();
+ const studioMatch=raw.match(/^studio producer\s*[·-]\s*(.+)$/i);
+ if(studioMatch){
+  const studioName=studioMatch[1].trim(),hash=[...studioName.toLowerCase()].reduce((n,c)=>n+c.charCodeAt(0),0);
+  const specialistProfiles=FS_PRODUCER_REQUEST_IDENTITIES.filter(p=>p.key!=='Studio Producer');
+  const profile=specialistProfiles[hash%specialistProfiles.length]||FS_PRODUCER_REQUEST_IDENTITIES[0];
+  return {...profile,key:'Studio Producer · '+studioName,display:'Studio Producer · '+studioName,aliases:[value],poolKey:profile.key,studioName};
+ }
+ return FS_PRODUCER_REQUEST_IDENTITIES.find(p=>p.aliases.some(a=>value===a||value.includes(a)))||FS_PRODUCER_REQUEST_IDENTITIES[0];
+}
+function fsProducerDeliveryVoice(producer){
+ return fsProducerRequestIdentity(producer);
+}
 let producerRequestState={};
 try{const saved=JSON.parse(localStorage.getItem(PRODUCER_REQUESTS_KEY)||'{}');if(saved&&typeof saved==='object')producerRequestState=saved}catch(e){}
 function saveProducerRequestState(){try{localStorage.setItem(PRODUCER_REQUESTS_KEY,JSON.stringify(producerRequestState))}catch(e){}}
 function producerRequestFor(producer){
- const pool=producerRequestPools[producer]||producerRequestPools['Studio Producer'];
- let state=producerRequestState[producer];
- if(!state||(!Array.isArray(state.current)&&!state.current)){
-  state={...(state||{}),completed:Array.isArray(state?.completed)?state.completed:[],current:[]};
- }
- // Migrate requests saved by the earlier single-item version.
+ const identity=fsProducerRequestIdentity(producer),poolKey=identity.key;
+ const pool=producerRequestPools[identity.poolKey||poolKey]||producerRequestPools['Studio Producer'];
+ const legacyKeys=poolKey==='Sol · Garden Producer'?['Sol · Garden Producer','DJ Grandmaster Sol · The OG']:poolKey==='Rae'?['Rae','Rae · Sound Engineer']:[poolKey];
+ let state=producerRequestState[poolKey]||producerRequestState[producer]||legacyKeys.map(k=>producerRequestState[k]).find(Boolean);
+ if(!state||(!Array.isArray(state.current)&&!state.current))state={...(state||{}),completed:Array.isArray(state?.completed)?state.completed:[],current:[]};
  if(state.current&&!Array.isArray(state.current))state.current=[state.current];
  if(!Array.isArray(state.current))state.current=[];
+ if(!Array.isArray(state.completed))state.completed=[];
+ // Retire stale requests from older versions and prevent two producers' active boards
+ // from asking for the same item at the same time.
+ const validNames=new Set(pool.map(x=>x.name));
+ const activeElsewhere=new Set();
+ Object.entries(producerRequestState).forEach(([otherKey,otherState])=>{
+  if(otherKey===poolKey||otherKey.startsWith('__'))return;
+  (Array.isArray(otherState?.current)?otherState.current:[]).forEach(item=>{if(item?.name)activeElsewhere.add(item.name)});
+ });
+ state.current=state.current.filter(item=>item&&validNames.has(item.name)&&!activeElsewhere.has(item.name));
  if(!state.current.length){
-  let used=Array.isArray(state.completed)?state.completed:[];
-  let choices=pool.filter(x=>!used.includes(x.name));
-  if(choices.length<1){state.completed=[];used=[];choices=pool.slice()}
-  const maxBatch=producer==='Sol · Garden Producer'?4:3;
-  const minBatch=1;
-  const batchSize=Math.min(choices.length,minBatch+Math.floor(Math.random()*maxBatch));
+  const recent=Array.isArray(producerRequestState.__recentGlobal)?producerRequestState.__recentGlobal:[];
+  const used=state.completed;
+  let choices=pool.filter(x=>!used.includes(x.name)&&!activeElsewhere.has(x.name)&&!recent.includes(x.name));
+  // Keep requests available even for a small specialist pool after its cooldown is exhausted.
+  if(!choices.length)choices=pool.filter(x=>!used.includes(x.name)&&!activeElsewhere.has(x.name));
+  if(!choices.length){state.completed=[];choices=pool.filter(x=>!activeElsewhere.has(x.name))}
+  const maxBatch=poolKey==='Sol · Garden Producer'||poolKey==='Jax · Crate Digger'?4:3;
+  const batchSize=Math.min(choices.length,1+Math.floor(Math.random()*maxBatch));
   const batch=[];
-  while(batch.length<batchSize&&choices.length){
-   const pick=Math.floor(Math.random()*choices.length);
-   batch.push({...choices.splice(pick,1)[0]});
-  }
+  while(batch.length<batchSize&&choices.length){const pick=Math.floor(Math.random()*choices.length);const item=choices.splice(pick,1)[0];batch.push({...item});}
   state.current=batch;
-  producerRequestState[producer]=state;saveProducerRequestState();
+  producerRequestState.__recentGlobal=[...recent,...batch.map(item=>item.name)].slice(-18);
  }
- producerRequestState[producer]=state;
+ producerRequestState[poolKey]=state;
+ // Retain legacy aliases in storage but keep one canonical state per producer.
+ if(producer!==poolKey)producerRequestState[producer]=state;
+ saveProducerRequestState();
  return state.current;
 }
 function producerDeliveryReward(name,kind){
@@ -3351,38 +3446,46 @@ function producerDeliveryReward(name,kind){
  return {xp:base[0]+bonus[0],coins:base[1]+bonus[1],rep:base[2]+bonus[2],rarity};
 }
 window.openProducerDeliveries=(producer='Studio Producer')=>{
- const requests=producerRequestFor(producer);
+ const identity=fsProducerDeliveryVoice(producer),producerKey=identity.key,requests=producerRequestFor(producerKey);
  const requestRows=requests.map((request,requestIndex)=>{
   const matches=inventory.map((name,index)=>({name,index})).filter(x=>x.name===request.name&&!studioEquipment.includes(x.name));
   const reward=producerDeliveryReward(request.name,request.kind);
-  const buttons=matches.map(x=>'<button onclick="window.deliverProducerCollectable('+x.index+',&#39;'+safeMusicText(producer)+'&#39;,'+requestIndex+')">DELIVER THIS ITEM</button>').join('');
-  const source=request.kind==='music'?'Find it through record-store crate digging or collector discoveries.':'Check studio equipment shops, Mara’s supply exchange and street suppliers.';
+  const buttons=matches.map(x=>'<button onclick="window.deliverProducerCollectable('+x.index+',&#39;'+producerKey+'&#39;,'+requestIndex+')">DELIVER TO '+safeMusicText(identity.display).toUpperCase()+'</button>').join('');
+  const source=request.kind==='music'?'SOURCE · Dig through record crates, collector finds and music discoveries.':request.kind==='gear'?'SOURCE · Check the studio equipment stores and specialist gear stock.':'SOURCE · Check Mara’s studio supplies and the equipment counters.';
   return '<div class="card"><b>REQUEST '+(requestIndex+1)+' OF '+requests.length+'</b><h3>'+safeMusicText(request.name)+'</h3><p>'+request.kind.toUpperCase()+' · '+reward.rarity+'</p><p>REWARD · +'+reward.xp+' XP · +'+reward.coins+' COINS · +'+reward.rep+' REP</p><p class="seqHint">'+source+'</p>'+(matches.length?'<p>YOU HAVE '+matches.length+' · '+buttons+'</p>':'<p>You do not have this item yet.</p>')+'</div>';
  }).join('');
  const haveCount=requests.filter(request=>inventory.some(name=>name===request.name&&!studioEquipment.includes(name))).length;
- show('<h2>🎛️ PRODUCER REQUESTS · '+safeMusicText(producer)+'</h2><p>“I’ve got a few things I’m looking for. You can bring them over one by one — no need to find everything at once.”</p><p>'+haveCount+' of '+requests.length+' requested item types currently in your inventory.</p><div class="cards">'+requestRows+'</div><button onclick="window.closeDialog()">BACK</button>');
+ show('<h2>🎛️ '+safeMusicText(identity.display).toUpperCase()+' · REQUESTS</h2><div class="card"><b>'+safeMusicText(identity.voice)+'</b><p>'+safeMusicText(identity.intro)+'</p><p class="seqHint">PERSONAL FOCUS · '+safeMusicText(identity.focus)+'</p></div><p>'+haveCount+' of '+requests.length+' requested item types currently in your inventory.</p><div class="cards">'+requestRows+'</div><button onclick="window.closeDialog()">BACK</button>');
 };
 window.deliverProducerCollectable=(index,producer='Studio Producer',requestIndex=0)=>{
- const state=producerRequestState[producer],requests=producerRequestFor(producer),request=requests[requestIndex],name=inventory[index];
- if(!state||!request||name!==request.name||studioEquipment.includes(name)){say('That is not one of this producer’s current requests.');window.openProducerDeliveries(producer);return}
+ const identity=fsProducerDeliveryVoice(producer),producerKey=identity.key,requests=producerRequestFor(producerKey),state=producerRequestState[producerKey],request=requests[requestIndex],name=inventory[index];
+ if(!state||!request||name!==request.name||studioEquipment.includes(name)){say('That is not one of '+identity.display+'’s current requests.');window.openProducerDeliveries(producerKey);return}
  const reward=producerDeliveryReward(name,request.kind);
  inventory.splice(index,1);award(reward.xp,reward.coins);producerRep+=reward.rep;try{localStorage.setItem(PRODUCER_REP_KEY,String(producerRep))}catch(e){}
  state.completed=Array.isArray(state.completed)?state.completed:[];state.completed.push(name);
  state.current.splice(requestIndex,1);
+ if(typeof fsStudioHubRelationship==='function'){fsStudioHubRelationship(identity.display,2);fsStudioHubSave?.()}
+ if(typeof fsStudioHubState==='object'&&fsStudioHubState){fsStudioHubState.history.unshift({title:'Delivered '+name,from:identity.display,at:Date.now(),kind:'producer-delivery'});fsStudioHubState.history=fsStudioHubState.history.slice(0,40);fsStudioHubSave?.()}
  saveProducerRequestState();window.savePlayer?.();
- say('DELIVERY ACCEPTED · '+name+' · +'+reward.xp+' XP · +'+reward.coins+' COINS · +'+reward.rep+' REP');
- window.openProducerDeliveries(producer);
+ say(identity.thanks+' · +'+reward.xp+' XP · +'+reward.coins+' COINS · +'+reward.rep+' REP');
+ window.openProducerDeliveries(producerKey);
 };
 
 /* PRODUCER PERSONALITIES · distinct values and expectations for existing hip-hop contacts */
 const FS_PRODUCER_PERSONALITIES={
- 'Studio Producer':{style:'The Technician',personality:'Practical, focused and direct. Respects preparation, consistency and a strong pocket.',values:'Tight drum foundations · clear arrangements · dependable delivery',expects:'A solid kick and backbeat, controlled layers and a beat that develops without overcrowding.',feedback:'Keep the groove focused. Make every drum hit earn its place, then build a clear variation.',requestFocus:'Studio equipment and production essentials.'},
- 'Rae':{style:'The Sound Engineer',personality:'Patient, detail-oriented and thoughtful. Notices the small choices that make a beat sit well.',values:'Clarity · balance · space for the artist',expects:'A balanced rhythm, room in the arrangement and careful attention to the mix.',feedback:'Listen for space and balance. Let the low end support the groove without masking the other parts.',requestFocus:'Careful recording preparation and clean studio technique.'},
+ 'Studio Producer':{style:'The Technician',personality:'Practical, focused and direct. Respects preparation, consistency and a strong pocket.',values:'Tight drum foundations · clear arrangements · dependable delivery',expects:'A solid kick and backbeat, controlled layers and a beat that develops without overcrowding.',feedback:'Keep the groove focused. Make every drum hit earn its place, then build a clear variation.',requestFocus:'Production computers, desks, keyboards, instruments and studio mixing essentials.'},
+ 'Rae':{style:'The Sound Engineer',personality:'Patient, detail-oriented and thoughtful. Notices the small choices that make a beat sit well.',values:'Clarity · balance · space for the artist',expects:'A balanced rhythm, room in the arrangement and careful attention to the mix.',feedback:'Listen for space and balance. Let the low end support the groove without masking the other parts.',requestFocus:'Monitoring, recording chains, cables, acoustic treatment and clean studio technique.'},
+ 'Milo':{style:'The Raw Beatmaker',personality:'Hands-on and sample-first. Loves tactile gear, hard-hitting drums and flipping a great source.',values:'Sampler workflow · drum feel · chopped samples',expects:'A memorable loop, confident chops and drums with character. More layers are never automatically better.',feedback:'Find the strongest part of the sample and make the drums lock to it.',requestFocus:'Samplers, MPC-style pads, drum machines, sample cards and dusty source material.'},
+ 'Nova':{style:'The DJ & Groove Specialist',personality:'Energetic, social and rhythm-minded. Thinks in blends, cuts, transitions and crowd movement.',values:'Turntable craft · timing · funky records · movement',expects:'A groove that moves, clean transitions and musical choices that feel alive.',feedback:'Try a DJ-style cut or rhythmic switch-up that gives the loop a new lift.',requestFocus:'Turntables, DJ mixers, headphones, adapters, cables and funk singles.'},
+ 'Jax':{style:'The Deep Crate Digger',personality:'Patient, curious and obsessive about finding overlooked records and unusual musical details.',values:'Rare records · obscure breaks · source discovery',expects:'A distinctive source and a fresh flip, not expensive equipment or a crowded arrangement.',feedback:'Dig one layer deeper. The right two seconds of a record can become the whole beat.',requestFocus:'Rare vinyl, mixtapes, sample drives, sample cards and forgotten breaks.'},
  'Sol':{style:'The Crate-Digging Curator',personality:'Curious, warm and selective. Loves musical history, unusual finds and producers who dig deeper.',values:'Originality · sample discovery · musical character',expects:'Distinctive source material, an interesting idea and a beat that does not feel generic.',feedback:'Look beyond the obvious loop. Find a distinctive texture and make the sample feel like your own.',requestFocus:'Rare vinyl, LPs, singles, CDs, mixtapes and beat tapes.'}
 };
 function fsStudioHubProducerProfile(name){
  const value=String(name||'').toLowerCase();
  if(value.includes('rae'))return FS_PRODUCER_PERSONALITIES.Rae;
+ if(value.includes('milo'))return FS_PRODUCER_PERSONALITIES.Milo;
+ if(value.includes('nova'))return FS_PRODUCER_PERSONALITIES.Nova;
+ if(value.includes('jax'))return FS_PRODUCER_PERSONALITIES.Jax;
  if(value.includes('sol'))return FS_PRODUCER_PERSONALITIES.Sol;
  return FS_PRODUCER_PERSONALITIES['Studio Producer'];
 }
@@ -3573,14 +3676,14 @@ window.openStudioHub=()=>{
   return '<div class="card"><b>'+esc(m.from)+'</b><h3>'+esc(m.subject)+'</h3><p>'+esc(m.body)+'</p><p class="streetNote">'+(m.status==='unread'?'NEW MESSAGE':'MESSAGE · '+esc(m.status.toUpperCase()))+'</p>'+action+'</div>';
  }).join('');
  const appointments=fsStudioHubState.appointments.map(a=>'<div class="card"><b>'+esc(a.from)+'</b><h3>'+esc(a.title)+'</h3><p>'+esc(a.details)+'</p><p class="streetNote">'+esc(a.when)+' · '+esc(a.status.toUpperCase())+'</p>'+(a.status==='upcoming'?'<button onclick="window.fsStudioHubWelcome(&quot;'+a.id+'&quot;)">WELCOME VISITOR HOME</button>':a.status==='arriving'?'<p>YOUR GUEST IS WALKING IN FROM THE APARTMENT ENTRANCE…</p>':a.status==='visiting'?'<button onclick="window.fsStudioHubStartSession(&quot;'+a.id+'&quot;)">START STUDIO SESSION</button><button onclick="window.fsStudioHubEndVisit(&quot;'+a.id+'&quot;)">END VISIT</button>':a.status==='in-session'?'<p>YOUR GUEST IS HERE · SESSION IN PROGRESS</p><button onclick="window.fsStudioHubOpenSession(&quot;'+a.id+'&quot;)">OPEN PLAYABLE SESSION</button><button onclick="window.fsStudioHubEndVisit(&quot;'+a.id+'&quot;)">END SESSION & SAY GOODBYE</button>':a.status==='session-complete'?'<p>SESSION OBJECTIVE COMPLETE · '+(a.selectedBeat?'BEAT · '+esc(a.selectedBeat.name):a.vocalTakeName?'TAKE · '+esc(a.vocalTakeName):'RECORDING COMPLETE')+'</p><button onclick="window.fsStudioHubEndVisit(&quot;'+a.id+'&quot;)">END VISIT & SAVE HISTORY</button>':'<p>VISIT COMPLETED</p>')+'</div>').join('');
- const deliveries=['Studio Producer','Sol · Garden Producer'].map(name=>{
-  const st=producerRequestState?.[name]||{},pending=Array.isArray(st.current)?st.current:(st.current?[st.current]:[]),done=Array.isArray(st.completed)?st.completed:[];
-  return '<div class="card"><h3>'+esc(name)+'</h3><p><b>Outstanding:</b> '+(pending.length?pending.map(x=>esc(x.name)).join(' · '):'No active requests saved')+'</p><p><b>Delivered:</b> '+(done.length?done.slice(-6).map(esc).join(' · '):'No completed deliveries recorded yet')+'</p><button onclick="window.openProducerDeliveries(&quot;'+name+'&quot;)">OPEN REQUESTS & DELIVER ITEMS</button></div>';
+ const deliveries=FS_PRODUCER_REQUEST_IDENTITIES.map(identity=>{
+  const pending=producerRequestFor(identity.key),st=producerRequestState[identity.key]||{},done=Array.isArray(st.completed)?st.completed:[];
+  return '<div class="card"><h3>'+esc(identity.display)+'</h3><p><b>'+esc(identity.voice)+'</b> · '+esc(identity.focus)+'</p><p><b>Outstanding:</b> '+(pending.length?pending.map(x=>esc(x.name)).join(' · '):'No active requests')+'</p><p><b>Delivered:</b> '+(done.length?done.slice(-4).map(esc).join(' · '):'No completed deliveries yet')+'</p><button onclick="window.openProducerDeliveries(&quot;'+identity.key+'&quot;)">OPEN '+esc(identity.display.toUpperCase())+' REQUESTS</button></div>';
  }).join('');
  const history=fsStudioHubState.history.slice(0,6).map(h=>'<p class="streetNote">COMPLETED · '+esc(h.title)+' · '+esc(h.from)+'</p>').join('');
  const relationships=Object.entries(fsStudioHubState.relationships||{}).map(([name,r])=>'<p class="streetNote">'+esc(name)+' · LEVEL '+Number(r.level||1)+' · '+esc(r.title||'New Contact')+' · '+Number(r.points||0)+' TRUST</p>').join('');
- const personalities=Object.entries(FS_PRODUCER_PERSONALITIES).map(([name,p])=>'<div class="card"><h3>'+esc(name)+' · '+esc(p.style)+'</h3><p>'+esc(p.personality)+'</p><p><b>VALUES</b><br>'+esc(p.values)+'</p><p><b>EXPECTATIONS</b><br>'+esc(p.expects)+'</p><p class="streetNote">FOCUS · '+esc(p.requestFocus)+'</p></div>').join('');
- show('<h2>STUDIO HUB</h2><p>Your home music headquarters · calendar, inbox, collaborations and deliveries in one place.</p><div class="card"><h3>STUDIO INBOX · '+unread+' UNREAD</h3>'+(inbox||'<p>No messages right now.</p>')+'</div><div class="card"><h3>STUDIO CALENDAR</h3><p>Accepted visits and sessions wait here until you are ready. NPCs never arrive or interrupt you automatically.</p>'+(appointments||'<p>No upcoming visits or sessions. Check your inbox for invitations.</p>')+history+'</div><div class="card"><h3>PRODUCER DELIVERIES</h3><p>Outstanding requests and your recorded delivery history.</p>'+deliveries+'</div><div class="card"><h3>PRODUCER PERSONALITIES & EXPECTATIONS</h3><p>Different contacts value different things. Their feedback and requests reflect what matters to them.</p>'+personalities+'</div><div class="card"><h3>PRODUCER & ARTIST RELATIONSHIPS</h3><p>Every contact builds trust independently through completed studio work.</p>'+(relationships||'<p>No studio relationships built yet. Complete a visit to get started.</p>')+'</div><button onclick="window.openMyStudio()">OPEN BEAT PRODUCTION</button><button onclick="window.closeDialog()">CLOSE STUDIO HUB</button>');
+ const personalities=Object.entries(FS_PRODUCER_PERSONALITIES).map(([name,p])=>'<div class="card"><h3>'+esc(name)+' · '+esc(p.style)+'</h3><p>'+esc(p.personality)+'</p><p><b>VALUES</b><br>'+esc(p.values)+'</p><p><b>EXPECTATIONS</b><br>'+esc(p.expects)+'</p><p class="streetNote">PERSONAL REQUEST FOCUS · '+esc(p.requestFocus)+'</p></div>').join('');
+ show('<h2>STUDIO HUB</h2><p>Your home music headquarters · calendar, inbox, collaborations and six individual producer request boards.</p><div class="card"><h3>STUDIO INBOX · '+unread+' UNREAD</h3>'+(inbox||'<p>No messages right now.</p>')+'</div><div class="card"><h3>STUDIO CALENDAR</h3><p>Accepted visits and sessions wait here until you are ready. NPCs never arrive or interrupt you automatically.</p>'+(appointments||'<p>No upcoming visits or sessions. Check your inbox for invitations.</p>')+history+'</div><div class="card"><h3>PRODUCER DELIVERIES</h3><p>Outstanding requests and your recorded delivery history.</p>'+deliveries+'</div><div class="card"><h3>PRODUCER PERSONALITIES & EXPECTATIONS</h3><p>Different contacts value different things. Their feedback and requests reflect what matters to them.</p>'+personalities+'</div><div class="card"><h3>PRODUCER & ARTIST RELATIONSHIPS</h3><p>Every contact builds trust independently through completed studio work.</p>'+(relationships||'<p>No studio relationships built yet. Complete a visit to get started.</p>')+'</div><button onclick="window.openMyStudio()">OPEN BEAT PRODUCTION</button><button onclick="window.closeDialog()">CLOSE STUDIO HUB</button>');
 };
 
 window.kit=openKit;window.jam=openJam;window.searchRoom=()=>{const roomName=selectedBuilding?.userData?.name||activeBuilding?.name||'Studio',key=roomName||'city-studio';if(searchedRooms.has(key)){say('You have already searched this location.');return}searchedRooms.add(key);const canonical=['Attic Studio','Basement Studio','Backyard Studio'].find(n=>n.toLowerCase()===String(roomName).trim().toLowerCase());if(canonical){const doneNames=Array.isArray(careerCounts.city_explorer_studios_searched)?careerCounts.city_explorer_studios_searched:[];if(!doneNames.some(n=>String(n).toLowerCase()===canonical.toLowerCase())){if(activeCareerMission==='city_explorer')careerProgress('studio_searched',1,canonical);else{doneNames.push(canonical);careerCounts.city_explorer_studios_searched=doneNames;window.refreshMissionProgressHud?.()}}}inventory.push(roomName+' discovery');careerProgress('gear_found');award(15,8);window.savePlayer?.();close();say(canonical?'STUDIO SEARCHED · '+canonical:'You discovered a new item.')};
@@ -4440,6 +4543,152 @@ window.fsTrk={tick,st,bank,flip,grab,grindKey,manualKey,total:comboTotal};
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',autoReconnect,{once:true});else autoReconnect();
 })();
+
+ 
+/* FLIPPINGSOUNDZ · CONNECTED PRODUCER IDENTITY, RECOGNITION & RIVALRY SYSTEM */
+const FS_PRODUCER_IDENTITY_KEY='FS_PRODUCER_IDENTITY_V1';
+let fsProducerIdentityState={version:1,player:{beatsCreated:0,tags:[],signature:'Your sound is still developing.',history:[]},npcMemory:{},rivalries:{},offer:null,challenge:null,careerDirection:'open',events:[]};
+try{const saved=JSON.parse(localStorage.getItem(FS_PRODUCER_IDENTITY_KEY)||'null');if(saved&&typeof saved==='object'&&!Array.isArray(saved))fsProducerIdentityState={...fsProducerIdentityState,...saved}}catch(e){}
+fsProducerIdentityState.player=fsProducerIdentityState.player&&typeof fsProducerIdentityState.player==='object'?fsProducerIdentityState.player:{beatsCreated:0,tags:[],signature:'Your sound is still developing.',history:[]};
+fsProducerIdentityState.npcMemory=fsProducerIdentityState.npcMemory&&typeof fsProducerIdentityState.npcMemory==='object'?fsProducerIdentityState.npcMemory:{};
+fsProducerIdentityState.rivalries=fsProducerIdentityState.rivalries&&typeof fsProducerIdentityState.rivalries==='object'?fsProducerIdentityState.rivalries:{};
+fsProducerIdentityState.events=Array.isArray(fsProducerIdentityState.events)?fsProducerIdentityState.events:[];
+fsProducerIdentityState.challenge=fsProducerIdentityState.challenge&&typeof fsProducerIdentityState.challenge==='object'?fsProducerIdentityState.challenge:null;
+function fsProducerIdentitySave(){try{localStorage.setItem(FS_PRODUCER_IDENTITY_KEY,JSON.stringify(fsProducerIdentityState))}catch(e){console.warn('Producer identity could not be saved locally',e)}}
+function fsProducerIdentityEsc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+const FS_NPC_PRODUCER_STYLES={
+ 'Milo · Beatmaker':{sound:'Raw, sample-led Boom Bap',philosophy:'The sample and the pocket come first. Keep the drums honest and let the loop speak.',tags:['sample-led','raw drums','dusty breaks']},
+ 'Nova · DJ':{sound:'Funky, DJ-led Boom Bap',philosophy:'A beat needs movement. Find the groove, work the cuts and make the rhythm feel alive.',tags:['funk groove','dj cuts','rhythm']},
+ 'Jax · Crate Digger':{sound:'Dusty crate-digger Boom Bap',philosophy:'The best idea might be buried in a record nobody else picked up.',tags:['sample discovery','soul chops','dusty breaks']},
+ 'Rae · Sound Engineer':{sound:'Warm, texture-conscious Boom Bap',philosophy:'Space, tone and feel matter. Nothing needs to be added just to fill a track.',tags:['warm texture','space','laid-back']},
+ 'DJ Grandmaster Sol · The OG':{sound:'Classic 90s sample-based Boom Bap',philosophy:'Respect the source. A strong sample, a break and the right pocket can say everything.',tags:['sample-led','classic breaks','minimal arrangement']}
+};
+npcs.filter(n=>n.userData.musicMaker).forEach(n=>{
+ const profile=FS_NPC_PRODUCER_STYLES[n.userData.name]||{sound:(n.userData.jamStyle||'BOOM BAP')+'-influenced Boom Bap',philosophy:'Make the sound your own. There is more than one way to make a great beat.',tags:[String(n.userData.jamStyle||'boom bap').toLowerCase(),'individual approach']};
+ n.userData.fsProducerIdentity={sound:profile.sound,philosophy:profile.philosophy,tags:[...profile.tags]};
+});
+function fsAnalyzeProducerBeat(beat){
+ const tracks=Array.isArray(beat?.tracks)?beat.tracks:[];
+ const names=tracks.map(t=>String(t.name||'').toLowerCase());
+ const tags=[];
+ const hasSample=tracks.some(t=>!!t.sampleId);
+ if(hasSample)tags.push('sample-led');
+ if(names.some(n=>/kick|snare|hat|clap|perc/.test(n)))tags.push('drum-focused');
+ if(names.some(n=>/bass|808|sub/.test(n)))tags.push('bass-driven');
+ if(names.some(n=>/piano|keys|keyboard|organ|synth|guitar|horn|brass|strings/.test(n)))tags.push('melodic layers');
+ if(Number(beat?.bpm)<=86)tags.push('laid-back');
+ if(Number(beat?.bpm)>=97)tags.push('up-tempo');
+ if(tracks.length>0&&tracks.length<=3)tags.push('minimal arrangement');
+ if(hasSample&&tracks.length<=3)return {tags,signature:'Minimal, sample-led Boom Bap'};
+ if(hasSample)return {tags,signature:'Sample-driven Boom Bap'};
+ if(tags.includes('bass-driven'))return {tags,signature:'Groove-led Boom Bap'};
+ if(tags.includes('laid-back'))return {tags,signature:'Laid-back Boom Bap'};
+ if(tags.includes('melodic layers'))return {tags,signature:'Melodic Boom Bap'};
+ return {tags,signature:'Drum-led Boom Bap'};
+}
+function fsRefreshPlayerProducerIdentity(){
+ const beats=savedBeats.slice(-12),counts={};
+ beats.forEach(b=>fsAnalyzeProducerBeat(b).tags.forEach(t=>counts[t]=(counts[t]||0)+1));
+ const tags=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+ const latest=beats.length?fsAnalyzeProducerBeat(beats[beats.length-1]):null;
+ const signature=beats.length<2?'Your sound is still developing. Make beats your way; patterns will emerge naturally.':(latest?.signature||'Boom Bap producer');
+ fsProducerIdentityState.player={...fsProducerIdentityState.player,beatsCreated:savedBeats.length,tags,signature,history:beats.map(b=>({name:b.name,bpm:b.bpm,signature:fsAnalyzeProducerBeat(b).signature,savedAt:b.savedAt}))};
+ return fsProducerIdentityState.player;
+}
+function fsProducerIdentityEvent(message){fsProducerIdentityState.events.unshift({message,at:Date.now()});fsProducerIdentityState.events=fsProducerIdentityState.events.slice(0,20)}
+function fsRecordProducerBeat(beat){
+ const profile=fsRefreshPlayerProducerIdentity(),analysis=fsAnalyzeProducerBeat(beat);
+ const producers=npcs.filter(n=>n.userData.musicMaker&&n.userData.fsProducerIdentity);
+ if(!producers.length)return;
+ const npc=producers[(profile.beatsCreated-1)%producers.length],identity=npc.userData.fsProducerIdentity;
+ const shared=analysis.tags.filter(t=>identity.tags.includes(t));
+ const key=npc.userData.name,memory=fsProducerIdentityState.npcMemory[key]||{heardBeats:[],recognition:0};
+ if(!memory.heardBeats.includes(beat.name+'|'+beat.savedAt)){
+  memory.heardBeats.push(beat.name+'|'+beat.savedAt);memory.heardBeats=memory.heardBeats.slice(-30);memory.recognition++;
+  fsProducerIdentityState.npcMemory[key]=memory;
+  const reaction=shared.length
+   ?key+' recognises something familiar in "'+beat.name+'": '+shared.join(', ')+'.'
+   :key+' noticed "'+beat.name+'" and respects that you approach Boom Bap differently.';
+  fsProducerIdentityEvent(reaction);
+  if(typeof fsStudioHubRelationship==='function'){fsStudioHubRelationship(key,1);fsStudioHubSave?.()}
+  if(!shared.length&&profile.beatsCreated>=2){
+   const rival=fsProducerIdentityState.rivalries[key]||{sparks:0,status:'friendly rivalry',wins:0,losses:0};
+   rival.sparks++;rival.status='friendly rivalry';rival.lastBeat=beat.name;rival.lastUpdated=Date.now();
+   fsProducerIdentityState.rivalries[key]=rival;
+   fsProducerIdentityEvent('A friendly producer rivalry is growing with '+key+'. You have different ideas about what makes a great beat.');
+  }
+ }
+ const priorOffer=fsProducerIdentityState.offer,nextOfferAt=priorOffer?Number(priorOffer.beatCount||2)+2:2;
+ if(profile.beatsCreated>=2&&(!priorOffer||priorOffer.status!=='pending')&&profile.beatsCreated>=nextOfferAt){
+  fsProducerIdentityState.offer={npc:key,title:shared.length?'A studio collaboration invitation':'A friendly beat philosophy challenge',description:shared.length?'Your approach caught their attention. They want to explore what you could create together.':'Your approaches differ, and they want to hear you defend your sound through a friendly creative challenge.',status:'pending',createdAt:Date.now(),beatCount:profile.beatsCreated};
+ }
+ const challenge=fsProducerIdentityState.challenge;
+ if(challenge?.status==='active'&&savedBeats.length>Number(challenge.baselineBeatCount||0)){
+  challenge.status='completed';challenge.beat=beat.name;challenge.completedAt=Date.now();
+  const rivalState=fsProducerIdentityState.rivalries[challenge.npc]||{sparks:0,status:'friendly rivalry',wins:0,losses:0};rivalState.sparks++;rivalState.lastBeat=beat.name;rivalState.lastUpdated=Date.now();fsProducerIdentityState.rivalries[challenge.npc]=rivalState;
+  if(typeof fsStudioHubRelationship==='function'){fsStudioHubRelationship(challenge.npc,2);fsStudioHubSave?.()}
+  fsProducerIdentityEvent('You completed a friendly beat challenge with '+challenge.npc+' using your own production approach. No genre or layering requirement.');
+  say('FRIENDLY BEAT CHALLENGE COMPLETE · '+challenge.npc+' respects your approach.');
+ }
+ fsProducerIdentitySave();
+}
+window.fsStartProducerRivalryChallenge=name=>{
+ const rival=fsProducerIdentityState.rivalries[name];if(!rival){say('That producer rivalry is not active yet.');return}
+ if(fsProducerIdentityState.challenge?.status==='active'){say('Finish your current friendly beat challenge first.');return}
+ fsProducerIdentityState.challenge={npc:name,status:'active',baselineBeatCount:savedBeats.length,startedAt:Date.now()};
+ fsProducerIdentityEvent('You accepted a friendly beat challenge from '+name+'. Make a new beat in your own style, with no required genre, instrument count or arrangement.');
+ fsProducerIdentitySave();say('CHALLENGE ACCEPTED · Make a new beat your way, then save it.');window.openProducerIdentityHQ();
+};
+window.fsChooseProducerCareerPath=choice=>{
+ const offer=fsProducerIdentityState.offer;
+ if(!offer||offer.status!=='pending')return;
+ const npc=offer.npc;
+ if(choice==='collaborate'){
+  offer.status='accepted';fsProducerIdentityState.careerDirection='collaboration';
+  if(typeof fsStudioHubRelationship==='function'){fsStudioHubRelationship(npc,2);fsStudioHubSave?.()}
+  fsProducerIdentityEvent('You chose to explore a collaboration with '+npc+'. Your own sound remains yours.');
+  say('COLLABORATION PATH CHOSEN · '+npc+' will remember your decision.');
+ }else{
+  offer.status='passed';fsProducerIdentityState.careerDirection='independent';
+  fsProducerIdentityEvent('You chose to keep developing independently instead of taking '+npc+'’s invitation. No relationship penalty.');
+  say('INDEPENDENT PATH CHOSEN · Your creative direction stays in your hands.');
+ }
+ fsProducerIdentitySave();window.openProducerIdentityHQ();
+};
+window.openProducerIdentityHQ=()=>{
+ const player=fsRefreshPlayerProducerIdentity(),beats=player.history.slice(-6).reverse();
+ const beatCards=beats.map(b=>'<div class="card"><b>'+fsProducerIdentityEsc(b.name)+'</b><p>'+fsProducerIdentityEsc(b.signature)+' · '+Number(b.bpm||0)+' BPM</p></div>').join('');
+ const producerCards=npcs.filter(n=>n.userData.musicMaker&&n.userData.fsProducerIdentity).map(n=>{
+  const p=n.userData.fsProducerIdentity,mem=fsProducerIdentityState.npcMemory[n.userData.name]||{recognition:0};
+  const rivalry=fsProducerIdentityState.rivalries[n.userData.name];
+  return '<div class="card"><h3>'+fsProducerIdentityEsc(n.userData.name)+'</h3><p><b>'+fsProducerIdentityEsc(p.sound)+'</b></p><p>'+fsProducerIdentityEsc(p.philosophy)+'</p><p class="streetNote">REMEMBERED BEATS · '+Number(mem.recognition||0)+(rivalry?' · FRIENDLY RIVALRY · '+Number(rivalry.sparks||0)+' SPARKS':'')+'</p></div>';
+ }).join('');
+ const rivalCards=Object.entries(fsProducerIdentityState.rivalries).map(([name,r])=>'<div class="card"><h3>⚡ '+fsProducerIdentityEsc(name)+'</h3><p>Friendly rivalry · '+Number(r.sparks||0)+' shared creative sparks.</p><p>Different production philosophies create competition without declaring either style better.</p><button onclick="window.fsStartProducerRivalryChallenge(\''+fsProducerIdentityEsc(name)+'\')">START A FRIENDLY BEAT CHALLENGE</button></div>').join('');
+ const offer=fsProducerIdentityState.offer;
+ const offerCard=offer?.status==='pending'?'<div class="card"><h3>📨 '+fsProducerIdentityEsc(offer.title)+'</h3><p>'+fsProducerIdentityEsc(offer.npc)+' · '+fsProducerIdentityEsc(offer.description)+'</p><button onclick="window.fsChooseProducerCareerPath(\'collaborate\')">EXPLORE THE COLLABORATION</button><button onclick="window.fsChooseProducerCareerPath(\'independent\')">KEEP MY OWN DIRECTION</button></div>':offer?'<div class="card"><h3>CAREER CHOICE RECORDED</h3><p>'+fsProducerIdentityEsc(offer.title)+' · '+fsProducerIdentityEsc(offer.status.toUpperCase())+'</p><p>Current direction · '+fsProducerIdentityEsc(fsProducerIdentityState.careerDirection)+'</p></div>':'<div class="card"><p>Save a couple of beats to start attracting opportunities based on your own production approach.</p></div>';
+ const events=fsProducerIdentityState.events.slice(0,6).map(e=>'<p class="streetNote">• '+fsProducerIdentityEsc(e.message)+'</p>').join('');
+ show('<h2>🎧 PRODUCER HEADQUARTERS</h2><p>Your professional music headquarters. Your identity develops from the beats you actually make — not a forced genre choice.</p><div class="card"><h3>YOUR PRODUCER IDENTITY</h3><p><b>'+fsProducerIdentityEsc(player.signature)+'</b></p><p>Saved beats · '+savedBeats.length+' · Producer reputation · '+Number(producerRep||0)+'</p><p class="streetNote">OBSERVED TRAITS · '+(player.tags.length?player.tags.map(fsProducerIdentityEsc).join(' · '):'Not enough beats yet')+'</p><p>These are descriptions, not scores. A simple sample flip is never worth less because it has fewer layers.</p></div><h3>CAREER OPPORTUNITY</h3>'+offerCard+(fsProducerIdentityState.challenge?.status==='active'?'<div class="card"><h3>⚡ FRIENDLY BEAT CHALLENGE IN PROGRESS</h3><p>Challenge from '+fsProducerIdentityEsc(fsProducerIdentityState.challenge.npc)+'. Save one new beat in your own style. No forced genre or extra layers.</p></div>':fsProducerIdentityState.challenge?.status==='completed'?'<div class="card"><h3>CHALLENGE COMPLETED</h3><p>'+fsProducerIdentityEsc(fsProducerIdentityState.challenge.npc)+' heard "'+fsProducerIdentityEsc(fsProducerIdentityState.challenge.beat)+'". Your creative approach was respected.</p></div>':'')+'<h3>YOUR BEAT CATALOGUE</h3>'+(beatCards||'<p>No saved beats yet. Open your sequencer and save your first beat.</p>')+'<h3>PRODUCERS AROUND YOU</h3><p>Every producer has a different sound, memory and musical philosophy.</p>'+producerCards+'<h3>FRIENDLY RIVALRIES</h3>'+(rivalCards||'<p>Rivalries will emerge naturally when producers with different approaches start paying attention to your work.</p>')+'<h3>INDUSTRY ACTIVITY</h3>'+(events||'<p>No industry activity yet. Keep making beats.</p>')+'<button onclick="window.openStudioHub()">BACK TO STUDIO HUB</button>');
+};
+const fsOriginalSaveBeat=window.saveBeat;
+if(typeof fsOriginalSaveBeat==='function'){
+ window.saveBeat=function(){
+  const before=savedBeats.length;
+  fsOriginalSaveBeat();
+  if(savedBeats.length>before)fsRecordProducerBeat(savedBeats[savedBeats.length-1]);
+ };
+}
+const fsOriginalOpenStudioHub=window.openStudioHub;
+if(typeof fsOriginalOpenStudioHub==='function'){
+ window.openStudioHub=function(){
+  fsOriginalOpenStudioHub();
+  const root=document.querySelector('#content');
+  if(root&&!root.innerHTML.includes('OPEN PRODUCER HEADQUARTERS')){
+   root.innerHTML=root.innerHTML.replace('<h2>STUDIO HUB</h2>','<h2>STUDIO HUB</h2><button onclick="window.openProducerIdentityHQ()">🎧 OPEN PRODUCER HEADQUARTERS</button>');
+  }
+ }
+}
+fsRefreshPlayerProducerIdentity();
+
 
  })();
  }catch(error){
