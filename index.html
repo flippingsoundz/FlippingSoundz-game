@@ -3508,18 +3508,18 @@ function producerDeliveryReward(name,kind){
 window.openProducerDeliveries=(producer='Studio Producer')=>{
  const identity=fsProducerDeliveryVoice(producer),producerKey=identity.key,requests=producerRequestFor(producerKey);
  const requestRows=requests.map((request,requestIndex)=>{
-  const matches=inventory.map((name,index)=>({name,index})).filter(x=>x.name===request.name&&!studioEquipment.includes(x.name));
+  const matches=inventory.map((name,index)=>({name,index})).filter(x=>x.name===request.name);
   const reward=producerDeliveryReward(request.name,request.kind);
   const buttons=matches.map(x=>'<button onclick="window.deliverProducerCollectable('+x.index+',&#39;'+producerKey+'&#39;,'+requestIndex+')">DELIVER TO '+safeMusicText(identity.display).toUpperCase()+'</button>').join('');
   const source=request.kind==='music'?'SOURCE · Dig through record crates, collector finds and music discoveries.':request.kind==='gear'?'SOURCE · Check the studio equipment stores and specialist gear stock.':'SOURCE · Check Mara’s studio supplies and the equipment counters.';
   return '<div class="card"><b>REQUEST '+(requestIndex+1)+' OF '+requests.length+'</b><h3>'+safeMusicText(request.name)+'</h3><p>'+request.kind.toUpperCase()+' · '+reward.rarity+'</p><p>REWARD · +'+reward.xp+' XP · +'+reward.coins+' COINS · +'+reward.rep+' REP</p><p class="seqHint">'+source+'</p>'+(matches.length?'<p>YOU HAVE '+matches.length+' · '+buttons+'</p>':'<p>You do not have this item yet.</p>')+'</div>';
  }).join('');
- const haveCount=requests.filter(request=>inventory.some(name=>name===request.name&&!studioEquipment.includes(name))).length;
+ const haveCount=requests.filter(request=>inventory.some(name=>name===request.name)).length;
  show('<h2>🎛️ '+safeMusicText(identity.display).toUpperCase()+' · REQUESTS</h2><div class="card"><b>'+safeMusicText(identity.voice)+'</b><p>'+safeMusicText(identity.intro)+'</p><p class="seqHint">PERSONAL FOCUS · '+safeMusicText(identity.focus)+'</p></div><p>'+haveCount+' of '+requests.length+' requested item types currently in your inventory.</p><div class="cards">'+requestRows+'</div><button onclick="window.closeDialog()">BACK</button>');
 };
 window.deliverProducerCollectable=(index,producer='Studio Producer',requestIndex=0)=>{
  const identity=fsProducerDeliveryVoice(producer),producerKey=identity.key,requests=producerRequestFor(producerKey),state=producerRequestState[producerKey],request=requests[requestIndex],name=inventory[index];
- if(!state||!request||name!==request.name||studioEquipment.includes(name)){say('That is not one of '+identity.display+'’s current requests.');window.openProducerDeliveries(producerKey);return}
+ if(!state||!request||name!==request.name){say('That is not one of '+identity.display+'’s current requests.');window.openProducerDeliveries(producerKey);return}
  const reward=producerDeliveryReward(name,request.kind);
  inventory.splice(index,1);award(reward.xp,reward.coins);producerRep+=reward.rep;try{localStorage.setItem(PRODUCER_REP_KEY,String(producerRep))}catch(e){}
  state.completed=Array.isArray(state.completed)?state.completed:[];state.completed.push(name);
