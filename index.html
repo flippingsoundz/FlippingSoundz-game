@@ -3340,37 +3340,50 @@ const producerRequestPools={
   {name:'Late Night Beats · Limited Mixtape',kind:'music'}
  ]
 };
+
+// Canonical producer identities keep requests and delivery history attached to one person,
+// even when the NPC's display name differs from the original request-board label.
+const FS_PRODUCER_REQUEST_IDENTITIES=[
+ {key:'Studio Producer',aliases:['studio producer'],display:'Studio Producer',voice:'The Technician',intro:'“I’m setting up for a focused session. Bring me reliable gear that helps the work run smoothly.”',thanks:'That’s exactly what I needed for the session. Good preparation makes good records.',focus:'Core studio equipment and dependable session essentials.'},
+ {key:'Milo · Beatmaker',aliases:['milo','milo · beatmaker'],display:'Milo · Beatmaker',voice:'The Raw Beatmaker',intro:'“I’m after hands-on gear and dusty source material. Give me something I can chop, hit and flip.”',thanks:'Now we’re talking. I can already hear a rough loop coming out of this. You know the feel.',focus:'Samplers, drum machines, pads and raw sample material.'},
+ {key:'Nova · DJ',aliases:['nova','nova · dj'],display:'Nova · DJ',voice:'The DJ & Groove Specialist',intro:'“I need gear and records that keep the groove moving. Nothing stiff — it has to feel alive.”',thanks:'Yes! This has movement. I can work this into a blend and get the whole room moving.',focus:'Turntables, DJ mixing gear, headphones and funk singles.'},
+ {key:'Jax · Crate Digger',aliases:['jax','jax · crate digger'],display:'Jax · Crate Digger',voice:'The Deep Crate Digger',intro:'“I’m hunting sounds people have overlooked. Rare pressings, forgotten breaks — that’s where the magic hides.”',thanks:'That’s a proper find. Most people would have walked straight past it. You’ve got an ear for this.',focus:'Rare vinyl, underground tapes and unusual sample sources.'},
+ {key:'Rae',aliases:['rae','rae · sound engineer'],display:'Rae · Sound Engineer',voice:'The Sound Engineer',intro:'“I’m improving the signal chain. Clean monitoring, good recording and a treated room make all the difference.”',thanks:'Lovely. That will help keep the signal clean and the room honest. Thoughtful choice.',focus:'Monitoring, microphones, cables and acoustic treatment.'},
+ {key:'Sol · Garden Producer',aliases:['sol','sol · garden producer','dj grandmaster sol','dj grandmaster sol · the og','the og'],display:'DJ Grandmaster Sol · The OG',voice:'The Crate-Digging Curator',intro:'“I’m looking for something with history. A special pressing or a forgotten tape can tell a whole story.”',thanks:'A beautiful addition. The history in a record like this deserves to be respected. Well chosen.',focus:'Rare LPs, singles, CDs, mixtapes and beat tapes.'}
+];
+function fsProducerRequestIdentity(producer){
+ const value=String(producer||'Studio Producer').toLowerCase();
+ return FS_PRODUCER_REQUEST_IDENTITIES.find(p=>p.aliases.some(a=>value===a||value.includes(a)))||FS_PRODUCER_REQUEST_IDENTITIES[0];
+}
+function fsProducerDeliveryVoice(producer){
+ return fsProducerRequestIdentity(producer);
+}
 let producerRequestState={};
 try{const saved=JSON.parse(localStorage.getItem(PRODUCER_REQUESTS_KEY)||'{}');if(saved&&typeof saved==='object')producerRequestState=saved}catch(e){}
 function saveProducerRequestState(){try{localStorage.setItem(PRODUCER_REQUESTS_KEY,JSON.stringify(producerRequestState))}catch(e){}}
 function producerRequestFor(producer){
- const producerName=String(producer||'Studio Producer');
- const normalizedName=producerName.toLowerCase();
- const poolKey=/grandmaster sol|the og/.test(normalizedName)?'Sol · Garden Producer':(Object.keys(producerRequestPools).find(name=>normalizedName.includes(name.toLowerCase()))||'Studio Producer');
+ const identity=fsProducerRequestIdentity(producer),poolKey=identity.key;
  const pool=producerRequestPools[poolKey]||producerRequestPools['Studio Producer'];
- let state=producerRequestState[producer];
- if(!state||(!Array.isArray(state.current)&&!state.current)){
-  state={...(state||{}),completed:Array.isArray(state?.completed)?state.completed:[],current:[]};
- }
- // Migrate requests saved by the earlier single-item version.
+ const legacyKeys=poolKey==='Sol · Garden Producer'?['Sol · Garden Producer','DJ Grandmaster Sol · The OG']:poolKey==='Rae'?['Rae','Rae · Sound Engineer']:[poolKey];
+ let state=producerRequestState[poolKey]||producerRequestState[producer]||legacyKeys.map(k=>producerRequestState[k]).find(Boolean);
+ if(!state||(!Array.isArray(state.current)&&!state.current))state={...(state||{}),completed:Array.isArray(state?.completed)?state.completed:[],current:[]};
  if(state.current&&!Array.isArray(state.current))state.current=[state.current];
  if(!Array.isArray(state.current))state.current=[];
+ if(!Array.isArray(state.completed))state.completed=[];
  if(!state.current.length){
-  let used=Array.isArray(state.completed)?state.completed:[];
+  const used=state.completed;
   let choices=pool.filter(x=>!used.includes(x.name));
-  if(choices.length<1){state.completed=[];used=[];choices=pool.slice()}
+  if(!choices.length){state.completed=[];choices=pool.slice()}
   const maxBatch=poolKey==='Sol · Garden Producer'||poolKey==='Jax · Crate Digger'?4:3;
-  const minBatch=1;
-  const batchSize=Math.min(choices.length,minBatch+Math.floor(Math.random()*maxBatch));
+  const batchSize=Math.min(choices.length,1+Math.floor(Math.random()*maxBatch));
   const batch=[];
-  while(batch.length<batchSize&&choices.length){
-   const pick=Math.floor(Math.random()*choices.length);
-   batch.push({...choices.splice(pick,1)[0]});
-  }
+  while(batch.length<batchSize&&choices.length){const pick=Math.floor(Math.random()*choices.length);batch.push({...choices.splice(pick,1)[0]})}
   state.current=batch;
-  producerRequestState[producer]=state;saveProducerRequestState();
  }
- producerRequestState[producer]=state;
+ producerRequestState[poolKey]=state;
+ // Retain legacy aliases in storage but keep one canonical state per producer.
+ if(producer!==poolKey)producerRequestState[producer]=state;
+ saveProducerRequestState();
  return state.current;
 }
 function producerDeliveryReward(name,kind){
@@ -3379,27 +3392,29 @@ function producerDeliveryReward(name,kind){
  return {xp:base[0]+bonus[0],coins:base[1]+bonus[1],rep:base[2]+bonus[2],rarity};
 }
 window.openProducerDeliveries=(producer='Studio Producer')=>{
- const requests=producerRequestFor(producer);
+ const identity=fsProducerDeliveryVoice(producer),producerKey=identity.key,requests=producerRequestFor(producerKey);
  const requestRows=requests.map((request,requestIndex)=>{
   const matches=inventory.map((name,index)=>({name,index})).filter(x=>x.name===request.name&&!studioEquipment.includes(x.name));
   const reward=producerDeliveryReward(request.name,request.kind);
-  const buttons=matches.map(x=>'<button onclick="window.deliverProducerCollectable('+x.index+',&#39;'+safeMusicText(producer)+'&#39;,'+requestIndex+')">DELIVER THIS ITEM</button>').join('');
-  const source=request.kind==='music'?'Find it through record-store crate digging or collector discoveries.':'Check studio equipment shops, Mara’s supply exchange and street suppliers.';
+  const buttons=matches.map(x=>'<button onclick="window.deliverProducerCollectable('+x.index+',&#39;'+producerKey+'&#39;,'+requestIndex+')">DELIVER TO '+safeMusicText(identity.display).toUpperCase()+'</button>').join('');
+  const source=request.kind==='music'?'SOURCE · Dig through record crates, collector finds and music discoveries.':request.kind==='gear'?'SOURCE · Check the studio equipment stores and specialist gear stock.':'SOURCE · Check Mara’s studio supplies and the equipment counters.';
   return '<div class="card"><b>REQUEST '+(requestIndex+1)+' OF '+requests.length+'</b><h3>'+safeMusicText(request.name)+'</h3><p>'+request.kind.toUpperCase()+' · '+reward.rarity+'</p><p>REWARD · +'+reward.xp+' XP · +'+reward.coins+' COINS · +'+reward.rep+' REP</p><p class="seqHint">'+source+'</p>'+(matches.length?'<p>YOU HAVE '+matches.length+' · '+buttons+'</p>':'<p>You do not have this item yet.</p>')+'</div>';
  }).join('');
  const haveCount=requests.filter(request=>inventory.some(name=>name===request.name&&!studioEquipment.includes(name))).length;
- show('<h2>🎛️ PRODUCER REQUESTS · '+safeMusicText(producer)+'</h2><p>“I’ve got a few things I’m looking for. You can bring them over one by one — no need to find everything at once.”</p><p>'+haveCount+' of '+requests.length+' requested item types currently in your inventory.</p><div class="cards">'+requestRows+'</div><button onclick="window.closeDialog()">BACK</button>');
+ show('<h2>🎛️ '+safeMusicText(identity.display).toUpperCase()+' · REQUESTS</h2><div class="card"><b>'+safeMusicText(identity.voice)+'</b><p>'+safeMusicText(identity.intro)+'</p><p class="seqHint">PERSONAL FOCUS · '+safeMusicText(identity.focus)+'</p></div><p>'+haveCount+' of '+requests.length+' requested item types currently in your inventory.</p><div class="cards">'+requestRows+'</div><button onclick="window.closeDialog()">BACK</button>');
 };
 window.deliverProducerCollectable=(index,producer='Studio Producer',requestIndex=0)=>{
- const state=producerRequestState[producer],requests=producerRequestFor(producer),request=requests[requestIndex],name=inventory[index];
- if(!state||!request||name!==request.name||studioEquipment.includes(name)){say('That is not one of this producer’s current requests.');window.openProducerDeliveries(producer);return}
+ const identity=fsProducerDeliveryVoice(producer),producerKey=identity.key,requests=producerRequestFor(producerKey),state=producerRequestState[producerKey],request=requests[requestIndex],name=inventory[index];
+ if(!state||!request||name!==request.name||studioEquipment.includes(name)){say('That is not one of '+identity.display+'’s current requests.');window.openProducerDeliveries(producerKey);return}
  const reward=producerDeliveryReward(name,request.kind);
  inventory.splice(index,1);award(reward.xp,reward.coins);producerRep+=reward.rep;try{localStorage.setItem(PRODUCER_REP_KEY,String(producerRep))}catch(e){}
  state.completed=Array.isArray(state.completed)?state.completed:[];state.completed.push(name);
  state.current.splice(requestIndex,1);
+ if(typeof fsStudioHubRelationship==='function'){fsStudioHubRelationship(identity.display,2);fsStudioHubSave?.()}
+ if(typeof fsStudioHubState==='object'&&fsStudioHubState){fsStudioHubState.history.unshift({title:'Delivered '+name,from:identity.display,at:Date.now(),kind:'producer-delivery'});fsStudioHubState.history=fsStudioHubState.history.slice(0,40);fsStudioHubSave?.()}
  saveProducerRequestState();window.savePlayer?.();
- say('DELIVERY ACCEPTED · '+name+' · +'+reward.xp+' XP · +'+reward.coins+' COINS · +'+reward.rep+' REP');
- window.openProducerDeliveries(producer);
+ say(identity.thanks+' · +'+reward.xp+' XP · +'+reward.coins+' COINS · +'+reward.rep+' REP');
+ window.openProducerDeliveries(producerKey);
 };
 
 /* PRODUCER PERSONALITIES · distinct values and expectations for existing hip-hop contacts */
@@ -3607,14 +3622,14 @@ window.openStudioHub=()=>{
   return '<div class="card"><b>'+esc(m.from)+'</b><h3>'+esc(m.subject)+'</h3><p>'+esc(m.body)+'</p><p class="streetNote">'+(m.status==='unread'?'NEW MESSAGE':'MESSAGE · '+esc(m.status.toUpperCase()))+'</p>'+action+'</div>';
  }).join('');
  const appointments=fsStudioHubState.appointments.map(a=>'<div class="card"><b>'+esc(a.from)+'</b><h3>'+esc(a.title)+'</h3><p>'+esc(a.details)+'</p><p class="streetNote">'+esc(a.when)+' · '+esc(a.status.toUpperCase())+'</p>'+(a.status==='upcoming'?'<button onclick="window.fsStudioHubWelcome(&quot;'+a.id+'&quot;)">WELCOME VISITOR HOME</button>':a.status==='arriving'?'<p>YOUR GUEST IS WALKING IN FROM THE APARTMENT ENTRANCE…</p>':a.status==='visiting'?'<button onclick="window.fsStudioHubStartSession(&quot;'+a.id+'&quot;)">START STUDIO SESSION</button><button onclick="window.fsStudioHubEndVisit(&quot;'+a.id+'&quot;)">END VISIT</button>':a.status==='in-session'?'<p>YOUR GUEST IS HERE · SESSION IN PROGRESS</p><button onclick="window.fsStudioHubOpenSession(&quot;'+a.id+'&quot;)">OPEN PLAYABLE SESSION</button><button onclick="window.fsStudioHubEndVisit(&quot;'+a.id+'&quot;)">END SESSION & SAY GOODBYE</button>':a.status==='session-complete'?'<p>SESSION OBJECTIVE COMPLETE · '+(a.selectedBeat?'BEAT · '+esc(a.selectedBeat.name):a.vocalTakeName?'TAKE · '+esc(a.vocalTakeName):'RECORDING COMPLETE')+'</p><button onclick="window.fsStudioHubEndVisit(&quot;'+a.id+'&quot;)">END VISIT & SAVE HISTORY</button>':'<p>VISIT COMPLETED</p>')+'</div>').join('');
- const deliveries=['Studio Producer','Sol · Garden Producer'].map(name=>{
-  const st=producerRequestState?.[name]||{},pending=Array.isArray(st.current)?st.current:(st.current?[st.current]:[]),done=Array.isArray(st.completed)?st.completed:[];
-  return '<div class="card"><h3>'+esc(name)+'</h3><p><b>Outstanding:</b> '+(pending.length?pending.map(x=>esc(x.name)).join(' · '):'No active requests saved')+'</p><p><b>Delivered:</b> '+(done.length?done.slice(-6).map(esc).join(' · '):'No completed deliveries recorded yet')+'</p><button onclick="window.openProducerDeliveries(&quot;'+name+'&quot;)">OPEN REQUESTS & DELIVER ITEMS</button></div>';
+ const deliveries=FS_PRODUCER_REQUEST_IDENTITIES.map(identity=>{
+  const pending=producerRequestFor(identity.key),st=producerRequestState[identity.key]||{},done=Array.isArray(st.completed)?st.completed:[];
+  return '<div class="card"><h3>'+esc(identity.display)+'</h3><p><b>'+esc(identity.voice)+'</b> · '+esc(identity.focus)+'</p><p><b>Outstanding:</b> '+(pending.length?pending.map(x=>esc(x.name)).join(' · '):'No active requests')+'</p><p><b>Delivered:</b> '+(done.length?done.slice(-4).map(esc).join(' · '):'No completed deliveries yet')+'</p><button onclick="window.openProducerDeliveries(&quot;'+identity.key+'&quot;)">OPEN '+esc(identity.display.toUpperCase())+' REQUESTS</button></div>';
  }).join('');
  const history=fsStudioHubState.history.slice(0,6).map(h=>'<p class="streetNote">COMPLETED · '+esc(h.title)+' · '+esc(h.from)+'</p>').join('');
  const relationships=Object.entries(fsStudioHubState.relationships||{}).map(([name,r])=>'<p class="streetNote">'+esc(name)+' · LEVEL '+Number(r.level||1)+' · '+esc(r.title||'New Contact')+' · '+Number(r.points||0)+' TRUST</p>').join('');
  const personalities=Object.entries(FS_PRODUCER_PERSONALITIES).map(([name,p])=>'<div class="card"><h3>'+esc(name)+' · '+esc(p.style)+'</h3><p>'+esc(p.personality)+'</p><p><b>VALUES</b><br>'+esc(p.values)+'</p><p><b>EXPECTATIONS</b><br>'+esc(p.expects)+'</p><p class="streetNote">PERSONAL REQUEST FOCUS · '+esc(p.requestFocus)+'</p></div>').join('');
- show('<h2>STUDIO HUB</h2><p>Your home music headquarters · calendar, inbox, collaborations and deliveries in one place.</p><div class="card"><h3>STUDIO INBOX · '+unread+' UNREAD</h3>'+(inbox||'<p>No messages right now.</p>')+'</div><div class="card"><h3>STUDIO CALENDAR</h3><p>Accepted visits and sessions wait here until you are ready. NPCs never arrive or interrupt you automatically.</p>'+(appointments||'<p>No upcoming visits or sessions. Check your inbox for invitations.</p>')+history+'</div><div class="card"><h3>PRODUCER DELIVERIES</h3><p>Outstanding requests and your recorded delivery history.</p>'+deliveries+'</div><div class="card"><h3>PRODUCER PERSONALITIES & EXPECTATIONS</h3><p>Different contacts value different things. Their feedback and requests reflect what matters to them.</p>'+personalities+'</div><div class="card"><h3>PRODUCER & ARTIST RELATIONSHIPS</h3><p>Every contact builds trust independently through completed studio work.</p>'+(relationships||'<p>No studio relationships built yet. Complete a visit to get started.</p>')+'</div><button onclick="window.openMyStudio()">OPEN BEAT PRODUCTION</button><button onclick="window.closeDialog()">CLOSE STUDIO HUB</button>');
+ show('<h2>STUDIO HUB</h2><p>Your home music headquarters · calendar, inbox, collaborations and six individual producer request boards.</p><div class="card"><h3>STUDIO INBOX · '+unread+' UNREAD</h3>'+(inbox||'<p>No messages right now.</p>')+'</div><div class="card"><h3>STUDIO CALENDAR</h3><p>Accepted visits and sessions wait here until you are ready. NPCs never arrive or interrupt you automatically.</p>'+(appointments||'<p>No upcoming visits or sessions. Check your inbox for invitations.</p>')+history+'</div><div class="card"><h3>PRODUCER DELIVERIES</h3><p>Outstanding requests and your recorded delivery history.</p>'+deliveries+'</div><div class="card"><h3>PRODUCER PERSONALITIES & EXPECTATIONS</h3><p>Different contacts value different things. Their feedback and requests reflect what matters to them.</p>'+personalities+'</div><div class="card"><h3>PRODUCER & ARTIST RELATIONSHIPS</h3><p>Every contact builds trust independently through completed studio work.</p>'+(relationships||'<p>No studio relationships built yet. Complete a visit to get started.</p>')+'</div><button onclick="window.openMyStudio()">OPEN BEAT PRODUCTION</button><button onclick="window.closeDialog()">CLOSE STUDIO HUB</button>');
 };
 
 window.kit=openKit;window.jam=openJam;window.searchRoom=()=>{const roomName=selectedBuilding?.userData?.name||activeBuilding?.name||'Studio',key=roomName||'city-studio';if(searchedRooms.has(key)){say('You have already searched this location.');return}searchedRooms.add(key);const canonical=['Attic Studio','Basement Studio','Backyard Studio'].find(n=>n.toLowerCase()===String(roomName).trim().toLowerCase());if(canonical){const doneNames=Array.isArray(careerCounts.city_explorer_studios_searched)?careerCounts.city_explorer_studios_searched:[];if(!doneNames.some(n=>String(n).toLowerCase()===canonical.toLowerCase())){if(activeCareerMission==='city_explorer')careerProgress('studio_searched',1,canonical);else{doneNames.push(canonical);careerCounts.city_explorer_studios_searched=doneNames;window.refreshMissionProgressHud?.()}}}inventory.push(roomName+' discovery');careerProgress('gear_found');award(15,8);window.savePlayer?.();close();say(canonical?'STUDIO SEARCHED · '+canonical:'You discovered a new item.')};
