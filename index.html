@@ -3300,9 +3300,9 @@ const PRODUCER_REQUESTS_KEY='FS_PRODUCER_REQUESTS_V1';
 const producerRequestPools={
  'Studio Producer':[
   {name:'Studio Production Computer',kind:'gear'},{name:'Production Desk',kind:'gear'},{name:'Studio Keyboard',kind:'gear'},
-  {name:'49-Key MIDI Keyboard',kind:'gear'},{name:'61-Key MIDI Keyboard',kind:'gear'},{name:'Electric Bass Guitar',kind:'gear'},
+  {name:'61-Key MIDI Keyboard',kind:'gear'},{name:'Electric Bass Guitar',kind:'gear'},
   {name:'Acoustic Guitar',kind:'gear'},{name:'Electric Guitar',kind:'gear'},{name:'Violin',kind:'gear'},
-  {name:'Acoustic Piano',kind:'gear'},{name:'Pro 16-Channel Studio Mixer',kind:'gear'},{name:'Adjustable Keyboard Stand',kind:'gear'}
+  {name:'Pro 16-Channel Studio Mixer',kind:'gear'},{name:'Adjustable Keyboard Stand',kind:'gear'}
  ],
  'Rae':[
   {name:'Studio Headphones',kind:'gear'},{name:'Monitor Speakers',kind:'gear'},{name:'Studio Audio Interface',kind:'gear'},
@@ -3364,15 +3364,29 @@ function producerRequestFor(producer){
  if(state.current&&!Array.isArray(state.current))state.current=[state.current];
  if(!Array.isArray(state.current))state.current=[];
  if(!Array.isArray(state.completed))state.completed=[];
+ // Retire stale requests from older versions and prevent two producers' active boards
+ // from asking for the same item at the same time.
+ const validNames=new Set(pool.map(x=>x.name));
+ const activeElsewhere=new Set();
+ FS_PRODUCER_REQUEST_IDENTITIES.forEach(other=>{
+  if(other.key===poolKey)return;
+  const otherState=producerRequestState[other.key];
+  (Array.isArray(otherState?.current)?otherState.current:[]).forEach(item=>{if(item?.name)activeElsewhere.add(item.name)});
+ });
+ state.current=state.current.filter(item=>item&&validNames.has(item.name)&&!activeElsewhere.has(item.name));
  if(!state.current.length){
+  const recent=Array.isArray(producerRequestState.__recentGlobal)?producerRequestState.__recentGlobal:[];
   const used=state.completed;
-  let choices=pool.filter(x=>!used.includes(x.name));
-  if(!choices.length){state.completed=[];choices=pool.slice()}
+  let choices=pool.filter(x=>!used.includes(x.name)&&!activeElsewhere.has(x.name)&&!recent.includes(x.name));
+  // Keep requests available even for a small specialist pool after its cooldown is exhausted.
+  if(!choices.length)choices=pool.filter(x=>!used.includes(x.name)&&!activeElsewhere.has(x.name));
+  if(!choices.length){state.completed=[];choices=pool.filter(x=>!activeElsewhere.has(x.name))}
   const maxBatch=poolKey==='Sol · Garden Producer'||poolKey==='Jax · Crate Digger'?4:3;
   const batchSize=Math.min(choices.length,1+Math.floor(Math.random()*maxBatch));
   const batch=[];
-  while(batch.length<batchSize&&choices.length){const pick=Math.floor(Math.random()*choices.length);batch.push({...choices.splice(pick,1)[0]})}
+  while(batch.length<batchSize&&choices.length){const pick=Math.floor(Math.random()*choices.length);const item=choices.splice(pick,1)[0];batch.push({...item});}
   state.current=batch;
+  producerRequestState.__recentGlobal=[...recent,...batch.map(item=>item.name)].slice(-18);
  }
  producerRequestState[poolKey]=state;
  // Retain legacy aliases in storage but keep one canonical state per producer.
