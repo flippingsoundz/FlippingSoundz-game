@@ -4758,7 +4758,7 @@ fsRefreshPlayerProducerIdentity();
 if(typeof window.loadPlayerSave==='function')window.loadPlayerSave(true);
 const STARTER_STUDIO_GRANT_KEY='FS_STARTER_STUDIO_GRANT_V1';
 try{
- if(!localStorage.getItem(STARTER_STUDIO_GRANT_KEY)){
+ if(!playerSaveAvailable&&!localStorage.getItem(STARTER_STUDIO_GRANT_KEY)){
   if(cash<400)cash=400;
   const cashHud=document.querySelector('#cash');if(cashHud)cashHud.textContent=cash;
   localStorage.setItem(STARTER_STUDIO_GRANT_KEY,'granted');
