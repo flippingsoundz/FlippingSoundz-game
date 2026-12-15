@@ -2915,7 +2915,13 @@ function fsNpcMemoryMeet(npc){
  person.visits=(Number(person.visits)||0)+1;person.lastSeenAt=Date.now();
  const memory=Array.isArray(person.memories)?person.memories[0]:null,rep=Math.max(0,Number(careerRep)||0);
  let greeting;
- if(memory&&memory.detail){
+ const hasSavedBeats=Array.isArray(window.savedBeats)?window.savedBeats.length>0:(typeof savedBeats!=='undefined'&&savedBeats.length>0);
+ if(!hasSavedBeats){
+  const firstTime=!returning&&!memory;
+  const welcomes=['Hey, welcome to the neighbourhood. You’re new around here, right? Come through and meet the scene.','Good to see a new face. The studios are always looking for fresh ears and new ideas.'];
+  const rumours=['Word is there’s a producer hiding a serious sound in this city. Nobody agrees which studio it comes from.','I heard someone’s been trading rare drums and strange samples around the blocks. Keep your ears open.','People say a new beatmaker is about to change the local sound. Could be you, if you put the work in.','There’s talk of a late-night session where nobody uses the same drum twice. Sounds like our kind of crowd.'];
+  greeting=firstTime?(Math.random()<.58?welcomes[Math.floor(Math.random()*welcomes.length)]:rumours[Math.floor(Math.random()*rumours.length)]):'Still building your first beat? No rush. '+rumours[Math.floor(Math.random()*rumours.length)];
+ }else if(memory&&memory.detail){
   greeting='Good to see you again. I remember '+memory.detail+'.';
  }else if(returning){
   greeting='Back again? You’re becoming a familiar face around here.';
@@ -3546,8 +3552,27 @@ window.fsStudioHubEndVisit=(id)=>{
  if(fsStudioHubVisitor){interiorRoom.remove(fsStudioHubVisitor);fsStudioHubVisitor=null}
  fsStudioHubActiveVisitorId=null;
  appointment.status='completed';
- fsStudioHubState.history.unshift({title:appointment.title,from:appointment.from,activity:appointment.sessionType||'visit',beat:appointment.selectedBeat?.name||'',take:appointment.vocalTakeName||'',completedAt:new Date().toISOString()});
- fsStudioHubSave();say(appointment.from+' wrapped up the home studio visit.');window.openStudioHub();
+ const completedAt=new Date().toISOString();
+ fsStudioHubState.history.unshift({title:appointment.title,from:appointment.from,activity:appointment.sessionType||'visit',beat:appointment.selectedBeat?.name||'',take:appointment.vocalTakeName||'',completedAt});
+ if(!appointment.feedbackMessageId){
+  const guestName=String(appointment.from||'Your visitor').split('·')[0].trim();
+  let experience='Thanks for having me over. It was good to spend time in your studio and hear what you are working on.';
+  if(appointment.sessionType==='artist'){
+   experience=appointment.vocalTakeName?'The recording session went well. I got to lay down “'+appointment.vocalTakeName+'” in your booth. Thanks for giving me a place to record.':'Thanks for letting me visit your studio. I enjoyed checking out the space.';
+  }else if(appointment.sessionType==='producer'){
+   if(appointment.feedback){
+    experience='I listened to “'+(appointment.selectedBeat?.name||'your beat')+'”. '+appointment.feedback.title+': '+appointment.feedback.tip+' Thanks for sharing your work with me.';
+   }else if(appointment.selectedBeat){
+    experience='I got to hear “'+appointment.selectedBeat.name+'” in your studio. Thanks for playing it for me and letting me share a few thoughts.';
+   }else{
+    experience='I stopped by your studio, but we did not get to listen to a saved beat together this time. Keep building — I would love to hear what you make next.';
+   }
+  }
+  const messageId='visitor-feedback-'+String(appointment.id||'visit').replace(/[^a-z0-9_-]/gi,'-');
+  fsStudioHubState.messages.unshift({id:messageId,from:guestName+' · Visit follow-up',subject:'How was your studio visit?',body:experience,kind:'feedback',status:'unread',createdAt:completedAt});
+  appointment.feedbackMessageId=messageId;
+ }
+ fsStudioHubSave();say(appointment.from+' wrapped up the home studio visit. Check your Inbox for their feedback.');window.openStudioHub('inbox');
 };
 
 window.fsStudioHubRespond=(id,decision)=>{
