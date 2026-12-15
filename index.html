@@ -3611,7 +3611,11 @@ window.fsStudioHubWelcome=(id)=>{
 window.fsStudioHubStartSession=(id)=>{
  if(!inRoom||activeBuilding?.type!=='apartment'||!fsStudioHubVisitor||Array.isArray(fsStudioHubVisitor.userData.fsWalkPath)||fsStudioHubActiveVisitorId!==id){say('WELCOME YOUR GUEST HOME BEFORE STARTING A SESSION.');return}
  const appointment=fsStudioHubState.appointments.find(a=>a.id===id);if(!appointment)return;
- appointment.status='in-session';appointment.sessionType=appointment.requestType==='collection'?'collection':(appointment.from.includes('Nova')?'beatmaker':'producer');appointment.sessionStartedAt=Date.now();appointment.collabRequested=appointment.sessionType==='beatmaker';appointment.selectedBeat=null;appointment.beatPlayed=false;appointment.feedback=null;appointment.rewarded=false;fsStudioHubSave();
+ const sourceMessage=fsStudioHubState.messages.find(m=>m.id===id);
+ if(sourceMessage){appointment.collectionType=appointment.collectionType||sourceMessage.collectionType||'';appointment.requestedItem=appointment.requestedItem||sourceMessage.requestedItem||'';appointment.requestType=appointment.requestType||sourceMessage.requestType||'';appointment.title=appointment.title||sourceMessage.subject||'';appointment.details=appointment.details||sourceMessage.body||'';}
+ const collectionRequest=appointment.requestType==='collection'||!!appointment.collectionType||!!appointment.requestedItem||/specific collectible|sample pack request|drum pack request/i.test(String(appointment.title||''));
+ if(collectionRequest){appointment.requestType='collection';if(!appointment.requestedItem){const text=String(appointment.title||appointment.details||'');const match=text.match(/(?:asked whether you own|do you have|have you picked up|own)\\s+(.+?)(?:[?.]|$)/i);if(match)appointment.requestedItem=match[1].trim();}}
+ appointment.status='in-session';appointment.sessionType=collectionRequest?'collection':(appointment.from.includes('Nova')?'beatmaker':'producer');appointment.sessionStartedAt=Date.now();appointment.collabRequested=appointment.sessionType==='beatmaker';appointment.selectedBeat=null;appointment.beatPlayed=false;appointment.feedback=null;appointment.rewarded=false;fsStudioHubSave();
  window.fsStudioHubOpenSession(id);
 };
 function fsStudioHubRelationship(name,addPoints=0){
@@ -3650,18 +3654,26 @@ window.fsStudioHubCollaborateInBeatmaker=id=>{
  window.kit();
  window.playPattern();
 };
+window.fsStudioHubResolveRequestedItem=a=>{
+ if(!a)return '';
+ const requested=String(a.requestedItem||'').trim();
+ const match=Array.isArray(inventory)?inventory.find(x=>String(x).trim().toLowerCase()===requested.toLowerCase()):null;
+ if(match){a.requestedItem=String(match);return String(match)}
+ return requested;
+};
 window.fsStudioHubShowCollectionItem=id=>{
  const a=fsStudioHubState.appointments.find(x=>x.id===id);
  if(!a||a.status!=='in-session'||a.sessionType!=='collection')return;
- if(!a.requestedItem||!Array.isArray(inventory)||!inventory.includes(a.requestedItem)){say('YOU DO NOT OWN THAT ITEM ANYMORE.');return}
- a.itemShown=true;fsStudioHubRelationship(a.from,1);fsStudioHubSave();say('YOU SHOWED '+a.requestedItem+' TO '+a.from+'.');window.fsStudioHubOpenSession(id);
+ const item=window.fsStudioHubResolveRequestedItem(a);
+ if(!item||!Array.isArray(inventory)||!inventory.some(x=>String(x).trim().toLowerCase()===item.toLowerCase())){say('YOU DO NOT OWN THAT ITEM ANYMORE.');return}
+ a.itemShown=true;fsStudioHubRelationship(a.from,1);fsStudioHubSave();say('YOU SHOWED '+item+' TO '+a.from+'.');window.fsStudioHubOpenSession(id);
 };
 window.fsStudioHubSellRequestedItem=id=>{
- const a=fsStudioHubState.appointments.find(x=>x.id===id),name=String(a?.requestedItem||'');
- if(!a||a.status!=='in-session'||a.sessionType!=='collection'||!name){say('NO ACTIVE ITEM OFFER.');return}
- const index=inventory.indexOf(name);if(index<0){say('YOU DO NOT OWN THAT ITEM ANYMORE.');return}
- const protectedGear=/drum machine|drum computer|keyboard|sampler|mpc|controller|turntable|monitor speakers|audio interface|mixer|mixing console/i.test(name);
- if(protectedGear&&inventory.filter(x=>x===name).length<=1){say('KEEP YOUR LAST PIECE OF STUDIO EQUIPMENT.');return}
+ const a=fsStudioHubState.appointments.find(x=>x.id===id);
+ if(!a||a.status!=='in-session'||a.sessionType!=='collection'){say('NO ACTIVE ITEM OFFER.');return}
+ const name=window.fsStudioHubResolveRequestedItem(a);
+ const index=Array.isArray(inventory)?inventory.findIndex(x=>String(x).trim().toLowerCase()===name.toLowerCase()):-1;
+ if(!name||index<0){say('YOU DO NOT OWN THAT ITEM ANYMORE.');return}
  const base=Number(window.recordSellValue?.(name))||0,price=Math.max(5,base||(['sample-pack','drum-pack'].includes(a.collectionType)?15:10));
  inventory.splice(index,1);cash+=price;a.itemSold=true;a.itemSoldFor=price;a.itemShown=true;
  fsStudioHubRelationship(a.from,2);fsStudioHubSave();
@@ -3671,16 +3683,19 @@ window.fsStudioHubSellRequestedItem=id=>{
 window.fsStudioHubOpenSession=id=>{
  if(!inRoom||activeBuilding?.type!=='apartment'){say('STUDIO SESSIONS ARE ONLY AVAILABLE AT HOME.');return}
  const a=fsStudioHubState.appointments.find(x=>x.id===id);if(!a||a.status!=='in-session')return;
+ const sourceMessage=fsStudioHubState.messages.find(m=>m.id===id);
+ if(sourceMessage){a.collectionType=a.collectionType||sourceMessage.collectionType||'';a.requestedItem=a.requestedItem||sourceMessage.requestedItem||'';a.requestType=a.requestType||sourceMessage.requestType||'';a.title=a.title||sourceMessage.subject||'';a.details=a.details||sourceMessage.body||'';}
+ if(a.requestType==='collection'||a.collectionType||a.requestedItem||/specific collectible|sample pack request|drum pack request/i.test(String(a.title||'')))a.sessionType='collection';
  const esc=safeMusicText,rel=fsStudioHubRelationship(a.from),profile=fsStudioHubProducerProfile(a.from);
  if(a.sessionType==='collection'){
-  const item=String(a.requestedItem||'');
-  const owned=!!item&&Array.isArray(inventory)&&inventory.includes(item);
+  const item=window.fsStudioHubResolveRequestedItem(a);
+  const owned=!!item&&Array.isArray(inventory)&&inventory.some(x=>String(x).trim().toLowerCase()===item.toLowerCase());
   const pack=['sample-pack','drum-pack'].includes(a.collectionType);
   const state=a.itemSold?'Your visitor bought this item for '+Number(a.itemSoldFor||0)+' coins.':owned?(a.itemShown?'You showed this item to your visitor.':'This item is in your inventory and ready to show.'):'You no longer own this item, so you cannot show it.';
   const gearProtected=/drum machine|drum computer|keyboard|sampler|mpc|controller|turntable|monitor speakers|audio interface|mixer|mixing console/i.test(item)&&inventory.filter(x=>x===item).length<=1;
   const salePrice=Math.max(5,Number(window.recordSellValue?.(item))||(['sample-pack','drum-pack'].includes(a.collectionType)?15:10));
   const displayIcon=a.itemSold?'✓':a.collectionType==='drum-pack'?'🥁':a.collectionType==='sample-pack'?'📀':'🏆';
-  show('<h2>📦 COLLECTION VISIT</h2><p><b>'+esc(a.from)+'</b> asked whether you own <b>'+esc(item||'a specific item')+'</b>.</p>'+fsStudioSessionProgressHtml(a)+'<div class="card" style="padding:16px;background:linear-gradient(145deg,#172b31,#0b1118);border:1px solid #d5a35c88"><div style="display:flex;align-items:center;gap:14px"><div style="width:92px;height:112px;flex:0 0 92px;display:grid;place-items:center;border:2px solid #d5a35c;border-radius:9px;background:linear-gradient(145deg,#314a50,#111a20);box-shadow:inset 0 0 20px #0008,0 8px 18px #0008;font-size:42px">'+displayIcon+'</div><div style="min-width:0"><small style="color:#e8bd70;letter-spacing:1.5px;font-weight:900">'+esc(a.collectionType||'COLLECTIBLE').toUpperCase()+'</small><h3 style="margin:7px 0;color:#fff;overflow-wrap:anywhere">'+esc(item||'REQUESTED ITEM')+'</h3><p style="margin:4px 0;color:#c7d7d4;font-size:11px">'+esc(state)+'</p></div></div>'+(owned?'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px"><button onclick="window.fsStudioHubShowCollectionItem(&quot;'+id+'&quot;)">SHOW ITEM</button>'+(!gearProtected&&!a.itemSold?'<button style="border-color:#e8bd70;background:linear-gradient(135deg,#79532d,#422d1b)" onclick="window.fsStudioHubSellRequestedItem(&quot;'+id+'&quot;)">SELL TO VISITOR · '+salePrice+' COINS</button>':'')+'</div>': '')+(a.itemSold?'<p style="color:#9ee9d9;font-weight:900;margin-top:12px">SALE COMPLETE · +'+Number(a.itemSoldFor||0)+' COINS</p>':'')+(gearProtected&&!a.itemSold?'<p class="seqHint">Your last copy of this studio equipment is protected from sale.</p>':'')+(owned&&pack?'<p class="seqHint">Your visitor wants to hear what is inside this pack. Open it and preview the individual sounds together.</p><button onclick="window.openSoundPackFolder('+JSON.stringify(item).replace(/"/g,'&quot;')+')">▶ LISTEN TO REQUESTED PACK</button>':'')+'</div><button onclick="window.fsStudioHubEndVisit(&quot;'+id+'&quot;)">END VISIT & SAY GOODBYE</button><button onclick="window.openStudioHub(&quot;inbox&quot;)">BACK TO INBOX</button>');
+  show('<h2>📦 COLLECTION VISIT</h2><p><b>'+esc(a.from)+'</b> asked whether you own <b>'+esc(item||'a specific item')+'</b>.</p>'+fsStudioSessionProgressHtml(a)+'<div class="card" style="padding:16px;background:linear-gradient(145deg,#172b31,#0b1118);border:1px solid #d5a35c88"><div style="display:flex;align-items:center;gap:14px"><div style="width:92px;height:112px;flex:0 0 92px;display:grid;place-items:center;border:2px solid #d5a35c;border-radius:9px;background:linear-gradient(145deg,#314a50,#111a20);box-shadow:inset 0 0 20px #0008,0 8px 18px #0008;font-size:42px">'+displayIcon+'</div><div style="min-width:0"><small style="color:#e8bd70;letter-spacing:1.5px;font-weight:900">'+esc(a.collectionType||'COLLECTIBLE').toUpperCase()+'</small><h3 style="margin:7px 0;color:#fff;overflow-wrap:anywhere">'+esc(item||'REQUESTED ITEM')+'</h3><p style="margin:4px 0;color:#c7d7d4;font-size:11px">'+esc(state)+'</p></div></div>'+(owned?'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px"><button onclick="window.fsStudioHubShowCollectionItem(&quot;'+id+'&quot;)">SHOW ITEM TO VISITOR</button>'+(a.itemSold?'':'<button style="border-color:#e8bd70;background:linear-gradient(135deg,#79532d,#422d1b)" '+(gearProtected?'disabled title="Your last copy of essential studio gear is protected"':'onclick="window.fsStudioHubSellRequestedItem(&quot;'+id+'&quot;)"')+'>SELL TO VISITOR · '+salePrice+' COINS</button>')+'</div>': '<p class="seqHint">The requested item is not currently in your inventory, so the show and sell options are unavailable.</p>')+(a.itemSold?'<p style="color:#9ee9d9;font-weight:900;margin-top:12px">SALE COMPLETE · +'+Number(a.itemSoldFor||0)+' COINS</p>':'')+(gearProtected&&!a.itemSold?'<p class="seqHint">Your last copy of this studio equipment is protected from sale.</p>':'')+(owned&&pack?'<p class="seqHint">Your visitor wants to hear what is inside this pack. Open it and preview the individual sounds together.</p><button onclick="window.openSoundPackFolder('+JSON.stringify(item).replace(/"/g,'&quot;')+')">▶ LISTEN TO REQUESTED PACK</button>':'')+'</div><button onclick="window.fsStudioHubEndVisit(&quot;'+id+'&quot;)">END VISIT & SAY GOODBYE</button><button onclick="window.openStudioHub(&quot;inbox&quot;)">BACK TO INBOX</button>');
   window.fsStudioSessionStartProgress(id);
   return;
  }
