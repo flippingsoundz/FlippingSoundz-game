@@ -3488,7 +3488,7 @@ function fsStudioHubSeed(){
   fsStudioHubState.messages.push({id:'artist-studio-visit',from:'Nova · Recording Artist',subject:'Beatmaking collaboration invite',body:'I have an idea for a beat. Want to build it together in your studio?',kind:'session',status:'unread'});
  }
  const novaInvite=fsStudioHubState.messages.find(m=>m.id==='artist-studio-visit');
- if(novaInvite){novaInvite.kind='session';novaInvite.subject='Beatmaking collaboration invite';novaInvite.body='I have an idea for a beat. Want to build it together in your studio?';const novaAppointment=fsStudioHubState.appointments.find(a=>a.id==='artist-studio-visit');if(novaAppointment){novaAppointment.title=novaInvite.subject;novaAppointment.details=novaInvite.body;}}
+ if(novaInvite){if(novaInvite.subject==='Vocal recording visit'&&novaInvite.status==='declined')novaInvite.status='unread';novaInvite.kind='session';novaInvite.subject='Beatmaking collaboration invite';novaInvite.body='I have an idea for a beat. Want to build it together in your studio?';const novaAppointment=fsStudioHubState.appointments.find(a=>a.id==='artist-studio-visit');if(novaAppointment){novaAppointment.title=novaInvite.subject;novaAppointment.details=novaInvite.body;}}
  fsStudioHubState.relationships=fsStudioHubState.relationships||{};
  fsStudioHubSave();
 }
