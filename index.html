@@ -3473,6 +3473,8 @@ fsStudioHubState.seeded=!!fsStudioHubState.seeded;
 function fsStudioHubSave(){try{localStorage.setItem(FS_STUDIO_HUB_KEY,JSON.stringify(fsStudioHubState))}catch(e){say('Studio Hub could not save · device storage may be full.')}}
 let fsStudioHubRecovered=false;
 function fsStudioHubSeed(){
+ // Repair older saves where an accepted inbox request never gained its calendar entry.
+ for(const msg of fsStudioHubState.messages){if(msg&&['visit','session'].includes(msg.kind)&&msg.status==='accepted'&&!fsStudioHubState.appointments.some(a=>a.id===msg.id)){fsStudioHubState.appointments.push({id:msg.id,from:msg.from,title:msg.subject,details:msg.body,status:'upcoming',when:'When you are home and ready'});}}
  if(!fsStudioHubRecovered){fsStudioHubRecovered=true;for(const a of fsStudioHubState.appointments){if(a&&['arriving','visiting','in-session'].includes(a.status)){a.status='upcoming';delete a.sessionStartedAt;delete a.sessionType;delete a.selectedBeat;delete a.beatPlayed;delete a.feedback;delete a.rewarded;delete a.vocalTakeName;}}}
  if(!fsStudioHubState.seeded){
   fsStudioHubState.seeded=true;
@@ -3520,8 +3522,8 @@ function fsStudioHubUpdateVisitor(dt){
  v.position.y=Math.abs(Math.sin(phase*2))*.035;
 }
 window.fsStudioHubWelcome=(id)=>{
- if(!inRoom||activeBuilding?.type!=='apartment'){say('YOU CAN ONLY WELCOME A VISITOR WHILE YOU ARE HOME.');return}
- const appointment=fsStudioHubState.appointments.find(a=>a.id===id);
+ if(!inRoom||activeBuilding?.type!=='apartment'){say('GO INSIDE YOUR APARTMENT AND OPEN STUDIO HQ TO WELCOME YOUR VISITOR.');return}
+ const appointment=fsStudioHubState.appointments.find(a=>a.id===id)||(()=>{const msg=fsStudioHubState.messages.find(m=>m.id===id&&['visit','session'].includes(m.kind)&&m.status==='accepted');if(!msg)return null;const a={id:msg.id,from:msg.from,title:msg.subject,details:msg.body,status:'upcoming',when:'When you are home and ready'};fsStudioHubState.appointments.push(a);return a})();
  if(!appointment||appointment.status!=='upcoming')return;
  if(fsStudioHubVisitor){say(fsStudioHubActiveVisitorId===id?'YOUR GUEST IS ALREADY AT YOUR STUDIO.':'FINISH YOUR CURRENT STUDIO VISIT FIRST.');return}
  if(!fsStudioHubVisitor){
@@ -3545,10 +3547,23 @@ window.fsStudioHubWelcome=(id)=>{
  appointment.status='arriving';
  fsStudioHubSave();window.openStudioHub();
 };
+function fsStudioHubAddRecordingRig(visitor){
+ if(!visitor||visitor.userData.fsRecordingRig)return;
+ const rig=new THREE.Group(),metal=new THREE.MeshStandardMaterial({color:0x87969a,metalness:.72,roughness:.3}),black=new THREE.MeshStandardMaterial({color:0x11191e,metalness:.28,roughness:.48}),foam=new THREE.MeshStandardMaterial({color:0x252d31,roughness:.9}),gold=new THREE.MeshStandardMaterial({color:0xd9a85e,metalness:.55,roughness:.35});
+ // Headphones sit over the visitor's ears; the mic is positioned in front of their mouth.
+ const band=new THREE.Mesh(new THREE.TorusGeometry(.245,.035,8,24,Math.PI),black);band.rotation.z=Math.PI;band.position.set(0,2.13,0);rig.add(band);
+ for(const side of [-1,1]){const cup=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.09,16),black);cup.rotation.z=Math.PI/2;cup.position.set(side*.235,1.91,0);rig.add(cup);const pad=new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,.095,16),foam);pad.rotation.z=Math.PI/2;pad.position.set(side*.285,1.91,0);rig.add(pad);}
+ const stand=new THREE.Mesh(new THREE.CylinderGeometry(.018,.025,.92,10),metal);stand.position.set(.48,.48,.48);rig.add(stand);
+ const boom=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.52,8),metal);boom.position.set(.34,1.08,.48);boom.rotation.z=-.42;rig.add(boom);
+ const mic=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.2,12),black);mic.rotation.x=Math.PI/2;mic.position.set(.2,1.55,.52);rig.add(mic);
+ const grille=new THREE.Mesh(new THREE.SphereGeometry(.057,12,8),metal);grille.position.copy(mic.position);grille.position.z+=.02;rig.add(grille);
+ if(inventory.includes('Pop Filter')||studioEquipment.includes('Pop Filter')){const stem=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.42,8),black);stem.position.set(.12,1.53,.61);stem.rotation.z=.18;rig.add(stem);const ring=new THREE.Mesh(new THREE.TorusGeometry(.135,.012,8,28),gold);ring.position.set(.1,1.72,.64);rig.add(ring);const mesh=new THREE.Mesh(new THREE.CircleGeometry(.125,28),new THREE.MeshBasicMaterial({color:0x25363b,transparent:true,opacity:.72,side:THREE.DoubleSide}));mesh.position.set(.1,1.72,.645);rig.add(mesh);}
+ visitor.add(rig);visitor.userData.fsRecordingRig=rig;
+}
 window.fsStudioHubStartSession=(id)=>{
  if(!inRoom||activeBuilding?.type!=='apartment'||!fsStudioHubVisitor||Array.isArray(fsStudioHubVisitor.userData.fsWalkPath)||fsStudioHubActiveVisitorId!==id){say('WELCOME YOUR GUEST HOME BEFORE STARTING A SESSION.');return}
  const appointment=fsStudioHubState.appointments.find(a=>a.id===id);if(!appointment)return;
- appointment.status='in-session';appointment.sessionStartedAt=Date.now();appointment.sessionType=appointment.from.includes('Nova')?'artist':'producer';appointment.selectedBeat=null;appointment.beatPlayed=false;appointment.feedback=null;appointment.rewarded=false;appointment.vocalTakeName='';fsStudioHubSave();
+ appointment.status='in-session';appointment.sessionStartedAt=Date.now();appointment.sessionType=appointment.from.includes('Nova')?'artist':'producer';if(appointment.sessionType==='artist')fsStudioHubAddRecordingRig(fsStudioHubVisitor);appointment.selectedBeat=null;appointment.beatPlayed=false;appointment.feedback=null;appointment.rewarded=false;appointment.vocalTakeName='';fsStudioHubSave();
  window.fsStudioHubOpenSession(id);
 };
 function fsStudioHubRelationship(name,addPoints=0){
@@ -3650,7 +3665,9 @@ window.fsStudioHubRespond=(id,decision)=>{
  const msg=fsStudioHubState.messages.find(m=>m.id===id);if(!msg)return;
  if(decision==='accept'&&(msg.kind==='visit'||msg.kind==='session')){
   msg.status='accepted';
-  if(!fsStudioHubState.appointments.some(a=>a.id===id))fsStudioHubState.appointments.push({id,from:msg.from,title:msg.subject,details:msg.body,status:'upcoming',when:'When you are home and ready'});
+  let appointment=fsStudioHubState.appointments.find(a=>a.id===id);
+  if(!appointment){appointment={id,from:msg.from,title:msg.subject,details:msg.body,status:'upcoming',when:'When you are home and ready'};fsStudioHubState.appointments.push(appointment)}
+  else if(['declined','completed'].includes(appointment.status))appointment.status='upcoming';
  }else if(decision==='decline'){msg.status='declined'}
  else{msg.status='read'}
  fsStudioHubSave();window.openStudioHub();
@@ -3676,6 +3693,8 @@ window.openStudioHub=(tab)=>{
  if(!inRoom||activeBuilding?.type!=='apartment'){say('THE STUDIO HUB IS ONLY AVAILABLE FROM YOUR HOME STUDIO COMPUTER.');return}
  if(['inbox','calendar','beats','producers'].includes(tab))fsStudioHubTab=tab;
  fsStudioHubSeed();
+ // Keep the calendar and accepted inbox requests in sync on every Hub open.
+ for(const msg of fsStudioHubState.messages){if(msg&&['visit','session'].includes(msg.kind)&&msg.status==='accepted'&&!fsStudioHubState.appointments.some(a=>a.id===msg.id))fsStudioHubState.appointments.push({id:msg.id,from:msg.from,title:msg.subject,details:msg.body,status:'upcoming',when:'When you are home and ready'});}
  const esc=v=>safeMusicText(String(v??''));
  const unread=fsStudioHubState.messages.filter(m=>m.status==='unread').length;
  const inbox=fsStudioHubState.messages.map(m=>{
