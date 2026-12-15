@@ -3470,6 +3470,7 @@ fsStudioHubState.appointments=Array.isArray(fsStudioHubState.appointments)?fsStu
 fsStudioHubState.history=Array.isArray(fsStudioHubState.history)?fsStudioHubState.history.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):[];
 fsStudioHubState.relationships=fsStudioHubState.relationships&&typeof fsStudioHubState.relationships==='object'&&!Array.isArray(fsStudioHubState.relationships)?fsStudioHubState.relationships:{};
 fsStudioHubState.seeded=!!fsStudioHubState.seeded;
+fsStudioHubState.collectionAsked=Array.isArray(fsStudioHubState.collectionAsked)?fsStudioHubState.collectionAsked:[];
 function fsStudioHubSave(){try{localStorage.setItem(FS_STUDIO_HUB_KEY,JSON.stringify(fsStudioHubState))}catch(e){say('Studio Hub could not save · device storage may be full.')}}
 let fsStudioHubRecovered=false;
 function fsStudioHubSeed(){
@@ -3489,8 +3490,22 @@ function fsStudioHubSeed(){
  }
  const novaInvite=fsStudioHubState.messages.find(m=>m.id==='artist-studio-visit');
  if(novaInvite){if(novaInvite.subject==='Vocal recording visit'&&novaInvite.status==='declined')novaInvite.status='unread';novaInvite.kind='session';novaInvite.subject='Beatmaking collaboration invite';novaInvite.body='I have an idea for a beat. Want to build it together in your studio?';const novaAppointment=fsStudioHubState.appointments.find(a=>a.id==='artist-studio-visit');if(novaAppointment){novaAppointment.title=novaInvite.subject;novaAppointment.details=novaInvite.body;}}
+ const producerInvite=fsStudioHubState.messages.find(m=>m.id==='producer-session-invite');
+ if(producerInvite&&producerInvite.subject==='Recording session invitation'){producerInvite.kind='session';producerInvite.subject='Beat listening request';producerInvite.body='I would love to hear one of your saved beats. Can I visit your studio and listen?';}
  fsStudioHubState.relationships=fsStudioHubState.relationships||{};
  fsStudioHubSave();
+}
+function fsStudioHubEnsureCollectionRequests(){
+ const owned=Array.isArray(inventory)?inventory.map(x=>String(x)):[];
+ if(!owned.length)return;
+ const rules=[
+  {type:'collectible',test:n=>!/(sample|break|loop|chop|drum.?pack|drum.?kit|deep kicks|underground snares|crisp snares|hi.?hats|claps|percussion|experimental|fx pack|cinematic|sci.?fi|street action)/i.test(n),from:'Rae · Sound Collector',subject:'Specific collectible request',make:n=>'Do you have '+n+' in your collection? I would love to see it when I visit your studio.'},
+  {type:'sample-pack',test:n=>/(sample|break|soul|loop|chop)/i.test(n)&&!/(fx pack|cinematic|sci.?fi|street action)/i.test(n),from:'Miko Vale · Sample Collector',subject:'Sample pack request',make:n=>'Have you picked up '+n+'? I would love to hear a few sounds from that pack.'},
+  {type:'drum-pack',test:n=>/(drum.?pack|drum.?kit|808|deep kicks|underground snares|crisp snares|hi.?hats|claps|percussion|experimental)/i.test(n),from:'Jett Mercer · Drum Collector',subject:'Drum pack request',make:n=>'Do you own '+n+'? I would love to hear the drums from that pack.'}
+ ];
+ let changed=false;
+ for(const rule of rules){const item=owned.find(rule.test);if(!item)continue;const id='collection-'+rule.type+'-'+item.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48);if(fsStudioHubState.collectionAsked.includes(id))continue;fsStudioHubState.collectionAsked.push(id);fsStudioHubState.messages.push({id,from:rule.from,subject:rule.subject+' · '+item,body:rule.make(item),kind:'collection',requestType:'collection',collectionType:rule.type,requestedItem:item,status:'unread'});changed=true;}
+ if(changed)fsStudioHubSave();
 }
 
 let fsStudioHubVisitor=null,fsStudioHubActiveVisitorId=null,fsStudioHubBeatBackup=null;
@@ -3525,7 +3540,7 @@ function fsStudioHubUpdateVisitor(dt){
 }
 window.fsStudioHubWelcome=(id)=>{
  if(!inRoom||activeBuilding?.type!=='apartment'){say('GO INSIDE YOUR APARTMENT AND OPEN STUDIO HQ TO WELCOME YOUR VISITOR.');return}
- const appointment=fsStudioHubState.appointments.find(a=>a.id===id)||(()=>{const msg=fsStudioHubState.messages.find(m=>m.id===id&&['visit','session'].includes(m.kind)&&m.status==='accepted');if(!msg)return null;const a={id:msg.id,from:msg.from,title:msg.subject,details:msg.body,status:'upcoming',when:'When you are home and ready'};fsStudioHubState.appointments.push(a);return a})();
+ const appointment=fsStudioHubState.appointments.find(a=>a.id===id)||(()=>{const msg=fsStudioHubState.messages.find(m=>m.id===id&&['visit','session','collection'].includes(m.kind)&&m.status==='accepted');if(!msg)return null;const a={id:msg.id,from:msg.from,title:msg.subject,details:msg.body,requestType:msg.requestType||'',collectionType:msg.collectionType||'',requestedItem:msg.requestedItem||'',status:'upcoming',when:'When you are home and ready'};fsStudioHubState.appointments.push(a);return a})();
  if(!appointment||appointment.status!=='upcoming')return;
  if(fsStudioHubVisitor){say(fsStudioHubActiveVisitorId===id?'YOUR GUEST IS ALREADY AT YOUR STUDIO.':'FINISH YOUR CURRENT STUDIO VISIT FIRST.');return}
  if(!fsStudioHubVisitor){
@@ -3552,7 +3567,7 @@ window.fsStudioHubWelcome=(id)=>{
 window.fsStudioHubStartSession=(id)=>{
  if(!inRoom||activeBuilding?.type!=='apartment'||!fsStudioHubVisitor||Array.isArray(fsStudioHubVisitor.userData.fsWalkPath)||fsStudioHubActiveVisitorId!==id){say('WELCOME YOUR GUEST HOME BEFORE STARTING A SESSION.');return}
  const appointment=fsStudioHubState.appointments.find(a=>a.id===id);if(!appointment)return;
- appointment.status='in-session';appointment.sessionStartedAt=Date.now();appointment.sessionType=appointment.from.includes('Nova')?'beatmaker':'producer';appointment.collabRequested=appointment.sessionType==='beatmaker';appointment.selectedBeat=null;appointment.beatPlayed=false;appointment.feedback=null;appointment.rewarded=false;fsStudioHubSave();
+ appointment.status='in-session';appointment.sessionStartedAt=Date.now();appointment.sessionType=appointment.requestType==='collection'?'collection':(appointment.from.includes('Nova')?'beatmaker':'producer');appointment.collabRequested=appointment.sessionType==='beatmaker';appointment.selectedBeat=null;appointment.beatPlayed=false;appointment.feedback=null;appointment.rewarded=false;fsStudioHubSave();
  window.fsStudioHubOpenSession(id);
 };
 function fsStudioHubRelationship(name,addPoints=0){
@@ -3581,10 +3596,24 @@ window.fsStudioHubCollaborateInBeatmaker=id=>{
  }
  window.kit();
 };
+window.fsStudioHubShowCollectionItem=id=>{
+ const a=fsStudioHubState.appointments.find(x=>x.id===id);
+ if(!a||a.status!=='in-session'||a.sessionType!=='collection')return;
+ if(!a.requestedItem||!Array.isArray(inventory)||!inventory.includes(a.requestedItem)){say('YOU DO NOT OWN THAT ITEM ANYMORE.');return}
+ a.itemShown=true;fsStudioHubRelationship(a.from,1);fsStudioHubSave();say('YOU SHOWED '+a.requestedItem+' TO '+a.from+'.');window.fsStudioHubOpenSession(id);
+};
 window.fsStudioHubOpenSession=id=>{
  if(!inRoom||activeBuilding?.type!=='apartment'){say('STUDIO SESSIONS ARE ONLY AVAILABLE AT HOME.');return}
  const a=fsStudioHubState.appointments.find(x=>x.id===id);if(!a||a.status!=='in-session')return;
  const esc=safeMusicText,rel=fsStudioHubRelationship(a.from),profile=fsStudioHubProducerProfile(a.from);
+ if(a.sessionType==='collection'){
+  const item=String(a.requestedItem||'');
+  const owned=!!item&&Array.isArray(inventory)&&inventory.includes(item);
+  const pack=['sample-pack','drum-pack'].includes(a.collectionType);
+  const state=owned?(a.itemShown?'You showed this item to your visitor.':'This item is in your inventory and ready to show.'):'You no longer own this item, so you cannot show it.';
+  show('<h2>📦 COLLECTION VISIT</h2><p><b>'+esc(a.from)+'</b> asked whether you own <b>'+esc(item||'a specific item')+'</b>.</p><div class="card"><b>'+esc(a.collectionType||'COLLECTIBLE').toUpperCase()+'</b><p>'+esc(state)+'</p>'+(owned?'<button onclick="window.fsStudioHubShowCollectionItem(&quot;'+id+'&quot;)">SHOW ITEM TO VISITOR</button>':'')+(owned&&pack?'<button onclick="window.openSoundPackFolder('+JSON.stringify(item).replace(/"/g,'&quot;')+')">OPEN PACK FOLDER</button>':'')+'</div><button onclick="window.fsStudioHubEndVisit(&quot;'+id+'&quot;)">END VISIT & SAY GOODBYE</button><button onclick="window.openStudioHub(&quot;calendar&quot;)">BACK TO CALENDAR</button>');
+  return;
+ }
  if(a.sessionType==='beatmaker'){
   const collab=a.collabRequested?'<div class="card"><b>🤝 BEATMAKING COLLABORATION</b><p>'+esc(a.from)+' invited you to build a beat together. Open the Beatmaker and experiment with drums, samples and melodies while your visitor is here.</p><p class="streetNote">RELATIONSHIP · LEVEL '+rel.level+' · '+esc(rel.title)+'</p></div>':'<div class="card"><b>BEAT SESSION</b><p>'+esc(a.from)+' is hanging out in your studio. You can build a beat together if you both feel like it.</p></div>';
   show('<h2>🥁 BEATMAKING COLLAB SESSION</h2><p><b>'+esc(a.from)+'</b> wants to make beats with you. No microphone or vocal recording is needed — just make music together.</p>'+fsStudioSessionProgressHtml(a)+collab+'<button onclick="window.fsStudioHubCollaborateInBeatmaker(&quot;'+id+'&quot;)">🎛️ OPEN BEATMAKER</button><button onclick="window.fsStudioHubCompleteArtistSession(&quot;'+id+'&quot;)">COMPLETE BEAT SESSION</button><button onclick="window.fsStudioHubRestoreBeatmaker?.();window.openStudioHub(&quot;calendar&quot;)">BACK TO STUDIO HUB</button>');
@@ -3645,6 +3674,8 @@ window.fsStudioHubEndVisit=(id)=>{
   let experience='Thanks for having me over. It was good to spend time in your studio and hear what you are working on.';
   if(appointment.sessionType==='beatmaker'){
    experience='Thanks for making beats with me. I had fun experimenting in your studio — let’s build another one soon!';
+  }else if(appointment.sessionType==='collection'){
+   experience=appointment.itemShown?'Thanks for showing me '+(appointment.requestedItem||'that item')+' from your collection. It was great to see what you have picked up!':'Thanks for letting me visit. Maybe next time you can show me '+(appointment.requestedItem||'that item')+'!';
   }else if(appointment.sessionType==='producer'){
    if(appointment.feedback){
     experience='I listened to “'+(appointment.selectedBeat?.name||'your beat')+'”. '+appointment.feedback.title+': '+appointment.feedback.tip+' Thanks for sharing your work with me.';
@@ -3667,10 +3698,10 @@ window.fsStudioHubEndVisit=(id)=>{
 
 window.fsStudioHubRespond=(id,decision)=>{
  const msg=fsStudioHubState.messages.find(m=>m.id===id);if(!msg)return;
- if(decision==='accept'&&(msg.kind==='visit'||msg.kind==='session')){
+ if(decision==='accept'&&['visit','session','collection'].includes(msg.kind)){
   msg.status='accepted';
   let appointment=fsStudioHubState.appointments.find(a=>a.id===id);
-  if(!appointment){appointment={id,from:msg.from,title:msg.subject,details:msg.body,status:'upcoming',when:'When you are home and ready'};fsStudioHubState.appointments.push(appointment)}
+  if(!appointment){appointment={id,from:msg.from,title:msg.subject,details:msg.body,requestType:msg.requestType||'',collectionType:msg.collectionType||'',requestedItem:msg.requestedItem||'',status:'upcoming',when:'When you are home and ready'};fsStudioHubState.appointments.push(appointment)}
   else if(['declined','completed'].includes(appointment.status))appointment.status='upcoming';
  }else if(decision==='decline'){msg.status='declined'}
  else{msg.status='read'}
@@ -3697,8 +3728,9 @@ window.openStudioHub=(tab)=>{
  if(!inRoom||activeBuilding?.type!=='apartment'){say('THE STUDIO HUB IS ONLY AVAILABLE FROM YOUR HOME STUDIO COMPUTER.');return}
  if(['inbox','calendar','beats','producers'].includes(tab))fsStudioHubTab=tab;
  fsStudioHubSeed();
- // Keep the calendar and accepted inbox requests in sync on every Hub open.
- for(const msg of fsStudioHubState.messages){if(msg&&['visit','session'].includes(msg.kind)&&msg.status==='accepted'&&!fsStudioHubState.appointments.some(a=>a.id===msg.id))fsStudioHubState.appointments.push({id:msg.id,from:msg.from,title:msg.subject,details:msg.body,status:'upcoming',when:'When you are home and ready'});}
+ fsStudioHubEnsureCollectionRequests();
+ // Keep accepted visitor and collection requests synced to the calendar.
+ for(const msg of fsStudioHubState.messages){if(msg&&['visit','session','collection'].includes(msg.kind)&&msg.status==='accepted'&&!fsStudioHubState.appointments.some(a=>a.id===msg.id))fsStudioHubState.appointments.push({id:msg.id,from:msg.from,title:msg.subject,details:msg.body,requestType:msg.requestType||'',collectionType:msg.collectionType||'',requestedItem:msg.requestedItem||'',status:'upcoming',when:'When you are home and ready'});}
  const esc=v=>safeMusicText(String(v??''));
  const unread=fsStudioHubState.messages.filter(m=>m.status==='unread').length;
  const inbox=fsStudioHubState.messages.map(m=>{
@@ -3706,8 +3738,8 @@ window.openStudioHub=(tab)=>{
   const completed=!!(linkedAppointment&&['completed','session-complete'].includes(linkedAppointment.status));
   let action='';
   if(m.kind==='delivery')action='<button onclick="window.fsStudioHubRespond(&quot;'+m.id+'&quot;,&quot;read&quot;);window.openProducerDeliveries(&quot;Sol · Garden Producer&quot;)">VIEW COLLECTOR REQUESTS</button>';
-  else if((m.kind==='visit'||m.kind==='session')&&m.status==='unread')action='<button onclick="window.fsStudioHubRespond(&quot;'+m.id+'&quot;,&quot;accept&quot;)">ACCEPT</button><button onclick="window.fsStudioHubRespond(&quot;'+m.id+'&quot;,&quot;decline&quot;)">DECLINE</button>';
-  else if((m.kind==='visit'||m.kind==='session')&&m.status==='accepted'&&linkedAppointment?.status==='upcoming')action='<button onclick="window.fsStudioHubWelcome(&quot;'+m.id+'&quot;)">WELCOME VISITOR HOME</button><button onclick="window.openStudioHub(&quot;calendar&quot;)">VIEW CALENDAR</button>';
+  else if(['visit','session','collection'].includes(m.kind)&&m.status==='unread')action='<button onclick="window.fsStudioHubRespond(&quot;'+m.id+'&quot;,&quot;accept&quot;)">ACCEPT</button><button onclick="window.fsStudioHubRespond(&quot;'+m.id+'&quot;,&quot;decline&quot;)">DECLINE</button>';
+  else if(['visit','session','collection'].includes(m.kind)&&m.status==='accepted'&&linkedAppointment?.status==='upcoming')action='<button onclick="window.fsStudioHubWelcome(&quot;'+m.id+'&quot;)">WELCOME VISITOR HOME</button><button onclick="window.openStudioHub(&quot;calendar&quot;)">VIEW CALENDAR</button>';
   else if(m.kind==='feedback'&&m.status==='unread')action='<button onclick="window.fsStudioHubRespond(&quot;'+m.id+'&quot;,&quot;read&quot;)">MARK AS READ</button>';
   else action='<span class="streetNote">'+esc(m.status.toUpperCase())+'</span>';
   if(m.kind==='feedback'||m.status!=='unread'||completed)action+='<button onclick="window.fsStudioHubDeleteMessage(&quot;'+m.id+'&quot;)">DELETE FROM INBOX</button>';
