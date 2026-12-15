@@ -3525,7 +3525,7 @@ function fsStudioHubUpdateVisitor(dt){
    delete v.userData.fsWalkPath;v.userData.walking=false;v.position.y=0;
    for(const i of [3,4,5,6])if(v.children[i])v.children[i].rotation.set(0,0,0);
    const appointment=fsStudioHubState.appointments.find(a=>a.id===fsStudioHubActiveVisitorId);
-   if(appointment&&appointment.status==='arriving'){appointment.status='visiting';appointment.sessionStartedAt=Date.now();fsStudioHubSave();fsStudioSessionStartProgress(appointment.id);say(appointment.from+' has arrived at your studio. Your visit timer has started.');}
+   if(appointment&&appointment.status==='arriving'){appointment.status='visiting';fsStudioHubSave();say(appointment.from+' has arrived at your studio. Start the session whenever you are ready.');}
    return;
   }
   return;
@@ -3570,7 +3570,7 @@ window.fsStudioHubWelcome=(id)=>{
 window.fsStudioHubStartSession=(id)=>{
  if(!inRoom||activeBuilding?.type!=='apartment'||!fsStudioHubVisitor||Array.isArray(fsStudioHubVisitor.userData.fsWalkPath)||fsStudioHubActiveVisitorId!==id){say('WELCOME YOUR GUEST HOME BEFORE STARTING A SESSION.');return}
  const appointment=fsStudioHubState.appointments.find(a=>a.id===id);if(!appointment)return;
- appointment.status='in-session';appointment.sessionStartedAt=Number(appointment.sessionStartedAt)||Date.now();appointment.sessionType=appointment.requestType==='collection'?'collection':(appointment.from.includes('Nova')?'beatmaker':'producer');appointment.collabRequested=appointment.sessionType==='beatmaker';appointment.selectedBeat=null;appointment.beatPlayed=false;appointment.feedback=null;appointment.rewarded=false;fsStudioHubSave();
+ appointment.status='in-session';appointment.sessionType=appointment.requestType==='collection'?'collection':(appointment.from.includes('Nova')?'beatmaker':'producer');appointment.sessionStartedAt=Date.now();appointment.collabRequested=appointment.sessionType==='beatmaker';appointment.selectedBeat=null;appointment.beatPlayed=false;appointment.feedback=null;appointment.rewarded=false;fsStudioHubSave();
  window.fsStudioHubOpenSession(id);
 };
 function fsStudioHubRelationship(name,addPoints=0){
@@ -3583,8 +3583,10 @@ function fsStudioHubRelationship(name,addPoints=0){
  fsStudioHubState.relationships[key]=rel;return rel;
 }
 const FS_STUDIO_SESSION_MIN_MS=120000;
+const FS_STUDIO_EXTENDED_SESSION_MS=240000;
 let fsStudioSessionProgressTimer=null;
-function fsStudioSessionRemaining(a){return Math.max(0,FS_STUDIO_SESSION_MIN_MS-(Date.now()-Number(a.sessionStartedAt||Date.now())))}
+function fsStudioSessionDuration(a){return a&&['beatmaker','producer'].includes(a.sessionType)?FS_STUDIO_EXTENDED_SESSION_MS:FS_STUDIO_SESSION_MIN_MS}
+function fsStudioSessionRemaining(a){return Math.max(0,fsStudioSessionDuration(a)-(Date.now()-Number(a.sessionStartedAt||Date.now())))}
 function fsStudioSessionProgressHtml(a){return '<div class="card" id="fsStudioSessionProgress" data-session-id="'+String(a.id).replace(/[^a-z0-9_-]/gi,'')+'"><b>LIVE BEAT SESSION · GROOVE VISUALIZER</b><style>@keyframes fsWavePulse{0%,100%{transform:scaleY(.22);opacity:.55}50%{transform:scaleY(1);opacity:1}}.fs-live-wave{height:48px;display:flex;align-items:center;gap:3px;overflow:hidden;background:#172329;border:1px solid #53616a;border-radius:9px;padding:5px 8px;margin:10px 0}.fs-live-wave i{display:block;flex:1;min-width:2px;height:90%;border-radius:4px;background:linear-gradient(180deg,#62d7c1,#d9a85e);transform:scaleY(.3);animation:fsWavePulse .75s ease-in-out infinite alternate;animation-delay:calc(var(--n)*-0.055s)}.fs-live-wave i:nth-child(3n){animation-duration:.58s}.fs-live-wave i:nth-child(4n){animation-duration:.92s}.fs-session-countdown{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;color:#c9d8d5;font-size:11px}.fs-session-countdown strong{font-size:22px;letter-spacing:1px;color:#f0c17d;font-variant-numeric:tabular-nums}</style><div class="fs-live-wave" aria-label="Live session groove waveform">'+Array.from({length:36},(_,i)=>'<i style="--n:'+i+';height:'+(22+((i*17)%75))+'%"></i>').join('')+'</div><div class="fs-session-countdown"><span id="fsStudioSessionProgressText">SESSION IN PROGRESS</span><strong id="fsStudioSessionTimer">02:00</strong></div></div>'}
 function fsStudioSessionProgressTick(id){const a=fsStudioHubState.appointments.find(x=>x.id===id);if(!a||!['visiting','in-session'].includes(a.status)){if(fsStudioSessionProgressTimer)clearInterval(fsStudioSessionProgressTimer);fsStudioSessionProgressTimer=null;return}const left=fsStudioSessionRemaining(a),seconds=Math.ceil(left/1000),timer=document.querySelector('#fsStudioSessionTimer'),label=document.querySelector('#fsStudioSessionProgressText');if(timer)timer.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');if(label)label.textContent=left?'SESSION IN PROGRESS · GROOVE BUILDING':'SESSION FINISHED · YOU CAN WRAP UP';if(!left&&fsStudioSessionProgressTimer){clearInterval(fsStudioSessionProgressTimer);fsStudioSessionProgressTimer=null}}
 function fsStudioSessionStartProgress(id){if(fsStudioSessionProgressTimer)clearInterval(fsStudioSessionProgressTimer);fsStudioSessionProgressTick(id);fsStudioSessionProgressTimer=setInterval(()=>fsStudioSessionProgressTick(id),1000)}
