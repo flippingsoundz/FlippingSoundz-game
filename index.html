@@ -3663,6 +3663,7 @@ window.fsStudioHubCompleteArtistSession=id=>{
 window.fsStudioHubEndVisit=(id)=>{
  if(!inRoom||activeBuilding?.type!=='apartment')return;
  const appointment=fsStudioHubState.appointments.find(a=>a.id===id);if(!appointment||fsStudioHubActiveVisitorId!==id||!fsStudioHubVisitor||!['visiting','in-session','session-complete'].includes(appointment.status))return;
+ if(appointment.status==='in-session'){const left=fsStudioSessionRemaining(appointment);if(left){say('VISITOR SESSION STILL RUNNING · '+Math.ceil(left/1000)+' SECONDS LEFT.');return}}
  window.fsStudioHubRestoreBeatmaker?.();window.stopPattern?.();
  if(fsStudioHubVisitor){interiorRoom.remove(fsStudioHubVisitor);fsStudioHubVisitor=null}
  fsStudioHubActiveVisitorId=null;
