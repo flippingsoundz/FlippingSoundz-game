@@ -3570,13 +3570,24 @@ function fsStudioSessionRemaining(a){return Math.max(0,FS_STUDIO_SESSION_MIN_MS-
 function fsStudioSessionProgressHtml(a){return '<div class="card" id="fsStudioSessionProgress" data-session-id="'+String(a.id).replace(/[^a-z0-9_-]/gi,'')+'"><b>LIVE BEAT SESSION · GROOVE VISUALIZER</b><style>@keyframes fsWavePulse{0%,100%{transform:scaleY(.22);opacity:.55}50%{transform:scaleY(1);opacity:1}}.fs-live-wave{height:48px;display:flex;align-items:center;gap:3px;overflow:hidden;background:#172329;border:1px solid #53616a;border-radius:9px;padding:5px 8px;margin:10px 0}.fs-live-wave i{display:block;flex:1;min-width:2px;height:90%;border-radius:4px;background:linear-gradient(180deg,#62d7c1,#d9a85e);transform:scaleY(.3);animation:fsWavePulse .75s ease-in-out infinite alternate;animation-delay:calc(var(--n)*-0.055s)}.fs-live-wave i:nth-child(3n){animation-duration:.58s}.fs-live-wave i:nth-child(4n){animation-duration:.92s}</style><div class="fs-live-wave" aria-label="Session recording waveform">'+Array.from({length:36},(_,i)=>'<i style="--n:'+i+';height:'+(22+((i*17)%75))+'%"></i>').join('')+'</div><p id="fsStudioSessionProgressText" class="streetNote">BEAT SESSION IN PROGRESS</p></div>'}
 function fsStudioSessionProgressTick(id){const a=fsStudioHubState.appointments.find(x=>x.id===id);if(!a||a.status!=='in-session'){if(fsStudioSessionProgressTimer)clearInterval(fsStudioSessionProgressTimer);fsStudioSessionProgressTimer=null;return}const left=fsStudioSessionRemaining(a),label=document.querySelector('#fsStudioSessionProgressText');if(label)label.textContent=left?'BEAT SESSION IN PROGRESS · GROOVE BUILDING':'BEAT SESSION READY · YOU CAN FINISH NOW';if(!left&&fsStudioSessionProgressTimer){clearInterval(fsStudioSessionProgressTimer);fsStudioSessionProgressTimer=null}}
 function fsStudioSessionStartProgress(id){if(fsStudioSessionProgressTimer)clearInterval(fsStudioSessionProgressTimer);fsStudioSessionProgressTick(id);fsStudioSessionProgressTimer=setInterval(()=>fsStudioSessionProgressTick(id),1000)}
+window.fsStudioHubCollaborateInBeatmaker=id=>{
+ const a=fsStudioHubState.appointments.find(x=>x.id===id);
+ if(!a||a.status!=='in-session'||a.sessionType!=='beatmaker'||!a.collabRequested)return;
+ if(!a.collabPatternAdded){
+  const add=(re,steps)=>{const t=seqTracks.find(x=>re.test(x.name));if(!t)return;t.steps=Array.isArray(t.steps)?t.steps:[];for(const step of steps)if(!t.steps.includes(step))t.steps.push(step);};
+  add(/kick/i,[0,7,8,14]);add(/snare/i,[4,12]);add(/hat/i,[0,2,4,6,8,10,12,14]);
+  a.collabPatternAdded=true;fsStudioHubSave();
+  say(a.from+' laid down a starter groove. Add your own sounds and shape it together!');
+ }
+ window.kit();
+};
 window.fsStudioHubOpenSession=id=>{
  if(!inRoom||activeBuilding?.type!=='apartment'){say('STUDIO SESSIONS ARE ONLY AVAILABLE AT HOME.');return}
  const a=fsStudioHubState.appointments.find(x=>x.id===id);if(!a||a.status!=='in-session')return;
  const esc=safeMusicText,rel=fsStudioHubRelationship(a.from),profile=fsStudioHubProducerProfile(a.from);
  if(a.sessionType==='beatmaker'){
   const collab=a.collabRequested?'<div class="card"><b>🤝 BEATMAKING COLLABORATION</b><p>'+esc(a.from)+' invited you to build a beat together. Open the Beatmaker and experiment with drums, samples and melodies while your visitor is here.</p><p class="streetNote">RELATIONSHIP · LEVEL '+rel.level+' · '+esc(rel.title)+'</p></div>':'<div class="card"><b>BEAT SESSION</b><p>'+esc(a.from)+' is hanging out in your studio. You can build a beat together if you both feel like it.</p></div>';
-  show('<h2>🥁 BEATMAKING COLLAB SESSION</h2><p><b>'+esc(a.from)+'</b> wants to make beats with you. No microphone or vocal recording is needed — just make music together.</p>'+fsStudioSessionProgressHtml(a)+collab+'<button onclick="window.kit()">🎛️ OPEN BEATMAKER</button><button onclick="window.fsStudioHubCompleteArtistSession(&quot;'+id+'&quot;)">COMPLETE BEAT SESSION</button><button onclick="window.fsStudioHubRestoreBeatmaker?.();window.openStudioHub(&quot;calendar&quot;)">BACK TO STUDIO HUB</button>');
+  show('<h2>🥁 BEATMAKING COLLAB SESSION</h2><p><b>'+esc(a.from)+'</b> wants to make beats with you. No microphone or vocal recording is needed — just make music together.</p>'+fsStudioSessionProgressHtml(a)+collab+'<button onclick="window.fsStudioHubCollaborateInBeatmaker(&quot;'+id+'&quot;)">🎛️ OPEN BEATMAKER</button><button onclick="window.fsStudioHubCompleteArtistSession(&quot;'+id+'&quot;)">COMPLETE BEAT SESSION</button><button onclick="window.fsStudioHubRestoreBeatmaker?.();window.openStudioHub(&quot;calendar&quot;)">BACK TO STUDIO HUB</button>');
   window.fsStudioSessionStartProgress(id);
   return;
  }
