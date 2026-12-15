@@ -3587,13 +3587,20 @@ function fsStudioSessionStartProgress(id){if(fsStudioSessionProgressTimer)clearI
 window.fsStudioHubCollaborateInBeatmaker=id=>{
  const a=fsStudioHubState.appointments.find(x=>x.id===id);
  if(!a||a.status!=='in-session'||a.sessionType!=='beatmaker'||!a.collabRequested)return;
- if(!a.collabPatternAdded){
+ if(!a.collabIdeaAdded){
+  const ideas=[
+   {title:'OFF-BEAT POCKET',description:'A syncopated kick, a steady backbeat and skipping hi-hats.',kick:[0,6,9,14],snare:[4,12],hat:[0,2,3,6,8,10,11,14]},
+   {title:'HALF-TIME HEAVY',description:'A spacious low-end groove with a weighty snare and sparse hats.',kick:[0,7,10],snare:[8],hat:[0,3,6,8,11,14]},
+   {title:'BOUNCE PATTERN',description:'A rolling kick pattern, crisp backbeat and busy hat movement.',kick:[0,3,7,8,11,14],snare:[4,12],hat:[0,2,4,5,8,10,12,13,14]}
+  ];
+  const hash=Array.from(String(a.from||'')).reduce((n,c)=>n+c.charCodeAt(0),0),idea=ideas[hash%ideas.length];
   const add=(re,steps)=>{const t=seqTracks.find(x=>re.test(x.name));if(!t)return;t.steps=Array.isArray(t.steps)?t.steps:[];for(const step of steps)if(!t.steps.includes(step))t.steps.push(step);};
-  add(/kick/i,[0,7,8,14]);add(/snare/i,[4,12]);add(/hat/i,[0,2,4,6,8,10,12,14]);
-  a.collabPatternAdded=true;fsStudioHubSave();
-  say(a.from+' laid down a starter groove. Add your own sounds and shape it together!');
+  add(/kick/i,idea.kick);add(/snare/i,idea.snare);add(/hat/i,idea.hat);
+  a.collabIdeaAdded=true;a.collabIdeaTitle=idea.title;a.collabIdeaDescription=idea.description;fsStudioHubSave();
+  say(a.from+' has an idea: '+idea.title+'. Listen to the groove, then make it your own!');
  }
  window.kit();
+ window.playPattern();
 };
 window.fsStudioHubShowCollectionItem=id=>{
  const a=fsStudioHubState.appointments.find(x=>x.id===id);
@@ -3615,8 +3622,8 @@ window.fsStudioHubOpenSession=id=>{
   return;
  }
  if(a.sessionType==='beatmaker'){
-  const collab=a.collabRequested?'<div class="card"><b>🤝 BEATMAKING COLLABORATION</b><p>'+esc(a.from)+' invited you to build a beat together. Open the Beatmaker and experiment with drums, samples and melodies while your visitor is here.</p><p class="streetNote">RELATIONSHIP · LEVEL '+rel.level+' · '+esc(rel.title)+'</p></div>':'<div class="card"><b>BEAT SESSION</b><p>'+esc(a.from)+' is hanging out in your studio. You can build a beat together if you both feel like it.</p></div>';
-  show('<h2>🥁 BEATMAKING COLLAB SESSION</h2><p><b>'+esc(a.from)+'</b> wants to make beats with you. No microphone or vocal recording is needed — just make music together.</p>'+fsStudioSessionProgressHtml(a)+collab+'<button onclick="window.fsStudioHubCollaborateInBeatmaker(&quot;'+id+'&quot;)">🎛️ OPEN BEATMAKER</button><button onclick="window.fsStudioHubCompleteArtistSession(&quot;'+id+'&quot;)">COMPLETE BEAT SESSION</button><button onclick="window.fsStudioHubRestoreBeatmaker?.();window.openStudioHub(&quot;calendar&quot;)">BACK TO STUDIO HUB</button>');
+  const collab=a.collabRequested?'<div class="card"><b>🤝 BEATMAKING COLLABORATION</b><p>'+esc(a.from)+' brought a drum idea for you to hear. Listen to their kick, snare and hi-hat groove, then change the steps, add sounds and take the beat further together.</p>'+(a.collabIdeaTitle?'<p><b>THEIR IDEA · '+esc(a.collabIdeaTitle)+'</b><br>'+esc(a.collabIdeaDescription||'A drum groove to build on together.')+'</p>':'<p class="seqHint">Their groove will be chosen when you press the button below.</p>')+'<p class="streetNote">RELATIONSHIP · LEVEL '+rel.level+' · '+esc(rel.title)+'</p></div>':'<div class="card"><b>BEAT SESSION</b><p>'+esc(a.from)+' is hanging out in your studio. You can build a beat together if you both feel like it.</p></div>';
+  show('<h2>🥁 BEATMAKING COLLAB SESSION</h2><p><b>'+esc(a.from)+'</b> wants to make beats with you. No microphone or vocal recording is needed — just make music together.</p>'+fsStudioSessionProgressHtml(a)+collab+'<button onclick="window.fsStudioHubCollaborateInBeatmaker(&quot;'+id+'&quot;)">▶ HEAR THEIR DRUM IDEA + OPEN SEQUENCER</button><button onclick="window.fsStudioHubCompleteArtistSession(&quot;'+id+'&quot;)">COMPLETE BEAT SESSION</button><button onclick="window.fsStudioHubRestoreBeatmaker?.();window.openStudioHub(&quot;calendar&quot;)">BACK TO STUDIO HUB</button>');
   window.fsStudioSessionStartProgress(id);
   return;
  }
