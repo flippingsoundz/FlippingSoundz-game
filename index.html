@@ -907,7 +907,7 @@ function updateNpcBeatReactions(){
 
 startupStage='constructing interactive building interiors';
  const interiorRoom=new THREE.Group();scene.add(interiorRoom);interiorRoom.visible=false;let inRoom=false,activeBuilding=null,interiorColliders=[],interiorWalls=[],studioHost=null,sampleShopClerkPos=null,storeDigSpots=[],storeClerkPos=null,rentalClerkPos=null,clothingClerkPos=null,storeListeningPos=null,interiorJukeboxPos=null,interiorHiddenCollectibles=[];const HANGOUT_FINDS_KEY='FS_HANGOUT_COLLECTIBLES_V1';let hangoutCollectiblesFound=new Set();try{hangoutCollectiblesFound=new Set(JSON.parse(localStorage.getItem(HANGOUT_FINDS_KEY)||'[]'))}catch(e){}const STUDIO_FINDS_KEY='FS_STUDIO_COLLECTIBLES_V1';let studioCollectiblesFound=new Set();try{studioCollectiblesFound=new Set(JSON.parse(localStorage.getItem(STUDIO_FINDS_KEY)||'[]'))}catch(e){}
-function studioCollectibleSlot(name){let h=0;for(const ch of String(name||''))h=(h*31+ch.charCodeAt(0))>>>0;return h%3===0?(h>>>3)%3:-1}
+function studioCollectibleSlot(name){let h=0;for(const ch of String(name||''))h=(h*31+ch.charCodeAt(0))>>>0;return (h>>>3)%3}
 function disposeInteriorResources(){
  const shared={geometry:new Set(),materials:new Set(),textures:new Set()},owned={geometry:new Set(),materials:new Set(),textures:new Set()};
  const collect=(o,set)=>{if(o.geometry)set.geometry.add(o.geometry);const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(!m)continue;set.materials.add(m);for(const v of Object.values(m))if(v&&v.isTexture)set.textures.add(v)}};
@@ -1317,14 +1317,14 @@ function buildInterior(type,name){
   interiorJukeboxPos=new THREE.Vector3(jx,0,jz);
  }
  if(isHangout){
-  const supplyPositions=[[-6.7,4.65],[6.9,-3.15],[0,5.25]];
-  supplyPositions.forEach((p,i)=>{const key=(name||'hangout')+':supply:'+i;if(hangoutCollectiblesFound.has(key))return;const supplyProp=new THREE.Group();supplyProp.position.set(p[0],.18,p[1]);interiorRoom.add(supplyProp);box(supplyProp,0,.16,0,.62,.32,.48,M.dark);box(supplyProp,0,.34,0,.54,.045,.4,M.gold);box(supplyProp,0,.39,-.08,.38,.025,.22,glow);supplyProp.userData={key,label:['Dusty Soul Sample Pack','Vintage Drum Machine Knob','Hidden Beatbox FX Pack'][i],kind:'hangout'};interiorHiddenCollectibles.push(supplyProp)});
+  const supplyPositions=[[-2.8,2.35],[0,3.1],[2.8,2.35]];
+  supplyPositions.forEach((p,i)=>{const key=(name||'hangout')+':supply:'+i;if(hangoutCollectiblesFound.has(key))return;const supplyProp=new THREE.Group();supplyProp.position.set(p[0],.18,p[1]);interiorRoom.add(supplyProp);box(supplyProp,0,.08,0,.92,.16,.72,M.dark);box(supplyProp,0,.18,0,.84,.045,.64,M.gold);box(supplyProp,0,.38,0,.58,.3,.44,M.dark);box(supplyProp,0,.55,-.08,.4,.025,.25,glow);const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.18,.5,1.5,12,1,true),new THREE.MeshBasicMaterial({color:0x59dfc8,transparent:true,opacity:.22,side:THREE.DoubleSide}));beacon.position.y=1.2;supplyProp.add(beacon);supplyProp.userData={key,label:['Dusty Soul Sample Pack','Vintage Drum Machine Knob','Hidden Beatbox FX Pack'][i],kind:'hangout'};interiorHiddenCollectibles.push(supplyProp)});
  }
  // Only a selection of studios hide a bonus collectible. The selection and location
  // are stable per studio name, so it stays discoverable after rebuilding the room.
  if(type==='studio'){
-  const slot=studioCollectibleSlot(name),studioItems=[['Dusty Soul Sample Pack',-7.15,3.75],['Compact Sampler',7.1,-3.85],['Producer Drum Key',0,5.15]];
-  if(slot>=0){const [label,x,z]=studioItems[slot],key=(name||'studio')+':find:'+slot;if(!studioCollectiblesFound.has(key)){const item=new THREE.Group();item.position.set(x,.18,z);interiorRoom.add(item);if(slot===0){box(item,0,.16,0,.62,.32,.48,M.dark);box(item,0,.34,0,.54,.045,.4,M.gold);box(item,0,.39,-.08,.38,.025,.22,glow)}else if(slot===1){box(item,0,0,0,.52,.09,.34,M.dark);box(item,0,.052,0,.42,.025,.27,M.gold);for(const dx of [-.12,.12])cyl(item,dx,.07,0,.07,.07,.025,M.dark)}else{box(item,0,0,0,.36,.18,.3,M.dark);box(item,0,.075,0,.28,.025,.22,glow);for(const dx of [-.09,.09])cyl(item,dx,.13,0,.045,.045,.02,M.gold)}item.userData={key,label,kind:'studio'};interiorHiddenCollectibles.push(item)}}
+  const slot=studioCollectibleSlot(name),studioItems=[['Dusty Soul Sample Pack',-2.4,2.45],['Compact Sampler',0,3.15],['Producer Drum Key',2.4,2.45]];
+  {const [label,x,z]=studioItems[slot],key=(name||'studio')+':find:'+slot;if(!studioCollectiblesFound.has(key)){const item=new THREE.Group();item.position.set(x,.18,z);interiorRoom.add(item);box(item,0,.08,0,.92,.16,.72,M.dark);box(item,0,.18,0,.84,.045,.64,M.gold);if(slot===0){box(item,0,.34,0,.62,.28,.46,M.dark);box(item,0,.5,-.08,.42,.025,.25,glow)}else if(slot===1){box(item,0,.32,0,.62,.12,.42,M.dark);box(item,0,.4,0,.5,.035,.3,M.gold);for(const dx of [-.18,0,.18])cyl(item,dx,.45,0,.065,.065,.025,glow)}else{box(item,0,.3,0,.44,.28,.36,M.dark);box(item,0,.46,0,.32,.035,.25,glow);for(const dx of [-.13,.13])cyl(item,dx,.53,0,.055,.055,.02,M.gold)}const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.18,.5,1.5,12,1,true),new THREE.MeshBasicMaterial({color:0x59dfc8,transparent:true,opacity:.22,side:THREE.DoubleSide}));beacon.position.y=1.2;item.add(beacon);item.userData={key,label,kind:'studio'};interiorHiddenCollectibles.push(item)}}
  }
 
  if(name==='Bassline Bunker'){
@@ -3491,7 +3491,11 @@ function fsStudioHubSeed(){
  const novaInvite=fsStudioHubState.messages.find(m=>m.id==='artist-studio-visit');
  if(novaInvite){if(novaInvite.subject==='Vocal recording visit'&&novaInvite.status==='declined')novaInvite.status='unread';novaInvite.kind='session';novaInvite.subject='Beatmaking collaboration invite';novaInvite.body='I have an idea for a beat. Want to build it together in your studio?';const novaAppointment=fsStudioHubState.appointments.find(a=>a.id==='artist-studio-visit');if(novaAppointment){novaAppointment.title=novaInvite.subject;novaAppointment.details=novaInvite.body;}}
  const producerInvite=fsStudioHubState.messages.find(m=>m.id==='producer-session-invite');
- if(producerInvite&&producerInvite.subject==='Recording session invitation'){producerInvite.kind='session';producerInvite.subject='Beat listening request';producerInvite.body='I would love to hear one of your saved beats. Can I visit your studio and listen?';}
+ if(producerInvite){producerInvite.kind='session';producerInvite.requestType='beat-listen';producerInvite.subject='Beat listening request';producerInvite.body='I would love to hear one of your saved beats. Can I visit your studio and listen?';}
+ else fsStudioHubState.messages.push({id:'producer-session-invite',from:'Studio Producer',subject:'Beat listening request',body:'I would love to hear one of your saved beats. Can I visit your studio and listen?',kind:'session',requestType:'beat-listen',status:'unread'});
+ const raeListen=fsStudioHubState.messages.find(m=>m.id==='rae-studio-visit');
+ if(raeListen){raeListen.kind='session';raeListen.requestType='beat-listen';raeListen.subject='Rae wants to hear your latest beat';raeListen.body='I have been hearing good things about your beats. Can I visit your studio and listen to one?';}
+ else fsStudioHubState.messages.push({id:'rae-studio-visit',from:'Rae · Sound Engineer',subject:'Rae wants to hear your latest beat',body:'I have been hearing good things about your beats. Can I visit your studio and listen to one?',kind:'session',requestType:'beat-listen',status:'unread'});
  fsStudioHubState.relationships=fsStudioHubState.relationships||{};
  fsStudioHubSave();
 }
@@ -3716,7 +3720,14 @@ window.fsStudioHubEndVisit=(id)=>{
   }
   appointment.feedbackMessageId=messageId;
  }
- fsStudioHubSave();say(appointment.from+' wrapped up the home studio visit. Check your Inbox for their feedback.');window.openStudioHub('inbox');
+ let visitReward=null;
+ if(!appointment.rewarded){
+  if(appointment.sessionType==='beatmaker'||appointment.sessionType==='producer'||appointment.status==='session-complete'){visitReward=null}
+  else{visitReward=appointment.sessionType==='collection'?{xp:45,coins:20}:{xp:30,coins:15};award(visitReward.xp,visitReward.coins);careerRep+=appointment.sessionType==='collection'?3:2;appointment.rewarded=true;}
+ }
+ fsStudioHubSave();
+ if(visitReward){show('<h2>VISIT COMPLETE · REWARDS EARNED</h2><div class="card"><h3>+'+visitReward.xp+' XP</h3><p>+'+visitReward.coins+' COINS</p><p>'+safeMusicText(appointment.from)+' appreciated your time and added to your studio reputation.</p></div><button onclick="window.openStudioHub(\'inbox\')">OPEN VISITOR FEEDBACK</button>');say('VISITOR REWARD · +'+visitReward.xp+' XP · +'+visitReward.coins+' COINS');}
+ else{say(appointment.from+' wrapped up the home studio visit. Check your Inbox for their feedback.');window.openStudioHub('inbox');}
 };
 
 window.fsStudioHubRespond=(id,decision)=>{
