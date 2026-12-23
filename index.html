@@ -3082,13 +3082,13 @@ const FS_GEAR_NAME_MIGRATION_MAP=new Map(FS_GEAR_NAME_MIGRATIONS);
 function fsMigrateGearName(value){return typeof value==='string'?(FS_GEAR_NAME_MIGRATION_MAP.get(value)||value):value}
 function fsMigrateGearFields(value,key=''){
  if(Array.isArray(value)){
-  const listKeys=/^(completed|current|items|inventory|equipment|offers|requestedItems|deliveredItems)$/i.test(key);
+  const listKeys=/^(completed|current|items|inventory|equipment|studioEquipment|discoveredSoundPacks|offers|requestedItems|deliveredItems|installedGear|ownedGear)$/i.test(key);
   return value.map(item=>typeof item==='string'&&listKeys?fsMigrateGearName(item):fsMigrateGearFields(item));
  }
  if(!value||typeof value!=='object')return value;
  const out={...value};
  for(const [field,child] of Object.entries(out)){
-  if(typeof child==='string'&&/^(name|item|itemName|gear|gearName|equipment|equipmentName|requestedItem|deliveredItem|collectibleName|productName)$/i.test(field))out[field]=fsMigrateGearName(child);
+  if(typeof child==='string'&&/^(name|item|itemName|gear|gearName|equipment|equipmentName|requestedItem|deliveredItem|collectibleName|productName|item_name|gear_name|equipment_name)$/i.test(field))out[field]=fsMigrateGearName(child);
   else if(child&&typeof child==='object')out[field]=fsMigrateGearFields(child,field);
  }
  return out;
