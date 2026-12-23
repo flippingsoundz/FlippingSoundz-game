@@ -2351,14 +2351,14 @@ const npcJamPatterns=[{name:'BOOM BAP',bpm:91,tracks:{'KICK':[0,7,10],'SNARE':[4
 const npcBeatPatterns=[{name:'BOOM BAP',bpm:91,tracks:{'KICK':[0,7,10],'SNARE':[4,12],'CLOSED HAT':[0,2,4,6,8,10,12,14],'OPEN HAT':[15],'PERC':[3,11]}},{name:'UNDERGROUND',bpm:96,tracks:{'KICK':[0,3,7,10],'SNARE':[4,12],'CLOSED HAT':[0,1,4,6,8,9,12,14],'808':[0,7,10],'PERC':[5,15]}},{name:'GANGSTER',bpm:84,tracks:{'KICK':[0,5,8,11],'SNARE':[4,12],'CLOSED HAT':[0,2,4,6,8,10,12,14],'808':[0,8,10],'CLAP':[12]}},{name:'LOFI',bpm:78,tracks:{'KICK':[0,6,10],'SNARE':[4,12],'CLOSED HAT':[2,6,10,14],'OPEN HAT':[7,15],'PERC':[3,11]}}];let npcLoopState=null;window.stopNpcBeat=()=>{if(npcLoopState)clearTimeout(npcLoopState.timer);npcLoopState=null;say('Street drum loop stopped.')};window.toggleNpcBeat=(index,beatIndex)=>{if(!fsNpcPerformanceAllowed()){say('NPC music is only available at festivals and beat competitions.');return}if(!npcs[index]?.userData.boomboxPlayer){say('Only NPCs carrying a boombox can play built-in beats.');return}if(npcLoopState?.index===index&&(beatIndex===undefined||npcLoopState?.beatIndex===beatIndex)){window.stopNpcBeat();return}window.stopNpcBeat();if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const p=npcBeatPatterns[Math.max(0,Math.min(npcBeatPatterns.length-1,Number(beatIndex)||0))],state={index,beatIndex,step:0,timer:null};npcLoopState=state;say(npcs[index].userData.name+' is playing built-in '+p.name+' · '+p.bpm+' BPM');const tick=()=>{if(npcLoopState!==state)return;const step=state.step;const owner=npcs[index],distance=avatar&&owner?avatar.position.distanceTo(owner.position):0,spatialGain=Math.max(0,1-distance/34);for(const [name,steps] of Object.entries(p.tracks))if(steps.includes(step)&&spatialGain>.005)playNpcDrum(name,.78*spatialGain);state.step=(step+1)%16;state.timer=setTimeout(tick,60000/p.bpm/4)};tick()};window.toggleNpcBeat=window.toggleNpcBeat;const seqTracks=[{name:'KICK',freq:75,type:'triangle',vol:.27,steps:[0,8]},{name:'SNARE',freq:190,type:'triangle',vol:.17,steps:[4,12]},{name:'CLOSED HAT',freq:5600,type:'square',vol:.075,steps:[0,2,4,6,8,10,12,14]},{name:'CLAP',freq:350,type:'triangle',vol:.13,steps:[14]},{name:'OPEN HAT',freq:7600,type:'noise',vol:.09,steps:[6,14]},{name:'808',freq:60,type:'sine',vol:.8,steps:[0,7,10]},{name:'PERC',freq:600,type:'sine',vol:.4,steps:[3,11]},{name:'BASS',freq:55,type:'sawtooth',vol:.25,steps:[0,8]}];
 const baseSeqTrackDefaults=seqTracks.map(({steps,...track})=>({...track,steps:[]}));
 let seqBpm=90,seqTimer=null,seqStep=0,beatSaved=false;
-function installedGear(pattern){return studioEquipment.some(name=>pattern.test(String(name)))}
-function hasStarterDrumMachine(){return true}
-function hasAdvancedDrumMachine(){return true}
-function hasHomeSampler(){return true}
-function hasHomeKeyboard(){return true}
-function hasHomeMixer(){return true}
-function hasHomeMicrophone(){return true}
-function sequencerTrackUnlocked(track){return true}const savedBeats=[];
+function installedGear(pattern){return Array.isArray(studioEquipment)&&studioEquipment.some(name=>pattern.test(String(name)))}
+function hasStarterDrumMachine(){return installedGear(/starter drum machine|portable drum machine|analog drum machine|rare drum machine/i)}
+function hasAdvancedDrumMachine(){return installedGear(/analog drum machine|portable drum machine|rare drum machine|compact sampler|vintage sampler|bpc pad controller|pad controller/i)}
+function hasHomeSampler(){return installedGear(/sampler|bpc pad controller|pad controller/i)}
+function hasHomeKeyboard(){return installedGear(/keyboard|synth|midi controller|midi keyboard|acoustic piano/i)}
+function hasHomeMixer(){return installedGear(/mixer|mixing console/i)}
+function hasHomeMicrophone(){return installedGear(/studio microphone/i)}
+function sequencerTrackUnlocked(track){if(!track)return false;const name=String(track.name||'').toUpperCase();const basicTracks=['KICK','SNARE','CLOSED HAT','CLAP'];return basicTracks.includes(name)?hasStarterDrumMachine():hasAdvancedDrumMachine()}const savedBeats=[];
 function persistSavedBeats(){try{localStorage.setItem('flippingsoundz_saved_beats',JSON.stringify(savedBeats.slice(-100)))}catch(e){console.warn('Could not save beat library locally',e)}}
 try{const storedBeats=JSON.parse(localStorage.getItem('flippingsoundz_saved_beats')||'[]');if(Array.isArray(storedBeats))savedBeats.push(...storedBeats.filter(b=>b&&typeof b.name==='string'&&Array.isArray(b.tracks)).slice(-100))}catch(e){}
 
