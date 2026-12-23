@@ -169,38 +169,38 @@
 | 125 | Grinding a rail: the rider sinks through the rail and pops back up | 🟢 Done (`0c322e4`) |
 | 126 | Flip Collection mission: BMX tricks count as skateboard flips, and phones cannot do the 360 shove-it | 🟢 Done (`0c322e4`) |
 | 127 | Drum kits did not load ("show is not defined" at startup) | 🟢 Done (`b0b5297`) |
-| 128 | Cars drive through buildings (and get stuck on each other) | 🟡 Open |
-| 129 | Hidden collectables in studios and hangouts: 7 in the city instead of 21 | 🟡 Open |
-| 130 | Street collectables appear at random places instead of the same 14 spots | 🟡 Open |
-| 131 | Street collectables come back after 90 to 150 seconds instead of 18 to 30 | 🟡 Open |
-| 132 | Cars that really park (optional new feature) | 🟡 Open |
+| 128 | Cars drive through buildings (and get stuck on each other) | 🟢 Done (`f1ab220`) |
+| 129 | Hidden collectables in studios and hangouts: 7 in the city instead of 21 | 🟢 Done (`f1ab220`) |
+| 130 | Street collectables appear at random places instead of the same 14 spots | 🟢 Done (`f1ab220`) |
+| 131 | Street collectables come back after 90 to 150 seconds instead of 18 to 30 | 🟢 Done (`f1ab220`) |
+| 132 | Cars that really park (optional new feature) | 🟢 Done (`f1ab220`) |
 | 133 | 🚨 SAVE BUG, please do this first: loading a save stops halfway and changing clothes crashes (`devilHead is not defined`) | 🟢 Done (`64b3308`) |
-| 134 | Studio beats are silent: every drum and sample in the sequencer crashes (mixer has no "verb"); per-sound reverb and delay can be heard on their own | 🟡 Open |
-| 135 | Producer Business: you can sell the same beat again and again (endless coins) | 🟡 Open |
-| 136 | DY Devil Suit: head floats above the player and the badge and sleeves are at head height | 🟡 Open |
-| 137 | "New mission unlocked" pops up (with a crash sound) every time the game starts | 🟡 Open |
-| 138 | Kairo stands in the Producer Quarter, but the game sends you to The Underground | 🟡 Open |
-| 139 | People walk into moving cars (side effect of our own #84) | 🟡 Open |
-| 140 | Studio Hub: the session countdown stands still at 04:00 | 🟡 Open |
-| 141 | Gear rename: the same fusion adds a duplicate recipe card after every reload | 🟡 Open |
-| 142 | Jam Section: a jam recorded over a sample pack also saves a beat that was not playing (side effect of our own #115) | 🟡 Open |
-| 143 | Mixer: two sounds with the same name share one set of sliders | 🟡 Open (smaller now) |
-| 144 | Kairo: START THE CLUB PERFORMANCE does nothing when you have no saved beat (any more) | 🟡 Open |
-| 145 | Mixer: volume sliders are called "undefined", and every track volume is there twice | 🟡 Open |
-| 146 | World map: the unlocked mission 5 is missing, and missions without a ring are still shown | 🟡 Open |
-| 147 | Selling beats takes away your achievements ("Save your first beat", "Save five beats") | 🟡 Open |
-| 148 | Gear rename: Studio Hub messages, requests and record offers can be emptied when the browser storage is full | 🟡 Open |
-| 149 | Gear rename: a Studio Hub visitor asks again for an item they already asked for | 🟡 Open |
-| 150 | A Mystery Crate bought before #112 can never be opened or sold | 🟡 Open |
-| 151 | Renamed sound packs: the new "Dusty Drum Loops Pack" can't be played or sold, and old saves keep the old names | 🟡 Open |
-| 152 | Phone speed: draw each driving car as a few pieces instead of 71 | 🟡 Open |
-| 153 | Phone speed: draw people who are far away in 3 pieces instead of about 20 | 🟡 Open |
-| 154 | Safety net: if a save cannot be loaded, the autosave must not overwrite it | 🟡 Open |
-| 155 | Saved and featured beats play without sound if you do not own the right studio gear | 🟡 Open |
-| 156 | Studio locks: samplers have no kick or snare, and some drum machines unlock nothing | 🟡 Open |
-| 157 | Your choice: public studios have their own drum machine, so new players can make their first beat | 🟡 Open |
+| 134 | Studio beats are silent: every drum and sample in the sequencer crashes (mixer has no "verb"); per-sound reverb and delay can be heard on their own | 🟢 Done (`f1ab220`) |
+| 135 | Producer Business: you can sell the same beat again and again (endless coins) | 🟢 Done (`f1ab220`) |
+| 136 | DY Devil Suit: head floats above the player and the badge and sleeves are at head height | 🟢 Done (`f1ab220`) |
+| 137 | "New mission unlocked" pops up (with a crash sound) every time the game starts | 🟢 Done (`f1ab220`) |
+| 138 | Kairo stands in the Producer Quarter, but the game sends you to The Underground | 🟢 Done (`f1ab220`) |
+| 139 | People walk into moving cars (side effect of our own #84) | 🟢 Done (`f1ab220`) |
+| 140 | Studio Hub: the session countdown stands still at 04:00 | 🟢 Done (`f1ab220`) |
+| 141 | Gear rename: the same fusion adds a duplicate recipe card after every reload | 🟢 Done (`f1ab220`) |
+| 142 | Jam Section: a jam recorded over a sample pack also saves a beat that was not playing (side effect of our own #115) | 🟢 Done (`f1ab220`) |
+| 143 | Mixer: two sounds with the same name share one set of sliders | 🟢 Done (`f1ab220`) |
+| 144 | Kairo: START THE CLUB PERFORMANCE does nothing when you have no saved beat (any more) | 🟢 Done (`f1ab220`) |
+| 145 | Mixer: volume sliders are called "undefined", and every track volume is there twice | 🟢 Done (`f1ab220`) |
+| 146 | World map: the unlocked mission 5 is missing, and missions without a ring are still shown | 🟢 Done (`f1ab220`) |
+| 147 | Selling beats takes away your achievements ("Save your first beat", "Save five beats") | 🟢 Done (`f1ab220`) |
+| 148 | Gear rename: Studio Hub messages, requests and record offers can be emptied when the browser storage is full | 🟢 Done (`f1ab220`) |
+| 149 | Gear rename: a Studio Hub visitor asks again for an item they already asked for | 🟢 Done (`f1ab220`) |
+| 150 | A Mystery Crate bought before #112 can never be opened or sold | 🟢 Done (`f1ab220`) |
+| 151 | Renamed sound packs: the new "Dusty Drum Loops Pack" can't be played or sold, and old saves keep the old names | 🟢 Done (`f1ab220`) |
+| 152 | Phone speed: draw each driving car as a few pieces instead of 71 | 🟢 Done (`f1ab220`) |
+| 153 | Phone speed: draw people who are far away in 3 pieces instead of about 20 | 🟢 Done (`f1ab220`) |
+| 154 | Safety net: if a save cannot be loaded, the autosave must not overwrite it | 🟢 Done (`f1ab220`) |
+| 155 | Saved and featured beats play without sound if you do not own the right studio gear | 🟢 Done (`f1ab220`) |
+| 156 | Studio locks: samplers have no kick or snare, and some drum machines unlock nothing | 🟢 Done (`f1ab220`) |
+| 157 | Your choice: public studios have their own drum machine, so new players can make their first beat | 🟢 Done (`f1ab220`) |
 
-**Last checked:** `integration/combined-game` @ `4f23b12` (2026-12-23): your new studio gear locks work, but they also have side effects, see #155 to #157. **Open now: #128 to #132 and #134 to #157 (29 suggestions).** New since last time: #155 (saved and featured beats are silent without gear), #156 (samplers and some drum machines don't unlock the right drums) and #157 (your choice: public studios have their own drum machine). All 29 fit this version, in any order. With all 29 applied together the game starts without errors and an old save loads completely.
+**Last checked:** `integration/combined-game` @ `30f9326` (2026-12-24): #128 to #157 are all in the game now, thanks! `index.html` is exactly the same as the version we tested with everything applied, and all files are there. Tested again on this version: it starts without errors, an old save loads completely, saved and featured beats play, and a phone-size test in and out of buildings gives no errors. **There are no open suggestions right now** (only #15 is on hold).
 - **Do these first:** #134 (studio beats make no sound), #135 (sell the same beat forever), #136 (Devil Suit head), #151 (renamed sound packs), then #128 together with #139 (cars drive through buildings; people see the cars).
 - **Your choice, they change how the game feels:** #129 (fewer hidden finds), #130 (random collectable places), #131 (collectables come back slower), #132 (cars that really park).
 
@@ -4685,7 +4685,7 @@ Apply all 6 parts together (they belong together).
 ---
 
 ### #128: Cars drive through buildings (and get stuck on each other)
-**Status:** 🟡 Open · **Severity:** High · **Found by:** the owner (cars), checked by us · **Based on:** `integration/combined-game` @ `f941511` · **Goes well with:** #139 (people see the cars again), please apply that one too
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** High · **Found by:** the owner (cars), checked by us · **Based on:** `integration/combined-game` @ `f941511` · **Goes well with:** #139 (people see the cars again), please apply that one too
 **Tested:** Browser test (headless Edge on a PC, normal screen and phone-size touch screen, together with our other open fixes for `1326d31`): starts without errors. The game's own update ran for 20 minutes of game time (speeded up). BEFORE: cars inside 6 buildings, lines of standing cars that never went away (over 19 minutes); without the player near the road cars stood still 74% of the time (calculated outside the browser). AFTER: no car touched a building, bench, lamp or other car; cars stand 18% of the time, almost always for a person crossing; the longest stop of one car was 13 seconds; 2 or more cars stood in line about 4 times per minute, for 3 seconds at most (7 seconds in a 10-minute phone-size run with the player walking around); the cars stay spread over the route. Cars stopped 3 to 5 m before the player and drove on afterwards. Photos from above and from behind the cars: right direction, on open ground. Outside the browser: 100 random starts, no car got stuck. Still possible: a person who walks into the side of a car overlaps it for a moment, and the routes run partly over open ground where no road is painted. **Not tested:** a real phone, and speed. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
 
 **Problem (simple):** The cars follow fixed lines on the map, and some of those lines go straight through buildings: Backstreet Storage, Beat Supplies, Backyard Studio, Apartment Block and Garage Studio. Cars also drive through benches and trash cans. On the west side the 4 cars get stuck behind a street dealer who stands on their line, or wait for each other at a corner. After some minutes the other cars get stuck too, so you see lines of standing cars.
@@ -4759,7 +4759,7 @@ Apply all 6 parts together (they belong together).
 ---
 
 ### #129: Hidden collectables in studios and hangouts: 7 in the city instead of 21
-**Status:** 🟡 Open · **Severity:** Low (owner taste) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Low (owner taste) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test (headless Edge on a PC, normal screen and phone-size touch screen, together with our other open fixes for `1326d31`): starts without errors. New save: 21 hidden items before, 7 after. Walked to all 7 and picked them up with E and with the phone ACTION button; after going out and in again and after a reload the tested one stayed gone. "Explore & Collect" was played to the end with 1 hidden item and 4 street collectables. A save made in the old game with 4 found items loaded twice: nothing lost, found items did not come back. **Not tested:** a real phone, and speed. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
 
 **Problem (simple):** Every one of the 9 studios hides a glowing item, and every one of the 4 hangouts hides 3. That is 21 in total, so you find something in almost every room and it stops feeling special. (If you mean other treasures, tell us: "What it does" lists the ones that stay the same.)
@@ -4798,7 +4798,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #130: Street collectables appear at random places instead of the same 14 spots
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test (headless Edge on a PC, normal screen and phone-size touch screen, together with our other open fixes for `1326d31`): starts without errors. 3 starts gave 3 different sets of places (before: always the same 8). 120 random places: the player could walk to all of them. All 8 were picked up with E, and with the phone ACTION button. Reloading 3 times in a row gave no extra XP, coins or items, and picked-up ones stayed gone; after half a minute all 8 were back at new places. "Explore & Collect" can be finished, and a save from the old game loads twice without errors. Outside the browser: 20,000 random places, 0 bad ones. **Not tested:** a real phone, and speed. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
 
 **Problem (simple):** The street collectables only use 14 fixed spots, and at every start the first 8 are the same. After a few rounds you know the route by heart and just walk from spot to spot.
@@ -4842,7 +4842,7 @@ Apply all 3 parts together (they belong together).
 ---
 
 ### #131: Street collectables come back after 90 to 150 seconds instead of 18 to 30
-**Status:** 🟡 Open · **Severity:** Low (owner taste) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Low (owner taste) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test together with #128-#130: applies cleanly, starts without errors, the measured waits were 92 to 148 seconds, and "Explore & Collect" can still be finished (8 are out at the start, 5 are needed). Missions that need several pieces of gear (3 to 5) take longer if you only use street collectables: about 1 in 5 is gear. Not tested: a real phone. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
 
 **Problem (simple):** A picked-up street collectable is back within half a minute, so there is always something to pick up and finds feel less special.
@@ -4874,7 +4874,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #132: Cars that really park (optional new feature)
-**Status:** 🟡 Open · **Severity:** Optional new feature (the owner decides) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511` · **Needs:** #128 first (and part E needs #130)
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Optional new feature (the owner decides) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511` · **Needs:** #128 first (and part E needs #130)
 **Tested:** Browser test (headless Edge on a PC) on `64b3308` together with #128 to #130, normal screen and phone-size touch screen: starts without errors. Cars parked, the driver got out, walked around, got back in, and the car drove off again. Photos: the car stands straight beside the road and the driver steps out beside the car. Pressing E next to the driver opens nothing. A run of 30 minutes of game time (speeded up): 22 cars parked, no driver was lost, and the longest a driving car stood still was 15 seconds. Outside the browser, with the game's own code: 11 hours of game time without a stuck car, a car touching a wall or another car, or a car driving into the player; the longest line was 32 seconds (once in 6 hours, behind a person on the road). Still possible: a person can briefly overlap a car that is parking. Each visible driver costs about 16 extra draw calls. On `f941511` it was applied together with all our other open suggestions: the game starts, an old save loads completely, no errors. **Not tested:** a real phone.
 
 **Problem (simple):** The cars only drive round and round. Real cars also park now and then. If a car would simply stop on the road, all cars behind it would have to wait. So a parking car must first leave the road.
@@ -5134,7 +5134,7 @@ Apply all 5 parts together (they belong together).
 ---
 
 ### #134: Studio beats are silent: every drum and sample in the sequencer crashes (mixer has no "verb"); per-sound reverb and delay can be heard on their own
-**Status:** 🟡 Open · **Severity:** Critical · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Critical · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test (headless Edge on a PC). BEFORE (64b3308): PLAY gives a crash, no sound at all, the beat stops. AFTER: the beat plays, about as loud as in the older version 1326d31. With MASTER at 0, KICK reverb and delay send a measured sound into their own room/echo. Slider settings are kept after a reload. Measured, not listened to by ear. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
 
 **Problem (simple):** In the studio, press PLAY on a beat: you hear nothing and the beat stops at the first drum. The new mixer tries to connect every sound to a part called "verb", but the mixer never hands that part out, so the game crashes on every drum and sample. Also, the REVERB and DELAY sliders of a single sound would stay silent as long as the MASTER reverb/delay is at 0.
@@ -5177,7 +5177,7 @@ Apply all 3 parts together (they belong together).
 ---
 
 ### #135: Producer Business: you can sell the same beat again and again (endless coins)
-**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test (headless Edge on a PC, normal screen and phone-size touch screen) on `f941511`, before and after. Before: the same beat was sold 4 times in a row and the featured beat twice. After: the second save and the featured beat are refused, a changed beat can be sold, and coins, REP and sales are the same after a reload. Beats sold before this fix are not remembered, so those can be sold one more time. Changing only one step still counts as a new beat. **Not tested:** a real phone.
 
 **Problem (simple):** The desk says every beat can be sold only once. But after selling, the same beat is still in the Beatmaker: press SAVE BEAT and you can sell it again, as often as you like. You also get +35 Producer REP for every save, and the "first beat" reward (65 XP and 20 coins) comes back every time your library is empty. The free featured beat can be sold again and again too.
@@ -5243,7 +5243,7 @@ Apply all 5 parts together (they belong together).
 ---
 
 ### #136: DY Devil Suit: head floats above the player and the badge and sleeves are at head height
-**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test with photos. BEFORE: no head visible from the front, orange plate without letters, no horns. AFTER: front, back and with cap, headphones and gold chain look right; penguin suit and hoodie look normal. The shop doll shows DY. The doll still has small human ears, eyebrows and nose on the devil head (not changed). Only looked at while standing still. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
 
 **Problem (simple):** Wearing the DY Devil Suit in the city looks broken: the devil head floats above the body (from the front you see a player without a head), the sleeves stand next to it, the DY letters are not readable and the horns are missing. The suit was made with the measurements of the bigger doll in the shop. In the shop preview, a brown plate covers the DY letters.
@@ -5304,7 +5304,7 @@ Apply all 5 parts together (they belong together).
 ---
 
 ### #137: "New mission unlocked" pops up (with a crash sound) every time the game starts
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test. BEFORE: the popup came at every start with a save where missions are done. AFTER: no popup at the start; finishing missions 1 to 4 still gives one popup each. Missions were set to done by the test, not played. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
 
 **Problem (simple):** After you finished at least one of the ring missions, every start of the game shows "NEW MISSION UNLOCKED" again, although nothing new was unlocked. It counts from mission 1 before your save is loaded.
@@ -5326,7 +5326,7 @@ Replace it with:
 ---
 
 ### #138: Kairo stands in the Producer Quarter, but the game sends you to The Underground
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test. BEFORE: Kairo stands in the Producer Quarter. AFTER: he stands in The Underground, E opens his talk, and the whole job (accept, save a beat, show) works; the reward is paid only once. People who walk by can stand closer than Kairo; then E talks to them. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
 
 **Problem (simple):** After you save the beat for Kairo, the game says "Find him in The Underground". But Kairo stands in the north-west, in the Producer Quarter. Players look for him in the wrong place.
@@ -5347,7 +5347,7 @@ const fsRapperContact=npc(-88,78,0xb85a78,
 ---
 
 ### #139: People walk into moving cars (side effect of our own #84)
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test (headless Edge on a PC) on `1326d31`, before and after. After 60 seconds of play, 9 of the 12 driving cars were not seen by people; with the fix all 12 are seen, and the result is the same as without #84 on all tested spots. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
 
 **Problem (simple):** Our speed fix #84 remembers which walls are near each spot. Moving cars were remembered at their old place too, so after a minute people no longer noticed most of the cars. Our mistake, sorry!
@@ -5368,7 +5368,7 @@ if(!(reach<64)||b.kind==='moving traffic'){/* moving cars change place: always c
 ---
 
 ### #140: Studio Hub: the session countdown stands still at 04:00
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test (headless Edge on a PC) on `1326d31`, before and after. 4 visits (2 producers, a beatmaker, a collection visit) with the real buttons. Before: an error at every open and the clock frozen. After: it counts down, no errors, and the floating timer is gone after completing or leaving. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
 
 **Problem (simple):** When you open a Studio Hub session, the game gives an error and the clock stays at the same time. The small floating timer never shows. The session itself still counts on and pays out.
@@ -5401,7 +5401,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #141: Gear rename: the same fusion adds a duplicate recipe card after every reload
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test (headless Edge on a PC) on `1326d31`, before and after. Real fusions with reloads in between. Before: 1, 2, 3, 4 cards. After: it stays 1. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
 
 **Problem (simple):** The rename of the gear works well, all 30 items stay in old saves. But the conversion damages the hidden key of saved fusion recipes. The game then does not recognise a recipe you already have, so making the same fusion after a reload adds another copy.
@@ -5422,7 +5422,7 @@ replace(/^\[(Common|Uncommon|Rare|Epic|Legendary|Mythic)\]\s*/i,'').trim().toLow
 ---
 
 ### #142: Jam Section: a jam recorded over a sample pack also saves a beat that was not playing (side effect of our own #115)
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test (headless Edge on a PC) on `1326d31`, before and after. Before: the saved jam had a beat that was not playing. After: no beat is saved with it. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
 
 **Problem (simple):** When you record a melody while a sample pack plays, the jam also saves the beat from the sequencer, although you did not hear it. Playing the jam back then sounds different. Our mistake in #115.
@@ -5443,7 +5443,7 @@ const beatSnapshot=npcJamState||seqTimer?
 ---
 
 ### #143: Mixer: two sounds with the same name share one set of sliders
-**Status:** 🟡 Open (smaller now) · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `0aa81e9`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `0aa81e9`
 **Tested:** Browser test (PC) with all our open suggestions applied: a drum-kit sound in a beat plays without errors and gets its own mixer channel. That two sounds share sliders was seen in the code, not tested by ear. Needs #134: without it, sounds that go through the mixer give an error and stay silent, and now the drum-kit sounds do too.
 
 **Problem (simple):** The mixer remembers EQ, REVERB and DELAY by the name of the sound. Two different samples or drum-kit sounds with the same name share one set of sliders: change one and the other changes too. (You already sent the drum-kit sounds through the mixer yourself, thanks! That part of this suggestion is gone.)
@@ -5464,7 +5464,7 @@ return String(track?.mixKey||(track?.name||'TRACK')+(track?.sampleId?' #'+track.
 ---
 
 ### #144: Kairo: START THE CLUB PERFORMANCE does nothing when you have no saved beat (any more)
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test. BEFORE: pressing the button without a saved beat shows nothing. AFTER: the message comes, and after saving a beat the show works. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
 
 **Problem (simple):** If you delete your saved beats before the show, the button START THE CLUB PERFORMANCE does nothing at all.
@@ -5485,7 +5485,7 @@ window.fsRapperPerform=()=>{if(fsRapperCollabStage!==2)return;if(!savedBeats.len
 ---
 
 ### #145: Mixer: volume sliders are called "undefined", and every track volume is there twice
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test. BEFORE: "undefined" 8 times on the page and 17 volume sliders. AFTER: no "undefined", 9 sliders (MASTER + 8 sounds), and the volume you set is kept after a reload. Not compared by ear. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
 
 **Problem (simple):** In the mixer, VOLUME tab, every sound's slider is called "undefined". Below it is a second, older list with the same volume sliders, and the two lists do not follow each other.
@@ -5517,7 +5517,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #146: World map: the unlocked mission 5 is missing, and missions without a ring are still shown
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test with photos. BEFORE: with missions 1 to 4 done, mission 5 is missing on the world map. AFTER: BEATBOX CYPHER is there and the finished missions are green. The map of a brand-new game was not photographed. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
 
 **Problem (simple):** The popup says "A new mission ring is waiting on the map", but mission 5 (Beatbox Cypher) is not on the big WORLD MAP. The map also shows missions that have no ring in the city yet.
@@ -5549,7 +5549,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #147: Selling beats takes away your achievements ("Save your first beat", "Save five beats")
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test (headless Edge on a PC, normal screen and phone-size touch screen) on `f941511`, before and after. With five beats, one sold: before, the gold record was locked again; after, it stays unlocked. The two achievement lists use the same count (changed in the code, not looked at on screen).
 
 **Problem (simple):** Achievements and the gold record count the beats in your library. A sold beat leaves the library, so if you had five beats and sell one, "Save five beats" is locked again.
@@ -5618,7 +5618,7 @@ Apply all 6 parts together (they belong together).
 ---
 
 ### #148: Gear rename: Studio Hub messages, requests and record offers can be emptied when the browser storage is full
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test (headless Edge on a PC) on `1326d31`, before and after. We made the saving fail on purpose: before, the lists came back empty; after, they stay. We could not make it happen with a storage that was really full. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
 
 **Problem (simple):** If the browser cannot save the converted names, the game starts with empty lists instead of the ones it just read.
@@ -5639,7 +5639,7 @@ const next=JSON.stringify(migrated);if(next!==raw)try{localStorage.setItem(key,n
 ---
 
 ### #149: Gear rename: a Studio Hub visitor asks again for an item they already asked for
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test (headless Edge on a PC) on `1326d31`, before and after. With an older save: the asked list has the new names, and the old messages show the new names. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
 
 **Problem (simple):** The list of items visitors already asked for still has the old gear names, so the same item is asked for a second time under its new name. Old messages also still show the old names.
@@ -5666,7 +5666,7 @@ for(const [from,to] of FS_GEAR_NAME_MIGRATIONS){
 ---
 
 ### #150: A Mystery Crate bought before #112 can never be opened or sold
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
 **Tested:** Browser test (headless Edge on a PC) on `1326d31`, before and after. An old save with a crate, loaded three times: the crate becomes one item and stays that item. Buying a new crate still works. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
 
 **Problem (simple):** Since #112 a crate opens by itself when you buy it. Players who already had an unopened crate are stuck with it.
@@ -5689,7 +5689,7 @@ for(const key of ['inventory','studioEquipment','discoveredSoundPacks'])if(Array
 ---
 
 ### #151: Renamed sound packs: the new "Dusty Drum Loops Pack" can't be played or sold, and old saves keep the old names
-**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `6c898a8`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `6c898a8`
 **Tested:** Browser test (headless Edge on a PC) on `6c898a8`. Before: the bought pack was not in the jukebox list and was worth 0 coins, and all 6 old names stayed in the save. After: it is in the list and worth 10 coins, the 6 old names were changed to the new ones, coins and number of items stayed the same, no errors. If you had both the old and the new pack, you now have it twice, and can sell one. Not tested on a real phone.
 
 **Problem (simple):** The game knows sound packs by the words "Sample Pack" in the name. The new name "Dusty Drum Loops Pack" does not have those words. So you pay 65 coins, but the pack is not in your play list and you cannot sell it. "Basement Drum Loops · Drum Pack" has the same problem. Also, old saves keep the old names (Dusty Breaks, Jazz Chops, Midnight Jazz, Rare Funk 45, Basement Breaks), so the shop offers a pack you already have as if it were new.
@@ -5769,7 +5769,7 @@ Apply all 6 parts together (they belong together).
 ---
 
 ### #152: Phone speed: draw each driving car as a few pieces instead of 71
-**Status:** 🟡 Open · **Severity:** Medium (speed) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `6c898a8`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Medium (speed) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `6c898a8`
 **Tested:** Browser test (headless Edge on a PC) on `f941511` with all our open suggestions applied, before and after, from 4 fixed viewpoints with many people placed in view. Phone-size screen: 58 to 328 fewer draws per view (331 to 269, 364 to 306, 1841 to 1597, 2018 to 1690). Normal screen: 46 to 160 fewer. The pictures are the same except for the random paint on a spray wall. One minute of game time without errors. **Not measured:** how many milliseconds this saves, and a real phone.
 
 **Problem (simple):** Every driving car is drawn in about 71 separate pieces, and there are 12 of them. On a phone, every piece costs time, also for cars you cannot see because they are behind you.
@@ -5801,7 +5801,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #153: Phone speed: draw people who are far away in 3 pieces instead of about 20
-**Status:** 🟡 Open · **Severity:** Medium (speed) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `0aa81e9`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Medium (speed) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `0aa81e9`
 **Tested:** Browser test (headless Edge on a PC, phone-size screens 412x915 and 844x390) on `f941511` with all our open suggestions and #152 applied, simple people off and on, from 8 street views each. Upright: 13 to 171 fewer draws per view (for example 563 to 404, 717 to 546). Sideways: 197 to 717 fewer (for example 923 to 726, 2300 to 1583). In the street pictures at most 13 dots changed; in many views the far people were hidden behind buildings. Close-up pictures at 35, 45 and 60 m, day and night, standing and walking: nearly the same, with small differences in single dots. Also fine: 20 times back and forth over the 40-45 m line, changed clothes, a person added later, talking, a police arrest, and 3 minutes of game time per screen size without errors. Everybody was put back correctly after every checked draw. On `6c898a8` with all open suggestions: also 10 times in and out of 5 kinds of buildings, plus 30 seconds of game time, without errors. On `0aa81e9` we only checked that the game starts and that an old save loads. **Not tested:** a real phone, how many milliseconds this saves, and how it looks in motion to a human eye.
 
 **Problem (simple):** On a phone, a person far down the street is only a few dots high, but the game still draws them in about 10 to 20 separate pieces, like someone right in front of you. This also happens when they are hidden behind a building. Every piece costs time.
@@ -5881,7 +5881,7 @@ Apply all 5 parts together (they belong together).
 ---
 
 ### #154: Safety net: if a save cannot be loaded, the autosave must not overwrite it
-**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `0aa81e9`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `0aa81e9`
 **Tested:** Browser test (PC): we made the loading crash on purpose. BEFORE: the DJ name and place were gone from the save AND the backup right after starting, without any message. AFTER: save and backup were unchanged, also after 35 seconds of playing, the message was shown, and once the crash was removed everything loaded and saving worked again. A damaged main save still loads from the backup. An old save loads completely (with all open suggestions applied). Not tested: a real phone.
 
 **Problem (simple):** If a save can't be loaded completely (for example because of a new bug, like the Devil Suit one), the game says nothing and just goes on. The autosave then writes the half-loaded game over the good save after about 15 seconds, and later over the backup too. That is how a DJ name could be lost.
@@ -5942,7 +5942,7 @@ Apply all 5 parts together (they belong together).
 ---
 
 ### #155: Saved and featured beats play without sound if you do not own the right studio gear
-**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `4f23b12`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `4f23b12`
 **Tested:** Browser test (PC). BEFORE: in the street without studio gear, a saved beat with 22 drum hits per loop played 0 of them, and a featured beat 0 too, while the message said it was playing. AFTER: all 22 hits, and the featured beat plays. In the beat maker at home without gear everything stays silent and locked, and with only a Starter Drum Machine exactly the 4 basic drums play. Tested together with all our open suggestions (you also need #134 to hear the drums). Not tested on a real phone.
 
 **Problem (simple):** Since the new studio locks, every drum that is locked in the beat maker is also silent when a finished beat is played. So if you have no drum machine placed in your home studio, PLAY on a saved beat or a featured beat plays (almost) nothing, although the game says you can play it anywhere in the city.
@@ -5964,7 +5964,7 @@ const inMaker=panel&&!!document.querySelector('#content #beatMakerMode');/* the 
 ---
 
 ### #156: Studio locks: samplers have no kick or snare, and some drum machines unlock nothing
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `4f23b12`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `4f23b12`
 **Tested:** Browser test (PC) with 20 gear names. BEFORE: samplers and pad controllers gave no basic drums, and a Foundry Vintage Drum Machine placed in the home studio opened 0 of 128 buttons. AFTER: that one opens all 128, samplers and pad controllers open all drums, the Starter Drum Machine still opens only the 4 basic ones, and the knob, case and mixtape open nothing. Not tested on a real phone.
 
 **Problem (simple):** A Compact Sampler, a BPC Pad Controller and the other pad controllers unlock the 808, BASS, PERC and OPEN HAT, but not KICK, SNARE, CLOSED HAT and CLAP. The hidden Foundry Vintage Drum Machine and the DIY Drum Pad Kit can unlock nothing at all, and the Vintage Underground Sampler does not open any drums.
@@ -5997,7 +5997,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #157: Your choice: public studios have their own drum machine, so new players can make their first beat
-**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `4f23b12`
+**Status:** 🟢 Done (`f1ab220`) · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `4f23b12`
 **Tested:** Browser test (PC) as a new player in a public studio. BEFORE: 0 of 128 drum buttons worked, and SAVE BEAT still finished the first mission. AFTER: all 128 work, and at home without gear still 0. Not tested on a real phone.
 
 **Problem (simple):** In a public studio every drum is locked too, until you own an apartment and have a drum machine placed there. A new player who goes to a studio for the first mission (make your first beat) can't press any drum button. They can still press SAVE BEAT, which finishes the mission with a beat they didn't make. Your mixer lock already works only at home. If you want it locked on purpose, skip this one.
