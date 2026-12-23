@@ -192,9 +192,11 @@
 | 148 | Gear rename: Studio Hub messages, requests and record offers can be emptied when the browser storage is full | 🟡 Open |
 | 149 | Gear rename: a Studio Hub visitor asks again for an item they already asked for | 🟡 Open |
 | 150 | A Mystery Crate bought before #112 can never be opened or sold | 🟡 Open |
+| 151 | Renamed sound packs: the new "Dusty Drum Loops Pack" can't be played or sold, and old saves keep the old names | 🟡 Open |
+| 152 | Phone speed: draw each driving car as a few pieces instead of 71 | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `f941511` (2026-12-23): the save bug (#133) is fixed, thanks! **Open now: #128 to #132 and #134 to #150 (22 suggestions).** All of them match this version exactly once, in any order. Only #132 needs #128 first, and #143 needs #134 to be useful. With all 22 applied together the game starts without errors on a normal and a phone-size screen, and an old save loads completely.
-- **Do these first:** #134 (studio beats make no sound), #135 (sell the same beat forever), #136 (Devil Suit head), then #128 together with #139 (cars drive through buildings; people see the cars).
+**Last checked:** `integration/combined-game` @ `6c898a8` (2026-12-23): the save bug (#133) is fixed, thanks! The new music styles work. **Open now: #128 to #132 and #134 to #152 (24 suggestions).** New since last time: #151 (renamed sound packs can't be played or sold) and #152 (phone speed: cars). All of them match this version exactly once, in any order. Only #132 needs #128 first, and #143 needs #134 to be useful. With all 24 applied together the game starts without errors on a normal and a phone-size screen, and an old save loads completely.
+- **Do these first:** #134 (studio beats make no sound), #135 (sell the same beat forever), #136 (Devil Suit head), #151 (renamed sound packs), then #128 together with #139 (cars drive through buildings; people see the cars).
 - **Your choice, they change how the game feels:** #129 (fewer hidden finds), #130 (random collectable places), #131 (collectables come back slower), #132 (cars that really park).
 
 **Earlier check:** `integration/combined-game` @ `b0b5297` (2026-12-23): the restore and the drum kit fix (#127) are good. #101 to #104 are done (thanks!). #86 was rewritten for the new sign code. **Open at that time: #82 to #100 and #105 to #126 (41 suggestions).** Their "find this code" texts all still match exactly once, and with all of them applied together the game starts without errors. The separate tests per suggestion were done on the older version `71858f0`, not repeated on this one. **Good ones to start with:** #105, #118, #107 and #106.
@@ -5734,6 +5736,118 @@ for(const key of ['inventory','studioEquipment','discoveredSoundPacks'])if(Array
 ```
 
 **How to test:** Only visible with an older save that has a Mystery Crate: after loading, the inventory shows an item instead of the crate.
+
+---
+
+### #151: Renamed sound packs: the new "Dusty Drum Loops Pack" can't be played or sold, and old saves keep the old names
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `6c898a8`
+**Tested:** Browser test (headless Edge on a PC) on `6c898a8`. Before: the bought pack was not in the jukebox list and was worth 0 coins, and all 6 old names stayed in the save. After: it is in the list and worth 10 coins, the 6 old names were changed to the new ones, coins and number of items stayed the same, no errors. If you had both the old and the new pack, you now have it twice, and can sell one. Not tested on a real phone.
+
+**Problem (simple):** The game knows sound packs by the words "Sample Pack" in the name. The new name "Dusty Drum Loops Pack" does not have those words. So you pay 65 coins, but the pack is not in your play list and you cannot sell it. "Basement Drum Loops · Drum Pack" has the same problem. Also, old saves keep the old names (Dusty Breaks, Jazz Chops, Midnight Jazz, Rare Funk 45, Basement Breaks), so the shop offers a pack you already have as if it were new.
+
+**What it does (use this if the code below no longer matches):** Changes the two names to "Dusty Drum Loops Sample Pack" and "Basement Drum Loops · Sample Pack", and adds the 6 renamed packs and records (and the two short names) to FS_GEAR_NAME_MIGRATIONS, the list that already converts the renamed gear in old saves. Tip for later: keep "Sample Pack" in the name of every sound pack, and add a line to that list with every rename.
+
+**Part A.** Find this code (it appears exactly once):
+```
+['Dusty Drum Loops Pack',65,'Classic drum loops ready for chopping'],['Soul Chords
+```
+Replace it with:
+```
+['Dusty Drum Loops Sample Pack',65,'Classic drum loops ready for chopping'],['Soul Chords
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+{name:'Dusty Drum Loops Pack',price:65,
+```
+Replace it with:
+```
+{name:'Dusty Drum Loops Sample Pack',price:65,
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+['Dusty Drum Loops Pack',65,'Classic drum loops ready for chopping'],
+  ['Soul Chords
+```
+Replace it with:
+```
+['Dusty Drum Loops Sample Pack',65,'Classic drum loops ready for chopping'],
+  ['Soul Chords
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+'Dusty Soul Chops · Sample Pack','Basement Drum Loops · Drum Pack',
+```
+Replace it with:
+```
+'Dusty Soul Chops · Sample Pack','Basement Drum Loops · Sample Pack',
+```
+
+**Part E.** Find this code (it appears exactly once):
+```
+{name:'Basement Drum Loops · Drum Pack',rarity:'RARE',type:'Sound pack',pack:true}
+```
+Replace it with:
+```
+{name:'Basement Drum Loops · Sample Pack',rarity:'RARE',type:'Sound pack',pack:true}
+```
+
+**Part F.** Find this code (it appears exactly once):
+```
+const FS_GEAR_NAME_MIGRATIONS=[
+```
+Replace it with:
+```
+const FS_GEAR_NAME_MIGRATIONS=[
+  /* renamed packs and records: old saves get the new names */
+  ["Dusty Breaks Sample Pack","Dusty Drum Loops Sample Pack"],
+  ["Dusty Drum Loops Pack","Dusty Drum Loops Sample Pack"],
+  ["Jazz Chops Sample Pack","Soul Chords Sample Pack"],
+  ["Basement Breaks · Drum Pack","Basement Drum Loops · Sample Pack"],
+  ["Basement Drum Loops · Drum Pack","Basement Drum Loops · Sample Pack"],
+  ["Midnight Jazz · Vinyl LP","Midnight Soul · Vinyl LP"],
+  ["Rare Funk 45 · Vinyl Single","Rare Soul 45 · Vinyl Single"],
+  ["Basement Breaks · Mixtape","Basement Drum Loops · Mixtape"],
+```
+
+Apply all 6 parts together (they belong together).
+
+**How to test:** 1. Buy "Dusty Drum Loops Sample Pack" from Sol in the Sample Gardens: it is in the list of the jukebox at home, and you can sell it.
+2. Load an older save with Jazz Chops or Dusty Breaks: it has the new name and the shop says OWNED.
+
+---
+
+### #152: Phone speed: draw each driving car as a few pieces instead of 71
+**Status:** 🟡 Open · **Severity:** Medium (speed) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `6c898a8`
+**Tested:** Browser test (headless Edge on a PC) on `f941511` with all our open suggestions applied, before and after, from 4 fixed viewpoints with many people placed in view. Phone-size screen: 58 to 328 fewer draws per view (331 to 269, 364 to 306, 1841 to 1597, 2018 to 1690). Normal screen: 46 to 160 fewer. The pictures are the same except for the random paint on a spray wall. One minute of game time without errors. **Not measured:** how many milliseconds this saves, and a real phone.
+
+**Problem (simple):** Every driving car is drawn in about 71 separate pieces, and there are 12 of them. On a phone, every piece costs time, also for cars you cannot see because they are behind you.
+
+**What it does (use this if the code below no longer matches):** Lets fsRigidParts (which already glues the parts of the player and the people together) do the same for the cars in trafficCars, and lets fsCullNpcs also skip cars outside the view on phones. The cars look and drive the same.
+
+**Part A.** Find this code (it appears exactly once):
+```
+for(const r of roots)visit(r);
+```
+Replace it with:
+```
+for(const r of roots)visit(r);for(const c of trafficCars)visit(c);/* the driving cars too: about 17 draws per car instead of 71 */
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+for(const n of npcs){if(!n.visible||!n.parent)continue;n.getWorldPosition(fsCullSphere.center);
+```
+Replace it with:
+```
+for(const list of [npcs,trafficCars])for(const n of list){if(!n.visible||!n.parent)continue;n.getWorldPosition(fsCullSphere.center);
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Watch cars drive past, by day and by night: they look the same as before, also when you turn around quickly.
 
 ---
 
