@@ -169,9 +169,9 @@
 | 125 | Grinding a rail: the rider sinks through the rail and pops back up | 🟢 Done (`0c322e4`) |
 | 126 | Flip Collection mission: BMX tricks count as skateboard flips, and phones cannot do the 360 shove-it | 🟢 Done (`0c322e4`) |
 | 127 | Drum kits did not load ("show is not defined" at startup) | 🟢 Done (`b0b5297`) |
-| 133 | 🚨 SAVE BUG, please do this first: loading a save stops halfway and changing clothes crashes (`devilHead is not defined`) | 🟡 Open |
+| 133 | 🚨 SAVE BUG, please do this first: loading a save stops halfway and changing clothes crashes (`devilHead is not defined`) | 🟢 Done (`64b3308`) |
 
-**Last checked:** `integration/combined-game` @ `cf9fc1b` (2026-12-23): #82 to #100 and #105 to #126 are done (thanks!). 🚨 **Please do #133 first (save bug), and don't play this version with your real save before it is in.** The rest of our check of this version is still running, so more suggestions follow soon (#128 to #132 are kept free for those).
+**Last checked:** `integration/combined-game` @ `64b3308` (2026-12-23): #82 to #100, #105 to #126 and #133 (save bug) are done, thanks! `index.html` is exactly the version we tested: old saves load completely again. There are no open suggestions right now. The rest of our check of the new features is still running, so more suggestions follow (#128 to #132 are kept free for those).
 
 **Earlier check:** `integration/combined-game` @ `b0b5297` (2026-12-23): the restore and the drum kit fix (#127) are good. #101 to #104 are done (thanks!). #86 was rewritten for the new sign code. **Open at that time: #82 to #100 and #105 to #126 (41 suggestions).** Their "find this code" texts all still match exactly once, and with all of them applied together the game starts without errors. The separate tests per suggestion were done on the older version `71858f0`, not repeated on this one. **Good ones to start with:** #105, #118, #107 and #106.
 
@@ -4654,7 +4654,7 @@ Apply all 6 parts together (they belong together).
 ---
 
 ### #133: 🚨 SAVE BUG, please do this first: loading a save stops halfway and changing clothes crashes (`devilHead is not defined`)
-**Status:** 🟡 Open · **Severity:** Critical · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `cf9fc1b`
+**Status:** 🟢 Done (`64b3308`) · **Severity:** Critical · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `cf9fc1b`
 **Tested:** Browser test (headless Edge on a PC, normal screen) with only this fix on `cf9fc1b`. An old save from `1326d31` was loaded, saved again and loaded a second time. Before: the DJ name and position were lost and the stats box showed 0 XP (the real XP, coins, gear and beats stayed in the save). After: name, position, XP, coins, inventory and outfit all stay. Buying and changing outfits (devil, penguin, bomber, back to the hoodie): no errors. A new player starts normally. Each "find this code" text occurs exactly once and `node --check` passes. **Good to know:** a DJ name or position that the broken version already overwrote does not come back, so the name has to be typed again. The head of the Devil Suit still floats too high, that is a separate small bug (fix follows). **Not tested:** a real phone and your own real save.
 
 **Problem (simple):** Since the DY Devil Suit was added, the game gives an error every time clothes are put on, also while your save is loading. The loading then stops halfway: you go back to the start point and your DJ name can disappear, and the autosave then writes that over your save.
