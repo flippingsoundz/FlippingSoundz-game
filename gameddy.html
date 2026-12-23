@@ -11,7 +11,7 @@
 <div id="prompt" class="panel"></div><div id="toast" class="panel"></div>
 <div id="mobile"><div class="grid"><span></span><button data-m="forward">▲</button><span></span><button data-m="left">◀</button><button data-m="back">▼</button><button data-m="right">▶</button></div></div>
 <div id="overlay"><div id="sheet" class="panel"><button id="close" style="float:right">CLOSE ✕</button><div id="content"></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="./vendor/three.min.js"></script>
 <script>
 (()=>{const scene=new THREE.Scene();scene.background=new THREE.Color(0xb6a18a);scene.fog=new THREE.Fog(0xb6a18a,55,150);const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,220);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.querySelector('#world').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5e8ef,0x514033,2));let sun=new THREE.DirectionalLight(0xffd09a,3);sun.position.set(-35,45,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
