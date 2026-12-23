@@ -4735,6 +4735,9 @@ window.fsTrk={tick,st,bank,flip,grab,grindKey,manualKey,total:comboTotal};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',autoReconnect,{once:true});else autoReconnect();
 })();
 
+ /* Share game functions with drumkits.js from inside startGame(), where they exist, then load it. */
+ window.FS_GAME_API={get inventory(){return inventory},get importedLibrary(){return importedLibrary},get seqTracks(){return seqTracks},get FS_FX_PACKS(){return FS_FX_PACKS},get audio(){return audio},set audio(value){audio=value},show,safeMusicText,say,ensureMasterAudio,ensureBeatMixer};
+ const drumkitsScript=document.createElement('script');drumkitsScript.src='./drumkits.js';drumkitsScript.onerror=()=>console.error('drumkits.js could not be loaded');document.body.appendChild(drumkitsScript);
  })();
  }catch(error){
  gameStarted=false;
@@ -4746,8 +4749,7 @@ window.fsTrk={tick,st,bank,flip,grab,grindKey,manualKey,total:comboTotal};
 }
 showStartup('Loading the 3D city…');
 loadThree();
-window.FS_GAME_API={get inventory(){return inventory},get importedLibrary(){return importedLibrary},get seqTracks(){return seqTracks},get FS_FX_PACKS(){return FS_FX_PACKS},get audio(){return audio},set audio(value){audio=value},show,safeMusicText,say,ensureMasterAudio,ensureBeatMixer};
 })();
 
 
-</script><script src="./drumkits.js"></script></body></html>
+</script></body></html>

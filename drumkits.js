@@ -1,7 +1,7 @@
 /* FlippingSoundz original free drumkits — procedural one-shots, no external sample dependencies. */
 const fsGame=window.FS_GAME_API;
 if(!fsGame)throw new Error('FlippingSoundz game API is not ready for My Sound Packs.');
-const inventory=fsGame.inventory,seqTracks=fsGame.seqTracks,FS_FX_PACKS=fsGame.FS_FX_PACKS;const getImportedLibrary=()=>fsGame.importedLibrary;
+const seqTracks=fsGame.seqTracks,FS_FX_PACKS=fsGame.FS_FX_PACKS;const getImportedLibrary=()=>fsGame.importedLibrary;
 let audio=fsGame.audio;
 const ensureMasterAudio=fsGame.ensureMasterAudio,ensureBeatMixer=fsGame.ensureBeatMixer,safeMusicText=fsGame.safeMusicText,show=fsGame.show,say=fsGame.say;
 const FS_DRUM_KITS=[["deep-kicks","Deep Kicks","Sub-heavy low-end punches.",[["Subquake",48,0.42,110,0.12],["Concrete Thump",62,0.32,145,0.08],["Tape Knock",72,0.24,210,0.05],["808 Heel",42,0.72,90,0.08],["Dusty Boom",55,0.38,170,0.1]]],["underground-snares","Underground Snares","Dark, gritty backbeats.",[["Basement Crack",185,0.19,1900,0.48],["Dust Snare",160,0.24,1350,0.56],["Rimshot Ghost",240,0.11,2800,0.3],["Tape Snap",205,0.14,2200,0.38],["Raw Room",175,0.28,1100,0.62]]],["crisp-snares","Crisp Snares","Bright, tight and cutting.",[["Glass Snap",230,0.12,4200,0.38],["Bright Pop",260,0.15,3600,0.42],["Studio Crack",195,0.17,3100,0.52],["Clipped Snap",285,0.09,5000,0.32],["Clean Body",210,0.2,2500,0.44]]],["hi-hats","Hi-Hats","Tight ticks, shuffles and open air.",[["Closed Tick",9200,0.035,9000,0.8],["Tight Chick",7600,0.045,7200,0.72],["Dust Hat",6400,0.06,6000,0.65],["Open Sizzle",8200,0.28,7800,0.82],["Loose Hat",7100,0.18,6500,0.78],["Metallic Wash",9800,0.34,9200,0.9]]],["claps","Claps","Handclaps with different room and width.",[["Dry Handclap",1250,0.12,1800,0.72],["Wide Crowd Clap",980,0.24,1500,0.9],["Sharp Double Clap",1650,0.17,2400,0.76],["Room Clap",850,0.3,1150,0.82]]],["808-bass","808 Bass","Tuned sub drops and sustained bass.",[["Sub Glide",38,0.8,100,0.04],["Long Tail 808",46,1.05,120,0.05],["Knock 808",54,0.52,150,0.08],["Distorted Low",62,0.42,240,0.12],["Short Punch 808",48,0.28,130,0.06]]],["percussion","Percussion","Organic taps, metallic hits and shakers.",[["Wood Block",720,0.09,2400,0.22],["Metal Bell",980,0.38,3400,0.34],["Shaker Roll",5200,0.16,6200,0.8],["Rim Click",1450,0.055,3600,0.28],["Low Tom",115,0.26,520,0.12],["Cowbell Bite",640,0.2,2100,0.42]]],["experimental","Experimental","Odd textures and left-field rhythm.",[["Glitch Pulse",330,0.18,4800,0.55],["Reverse Spark",1200,0.32,7000,0.8],["Broken Circuit",780,0.22,5200,0.72],["Rubber Hit",145,0.24,900,0.3],["Alien Click",2100,0.075,6500,0.48],["Granular Burst",460,0.28,8500,0.85]]]].map(([id,name,desc,sounds])=>({id,name,desc,sounds}));
@@ -24,6 +24,7 @@ window.openSoundPackFolder=(name)=>{
 let fsSoundPackTab="drum";
 window.setSoundPackTab=tab=>{fsSoundPackTab=["drum","sample","fx"].includes(tab)?tab:"drum";window.openMySoundPacks()};
 window.openMySoundPacks=()=>{
+ const inventory=fsGame.inventory;/* read it fresh: loading a save replaces the list */
  const drumOwned=inventory.filter(n=>/drum kit|producer drum kit/i.test(String(n)));
  const sampleOwned=inventory.filter(n=>/sample pack|sample vault|breaks pack|beatbox pack/i.test(String(n))&&!/fx/i.test(String(n)));
  const fxOwned=FS_FX_PACKS.filter(p=>inventory.includes(p.collectible));
