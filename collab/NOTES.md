@@ -169,9 +169,33 @@
 | 125 | Grinding a rail: the rider sinks through the rail and pops back up | 🟢 Done (`0c322e4`) |
 | 126 | Flip Collection mission: BMX tricks count as skateboard flips, and phones cannot do the 360 shove-it | 🟢 Done (`0c322e4`) |
 | 127 | Drum kits did not load ("show is not defined" at startup) | 🟢 Done (`b0b5297`) |
+| 128 | Cars drive through buildings (and get stuck on each other) | 🟡 Open |
+| 129 | Hidden collectables in studios and hangouts: 7 in the city instead of 21 | 🟡 Open |
+| 130 | Street collectables appear at random places instead of the same 14 spots | 🟡 Open |
+| 131 | Street collectables come back after 90 to 150 seconds instead of 18 to 30 | 🟡 Open |
+| 132 | Cars that really park (optional new feature) | 🟡 Open |
 | 133 | 🚨 SAVE BUG, please do this first: loading a save stops halfway and changing clothes crashes (`devilHead is not defined`) | 🟢 Done (`64b3308`) |
+| 134 | Studio beats are silent: every drum and sample in the sequencer crashes (mixer has no "verb"); per-sound reverb and delay can be heard on their own | 🟡 Open |
+| 135 | Producer Business: you can sell the same beat again and again (endless coins) | 🟡 Open |
+| 136 | DY Devil Suit: head floats above the player and the badge and sleeves are at head height | 🟡 Open |
+| 137 | "New mission unlocked" pops up (with a crash sound) every time the game starts | 🟡 Open |
+| 138 | Kairo stands in the Producer Quarter, but the game sends you to The Underground | 🟡 Open |
+| 139 | People walk into moving cars (side effect of our own #84) | 🟡 Open |
+| 140 | Studio Hub: the session countdown stands still at 04:00 | 🟡 Open |
+| 141 | Gear rename: the same fusion adds a duplicate recipe card after every reload | 🟡 Open |
+| 142 | Jam Section: a jam recorded over a sample pack also saves a beat that was not playing (side effect of our own #115) | 🟡 Open |
+| 143 | Mixer sliders do nothing for drum-kit sounds; sounds with the same name share one slider | 🟡 Open |
+| 144 | Kairo: START THE CLUB PERFORMANCE does nothing when you have no saved beat (any more) | 🟡 Open |
+| 145 | Mixer: volume sliders are called "undefined", and every track volume is there twice | 🟡 Open |
+| 146 | World map: the unlocked mission 5 is missing, and missions without a ring are still shown | 🟡 Open |
+| 147 | Selling beats takes away your achievements ("Save your first beat", "Save five beats") | 🟡 Open |
+| 148 | Gear rename: Studio Hub messages, requests and record offers can be emptied when the browser storage is full | 🟡 Open |
+| 149 | Gear rename: a Studio Hub visitor asks again for an item they already asked for | 🟡 Open |
+| 150 | A Mystery Crate bought before #112 can never be opened or sold | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `64b3308` (2026-12-23): #82 to #100, #105 to #126 and #133 (save bug) are done, thanks! `index.html` is exactly the version we tested: old saves load completely again. There are no open suggestions right now. The rest of our check of the new features is still running, so more suggestions follow (#128 to #132 are kept free for those).
+**Last checked:** `integration/combined-game` @ `f941511` (2026-12-23): the save bug (#133) is fixed, thanks! **Open now: #128 to #132 and #134 to #150 (22 suggestions).** All of them match this version exactly once, in any order. Only #132 needs #128 first, and #143 needs #134 to be useful. With all 22 applied together the game starts without errors on a normal and a phone-size screen, and an old save loads completely.
+- **Do these first:** #134 (studio beats make no sound), #135 (sell the same beat forever), #136 (Devil Suit head), then #128 together with #139 (cars drive through buildings; people see the cars).
+- **Your choice, they change how the game feels:** #129 (fewer hidden finds), #130 (random collectable places), #131 (collectables come back slower), #132 (cars that really park).
 
 **Earlier check:** `integration/combined-game` @ `b0b5297` (2026-12-23): the restore and the drum kit fix (#127) are good. #101 to #104 are done (thanks!). #86 was rewritten for the new sign code. **Open at that time: #82 to #100 and #105 to #126 (41 suggestions).** Their "find this code" texts all still match exactly once, and with all of them applied together the game starts without errors. The separate tests per suggestion were done on the older version `71858f0`, not repeated on this one. **Good ones to start with:** #105, #118, #107 and #106.
 
@@ -4653,6 +4677,393 @@ Apply all 6 parts together (they belong together).
 
 ---
 
+### #128: Cars drive through buildings (and get stuck on each other)
+**Status:** 🟡 Open · **Severity:** High · **Found by:** the owner (cars), checked by us · **Based on:** `integration/combined-game` @ `f941511` · **Goes well with:** #139 (people see the cars again), please apply that one too
+**Tested:** Browser test (headless Edge on a PC, normal screen and phone-size touch screen, together with our other open fixes for `1326d31`): starts without errors. The game's own update ran for 20 minutes of game time (speeded up). BEFORE: cars inside 6 buildings, lines of standing cars that never went away (over 19 minutes); without the player near the road cars stood still 74% of the time (calculated outside the browser). AFTER: no car touched a building, bench, lamp or other car; cars stand 18% of the time, almost always for a person crossing; the longest stop of one car was 13 seconds; 2 or more cars stood in line about 4 times per minute, for 3 seconds at most (7 seconds in a 10-minute phone-size run with the player walking around); the cars stay spread over the route. Cars stopped 3 to 5 m before the player and drove on afterwards. Photos from above and from behind the cars: right direction, on open ground. Outside the browser: 100 random starts, no car got stuck. Still possible: a person who walks into the side of a car overlaps it for a moment, and the routes run partly over open ground where no road is painted. **Not tested:** a real phone, and speed. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
+
+**Problem (simple):** The cars follow fixed lines on the map, and some of those lines go straight through buildings: Backstreet Storage, Beat Supplies, Backyard Studio, Apartment Block and Garage Studio. Cars also drive through benches and trash cans. On the west side the 4 cars get stuck behind a street dealer who stands on their line, or wait for each other at a corner. After some minutes the other cars get stuck too, so you see lines of standing cars.
+
+**What it does (use this if the code below no longer matches):** Gives the 3 car routes (trafficRoads) new corner points on free ground. Each route is now its own loop, the routes don't cross, and the corners are cut so cars turn smoothly. The west loop is shorter and passes west of Basement Studio, so you never step out of a door in front of a car. Cars on the same route stay spread out: a car close behind another drives slower, a car far behind drives a bit faster, and they no longer wait for each other at a corner. Cars still stop for you and for people in their way, but no longer for people who only stand beside the lane. The number of cars stays the same.
+
+**Part A.** Find this code (it appears exactly once):
+```
+{id:'central-grid',points:[[-22,-55],[22,-55],[25,-52],[25,56],[22,59],[-22,59],[-25,56],[-25,-52],[-22,-55]],density:1},
+```
+Replace it with:
+```
+/* car lanes: every leg stays clear of buildings, trees, lamps, benches and dealers; keep it that way when you move a building */{id:'central-grid',points:[[-23.5,-53],[-23.5,53],[-19.5,57],[31.2,57],[35.2,53],[35.2,13],[27.4,8],[27.4,-49],[22,-57],[-19.5,-57],[-23.5,-53]],density:1},
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+{id:'district-avenue',points:[[-112,0],[-28,0],[-25,3],[-25,40],[-28,43],[-112,43],[-112,46],[-28,46],[-22,40],[-22,3],[-25,0],[-112,0]],density:.72},
+```
+Replace it with:
+```
+{id:'district-avenue',points:[[-47.5,-6.3],[-54,-5.2],[-68,-5.2],[-72,-1.2],[-72,40],[-68,44],[-49.2,44],[-45.3,40],[-45.3,-5.3],[-47.5,-6.3]],density:.72},
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+{id:'east-connector',points:[[25,0],[108,0],[108,3],[28,3],[25,0]],density:.58}
+```
+Replace it with:
+```
+{id:'east-connector',points:[[57,-3.5],[74.5,-3.5],[78.5,.5],[78.5,40.5],[74.5,44.5],[54.5,44.5],[50.7,40.5],[50.7,11],[54,5.6],[54,-.5],[57,-3.5]],density:.58}
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+if(corner&&remaining<9){for(let j=0;j<trafficCars.length;j++){if(i===j)continue;const other=trafficCars[j];if(Math.hypot(other.position.x-corner.x,other.position.z-corner.z)<5.8){speed=0;break;}}}
+```
+Replace it with:
+```
+/* same route: stay spread out over the loop (slower when close to the car ahead, faster when far behind it) and keep a gap measured along the road, also around corners */{let ahead=state.length,cars=1;for(const other of trafficCars){const o=other.userData.traffic;if(other===vehicle||o.route!==state.route)continue;cars++;ahead=Math.min(ahead,((o.distance-state.distance)%state.length+state.length)%state.length)}speed=Math.min(speed*THREE.MathUtils.clamp(ahead*cars/state.length,.35,1.25),Math.max(0,(ahead-5.2)*1.45));}
+  if(corner&&remaining<9){for(let j=0;j<trafficCars.length;j++){if(i===j)continue;const other=trafficCars[j];if(other.userData.traffic.route===state.route)continue;if(Math.hypot(other.position.x-corner.x,other.position.z-corner.z)<5.8){speed=0;break;}}}
+```
+
+**Part E.** Find this code (it appears exactly once):
+```
+const test=(x,z,r)=>{const dx=x-p.x,dz=z-p.z,forward=dx*dir.x+dz*dir.z,side=Math.abs(dx*dir.z-dz*dir.x);return forward>1.8&&forward<r&&side<2.1};
+```
+Replace it with:
+```
+const test=(x,z,r,w=2.1)=>{const dx=x-p.x,dz=z-p.z,forward=dx*dir.x+dz*dir.z,side=Math.abs(dx*dir.z-dz*dir.x);return forward>1.8&&forward<r&&side<w};
+```
+
+**Part F.** Find this code (it appears exactly once):
+```
+npcs.some(n=>test(n.position.x,n.position.z,range))
+```
+Replace it with:
+```
+npcs.some(n=>test(n.position.x,n.position.z,range,1.5)/* only people really in the way, not people beside the lane */)
+```
+
+Apply all 6 parts together (they belong together).
+
+**How to test:** 1. Start the game and watch the cars on the main street for 2 minutes: they drive around the buildings, never through a wall.
+2. Look at Backstreet Storage, Beat Supplies, Backyard Studio, Apartment Block and Garage Studio: no car comes out of a wall.
+3. Go to the west side (Basement Studio): the 4 cars there keep driving, with space between them. Walk into Basement Studio and out again: no car on top of you.
+4. Stand in front of a car: it stops. Step away: it drives on.
+5. Play 10 minutes: no line of cars that stays standing.
+6. Check on a phone too.
+
+---
+
+### #129: Hidden collectables in studios and hangouts: 7 in the city instead of 21
+**Status:** 🟡 Open · **Severity:** Low (owner taste) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test (headless Edge on a PC, normal screen and phone-size touch screen, together with our other open fixes for `1326d31`): starts without errors. New save: 21 hidden items before, 7 after. Walked to all 7 and picked them up with E and with the phone ACTION button; after going out and in again and after a reload the tested one stayed gone. "Explore & Collect" was played to the end with 1 hidden item and 4 street collectables. A save made in the old game with 4 found items loaded twice: nothing lost, found items did not come back. **Not tested:** a real phone, and speed. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
+
+**Problem (simple):** Every one of the 9 studios hides a glowing item, and every one of the 4 hangouts hides 3. That is 21 in total, so you find something in almost every room and it stops feeling special. (If you mean other treasures, tell us: "What it does" lists the ones that stay the same.)
+
+**What it does (use this if the code below no longer matches):** Studios: only the 3 studios in the list fsSecretStudios hide an item (was: all 9). Hangouts: 1 hidden item each (was: 3). Together 7. All 5 different items can still be found, the rewards stay the same, and items you already found stay found. To change the amount, add or remove studio names in the list. No mission needs these items (in "Explore & Collect" a hidden item still counts as one of the 5 collectables, and searching the studios works without them). Not changed: the 9 one-time crates hidden outside in the districts, crate digging in the shops, and the collectables on the street.
+
+**Part A.** Find this code (it appears exactly once):
+```
+supplyPositions.forEach((p,i)=>{const key=(name||'hangout')+':supply:'+i;if(hangoutCollectiblesFound.has(key))return;
+```
+Replace it with:
+```
+supplyPositions.forEach((p,i)=>{/* one hidden item per hangout */if(i!==studioCollectibleSlot(name))return;const key=(name||'hangout')+':supply:'+i;if(hangoutCollectiblesFound.has(key))return;
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+if(type==='studio'){
+  const slot=studioCollectibleSlot(name),
+```
+Replace it with:
+```
+/* only these studios hide an item: add or remove names to change how many there are */const fsSecretStudios=['Basement Studio','Greenhouse Audio','Southside Sound Lab'];
+ if(type==='studio'&&fsSecretStudios.includes(name)){
+  const slot=studioCollectibleSlot(name),
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Use a new save (or a private window).
+1. Walk into Bedroom Studio: no hidden item with a light beam.
+2. Walk into Basement Studio: 1 hidden item. Pick it up: "HIDDEN COLLECTABLE". Leave and come back: it stays gone.
+3. Walk into Producer Hangout: 1 hidden item, not 3.
+4. Load an old save: items you already found do not come back.
+
+---
+
+### #130: Street collectables appear at random places instead of the same 14 spots
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test (headless Edge on a PC, normal screen and phone-size touch screen, together with our other open fixes for `1326d31`): starts without errors. 3 starts gave 3 different sets of places (before: always the same 8). 120 random places: the player could walk to all of them. All 8 were picked up with E, and with the phone ACTION button. Reloading 3 times in a row gave no extra XP, coins or items, and picked-up ones stayed gone; after half a minute all 8 were back at new places. "Explore & Collect" can be finished, and a save from the old game loads twice without errors. Outside the browser: 20,000 random places, 0 bad ones. **Not tested:** a real phone, and speed. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
+
+**Problem (simple):** The street collectables only use 14 fixed spots, and at every start the first 8 are the same. After a few rounds you know the route by heart and just walk from spot to spot.
+
+**What it does (use this if the code below no longer matches):** Adds fsRandomPickupSpot: it picks a random point in the city and only uses it if it is free: not in or against a building, wall, tree, bench or parked car, not on the main street or a car lane, not in the sports areas, and not close to a door, mission ring, spray wall, bench seat, the basketball, a hidden crate, a street dealer, you, or another collectable. It is used when the game starts and every time a new one appears. If it finds nothing after 300 tries, the old spots are used. There are still 8, with the same rewards and the same waiting time. The save file does not change. If #128 is not applied, it uses the old car lanes, which also works.
+
+**Part A.** Find this code (it appears exactly once):
+```
+function respawnStreetCollectible(p){if(!p)return;
+```
+Replace it with:
+```
+function fsRandomPickupSpot(p){/* random free spot in the city for a street collectable; null if none is found */const noGo=[[42,102,-70,-38],[60,84,-92,-68],[56,108,-30,-7],[-104,-94,80,88]];/* BMX track, half-pipe, court + skatepark, Echo's car: x from, x to, z from, z to */const near=(x,z,a,b,d)=>Math.hypot(a-x,b-z)<d;for(let t=0;t<300;t++){const x=-104+Math.random()*208,z=-89+Math.random()*178;if(Math.abs(z)<7.5||near(x,z,avatar.position.x,avatar.position.z,20))continue;if(noGo.some(r=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]))continue;if(buildings.some(b=>(Math.abs(x-b.position.x)<b.userData.width/2+2&&Math.abs(z-b.position.z)<b.userData.depth/2+2)||near(x,z,b.userData.door.x,b.userData.door.z,5)))continue;if(worldBlockers.some(b=>{const m=b.halfW+b.halfD+1.2;return Math.abs(x-b.x)<m&&Math.abs(z-b.z)<m&&b.kind!=='moving traffic'&&worldBlockerPenetration(x,z,b,1.1)>0}))continue;if(trafficRoads.some(r=>r.points.some((a,i)=>{const c=r.points[i+1];if(!c)return false;const dx=c[0]-a[0],dz=c[1]-a[1],u=THREE.MathUtils.clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);return near(x,z,a[0]+dx*u,a[1]+dz*u,3)})))continue;if(graffitiZones.some(g=>near(x,z,g.x,g.z,8)||near(x,z,g.supplyX??g.x+4.25,g.z,5))||sitSpots.some(q=>near(x,z,q.x,q.z,4.5))||fsDistrictCacheDefs.some(q=>near(x,z,q.x,q.z,5))||near(x,z,basketball.position.x,basketball.position.z,5))continue;if(missions.some(m=>near(x,z,m[3],m[4],6))||npcs.some(n=>n.userData.trader&&near(x,z,n.position.x,n.position.z,5)))continue;if(pickups.some(o=>o!==p&&o.visible&&near(x,z,o.position.x,o.position.z,14)))continue;return[x,z]}return null}function respawnStreetCollectible(p){if(!p)return;
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+const spot=choices[Math.floor(Math.random()*choices.length)];p.position.set(spot[0],.8,spot[1]);
+```
+Replace it with:
+```
+const spot=fsRandomPickupSpot(p)||choices[Math.floor(Math.random()*choices.length)];p.position.set(spot[0],.8,spot[1]);
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+worldBlockers.splice(bi,1)}let rampHeight=0;
+```
+Replace it with:
+```
+worldBlockers.splice(bi,1)}/* all walls are known now: give the first collectables a random spot too */for(const p of pickups){const spot=fsRandomPickupSpot(p);if(spot)p.position.set(spot[0],.8,spot[1])}let rampHeight=0;
+```
+
+Apply all 3 parts together (they belong together).
+
+**How to test:** 1. Start the game, open the map and look at the 8 light dots. Reload: the dots are at other places.
+2. Walk to a few of them: you can always reach them and pick them up (E / ACTION button).
+3. Pick one up and wait half a minute: a new one appears somewhere else.
+4. Save and reload: no error, and your XP, coins and items are still there. The one you just picked up is not back right away.
+
+---
+
+### #131: Street collectables come back after 90 to 150 seconds instead of 18 to 30
+**Status:** 🟡 Open · **Severity:** Low (owner taste) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test together with #128-#130: applies cleanly, starts without errors, the measured waits were 92 to 148 seconds, and "Explore & Collect" can still be finished (8 are out at the start, 5 are needed). Missions that need several pieces of gear (3 to 5) take longer if you only use street collectables: about 1 in 5 is gear. Not tested: a real phone. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
+
+**Problem (simple):** A picked-up street collectable is back within half a minute, so there is always something to pick up and finds feel less special.
+
+**What it does (use this if the code below no longer matches):** Changes the wait before a picked-up street collectable comes back from 18-30 seconds to 90-150 seconds, both during play and after loading a save. There are still at most 8 at the same time.
+
+**Part A.** Find this code (it appears exactly once):
+```
+respawnStreetCollectible(pickedObject),18000+Math.floor(Math.random()*12000))
+```
+Replace it with:
+```
+respawnStreetCollectible(pickedObject),90000+Math.floor(Math.random()*60000))
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+respawnStreetCollectible(x),18000+Math.floor(Math.random()*12000))
+```
+Replace it with:
+```
+respawnStreetCollectible(x),90000+Math.floor(Math.random()*60000))
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Pick up a street collectable and look at the map: a new dot appears after 1.5 to 2.5 minutes, not within half a minute.
+
+---
+
+### #132: Cars that really park (optional new feature)
+**Status:** 🟡 Open · **Severity:** Optional new feature (the owner decides) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511` · **Needs:** #128 first (and part E needs #130)
+**Tested:** Browser test (headless Edge on a PC) on `64b3308` together with #128 to #130, normal screen and phone-size touch screen: starts without errors. Cars parked, the driver got out, walked around, got back in, and the car drove off again. Photos: the car stands straight beside the road and the driver steps out beside the car. Pressing E next to the driver opens nothing. A run of 30 minutes of game time (speeded up): 22 cars parked, no driver was lost, and the longest a driving car stood still was 15 seconds. Outside the browser, with the game's own code: 11 hours of game time without a stuck car, a car touching a wall or another car, or a car driving into the player; the longest line was 32 seconds (once in 6 hours, behind a person on the road). Still possible: a person can briefly overlap a car that is parking. Each visible driver costs about 16 extra draw calls. On `f941511` it was applied together with all our other open suggestions: the game starts, an old save loads completely, no errors. **Not tested:** a real phone.
+
+**Problem (simple):** The cars only drive round and round. Real cars also park now and then. If a car would simply stop on the road, all cars behind it would have to wait. So a parking car must first leave the road.
+
+**What it does (use this if the code below no longer matches):** Now and then (every 40 to 90 seconds) a car turns off the road into a free spot beside it. The driver gets out, walks a short round, gets back in, and the car drives off when there is a gap. The cars behind just drive on. At most 2 cars are parked at the same time (fsParkMax; 0 switches it off), for about 40 to 90 seconds. There are 7 spots (fsParkSpots): 4 in the middle, 2 in the west, 1 in the east. At least 2 cars always keep driving on every route. If you, a person or a collectable are in the way, the car drives on and another spot is tried later. If a spot is not free any more because a building or road was moved, the game skips it by itself. The 2 drivers are normal city people, but they are not in the npcs list: you cannot talk to them, and missions, music and police ignore them. When they are in the car they are out of the scene. Nothing is saved, and no lights are added.
+
+**Part A.** Find this code (it appears exactly once):
+```
+function updateTraffic(dt){
+```
+Replace it with:
+```
+/* Cars that really park: now and then a car leaves its lane, stops in a parking spot, the driver walks around and drives off again. Nothing is saved. */
+const fsParkMax=2; /* most cars parked at the same time (0 = off) */
+const fsParkPause=[40,90]; /* seconds between two parking cars: from, to */
+const fsParkStay=[40,90]; /* seconds a car stays parked: from, to */
+/* spots: road + leg = which straight piece of trafficRoads, at = metres along it, side = 1 or -1. walk = the driver's round: [metres along the lane from the car, metres away from the lane]. A spot that is not free (after a building or road moved) is skipped by itself. */
+const fsParkSpots=[
+ {road:'central-grid',leg:0,at:80,side:1,walk:[[6,13.5],[-0.5,15.5],[-10,11]]},
+ {road:'central-grid',leg:2,at:16,side:1,walk:[[-11.5,3.5],[-12,13],[1.5,5]]},
+ {road:'central-grid',leg:2,at:35,side:-1,walk:[[5.5,7.5],[1,15],[-10,11.5],[-8,6.5]]},
+ {road:'central-grid',leg:8,at:18,side:1,walk:[[11.5,3.5],[9,13],[4.5,9.5]]},
+ {road:'district-avenue',leg:3,at:21,side:-1,walk:[[-1.5,15],[-10,15],[-10.5,4.5]]},
+ {road:'district-avenue',leg:3,at:13,side:1,walk:[[-10.5,4],[-12,13],[2.5,7.5]]},
+ {road:'east-connector',leg:2,at:28,side:-1,walk:[[8,4],[9,12.5],[3.5,5.5]]}
+];
+const fsParkLen=11,fsParkOff=3.2,fsParkNoRoad=[],fsParkTurns=[0,.7,-.7,1.4,-1.4],fsParkSlots=[];
+let fsParkClock=0,fsParkWait=15,fsParkNext=null;
+/* works out where a spot is, once, and checks that the spot and the way in and out are free */
+function fsParkReady(p){
+ if(p.ok!==undefined)return p.ok;p.ok=false;
+ const road=trafficRoads.find(r=>r.id===p.road),a=road?.points[p.leg],b=road?.points[p.leg+1];if(!b)return false;
+ const len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(p.at<fsParkLen||p.at+fsParkLen>len)return false;
+ p.route=road.points;p.dx=(b[0]-a[0])/len;p.dz=(b[1]-a[1])/len;p.nx=-p.dz*p.side;p.nz=p.dx*p.side;p.x=a[0]+p.dx*p.at;p.z=a[1]+p.dz*p.at;
+ p.from=p.at;for(let i=0;i<p.leg;i++)p.from+=Math.hypot(p.route[i+1][0]-p.route[i][0],p.route[i+1][1]-p.route[i][1]);
+ p.path=[[0,fsParkOff+1.8],...p.walk,[0,fsParkOff+1.8]];p.steps=0;for(let i=1;i<p.path.length;i++)p.steps+=Math.hypot(p.path[i][0]-p.path[i-1][0],p.path[i][1]-p.path[i-1][1]);
+ const near=worldBlockers.filter(b=>b.kind!=='moving traffic'&&Math.abs(p.x-b.x)<30+b.halfW+b.halfD&&Math.abs(p.z-b.z)<30+b.halfW+b.halfD);
+ const wall=(u,v,r)=>{const x=p.x+p.dx*u+p.nx*v,z=p.z+p.dz*u+p.nz*v;return buildings.some(b=>Math.abs(x-b.position.x)<b.userData.width/2+r&&Math.abs(z-b.position.z)<b.userData.depth/2+r)||near.some(b=>Math.abs(x-b.x)<b.halfW+b.halfD+r&&Math.abs(z-b.z)<b.halfW+b.halfD+r&&worldBlockerPenetration(x,z,b,r)>0)};
+ for(let u=-fsParkLen;u<=fsParkLen;u++)if(wall(u,fsParkSide(u,0,fsParkOff),1.4))return false;
+ for(let i=1;i<p.path.length;i++)for(let t=0;t<=1;t+=.05)if(wall(p.path[i-1][0]+(p.path[i][0]-p.path[i-1][0])*t,p.path[i-1][1]+(p.path[i][1]-p.path[i-1][1])*t,.5))return false;
+ return p.ok=true;
+}
+/* distance from the lane at u metres past point c, on the way to or from h metres beside the lane */
+function fsParkSide(u,c,h){const k=Math.max(0,1-Math.abs(u-c)/fsParkLen);return h*k*k*(3-2*k)}
+/* is (x,z) on the car's way, between u0 and u1 metres along it, less than w beside it? */
+function fsParkOnWay(p,c,h,x,z,u0,u1,w){const rx=x-p.x,rz=z-p.z,u=rx*p.dx+rz*p.dz;return u>u0&&u<u1&&Math.abs(rx*p.nx+rz*p.nz-fsParkSide(u,c,h))<w}
+/* the player or person in the way, or null */
+function fsParkPerson(p,c,h,u0,u1,w){
+ if(!inRoom&&fsParkOnWay(p,c,h,avatar.position.x,avatar.position.z,u0,u1,w))return avatar;
+ for(const n of npcs)if(fsParkOnWay(p,c,h,n.position.x,n.position.z,u0,u1,w))return n;
+ return null;
+}
+function fsParkCar(p,c,h,me,u0,u1,w){for(const o of trafficCars)if(o!==me&&fsParkOnWay(p,c,h,o.position.x,o.position.z,u0,u1,w))return o;return null}
+function fsParkDriving(route){let n=0;for(const c of trafficCars)if(!c.userData.traffic.park&&c.userData.traffic.route===route)n++;return n}
+/* the drivers: normal city people, but not in the npcs list, so talking, missions, music and police ignore them */
+function fsParkCrew(){
+ if(!fsParkSlots.length&&fsParkMax>0){const first=npcs.length;
+  for(let i=0;i<fsParkMax;i++){const driver=npc(0,0,[0x5b7f95,0xa8653f,0x6d8a57,0x8a6fa3][i%4],'Driver '+(i+1));if(driver.userData.nameplate)driver.userData.nameplate.visible=false;
+   const body={x:9999,z:9999,halfW:.3,halfD:.3,rotation:0,kind:'moving traffic'};worldBlockers.push(body);fsParkSlots.push({car:null,spot:null,phase:'',u:0,c:0,h:0,v:0,t:0,stay:0,hold:0,ask:0,k:0,rest:0,near:0,stuck:0,x:0,z:0,driver,body})}
+  npcs.splice(first);for(const s of fsParkSlots)city.remove(s.driver)}
+ return fsParkSlots.map(s=>s.driver);
+}
+function fsParkPhase(s,phase){s.phase=phase;s.t=0;s.hold=0}
+/* called for every car and frame; true = this car is parking, so the normal driving code skips it */
+function fsParkDrive(car,state,step){
+ const s=state.park;
+ if(!s){
+  const p=fsParkNext;if(!p||state.route!==p.route||state.stopped||state.parkAgain>fsParkClock)return false;
+  const u=state.distance-p.from;if(u< -fsParkLen||u> -fsParkLen+.6)return false;
+  /* start only with a free spot, nobody near the way and no car close behind */
+  let free=fsParkDriving(p.route)>2&&!fsParkPerson(p,0,fsParkOff,-fsParkLen,5,2.3)&&!fsParkCar(p,0,fsParkOff,car,-fsParkLen+1,6,2.4)&&!fsParkCar(p,0,fsParkOff,car,-fsParkLen-9,-fsParkLen-1,2);
+  if(free)for(const q of pickups)if(q.visible&&fsParkOnWay(p,0,fsParkOff,q.position.x,q.position.z,-fsParkLen,4,2.6))free=false;
+  const slot=free?fsParkSlots.find(q=>!q.car):null;fsParkNext=null;fsParkWait=slot?fsParkPause[0]+Math.random()*(fsParkPause[1]-fsParkPause[0]):8;if(!slot)return false;
+  slot.car=car;slot.spot=p;p.busy=true;state.park=slot;slot.u=u;slot.c=0;slot.h=fsParkOff;slot.v=state.speed;fsParkPhase(slot,'in');return true;
+ }
+ if(s.phase!=='in'&&s.phase!=='out')return true;
+ const p=s.spot,into=s.phase==='in',narrow=s.hold>8?1.3:1.6;
+ const person=fsParkPerson(p,s.c,s.h,s.u+1.5,into?Math.min(s.u+7,3.2):s.u+7,narrow);
+ let speed=into?Math.min(state.speed,Math.sqrt(Math.max(0,-6*s.u))+.3):state.speed;
+ if(person||fsParkCar(p,s.c,s.h,car,s.u+1,s.u+6.5,2.2))speed=0;
+ s.v=speed?s.v+THREE.MathUtils.clamp(speed-s.v,-12*step,2.6*step):0;s.hold=speed?0:s.hold+step;state.stopped=s.v<.15;
+ if(s.hold>6)fsParkAskAside(s,person);
+ /* cannot get in: go back to the lane */
+ if(into&&s.hold>4&&s.u< -1){s.h=fsParkSide(s.u,s.c,s.h);s.c=s.u;fsParkPhase(s,'out');state.route=p.route;return true}
+ const before=fsParkSide(s.u,s.c,s.h),slope=(fsParkSide(s.u+.1,s.c,s.h)-before)*10;s.u+=s.v*step/Math.hypot(1,slope);
+ const side=fsParkSide(s.u,s.c,s.h),heading=Math.atan2(-(p.dz+p.nz*slope),p.dx+p.nx*slope);
+ let turn=heading-state.heading;turn=Math.atan2(Math.sin(turn),Math.cos(turn));state.heading+=THREE.MathUtils.clamp(turn,-2.2*step,2.2*step)*Math.min(1,s.v);
+ car.position.set(p.x+p.dx*s.u+p.nx*side,0,p.z+p.dz*s.u+p.nz*side);car.rotation.y=state.heading;
+ state.blocker.x=car.position.x;state.blocker.z=car.position.z;state.blocker.rotation=state.heading;
+ state.distance=(p.from+s.u+state.length)%state.length;
+ if(into){if(side>2.4)state.route=fsParkNoRoad; /* out of the lane: the cars behind drive on */
+  if(s.u>-.05){s.u=0;s.stay=fsParkStay[0]+Math.random()*(fsParkStay[1]-fsParkStay[0]);state.stopped=false;fsNpcGridLen=-1;fsParkPhase(s,'sit')}
+ }else if(s.u>=s.c+fsParkLen){state.park=null;state.parkAgain=fsParkClock+120;p.busy=false;s.car=null;s.spot=null;s.phase=''}
+ return true;
+}
+/* a person who stands in the way for a long time picks another place to walk to */
+function fsParkAskAside(s,n){/* once per 6 s: asking every frame would keep the person on the spot */if(n&&n!==avatar&&fsParkClock>s.ask&&!n.userData.trader&&!n.userData.interacting){s.ask=fsParkClock+6;n.userData.idleTime=0;n.userData.walkTimer=0}}
+function fsParkSeat(s,t){const p=s.spot,d=s.driver;/* t: 0 = in the car, 1 = standing at (s.x,s.z) */
+ const x=p.x+p.nx*(fsParkOff+.3),z=p.z+p.nz*(fsParkOff+.3);d.position.x=x+(s.x-x)*t;d.position.z=z+(s.z-z)*t;d.scale.setScalar(.72+.28*t)}
+function fsParkGone(s){city.remove(s.driver);s.body.x=s.body.z=9999;fsParkPhase(s,'wait')}
+/* one frame of the driver's walk; true = back at the car door */
+function fsParkWalk(s,step){
+ const p=s.spot,d=s.driver,to=p.path[s.k],tx=p.x+p.dx*to[0]+p.nx*to[1],tz=p.z+p.dz*to[0]+p.nz*to[1],dx=tx-d.position.x,dz=tz-d.position.z,dist=Math.hypot(dx,dz);let moved=false;
+ if(s.rest>0)s.rest-=step;
+ else if(dist<.2){if(++s.k>=p.path.length)return true;s.near=1e9;s.stuck=0;s.rest=s.k>1?Math.max(.5,(s.stay-p.steps/1.25-4)/(p.path.length-2)):0}
+ else{
+  if(dist<s.near-.05){s.near=dist;s.stuck=0}else s.stuck+=step;
+  const ghost=s.stuck>10,go=Math.min(dist,1.25*step);/* blocked for 10 s: walk straight on, so the driver always gets back */
+  s.body.x=9999;
+  for(const a of fsParkTurns){const c=Math.cos(a),q=Math.sin(a),mx=(dx*c-dz*q)/dist*go,mz=(dx*q+dz*c)/dist*go,x=d.position.x+mx,z=d.position.z+mz;
+   if(!ghost){if(!inRoom&&Math.hypot(x-avatar.position.x,z-avatar.position.z)<1&&mx*(avatar.position.x-x)+mz*(avatar.position.z-z)>0)continue;
+    if((x-p.x)*p.nx+(z-p.z)*p.nz<2.3||npcSpotBlocked(x,z,d))continue}
+   d.position.x=x;d.position.z=z;let turn=Math.atan2(mx,mz)-d.rotation.y;turn=Math.atan2(Math.sin(turn),Math.cos(turn));d.rotation.y+=THREE.MathUtils.clamp(turn,-6*step,6*step);moved=true;break}
+  if(!ghost){s.body.x=d.position.x;s.body.z=d.position.z}
+ }
+ const u=d.userData;if(moved)u.walkPhase+=step*8;const swing=moved?Math.sin(u.walkPhase)*.48:0,l=d.children[3],r=d.children[4];l.rotation.x+=(swing-l.rotation.x)*Math.min(1,step*10);r.rotation.x+=(-swing-r.rotation.x)*Math.min(1,step*10);
+ return false;
+}
+/* once per frame: choose the next spot, and move the drivers */
+function fsParkTick(step){
+ if(!fsParkMax)return;fsParkClock+=step;fsParkWait-=step;
+ if(fsParkWait<=0){
+  if(fsParkNext){fsParkNext=null;fsParkWait=5}
+  else{if(!fsParkSlots.length)fsParkCrew();let used=0;for(const s of fsParkSlots)if(s.car)used++;const p=fsParkSpots[Math.floor(Math.random()*fsParkSpots.length)];
+   if(used<fsParkMax&&p&&!p.busy&&fsParkReady(p)&&fsParkDriving(p.route)>2){fsParkNext=p;fsParkWait=40}else fsParkWait=3}
+ }
+ for(const s of fsParkSlots){
+  if(!s.car)continue;s.t+=step;const p=s.spot,d=s.driver,state=s.car.userData.traffic;
+  if(s.phase==='sit'){
+   if(s.t<1)continue;s.x=p.x+p.nx*p.path[0][1];s.z=p.z+p.nz*p.path[0][1];
+   if((inRoom||Math.hypot(s.x-avatar.position.x,s.z-avatar.position.z)>1.3)&&!npcSpotBlocked(s.x,s.z,d)){city.add(d);d.rotation.y=Math.atan2(p.nx,p.nz);d.children[3].rotation.x=d.children[4].rotation.x=0;fsParkSeat(s,0);fsParkPhase(s,'getout')}
+   else if(s.t>12)fsParkPhase(s,'wait'); /* no room to get out: just drive on */
+  }else if(s.phase==='getout'){fsParkSeat(s,Math.min(1,s.t/.8));if(s.t>=.8){s.k=1;s.near=1e9;s.stuck=0;s.rest=.6;s.body.x=s.x;s.body.z=s.z;fsParkPhase(s,'walk')}}
+  else if(s.phase==='walk'){if(fsParkWalk(s,step)){s.x=d.position.x;s.z=d.position.z;s.body.x=9999;fsParkPhase(s,'getin')}}
+  else if(s.phase==='getin'){d.rotation.y=Math.atan2(-p.nx,-p.nz);fsParkSeat(s,Math.max(0,1-s.t/.8));if(s.t>=.8)fsParkGone(s)}
+  else if(s.phase==='wait'&&s.t>1.2){
+   /* drive off only into a real gap: nobody in the way, no car coming */
+   const person=fsParkPerson(p,0,fsParkOff,1.5,fsParkLen+3,1.7),behind=s.t>25?10:17;let free=!person&&!fsParkCar(p,0,fsParkOff,s.car,1,fsParkLen+4,2.4);
+   if(free)for(const o of trafficCars){const q=o.userData.traffic;if(o===s.car||q.route!==p.route)continue;const gap=((q.distance-p.from)%state.length+state.length)%state.length;if(gap<fsParkLen+7||gap>state.length-behind){free=false;break}}
+   if(s.t>8)fsParkAskAside(s,person);
+   if(free){state.route=p.route;s.u=0;s.c=0;s.h=fsParkOff;s.v=0;fsParkPhase(s,'out')}
+  }
+ }
+}
+function updateTraffic(dt){
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+const step=Math.min(Math.max(dt,0),.06);
+```
+Replace it with:
+```
+const step=Math.min(Math.max(dt,0),.06);fsParkTick(step);
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+const here=trafficPoint(state.route,state.distance),look=
+```
+Replace it with:
+```
+if(fsParkDrive(vehicle,state,step))continue; /* this car is parking */
+  const here=trafficPoint(state.route,state.distance),look=
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+const roots=[avatar,...npcs];
+```
+Replace it with:
+```
+const roots=[avatar,...npcs,...fsParkCrew()];
+```
+
+**Part E.** (Only after #130, this text is part of #130.) Find this code (it appears exactly once):
+```
+if(missions.some(m=>near(x,z,m[3],m[4],6))
+```
+Replace it with:
+```
+if(fsParkSpots.some(p=>fsParkReady(p)&&(near(x,z,p.x+p.nx*fsParkOff,p.z+p.nz*fsParkOff,6)||fsParkOnWay(p,0,fsParkOff,x,z,-fsParkLen,fsParkLen,3))))continue;if(missions.some(m=>near(x,z,m[3],m[4],6))
+```
+
+Apply all 4 parts together (they belong together), and part E only if #130 is in the game.
+
+**How to test:** 1. Start the game and wait about a minute near the south road (below the main street) or the west road. Watch a car park: it leaves the road smoothly, stops, and the cars behind drive on.
+2. The driver gets out, walks around and gets back in. Then the car waits for a gap and drives off.
+3. Stand in front of the parked car when it wants to leave: it waits. Step aside: it goes.
+4. Walk against the parked car and the driver: you cannot walk through them, and you never get stuck.
+5. Press E next to the driver: he does not talk.
+6. Save and reload: no error.
+7. Check on a phone too: smooth when a driver appears?
+
+---
+
 ### #133: 🚨 SAVE BUG, please do this first: loading a save stops halfway and changing clothes crashes (`devilHead is not defined`)
 **Status:** 🟢 Done (`64b3308`) · **Severity:** Critical · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `cf9fc1b`
 **Tested:** Browser test (headless Edge on a PC, normal screen) with only this fix on `cf9fc1b`. An old save from `1326d31` was loaded, saved again and loaded a second time. Before: the DJ name and position were lost and the stats box showed 0 XP (the real XP, coins, gear and beats stayed in the save). After: name, position, XP, coins, inventory and outfit all stay. Buying and changing outfits (devil, penguin, bomber, back to the hoodie): no errors. A new player starts normally. Each "find this code" text occurs exactly once and `node --check` passes. **Good to know:** a DJ name or position that the broken version already overwrote does not come back, so the name has to be typed again. The head of the Devil Suit still floats too high, that is a separate small bug (fix follows). **Not tested:** a real phone and your own real save.
@@ -4712,6 +5123,617 @@ Apply all 5 parts together (they belong together).
 1. Start a new game, choose a DJ name, walk away from the start point, change your clothes and wait 20 seconds.
 2. Reload in the same private window: your name, clothes and place are still there, and the browser console shows no `devilHead` error.
 3. Put on another outfit and change back: it works.
+
+---
+
+### #134: Studio beats are silent: every drum and sample in the sequencer crashes (mixer has no "verb"); per-sound reverb and delay can be heard on their own
+**Status:** 🟡 Open · **Severity:** Critical · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test (headless Edge on a PC). BEFORE (64b3308): PLAY gives a crash, no sound at all, the beat stops. AFTER: the beat plays, about as loud as in the older version 1326d31. With MASTER at 0, KICK reverb and delay send a measured sound into their own room/echo. Slider settings are kept after a reload. Measured, not listened to by ear. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
+
+**Problem (simple):** In the studio, press PLAY on a beat: you hear nothing and the beat stops at the first drum. The new mixer tries to connect every sound to a part called "verb", but the mixer never hands that part out, so the game crashes on every drum and sample. Also, the REVERB and DELAY sliders of a single sound would stay silent as long as the MASTER reverb/delay is at 0.
+
+**What it does (use this if the code below no longer matches):** Hands out the missing part and gives the per-sound REVERB and DELAY sliders their own room and echo, so they work without the MASTER sliders. With all sliders at 0 the sound goes through unchanged.
+
+**Part A.** Find this code (it appears exactly once):
+```
+mixerNodes={input,low,mid,high,verbWet,delay,delayWet,feedback,comp,outputGain};
+```
+Replace it with:
+```
+/* own room and echo for the per-sound REVERB / DELAY sliders, so they work while the MASTER ones are at 0 */const trackVerb=audio.createConvolver(),trackVerbWet=audio.createGain(),trackDelay=audio.createDelay(1.2),trackFeedback=audio.createGain(),trackDelayWet=audio.createGain();trackVerb.buffer=impulse;trackVerbWet.gain.value=.65;trackVerb.connect(trackVerbWet);trackVerbWet.connect(comp);trackDelay.delayTime.value=.22;trackFeedback.gain.value=.35;trackDelayWet.gain.value=.75;trackDelay.connect(trackFeedback);trackFeedback.connect(trackDelay);trackDelay.connect(trackDelayWet);trackDelayWet.connect(comp);mixerNodes={input,low,mid,high,verb,verbWet,delay,delayWet,feedback,comp,outputGain,trackVerb,trackDelay};
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+revSend.connect(master.verb);high.connect(delaySend);delaySend.connect(master.delay);
+```
+Replace it with:
+```
+revSend.connect(master.trackVerb);high.connect(delaySend);delaySend.connect(master.trackDelay);
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+if(n.delay)n.delay.delayTime.setTargetAtTime(
+```
+Replace it with:
+```
+for(const d of [n.delay,n.trackDelay])if(d)d.delayTime.setTargetAtTime(
+```
+
+Apply all 3 parts together (they belong together).
+
+**How to test:** 1. Go to your home studio, open the Beatmaker, put in some kicks and snares and press PLAY: you hear the beat and it keeps going.
+2. Open the MIXER, REVERB tab, set KICK to 100% (leave MASTER at 0): only the kick gets a room sound.
+3. The same with DELAY: only the kick echoes.
+
+---
+
+### #135: Producer Business: you can sell the same beat again and again (endless coins)
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test (headless Edge on a PC, normal screen and phone-size touch screen) on `f941511`, before and after. Before: the same beat was sold 4 times in a row and the featured beat twice. After: the second save and the featured beat are refused, a changed beat can be sold, and coins, REP and sales are the same after a reload. Beats sold before this fix are not remembered, so those can be sold one more time. Changing only one step still counts as a new beat. **Not tested:** a real phone.
+
+**Problem (simple):** The desk says every beat can be sold only once. But after selling, the same beat is still in the Beatmaker: press SAVE BEAT and you can sell it again, as often as you like. You also get +35 Producer REP for every save, and the "first beat" reward (65 XP and 20 coins) comes back every time your library is empty. The free featured beat can be sold again and again too.
+
+**What it does (use this if the code below no longer matches):** Remembers what every sold beat sounds like (which sounds on which steps; name, volume and BPM do not count). A beat with the same steps cannot be sold or saved again until you change some steps. Empty beats and the unchanged featured beat cannot be sold. The first-beat reward does not come back after a sale.
+
+**Part A.** Find this code (it appears exactly once):
+```
+function fsBusinessSyncSoldBeats(){
+```
+Replace it with:
+```
+/* what a beat sounds like: which sound plays on which step (name, volume and BPM don't count) */
+function fsBusinessBeatSig(b){return JSON.stringify((b?.tracks||[]).filter(t=>t.steps?.length).map(t=>[t.name,t.sampleId||null,t.sampleStart||0,t.kitSoundId||null,[...t.steps].sort((x,y)=>x-y)]).sort((x,y)=>JSON.stringify(x)<JSON.stringify(y)?-1:1))}
+function fsBusinessSoldBefore(b){const sig=fsBusinessBeatSig(b);return fsBusinessState.sales.some(x=>x?.sig===sig)}
+function fsBusinessSyncSoldBeats(){
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+if(producerRep<a.unlockRep){say('Build more Producer REP before approaching
+```
+Replace it with:
+```
+const sig=fsBusinessBeatSig(b);if(sig==='[]'){say('This beat is empty. Add some hits first.');return}if(featuredBeatPresets.some(f=>fsBusinessBeatSig(f)===sig)){say('This is the featured beat of the game. Make your own version before you sell it.');return}if(fsBusinessSoldBefore(b)){say('You already sold this beat. Change some steps to make a new one.');return}if(producerRep<a.unlockRep){say('Build more Producer REP before approaching
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+fsBusinessState.sales.push({beatId:id,
+```
+Replace it with:
+```
+fsBusinessState.sales.push({beatId:id,sig,
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+savedBeats.push(snapshot);persistSavedBeats();producerRep+=35;
+```
+Replace it with:
+```
+if(fsBusinessSoldBefore(snapshot)){say('You already sold this beat. Change some steps to make a new one.');return}
+ savedBeats.push(snapshot);persistSavedBeats();producerRep+=35;
+```
+
+**Part E.** Find this code (it appears exactly once):
+```
+careerProgress('style_saved');if(savedBeats.length===1)award(65,20);
+```
+Replace it with:
+```
+careerProgress('style_saved');if(savedBeats.length===1&&!fsBusinessState.sales.length)award(65,20);
+```
+
+Apply all 5 parts together (they belong together).
+
+**How to test:** 1. Save a beat and sell it at the Producer Business desk (MY BEATS LIBRARY).
+2. Press SAVE BEAT again without changes: the game says you already sold this beat.
+3. Save the featured beat and try to sell it: not possible.
+4. Change some steps and save: this new beat can be sold.
+
+---
+
+### #136: DY Devil Suit: head floats above the player and the badge and sleeves are at head height
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test with photos. BEFORE: no head visible from the front, orange plate without letters, no horns. AFTER: front, back and with cap, headphones and gold chain look right; penguin suit and hoodie look normal. The shop doll shows DY. The doll still has small human ears, eyebrows and nose on the devil head (not changed). Only looked at while standing still. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
+
+**Problem (simple):** Wearing the DY Devil Suit in the city looks broken: the devil head floats above the body (from the front you see a player without a head), the sleeves stand next to it, the DY letters are not readable and the horns are missing. The suit was made with the measurements of the bigger doll in the shop. In the shop preview, a brown plate covers the DY letters.
+
+**What it does (use this if the code below no longer matches):** Puts the head on the shoulders, shows the horns, puts a readable DY badge on the chest and removes the loose sleeves (the normal arms are used). The shop doll gets the same DY letters.
+
+**Part A.** Find this code (it appears exactly once):
+```
+const devil=wardrobeGroup('top','devil');add(devil,new THREE.CapsuleGeometry(.37,.58,8,16),mat(0x17191f,.38,.16),0,1.18,0);for(const side of [-1,1]){const sleeve=add(devil,new THREE.CylinderGeometry(.115,.16,.72,12),mat(0x17191f,.38,.16),side*.52,1.72,0);sleeve.rotation.z=side*-.12;}
+```
+Replace it with:
+```
+const devil=wardrobeGroup('top','devil');add(devil,new THREE.CapsuleGeometry(.37,.58,8,16),mat(0x17191f,.38,.16),0,1.18,0);const devilBadge=new THREE.Group();devilBadge.position.set(0,-.48,0);devil.add(devilBadge);/* badge on the chest of the player's body; the sleeves are the normal arms */
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+add(devil,new THREE.BoxGeometry(.34,.34,.045),mat(0xff6a16,.32,.12),0,1.72,.31);add(devil,new THREE.BoxGeometry(.25,.25,.025),mat(0xf49a28,.3,.08),0,1.72,.34);for(const [x,y,w,h] of [[-.065,1.72,.018,.14],[-.015,1.78,.09,.018],[-.015,1.66,.09,.018],[.03,1.72,.018,.12],[.105,1.77,.018,.07],[.15,1.72,.018,.12],[.105,1.67,.018,.07]])add(devil,new THREE.BoxGeometry(w,h,.012),mat(0x64220d,.4,.05),x,y,.36);
+```
+Replace it with:
+```
+add(devilBadge,new THREE.BoxGeometry(.34,.34,.045),mat(0xff6a16,.32,.12),0,1.72,.31);add(devilBadge,new THREE.BoxGeometry(.27,.27,.025),mat(0xf49a28,.3,.08),0,1.72,.335);for(const [x,y,w,h,r] of [[-.095,1.72,.022,.15,0],[-.06,1.784,.07,.022,0],[-.06,1.656,.07,.022,0],[-.02,1.72,.022,.115,0],[.045,1.757,.022,.085,.5],[.091,1.757,.022,.085,-.5],[.068,1.685,.022,.08,0]]){const bar=add(devilBadge,new THREE.BoxGeometry(w,h,.012),mat(0x64220d,.4,.05),x,y,.355);bar.rotation.z=r;bar.userData.noOutline=true}
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+const devilHead=new THREE.Group();fsHead.add(devilHead);devilHead.visible=false;
+```
+Replace it with:
+```
+const devilHead=new THREE.Group();fsHead.add(devilHead);devilHead.visible=false;devilHead.position.y=-.88;/* same height as the player's own head */
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+mat(0x090d16,.28,.45));const eye=
+```
+Replace it with:
+```
+mat(0x090d16,.28,.45),0,0,0);const eye=
+```
+
+**Part E.** Find this code (it appears exactly once):
+```
+box(.25,.25,.025,material('#f49a28',.3,.08),0,1.72,.34);for(const [x,y,w,h] of [[-.065,1.72,.018,.14],[-.015,1.78,.09,.018],[-.015,1.66,.09,.018],[.03,1.72,.018,.12],[.105,1.77,.018,.07],[.15,1.72,.018,.12],[.105,1.67,.018,.07]])box(w,h,.012,material('#64220d',.4,.05),x,y,.36);box(.17,.18,.012,material('#6d260b'),0,1.72,.36);
+```
+Replace it with:
+```
+box(.27,.27,.025,material('#f49a28',.3,.08),0,1.72,.335);for(const [x,y,w,h,r] of [[-.095,1.72,.022,.15,0],[-.06,1.784,.07,.022,0],[-.06,1.656,.07,.022,0],[-.02,1.72,.022,.115,0],[.045,1.757,.022,.085,.5],[.091,1.757,.022,.085,-.5],[.068,1.685,.022,.08,0]])box(w,h,.012,material('#64220d',.4,.05),x,y,.355).rotation.z=r;
+```
+
+Apply all 5 parts together (they belong together).
+
+**How to test:** 1. Buy or put on the DY Devil Suit and look from the front and back: head on the body, two horns, DY on the chest.
+2. Put on a cap and headphones too: they stay hidden under the devil head.
+3. Change back to the hoodie: your normal face and hair are back.
+
+---
+
+### #137: "New mission unlocked" pops up (with a crash sound) every time the game starts
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test. BEFORE: the popup came at every start with a save where missions are done. AFTER: no popup at the start; finishing missions 1 to 4 still gives one popup each. Missions were set to done by the test, not played. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
+
+**Problem (simple):** After you finished at least one of the ring missions, every start of the game shows "NEW MISSION UNLOCKED" again, although nothing new was unlocked. It counts from mission 1 before your save is loaded.
+
+**What it does (use this if the code below no longer matches):** Loading a save no longer counts as unlocking. The popup still comes when you really finish a mission.
+
+Find this code (it appears exactly once):
+```
+(Array.isArray(p.careerDone)?p.careerDone:[]).forEach(x=>careerDone.add(String(x)));window.syncMissionRings?.();
+```
+Replace it with:
+```
+(Array.isArray(p.careerDone)?p.careerDone:[]).forEach(x=>careerDone.add(String(x)));lastUnlockedMissionIndex=null;/* loading a save is not a new unlock */window.syncMissionRings?.();
+```
+
+**How to test:** 1. Use a save where Explore & Collect is done and reload the page: no popup.
+2. Finish the next mission: the popup comes once and the next ring appears.
+
+---
+
+### #138: Kairo stands in the Producer Quarter, but the game sends you to The Underground
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test. BEFORE: Kairo stands in the Producer Quarter. AFTER: he stands in The Underground, E opens his talk, and the whole job (accept, save a beat, show) works; the reward is paid only once. People who walk by can stand closer than Kairo; then E talks to them. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
+
+**Problem (simple):** After you save the beat for Kairo, the game says "Find him in The Underground". But Kairo stands in the north-west, in the Producer Quarter. Players look for him in the wrong place.
+
+**What it does (use this if the code below no longer matches):** Moves Kairo to a free spot in The Underground (south-west, near the Cipher Yard), away from the graffiti wall and doors so E always talks to him.
+
+Find this code (it appears exactly once):
+```
+const fsRapperContact=npc(-99,-58,0xb85a78,
+```
+Replace it with:
+```
+const fsRapperContact=npc(-88,78,0xb85a78,
+```
+
+**How to test:** Walk to The Underground (south-west on the map): Kairo stands there, and E starts the talk.
+
+---
+
+### #139: People walk into moving cars (side effect of our own #84)
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test (headless Edge on a PC) on `1326d31`, before and after. After 60 seconds of play, 9 of the 12 driving cars were not seen by people; with the fix all 12 are seen, and the result is the same as without #84 on all tested spots. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
+
+**Problem (simple):** Our speed fix #84 remembers which walls are near each spot. Moving cars were remembered at their old place too, so after a minute people no longer noticed most of the cars. Our mistake, sorry!
+
+**What it does (use this if the code below no longer matches):** In the list of walls that #84 builds for walking people, everything of the kind "moving traffic" goes in the short list that is always checked, instead of the list that is made once.
+
+Find this code (it appears exactly once):
+```
+if(!(reach<64)){fsNpcBigBlockers.push(b);continue}
+```
+Replace it with:
+```
+if(!(reach<64)||b.kind==='moving traffic'){/* moving cars change place: always check them */fsNpcBigBlockers.push(b);continue}
+```
+
+**How to test:** Watch people near the road for a few minutes: they no longer walk through a car that drives there.
+
+---
+
+### #140: Studio Hub: the session countdown stands still at 04:00
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test (headless Edge on a PC) on `1326d31`, before and after. 4 visits (2 producers, a beatmaker, a collection visit) with the real buttons. Before: an error at every open and the clock frozen. After: it counts down, no errors, and the floating timer is gone after completing or leaving. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
+
+**Problem (simple):** When you open a Studio Hub session, the game gives an error and the clock stays at the same time. The small floating timer never shows. The session itself still counts on and pays out.
+
+**What it does (use this if the code below no longer matches):** Makes fsStudioSessionStartProgress reachable as window.fsStudioSessionStartProgress (three places call it that way, but it was never set). Because the timer now really runs, the second part keeps it running until the session is over, so the floating timer also disappears after COMPLETE SESSION.
+
+**Part A.** Find this code (it appears exactly once):
+```
+function fsStudioSessionStartProgress(id){
+```
+Replace it with:
+```
+window.fsStudioSessionStartProgress=fsStudioSessionStartProgress;
+function fsStudioSessionStartProgress(id){
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+if(!left&&fsStudioSessionProgressTimer){clearInterval(fsStudioSessionProgressTimer);fsStudioSessionProgressTimer=null}}
+```
+Replace it with:
+```
+}
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Accept a request in the Studio Hub and open the session: the clock counts down, and the floating timer shows after closing the window. It disappears after COMPLETE SESSION.
+
+---
+
+### #141: Gear rename: the same fusion adds a duplicate recipe card after every reload
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test (headless Edge on a PC) on `1326d31`, before and after. Real fusions with reloads in between. Before: 1, 2, 3, 4 cards. After: it stays 1. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
+
+**Problem (simple):** The rename of the gear works well, all 30 items stay in old saves. But the conversion damages the hidden key of saved fusion recipes. The game then does not recognise a recipe you already have, so making the same fusion after a reload adds another copy.
+
+**What it does (use this if the code below no longer matches):** In the save conversion, the regular expression that removes "[Rare]" etc. from recipe names has double backslashes (\\[ and \\s), so it never matches. Use single backslashes. It does not remove duplicate cards that are already in a save.
+
+Find this code (it appears exactly once):
+```
+replace(/^\\[(Common|Uncommon|Rare|Epic|Legendary|Mythic)\\]\\s*/i,'').trim().toLowerCase()).sort().join('::'):recipe.key;
+```
+Replace it with:
+```
+replace(/^\[(Common|Uncommon|Rare|Epic|Legendary|Mythic)\]\s*/i,'').trim().toLowerCase()).sort().join('::'):recipe.key;
+```
+
+**How to test:** Make a fusion, reload the game, make the same fusion again: there is still one recipe card.
+
+---
+
+### #142: Jam Section: a jam recorded over a sample pack also saves a beat that was not playing (side effect of our own #115)
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test (headless Edge on a PC) on `1326d31`, before and after. Before: the saved jam had a beat that was not playing. After: no beat is saved with it. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
+
+**Problem (simple):** When you record a melody while a sample pack plays, the jam also saves the beat from the sequencer, although you did not hear it. Playing the jam back then sounds different. Our mistake in #115.
+
+**What it does (use this if the code below no longer matches):** When a jam recording starts, only save the beat if a beat is really playing (npcJamState or seqTimer). A playing sample deck does not count as a beat.
+
+Find this code (it appears exactly once):
+```
+const beatSnapshot=window.jamBeatPlaying()?
+```
+Replace it with:
+```
+const beatSnapshot=npcJamState||seqTimer?
+```
+
+**How to test:** Jam Section: stop the beat, start a pack in the Collected Sample Deck, record a melody and save it. Play the jam: no extra beat.
+
+---
+
+### #143: Mixer sliders do nothing for drum-kit sounds; sounds with the same name share one slider
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test. BEFORE: seen in the code only (drumkits.js sends kit sounds straight to the master). AFTER: a drum-kit sound gets its own mixer channel and plays without errors. Not tested: two imported samples with the same name, and MIDI pads. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
+
+**Problem (simple):** The per-sound EQ, REVERB and DELAY sliders do nothing for sounds from the drum kits, because those skip the new mixer. Also, two sounds with the same name share one set of sliders. Needs #134 first.
+
+**What it does (use this if the code below no longer matches):** Sends drum-kit sounds through the per-sound mixer too and gives each sample or kit sound its own settings. Also changes 2 lines in drumkits.js.
+
+**Part A.** Find this code (it appears exactly once):
+```
+return String(track?.mixKey||track?.name||'TRACK').slice(0,80)
+```
+Replace it with:
+```
+return String(track?.mixKey||(track?.name||'TRACK')+(track?.sampleId?' #'+track.sampleId+':'+(track.sampleStart||0):track?.kitSoundId?' #'+track.kitSoundId:'')).slice(0,80)
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+t.steps.includes(seqStep)){if(t.kitSoundId)window.playDrumKitSound(t.kitSoundId,t.vol);
+```
+Replace it with:
+```
+t.steps.includes(seqStep)){if(t.kitSoundId)window.playDrumKitSound(t.kitSoundId,t.vol,t);
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+const t=seqTracks[track];if(t.kitSoundId)window.playDrumKitSound(t.kitSoundId,t.vol);else if(t.sampleId)window.playBeatSample(t.sampleId,false,t.sampleStart||0,t.sampleEnd||null,t.vol);
+```
+Replace it with:
+```
+const t=seqTracks[track];if(t.kitSoundId)window.playDrumKitSound(t.kitSoundId,t.vol,t);else if(t.sampleId)window.playBeatSample(t.sampleId,false,t.sampleStart||0,t.sampleEnd||null,t.vol,track);
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+if(t.kitSoundId)window.playDrumKitSound(t.kitSoundId,t.vol??1);else if(t.sampleId)window.playBeatSample(t.sampleId,false,t.sampleStart||0,t.sampleEnd||null,t.vol??1);
+```
+Replace it with:
+```
+if(t.kitSoundId)window.playDrumKitSound(t.kitSoundId,t.vol??1,t);else if(t.sampleId)window.playBeatSample(t.sampleId,false,t.sampleStart||0,t.sampleEnd||null,t.vol??1,row);
+```
+
+**Part E.** Find this code (it appears exactly once):
+```
+safeMusicText,say,ensureMasterAudio,ensureBeatMixer};
+```
+Replace it with:
+```
+safeMusicText,say,ensureMasterAudio,ensureBeatMixer,fsTrackAudioOutput};
+```
+
+**Part F.** Find this code in `drumkits.js` (it appears exactly once):
+```
+window.playDrumKitSound=(soundId,level=1)=>{
+```
+Replace it with:
+```
+window.playDrumKitSound=(soundId,level=1,track=null)=>{
+```
+
+**Part G.** Find this code in `drumkits.js` (it appears exactly once):
+```
+1.5,trackLevel)):1,t);out.connect(ensureBeatMixer().input);
+```
+Replace it with:
+```
+1.5,trackLevel)):1,t);out.connect(track&&fsGame.fsTrackAudioOutput?fsGame.fsTrackAudioOutput(track):ensureBeatMixer().input);
+```
+
+Apply all 7 parts together (they belong together).
+
+**How to test:** Add a drum-kit sound to a beat, press PLAY, open the MIXER and set its DELAY to 100%: that sound echoes.
+
+---
+
+### #144: Kairo: START THE CLUB PERFORMANCE does nothing when you have no saved beat (any more)
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test. BEFORE: pressing the button without a saved beat shows nothing. AFTER: the message comes, and after saving a beat the show works. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
+
+**Problem (simple):** If you delete your saved beats before the show, the button START THE CLUB PERFORMANCE does nothing at all.
+
+**What it does (use this if the code below no longer matches):** The game now says that Kairo needs a beat first.
+
+Find this code (it appears exactly once):
+```
+window.fsRapperPerform=()=>{if(fsRapperCollabStage!==2||!savedBeats.length)return;
+```
+Replace it with:
+```
+window.fsRapperPerform=()=>{if(fsRapperCollabStage!==2)return;if(!savedBeats.length){window.closeDialog();say('Kairo needs a beat · save one in the studio sequencer first.');return}
+```
+
+**How to test:** Save a beat for Kairo, delete all saved beats, talk to Kairo and press START THE CLUB PERFORMANCE: a message tells you to save a beat.
+
+---
+
+### #145: Mixer: volume sliders are called "undefined", and every track volume is there twice
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test. BEFORE: "undefined" 8 times on the page and 17 volume sliders. AFTER: no "undefined", 9 sliders (MASTER + 8 sounds), and the volume you set is kept after a reload. Not compared by ear. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
+
+**Problem (simple):** In the mixer, VOLUME tab, every sound's slider is called "undefined". Below it is a second, older list with the same volume sliders, and the two lists do not follow each other.
+
+**What it does (use this if the code below no longer matches):** Names the sliders VOLUME and removes the second list.
+
+**Part A.** Find this code (it appears exactly once):
+```
+const defs={low:['LOW',-12,12,1,' dB'],
+```
+Replace it with:
+```
+const defs={volume:['VOLUME',0,100,1,'%'],low:['LOW',-12,12,1,' dB'],
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
++mixerMarkup()+renderSeqTrackVolumes()+
+```
+Replace it with:
+```
++mixerMarkup()+
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Open the MIXER: every sound has one slider called VOLUME, and the word "undefined" is gone. Move one, go back to the Beatmaker and press PLAY: that sound is louder or softer.
+
+---
+
+### #146: World map: the unlocked mission 5 is missing, and missions without a ring are still shown
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test with photos. BEFORE: with missions 1 to 4 done, mission 5 is missing on the world map. AFTER: BEATBOX CYPHER is there and the finished missions are green. The map of a brand-new game was not photographed. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
+
+**Problem (simple):** The popup says "A new mission ring is waiting on the map", but mission 5 (Beatbox Cypher) is not on the big WORLD MAP. The map also shows missions that have no ring in the city yet.
+
+**What it does (use this if the code below no longer matches):** The world map shows the finished missions (green) and the one that is open now, also number 5.
+
+**Part A.** Find this code (it appears exactly once):
+```
+const colors=['#ff5555','#ffad42','#52e58a','#438cff'],missionNames=['EXPLORE & COLLECT','CREATE THE SOUND','DRUM HERO','FALLING PIANO'],
+```
+Replace it with:
+```
+const colors=['#ff5555','#ffad42','#52e58a','#438cff','#9c82bd'],missionNames=['EXPLORE & COLLECT','CREATE THE SOUND','DRUM HERO','FALLING PIANO','BEATBOX CYPHER'],
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+markers.forEach((m,i)=>{if(i>3)return;const color=careerDone.has(missionIds[i])?'#52e58a':colors[i],
+```
+Replace it with:
+```
+markers.forEach((m,i)=>{if(!m.visible&&!careerDone.has(missionIds[i]))return;const color=careerDone.has(missionIds[i])?'#52e58a':colors[i],
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Open the WORLD MAP in a new game: only mission 1 is shown. With missions 1 to 4 done, BEATBOX CYPHER is on the map too.
+
+---
+
+### #147: Selling beats takes away your achievements ("Save your first beat", "Save five beats")
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test (headless Edge on a PC, normal screen and phone-size touch screen) on `f941511`, before and after. With five beats, one sold: before, the gold record was locked again; after, it stays unlocked. The two achievement lists use the same count (changed in the code, not looked at on screen).
+
+**Problem (simple):** Achievements and the gold record count the beats in your library. A sold beat leaves the library, so if you had five beats and sell one, "Save five beats" is locked again.
+
+**What it does (use this if the code below no longer matches):** Adds fsBeatsMade(): the beats in the library plus the sold beats. The achievements "Save your first beat" and "Save five beats" and the gold record for the studio use that number.
+
+**Part A.** Find this code (it appears exactly once):
+```
+function fsBusinessIsSold(b){
+```
+Replace it with:
+```
+function fsBeatsMade(){/* sold beats count too */return savedBeats.length+fsBusinessState.sales.length}
+function fsBusinessIsSold(b){
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+goldRecord:{requirement:'SOUND SIGNATURE · save five beats',check:()=>savedBeats.length>=5}
+```
+Replace it with:
+```
+goldRecord:{requirement:'SOUND SIGNATURE · save five beats',check:()=>fsBeatsMade()>=5}
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+[['FIRST FLIP',savedBeats.length>0,'Save your first beat'],['STUDIO BUILDER',gearOwned>=3
+```
+Replace it with:
+```
+[['FIRST FLIP',fsBeatsMade()>0,'Save your first beat'],['STUDIO BUILDER',gearOwned>=3
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+['SOUND SIGNATURE',savedBeats.length>=5,'Save five beats']];
+```
+Replace it with:
+```
+['SOUND SIGNATURE',fsBeatsMade()>=5,'Save five beats']];
+```
+
+**Part E.** Find this code (it appears exactly once):
+```
+[['FIRST FLIP',savedBeats.length>0,'Save your first beat'],['STUDIO BUILDER',studioOwnedGear().length>=3
+```
+Replace it with:
+```
+[['FIRST FLIP',fsBeatsMade()>0,'Save your first beat'],['STUDIO BUILDER',studioOwnedGear().length>=3
+```
+
+**Part F.** Find this code (it appears exactly once):
+```
+['SOUND SIGNATURE',savedBeats.length>=5,'Save five beats']].map(
+```
+Replace it with:
+```
+['SOUND SIGNATURE',fsBeatsMade()>=5,'Save five beats']].map(
+```
+
+Apply all 6 parts together (they belong together).
+
+**How to test:** Save five different beats, sell one, and open your profile: SOUND SIGNATURE is still unlocked.
+
+---
+
+### #148: Gear rename: Studio Hub messages, requests and record offers can be emptied when the browser storage is full
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test (headless Edge on a PC) on `1326d31`, before and after. We made the saving fail on purpose: before, the lists came back empty; after, they stay. We could not make it happen with a storage that was really full. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
+
+**Problem (simple):** If the browser cannot save the converted names, the game starts with empty lists instead of the ones it just read.
+
+**What it does (use this if the code below no longer matches):** In the save conversion, a failed localStorage.setItem no longer throws away the data that was already read and converted.
+
+Find this code (it appears exactly once):
+```
+const next=JSON.stringify(migrated);if(next!==raw)localStorage.setItem(key,next);return migrated}catch(e){return fallback}
+```
+Replace it with:
+```
+const next=JSON.stringify(migrated);if(next!==raw)try{localStorage.setItem(key,next)}catch(e){}return migrated}catch(e){return fallback}
+```
+
+**How to test:** Hard to test by hand. Check that Studio Hub messages and record offers are still there after a reload.
+
+---
+
+### #149: Gear rename: a Studio Hub visitor asks again for an item they already asked for
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test (headless Edge on a PC) on `1326d31`, before and after. With an older save: the asked list has the new names, and the old messages show the new names. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
+
+**Problem (simple):** The list of items visitors already asked for still has the old gear names, so the same item is asked for a second time under its new name. Old messages also still show the old names.
+
+**What it does (use this if the code below no longer matches):** When the Studio Hub is loaded: for each renamed item in the asked list, the new name is added too, and the old names in the texts of collection messages, appointments and history are replaced with the new ones.
+
+Find this code (it appears exactly once):
+```
+fsStudioHubState.collectionAsked=Array.isArray(fsStudioHubState.collectionAsked)?fsStudioHubState.collectionAsked:[];
+```
+Replace it with:
+```
+fsStudioHubState.collectionAsked=Array.isArray(fsStudioHubState.collectionAsked)?fsStudioHubState.collectionAsked:[];
+/* renamed gear: a request made under the old name counts for the new name too, and its text shows the new name */
+{const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48),asked=fsStudioHubState.collectionAsked;
+for(const [from,to] of FS_GEAR_NAME_MIGRATIONS){
+ for(const type of ['collectible','sample-pack','drum-pack']){const oldId='collection-'+type+'-'+slug(from),newId='collection-'+type+'-'+slug(to);if(asked.includes(oldId)&&!asked.includes(newId))asked.push(newId)}
+ for(const x of [...fsStudioHubState.messages,...fsStudioHubState.appointments,...fsStudioHubState.history])if(x.kind==='collection'||x.requestType==='collection'||x.activity==='collection')for(const f of ['subject','body','title','details'])if(typeof x[f]==='string')x[f]=x[f].split(from).join(to);
+}}
+```
+
+**How to test:** With an older save: open the Studio Hub, collection messages show the new gear names.
+
+---
+
+### #150: A Mystery Crate bought before #112 can never be opened or sold
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
+**Tested:** Browser test (headless Edge on a PC) on `1326d31`, before and after. An old save with a crate, loaded three times: the crate becomes one item and stays that item. Buying a new crate still works. **On `f941511`**, applied together with all our other open suggestions: the game starts on a normal and a phone-size screen, an old save loads completely, and there are no errors. This fix itself was not tested again there.
+
+**Problem (simple):** Since #112 a crate opens by itself when you buy it. Players who already had an unopened crate are stuck with it.
+
+**What it does (use this if the code below no longer matches):** When a save is loaded, every "Mystery Crate" in the inventory becomes one random item from the crate list (the same kind of items #112 gives).
+
+Find this code (it appears exactly once):
+```
+for(const key of ['inventory','studioEquipment','discoveredSoundPacks'])if(Array.isArray(p[key]))p[key]=p[key].map(fsMigrateGearName);
+```
+Replace it with:
+```
+for(const key of ['inventory','studioEquipment','discoveredSoundPacks'])if(Array.isArray(p[key]))p[key]=p[key].map(fsMigrateGearName);
+  /* a Mystery Crate bought before crates opened by themselves could never be opened or sold: open it now */
+  if(Array.isArray(p.inventory)){const crateLoot=['Lost Soul 45 Vinyl','Studio Session MiniDisc','Neon Nights Mixtape','Chrome DJ Pin','Gold Jack-Plug Charm','Producer Patch','Dusty Crate Sticker','Classic Boom Bap Vinyl'];p.inventory=p.inventory.map(n=>n==='Mystery Crate'?crateLoot[Math.floor(Math.random()*crateLoot.length)]:n)}
+```
+
+**How to test:** Only visible with an older save that has a Mystery Crate: after loading, the inventory shows an item instead of the crate.
 
 ---
 
