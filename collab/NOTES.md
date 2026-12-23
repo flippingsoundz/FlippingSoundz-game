@@ -123,54 +123,57 @@
 | 79 | OPTIONAL: sun shadows follow the player (smaller shadow area, small speed-up) | ⚪ Withdrawn by the helper (small gain, phones have no shadows anyway, and the wobble risk can only be judged on a real screen) |
 | 80 | Free the old skateboard/BMX from memory when you get off | 🟢 Done (`d57c728`) |
 | 81 | Glue the still parts of the city together (about half the draw work every frame) | 🟢 Done (`819d818` + `71858f0`, with a safe undo if the merge fails) |
-| 82 | Start-up: the camera no longer flies in from far away on slow phones | 🟡 Open |
-| 83 | Hidden copies of the glued city blocks no longer get recalculated every frame | 🟡 Open |
-| 84 | NPC walking: only check the walls near each NPC | 🟡 Open |
-| 85 | Piano notes: no more 1-second freeze when a new note is played | 🟡 Open |
-| 86 | Signs: fix the text-size loop that made entering some buildings freeze for seconds | 🟡 Open |
-| 87 | Leaving/entering buildings: faster clean-up of the old room | 🟡 Open |
-| 88 | Phones: skip NPCs that are behind the camera before drawing | 🟡 Open |
-| 89 | Hidden things no longer get their position recalculated every frame | 🟡 Open |
-| 90 | Menus: the hidden 3D city behind a full-screen menu is drawn once a second instead of 30 times | 🟡 Open |
-| 91 | Entering a building: reuse the floor pattern instead of painting it pixel by pixel every time | 🟡 Open |
-| 92 | Entering a building: keep the compiled shaders of rooms | 🟡 Open |
-| 93 | Car windows: draw the flat windows in one pass instead of two | 🟡 Open |
-| 94 | Player walking: skip walls that are far away before doing the exact collision maths | 🟡 Open |
-| 95 | Player and people: parts that never move against each other are drawn as one shape | 🟡 Open |
-| 96 | Record store and studio floors are painted before you enter | 🟡 Open |
-| 97 | Rooms reuse the street shaders: every room gets the same number of lights as the street | 🟡 Open |
-| 98 | Leaving a room: free only what belongs to the room, without checking the whole city | 🟡 Open |
-| 99 | City: the hidden originals left over from #81 are also switched off | 🟡 Open |
-| 100 | Prepare the last two room shaders in a quiet moment after start-up | 🟡 Open |
+| 82 | Start-up: the camera no longer flies in from far away on slow phones | 🟢 Done (`0c322e4`) |
+| 83 | Hidden copies of the glued city blocks no longer get recalculated every frame | 🟢 Done (`0c322e4`) |
+| 84 | NPC walking: only check the walls near each NPC | 🟢 Done (`0c322e4`) |
+| 85 | Piano notes: no more 1-second freeze when a new note is played | 🟢 Done (`0c322e4`) |
+| 86 | Signs: fix the text-size loop that made entering some buildings freeze for seconds | 🟢 Done (`0c322e4`) |
+| 87 | Leaving/entering buildings: faster clean-up of the old room | 🟢 Done (`0c322e4`) |
+| 88 | Phones: skip NPCs that are behind the camera before drawing | 🟢 Done (`0c322e4`) |
+| 89 | Hidden things no longer get their position recalculated every frame | 🟢 Done (`0c322e4`) |
+| 90 | Menus: the hidden 3D city behind a full-screen menu is drawn once a second instead of 30 times | 🟢 Done (`0c322e4`) |
+| 91 | Entering a building: reuse the floor pattern instead of painting it pixel by pixel every time | 🟢 Done (`0c322e4`) |
+| 92 | Entering a building: keep the compiled shaders of rooms | 🟢 Done (`0c322e4`) |
+| 93 | Car windows: draw the flat windows in one pass instead of two | 🟢 Done (`0c322e4`) |
+| 94 | Player walking: skip walls that are far away before doing the exact collision maths | 🟢 Done (`0c322e4`) |
+| 95 | Player and people: parts that never move against each other are drawn as one shape | 🟢 Done (`0c322e4`) |
+| 96 | Record store and studio floors are painted before you enter | 🟢 Done (`0c322e4`) |
+| 97 | Rooms reuse the street shaders: every room gets the same number of lights as the street | 🟢 Done (`0c322e4`) |
+| 98 | Leaving a room: free only what belongs to the room, without checking the whole city | 🟢 Done (`0c322e4`) |
+| 99 | City: the hidden originals left over from #81 are also switched off | 🟢 Done (`0c322e4`) |
+| 100 | Prepare the last two room shaders in a quiet moment after start-up | 🟢 Done (`0c322e4`) |
 | 101 | Mara's record shop: the BUY cards are stacked inside each other (on phones the shop is empty boxes) | 🟢 Done (`051e818`, the shop was redesigned later) |
 | 102 | Vocal Texture Sample Pack (70 coins) and the Beatbox Vocal Percussion Pack disappear after reloading | 🟢 Done (`278fe0f`) |
 | 103 | USB "LOAD BEAT", "LOAD DRUM HERO PATTERN", chop "+ SEQUENCER" and adding an imported sample track all crash (window.openKit is not a function) | 🟢 Done (`62641e3`) |
 | 104 | Sampler Workstation: the saved chop and pad arrangement buttons (SELECT, + SEQUENCER, DELETE, PLAY / LAYER) do nothing | 🟢 Done (`c48b364`) |
-| 105 | On a computer you cannot get off your skateboard or BMX | 🟡 Open |
-| 106 | Police walk straight through buildings and can arrest you while you are inside a shop | 🟡 Open |
-| 107 | Street collectibles you picked up just before closing the game never come back | 🟡 Open |
-| 108 | The player arrow on the mini map and the world map points the wrong way | 🟡 Open |
-| 109 | An invisible mission spot next to B-Bop swallows the E / ACTION button | 🟡 Open |
-| 110 | Street camera goes inside buildings: the screen turns black | 🟡 Open |
-| 111 | Free XP: buy an item, sell it back, buy it again: 'FIRST-TIME PURCHASE' XP every time | 🟡 Open |
-| 112 | Mystery Crate (50 coins) gives nothing, and you can only buy one | 🟡 Open |
-| 113 | Drum Hero: mashing all pads passes every mission (wrong-pad hits are ignored in the final grade) | 🟡 Open |
-| 114 | Drum Hero Mission 3 lessons: XP and coins can be earned again and again | 🟡 Open |
-| 115 | Jam Section: STOP BEAT does not stop the Collected Sample Deck, and START BEAT then plays a second beat on top | 🟡 Open |
-| 116 | Getting off during a boardslide leaves the character twisted | 🟡 Open |
-| 117 | Spray walls: endless free XP and coins | 🟡 Open |
-| 118 | Phones: after visiting a building with the basketball you can never shoot again | 🟡 Open |
-| 119 | A street collectible can respawn inside the Needle Drop Records building | 🟡 Open |
-| 120 | Some city residents start inside buildings and walk out through the walls | 🟡 Open |
-| 121 | Phone held upright: the stats box covers the mini map title and the STOP MUSIC button; XP bar sticks off-screen | 🟡 Open |
-| 122 | Rank shown in the stats box doesn't match the MISSIONS tab (e.g. 'Newcomer' vs 'DJ Legend', level 11 vs LEVEL 4) | 🟡 Open |
-| 123 | Drum Hero Mission 3 with a MIDI drum kit: snare and hi-hat pads hit the wrong drum | 🟡 Open |
-| 124 | Jam Section: the name you type for your jam is ignored (it is saved as "Jam Session 1") | 🟡 Open |
-| 125 | Grinding a rail: the rider sinks through the rail and pops back up | 🟡 Open |
-| 126 | Flip Collection mission: BMX tricks count as skateboard flips, and phones cannot do the 360 shove-it | 🟡 Open |
+| 105 | On a computer you cannot get off your skateboard or BMX | 🟢 Done (`958f9c7`) |
+| 106 | Police walk straight through buildings and can arrest you while you are inside a shop | 🟢 Done (`0c322e4`) |
+| 107 | Street collectibles you picked up just before closing the game never come back | 🟢 Done (`0c322e4`) |
+| 108 | The player arrow on the mini map and the world map points the wrong way | 🟢 Done (`0c322e4`) |
+| 109 | An invisible mission spot next to B-Bop swallows the E / ACTION button | 🟢 Done (`0c322e4`) |
+| 110 | Street camera goes inside buildings: the screen turns black | 🟢 Done (`0c322e4`) |
+| 111 | Free XP: buy an item, sell it back, buy it again: 'FIRST-TIME PURCHASE' XP every time | 🟢 Done (`0c322e4`) |
+| 112 | Mystery Crate (50 coins) gives nothing, and you can only buy one | 🟢 Done (`0c322e4`) |
+| 113 | Drum Hero: mashing all pads passes every mission (wrong-pad hits are ignored in the final grade) | 🟢 Done (`0c322e4`) |
+| 114 | Drum Hero Mission 3 lessons: XP and coins can be earned again and again | 🟢 Done (`0c322e4`) |
+| 115 | Jam Section: STOP BEAT does not stop the Collected Sample Deck, and START BEAT then plays a second beat on top | 🟢 Done (`0c322e4`) |
+| 116 | Getting off during a boardslide leaves the character twisted | 🟢 Done (`0c322e4`) |
+| 117 | Spray walls: endless free XP and coins | 🟢 Done (`0c322e4`) |
+| 118 | Phones: after visiting a building with the basketball you can never shoot again | 🟢 Done (`0c322e4`) |
+| 119 | A street collectible can respawn inside the Needle Drop Records building | 🟢 Done (`0c322e4`) |
+| 120 | Some city residents start inside buildings and walk out through the walls | 🟢 Done (`0c322e4`) |
+| 121 | Phone held upright: the stats box covers the mini map title and the STOP MUSIC button; XP bar sticks off-screen | 🟢 Done (`0c322e4`) |
+| 122 | Rank shown in the stats box doesn't match the MISSIONS tab (e.g. 'Newcomer' vs 'DJ Legend', level 11 vs LEVEL 4) | 🟢 Done (`0c322e4`) |
+| 123 | Drum Hero Mission 3 with a MIDI drum kit: snare and hi-hat pads hit the wrong drum | 🟢 Done (`0c322e4`) |
+| 124 | Jam Section: the name you type for your jam is ignored (it is saved as "Jam Session 1") | 🟢 Done (`0c322e4`) |
+| 125 | Grinding a rail: the rider sinks through the rail and pops back up | 🟢 Done (`0c322e4`) |
+| 126 | Flip Collection mission: BMX tricks count as skateboard flips, and phones cannot do the 360 shove-it | 🟢 Done (`0c322e4`) |
 | 127 | Drum kits did not load ("show is not defined" at startup) | 🟢 Done (`b0b5297`) |
+| 133 | 🚨 SAVE BUG, please do this first: loading a save stops halfway and changing clothes crashes (`devilHead is not defined`) | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `b0b5297` (2026-12-23): the restore and the drum kit fix (#127) are good. #101 to #104 are done (thanks!). #86 was rewritten for the new sign code. **Still open: #82 to #100 and #105 to #126 (41 suggestions).** Their "find this code" texts all still match exactly once, and with all of them applied together the game starts without errors. The separate tests per suggestion were done on the older version `71858f0`, not repeated on this one. **Good ones to start with:** #105, #118, #107 and #106.
+**Last checked:** `integration/combined-game` @ `cf9fc1b` (2026-12-23): #82 to #100 and #105 to #126 are done (thanks!). 🚨 **Please do #133 first (save bug), and don't play this version with your real save before it is in.** The rest of our check of this version is still running, so more suggestions follow soon (#128 to #132 are kept free for those).
+
+**Earlier check:** `integration/combined-game` @ `b0b5297` (2026-12-23): the restore and the drum kit fix (#127) are good. #101 to #104 are done (thanks!). #86 was rewritten for the new sign code. **Open at that time: #82 to #100 and #105 to #126 (41 suggestions).** Their "find this code" texts all still match exactly once, and with all of them applied together the game starts without errors. The separate tests per suggestion were done on the older version `71858f0`, not repeated on this one. **Good ones to start with:** #105, #118, #107 and #106.
 
 **Earlier check:** `integration/combined-game` @ `71858f0` (2026-12-09): #76, #77, #78, #80 and #81 are done (thanks!). The dark look on the phone was caused by too many lights and is solved by #77 (see section 4). **New: speed round 1 (#82 to #88).** We played the game for 40 minutes in a test browser made to act like a phone (small screen, 4× slower CPU). With #82 to #88: freezes over 0.1 s went from 88 to 46 (the worst from 1 s to 0.25 s), the city shows up twice as fast at startup (11.7 s → 5.7 s), the 1-second freeze when the piano/music plays is gone, and memory stays flat. **Speed round 2 (#89 to #94)** on top of that made menus, buildings and rides faster again, menus, buildings and rides got about 20 % faster per frame, and idle, walking, music and nightfall now reach our smoothness target on a slow phone. **Speed round 3 (#95, #96):** the player is now drawn with about 48 draw calls instead of 180, and each NPC with 17 instead of 24, so every scenario got faster again. With #82 to #96, idle, walking, pickups, music and nightfall reach our smoothness target on a slow phone. **Speed round 4 (#97 to #100):** no more freeze the first time you enter a building (rooms now reuse the street's shaders, and the game needs 22 shaders instead of 47). **Where we are now:** on our phone-speed test, almost everything reaches the smoothness target. Only the busy market area around the start point is still a bit over it (about 30 ms per frame instead of 25), because so many things are drawn there (see section 4). The real test is your phone: please try it after applying #82 to #100 and tell us how it feels. #95 is the biggest change of these, so please try it on your phone (walk around, change outfits) before you keep it. **New: bug hunt 2 (#101 to #126):** 4 helpers played the whole game (world, menus, music, rides) and found 26 bugs, for example: on a computer you can't get off your skateboard/BMX (#105), Mara's record shop cards are stacked inside each other (#101), two sample packs vanish after a reload (#102), several sampler/USB buttons crash (#103, #104), and some free-XP/coins tricks. They also checked that the speed fixes #82 to #100 break nothing: no problems found. Test link: https://flippingsoundz.github.io/FlippingSoundz-game/ . #20 is out of date, #15 is on hold.
 
@@ -3382,7 +3385,7 @@ function fsMergeStaticCity(){try{const skip=new Set([basketball,...cityLights.ma
 ---
 
 ### #82: Start-up: the camera no longer flies in from far away on slow phones
-**Status:** 🟡 Open · **Severity:** High · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** High · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** (The measured build also had a flat-sign single-pass change that was dropped because it had no measurable effect.) Find text occurs exactly once in 71858f0 index.html and still once when all of #82 to #88 are applied in order; node --check passes on the inline JS; our startup test startup test (desktop + phone) has no errors; 4 x 10-minute scripted phone sessions ( 412x915 phone emulation, 4x slower CPU) had no errors. Measured: first frame that shows the city went from 11.7 s to 5.7 s after opening (first visit, 4x slow CPU; together with #86) and from 6.2 s to 3.2 s on reload. Before the fix the camera started at z = -1.2e20 and the first 5-7 s showed only sky; after it the first frame draws ~500-600 objects. Combined check: #82 to #88 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes (desktop + phone), no errors in 40 minutes of scripted play, day and night screenshots look the same.
 
 **Problem (simple):** On a slow phone the city takes several seconds to build. The very first frame then gets a negative "time since last frame", and the camera-follow maths turns that into a camera position billions of metres away. For the next 5-8 seconds the player only sees sky while the camera slowly comes back. In our phone test (4x slower CPU) the city only appeared about 6 seconds after the game had finished loading.
@@ -3403,7 +3406,7 @@ let dt=Math.max(0,Math.min((t-lastTime)/1000,.05));
 ---
 
 ### #83: Hidden copies of the glued city blocks no longer get recalculated every frame
-**Status:** 🟡 Open · **Severity:** High · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (needs #81 fsMergeStaticCity, which is in 71858f0)
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** High · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (needs #81 fsMergeStaticCity, which is in 71858f0)
 **Tested:** (The measured build also had a flat-sign single-pass change that was dropped because it had no measurable effect.) Find text occurs exactly once in 71858f0 index.html and still once when all of #82 to #88 are applied in order; node --check passes on the inline JS; our startup test startup test (desktop + phone) has no errors; 4 x 10-minute scripted phone sessions ( 412x915 phone emulation, 4x slower CPU) had no errors. Measured in the CPU profile (walk, 4x slow CPU): time in three.js matrix updates (updateMatrixWorld + multiplyMatrices) dropped from about 5.3 s to 3.6 s per ~26 s of walking. Day and night screenshots at 4 spots look the same (only NPCs moved). Combined check: #82 to #88 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes (desktop + phone), no errors in 40 minutes of scripted play, day and night screenshots look the same.
 
 **Problem (simple):** Fix #81 glued about 4,500 still city blocks into ~460 shapes. The original blocks stay in the scene (so collisions, doors and labels keep working) but are no longer drawn. The 3D engine still recalculated the position of each of those 4,500 invisible blocks every frame. That was the single biggest cost on the phone.
@@ -3424,7 +3427,7 @@ fsMergeStaticCity();(function fsFreezeHiddenCity(){/* the merged-away originals 
 ---
 
 ### #84: NPC walking: only check the walls near each NPC
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** (The measured build also had a flat-sign single-pass change that was dropped because it had no measurable effect.) Find text occurs exactly once in 71858f0 index.html and still once when all of #82 to #88 are applied in order; node --check passes on the inline JS; our startup test startup test (desktop + phone) has no errors; 4 x 10-minute scripted phone sessions ( 412x915 phone emulation, 4x slower CPU) had no errors. Same result by construction (a far box can never block). NPC collision time (npcSpotBlocked) dropped from ~0.98 s to ~0.19 s per ~26 s of walking at 4x slow CPU. NPCs kept walking normally in the 10-minute sessions. NOT tested: watching NPCs walk around every building by eye. Combined check: #82 to #88 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes (desktop + phone), no errors in 40 minutes of scripted play, day and night screenshots look the same.
 
 **Problem (simple):** Every frame, every walking NPC (84 of them) checks its next step against all 551 wall/bench/fence boxes in the whole city, plus all other NPCs. On a phone that is one of the biggest costs of the game logic.
@@ -3465,7 +3468,7 @@ Apply all 3 parts together (they belong together).
 ---
 
 ### #85: Piano notes: no more 1-second freeze when a new note is played
-**Status:** 🟡 Open · **Severity:** High · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** High · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** (The measured build also had a flat-sign single-pass change that was dropped because it had no measurable effect.) Find text occurs exactly once in 71858f0 index.html and still once when all of #82 to #88 are applied in order; node --check passes on the inline JS; our startup test startup test (desktop + phone) has no errors; 4 x 10-minute scripted phone sessions ( 412x915 phone emulation, 4x slower CPU) had no errors. Compared old and new sample by sample in node at 44.1 and 48 kHz for 5 notes: largest difference 1.5e-8 (sound peak 0.43), i.e. identical. Generation time per note 90-105 ms -> 5-6 ms on a fast PC. In the phone sessions the music scenario went from 12 long freezes of ~1 s (1,047 ms max) to none above 100 ms. NOT tested by ear. Combined check: #82 to #88 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes (desktop + phone), no errors in 40 minutes of scripted play, day and night screenshots look the same.
 
 **Problem (simple):** The first time each piano note is played (jam section, NPC piano, songs), the game calculates its sound sample: 2.8 seconds of sound made from 14 sine waves, with about 4 million sin/exp calculations. That froze the game for about 0.25 s on a PC and about 1 second on a phone, for every new note.
@@ -3486,7 +3489,7 @@ Replace it with:
 ---
 
 ### #86: Signs: fix the text-size loop that made entering some buildings freeze for seconds
-**Status:** 🟡 Open (rewritten 2026-12-23, because the sign code changed) · **Severity:** High · **Found by:** speed round 1 · **Based on:** `integration/combined-game` @ `b0b5297`
+**Status:** 🟢 Done (`0c322e4`) (rewritten 2026-12-23, because the sign code changed) · **Severity:** High · **Found by:** speed round 1 · **Based on:** `integration/combined-game` @ `b0b5297`
 **Tested:** in headless Edge. The old and new code were compared on 61 texts (short, long, very long): all 61 get exactly the same font size. Text measurements went from 21,760 to 246, and the time for those texts from 2,513 ms to 12 ms on a PC. With all open suggestions applied together, the game starts without errors (computer and sideways phone). Not tested on a real phone.
 
 **Problem (simple):** sign() makes the text pictures for shop signs and buildings. When a text is too wide, it makes the letters smaller step by step. A small mistake makes it start from size 898 instead of 88 (it reads the font weight "900" as the size), so for a long name it measures the text hundreds of times with giant letters. That makes loading and entering buildings slower.
@@ -3507,7 +3510,7 @@ if(q.measureText(t.toUpperCase()).width>940){/* same size the old 898-down loop 
 ---
 
 ### #87: Leaving/entering buildings: faster clean-up of the old room
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (needs #76 disposeInteriorResources, which is in 71858f0)
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (needs #76 disposeInteriorResources, which is in 71858f0)
 **Tested:** (The measured build also had a flat-sign single-pass change that was dropped because it had no measurable effect.) Find text occurs exactly once in 71858f0 index.html and still once when all of #82 to #88 are applied in order; node --check passes on the inline JS; our startup test startup test (desktop + phone) has no errors; 4 x 10-minute scripted phone sessions ( 412x915 phone emulation, 4x slower CPU) had no errors. Same set of objects/materials is kept as before (the interior branch is skipped instead of walking up parents; already-listed materials are skipped). Building scenario at 4x slow CPU: frames over 100 ms went from 29 to 15 per 4 cycles (together with #86). 12 building entries/exits per session, nothing missing afterwards (geometry/texture counts stay flat). Combined check: #82 to #88 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes (desktop + phone), no errors in 40 minutes of scripted play, day and night screenshots look the same.
 
 **Problem (simple):** Each time a building interior is rebuilt, the clean-up (from fix #76) checks every one of the ~9,400 objects in the scene, and for each one walks up its whole parent chain and lists all properties of its material again (even for materials it already checked). On a phone that took 50-90 ms on every building entry, on top of building the new room.
@@ -3539,7 +3542,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #88: Phones: skip NPCs that are behind the camera before drawing
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** speed round 1 (the game played for 4 × 10 minutes in a test browser set to phone size and slowed down 4× like a phone) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** (The measured build also had a flat-sign single-pass change that was dropped because it had no measurable effect.) Find text occurs exactly once in 71858f0 index.html and still once when all of #82 to #88 are applied in order; node --check passes on the inline JS; our startup test startup test (desktop + phone) has no errors; 4 x 10-minute scripted phone sessions ( 412x915 phone emulation, 4x slower CPU) had no errors. Checked every frame for 335 frames at 6 spots while turning: 25,702 NPC hides, and none of the hidden NPCs had any mesh or name label inside the camera view (three.js own per-object test). About 77 of 84 NPCs are skipped per frame. Only active when shadows are off (phones). NOT tested on a real phone. Combined check: #82 to #88 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes (desktop + phone), no errors in 40 minutes of scripted play, day and night screenshots look the same.
 
 **Problem (simple):** Each NPC is made of about 34 parts (head, arms, legs, clothes...). Every frame the 3D engine checks each of the ~2,850 NPC parts one by one to see if it is on screen, even for NPCs that are completely behind the camera.
@@ -3560,7 +3563,7 @@ const fsCulled=fsCullNpcs();try{renderer.render(scene,camera)}catch(renderError)
 ---
 
 ### #89: Hidden things no longer get their position recalculated every frame
-**Status:** 🟡 Open · **Severity:** high (biggest single win: about a third of the drawing time on phones) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (works on its own; the biggest gain comes together with #88, which hides off-screen people while drawing)
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** high (biggest single win: about a third of the drawing time on phones) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (works on its own; the biggest gain comes together with #88, which hides off-screen people while drawing)
 **Tested:** Tested together with round 1 (headless Edge, phone emulation, CPU 4x slower). Drawing one frame near the start: 20.8 ms (round 1) -> 14 ms (round 2); without only this fix 19.6-21 ms, so this fix gives about 6 ms. In a CPU profile the matrix work dropped from about 1,560 to 760 ms per 8 s. Checked: all 84 people still walk (66 moved, 66 swung their legs in 5 s, same as before), no stale positions (1,749 visible objects checked, 0 wrong), screenshots day/night look the same (only people who walked elsewhere differ), interiors on first and second visit look the same. Not tested on a real phone or the wardrobe screen. Combined check: #82 to #94 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors, day and night screenshots, three building interiors (first and second visit) and three menus look the same.
 
 **Problem (simple):** Every frame the game recalculates the exact position of every 3D part in the world (about 9,500 parts), even parts that are hidden at that moment: the people behind the camera on phones (round 1 hides them while drawing), the whole city while you are inside a building, the room while you are outside, and the outfit pieces you are not wearing. Hidden parts are never drawn, so this work is wasted. On a phone it costs about 8 ms per frame.
@@ -3581,7 +3584,7 @@ Replace it with:
 ---
 
 ### #90: Menus: the hidden 3D city behind a full-screen menu is drawn once a second instead of 30 times
-**Status:** 🟡 Open · **Severity:** high (menus were the slowest scenario) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** high (menus were the slowest scenario) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested: behind an open menu the 3D city is now drawn about once a second (was 21 times a second). Menu screenshots are pixel-identical to round 1. After closing a menu the game draws normally again within the same second (9-10 frames in the next second, same as before). Menus scenario: p95 61 -> 43 ms (it includes the moments between menus when nothing covers the city). Combined check: #82 to #94 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors, day and night screenshots, three building interiors (first and second visit) and three menus look the same.
 
 **Problem (simple):** When a menu (main menu, map, inventory, music library, career, settings, shops) is open, it covers the whole screen with a dark, blurred panel. The game still draws the full 3D city behind it 30 times a second, which makes menus the slowest part of the game on phones (57 ms per frame).
@@ -3613,7 +3616,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #91: Entering a building: reuse the floor pattern instead of painting it pixel by pixel every time
-**Status:** 🟡 Open · **Severity:** high (about 120 ms of every building entry on a phone) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** high (about 120 ms of every building entry on a phone) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested together with #92: entering a building (CPU 4x slower) went from 120-250 ms to 18-100 ms on a repeat visit. Floors of record store, studio and gear shop look the same on first and second visit (screenshot difference 0.2%, from people/animation). Combined check: #82 to #94 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors, day and night screenshots, three building interiors (first and second visit) and three menus look the same.
 
 **Problem (simple):** Every time you enter a building, the game paints the floor pattern (512x512 pixels of random grain) from scratch. On a phone that alone takes about 120 ms, which is most of the freeze when you walk through a door.
@@ -3634,7 +3637,7 @@ const fsSurfaceCanvases=new Map();function surfaceTexture(kind){/* the painted g
 ---
 
 ### #92: Entering a building: keep the compiled shaders of rooms
-**Status:** 🟡 Open · **Severity:** high (50-190 ms freeze on the first frame inside a building) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (changes one line of #76 disposeInteriorResources, which is in 71858f0)
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** high (50-190 ms freeze on the first frame inside a building) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (changes one line of #76 disposeInteriorResources, which is in 71858f0)
 **Tested:** Tested together with #91: the first frame inside a building on a repeat visit went from 50-190 ms to 0-86 ms. Over a 10-minute session (4 cycles of 3 building visits each) shaders went 45 -> 46 -> 46 -> 47 (round 1: 34-35), geometries ~3,700 and JS memory 52-53 MB stayed flat. Long freezes over 100 ms in the buildings scenario: 22 -> 8. Combined check: #82 to #94 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors, day and night screenshots, three building interiors (first and second visit) and three menus look the same.
 
 **Problem (simple):** When you leave a building, #76 cleans up the room. That clean-up also throws away the compiled "shaders" (the small GPU programs that draw each kind of surface), so the next time you enter any building the phone has to compile them again, which freezes the first frame inside for 50-190 ms.
@@ -3655,7 +3658,7 @@ Replace it with:
 ---
 
 ### #93: Car windows: draw the flat windows in one pass instead of two
-**Status:** 🟡 Open · **Severity:** medium (about 1-3 ms per frame when parked cars are on screen) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** medium (about 1-3 ms per frame when parked cars are on screen) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested: pictures of the parked cars from 5 angles rendered with one pass and with two passes are pixel-for-pixel identical (0 differing pixels). Drawing a frame near the parked cars: about 3 ms faster (17.2 -> 14 ms, single measurement). Combined check: #82 to #94 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors, day and night screenshots, three building interiors (first and second visit) and three menus look the same.
 
 **Problem (simple):** The see-through car glass is double-sided. three.js draws double-sided see-through things twice (back, then front) and re-checks their shader both times, every frame. For the flat windows (4 side windows and the windscreen of every car) this gives exactly the same picture as drawing them once, so it is wasted work. The curved glass roof keeps the two-pass drawing, because there it does make a (small) visible difference.
@@ -3696,7 +3699,7 @@ Apply all 3 parts together (they belong together).
 ---
 
 ### #94: Player walking: skip walls that are far away before doing the exact collision maths
-**Status:** 🟡 Open · **Severity:** low-medium (about 1 ms per frame while moving) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** low-medium (about 1 ms per frame while moving) · **Found by:** speed round 2 (40 more minutes of play in a test browser acting like a phone, on top of #82 to #88) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested: 6,000 random moves next to walls, fences, cars and ramps give exactly the same results before and after (same checksum); the collision check is about 20x faster. Not tested by hand on a phone. Combined check: #82 to #94 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors, day and night screenshots, three building interiors (first and second visit) and three menus look the same.
 
 **Problem (simple):** Every frame you move, the game checks the player against all ~550 wall boxes in the city, several times, with fairly heavy maths (rotations) for each one, even for walls on the other side of the map.
@@ -3728,7 +3731,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #95: Player and people: parts that never move against each other are drawn as one shape
-**Status:** 🟡 Open · **Severity:** high (biggest win of this round, every scenario) · **Found by:** speed round 3 (more play testing at phone speed, on top of #82 to #94) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** high (biggest win of this round, every scenario) · **Found by:** speed round 3 (more play testing at phone speed, on top of #82 to #94) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested together with rounds 1+2 (headless Edge, phone emulation 412x915, CPU 4x slower, 4 scripted play cycles). Draw calls per frame (median): idle 218 -> 86, walking 196 -> 64, menus 528 -> 372, skateboard 457 -> 328, BMX 438 -> 313. The player alone went from about 180 drawing jobs to 48, each person from about 24 to 17. Frame time p95: idle 23.8 -> 21.0 ms, walk 22.7 -> 20.6, buildings 35.9 -> 28.5, menus 39.1 -> 35.0, skate 40.5 -> 36.2, BMX 34.0 -> 29.3, pickups 20.5 -> 18.6, music 23.1 -> 19.0, nightfall 20.9 -> 17.8, night walk 32.7 -> 27.7. Checked: screenshots of the player in 7 outfits (penguin, cap+glasses+ice chain+cargo+chunky shoes, bucket hat+headphones+locs+puffer, curls+hoodie+gold chain, beard+freckles+broad body, back to default), front and back: pixel-identical to before. People standing and stepping (legs/arms swung) by day and night: same look (only single edge pixels differ, from rounding). All 84 people still walk and swing their legs (66 moved / 66 swung in 5 s, same as before); no wrong positions (1,544 visible parts checked); interiors, menus and riding look the same; no errors. Start-up cost: about 35 ms extra once (CPU 4x). Not tested on a real phone. Combined check: #82 to #96 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors; the player in 7 outfits (front and back) looks pixel-identical, NPCs still walk and swing their legs, and street, night, interiors and menus look the same.
 
 **Problem (simple):** The player is built from about 100 small 3D parts (hair tufts, eyes, ears, laces, shoe panels...) and almost every part has its own black outline copy, so the phone has to send about 180 separate drawing jobs for the player alone, every frame. Each person in the street adds about 24 more. On a phone each drawing job costs time, and together they were the biggest reason frames took too long.
@@ -3749,7 +3752,7 @@ fsMergeStaticCity();(function fsRigidParts(){/* phones: fewer draw calls for the
 ---
 
 ### #96: Record store and studio floors are painted before you enter
-**Status:** 🟡 Open · **Severity:** low (removes up to 100 ms from the first visit of a record store and a studio) · **Found by:** speed round 3 (more play testing at phone speed, on top of #82 to #94) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** #91
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** low (removes up to 100 ms from the first visit of a record store and a studio) · **Found by:** speed round 3 (more play testing at phone speed, on top of #82 to #94) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** #91
 **Tested:** Tested: about 3 s after start both patterns are ready (checked: wood and rubber are in the cache). In the 4-cycle play test the floor painting (107 ms on a 4x slower CPU during the first record-store/studio entries) is gone from entering buildings (entering took 359 ms in total before, 223 ms after). The floors look the same in the interior screenshots. The first visit still has a short freeze from compiling the room's shaders (see notes). Combined check: #82 to #96 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors; the player in 7 outfits (front and back) looks pixel-identical, NPCs still walk and swing their legs, and street, night, interiors and menus look the same.
 
 **Problem (simple):** The wooden floor (record stores) and rubber floor (studios) are painted pixel by pixel the first time you enter one. On a phone that takes 50-100 ms and makes the first entry freeze a bit longer.
@@ -3770,7 +3773,7 @@ Replace it with:
 ---
 
 ### #97: Rooms reuse the street shaders: every room gets the same number of lights as the street
-**Status:** 🟡 Open · **Severity:** medium (biggest part of the first-visit freeze when entering a building) · **Found by:** speed round 4 (play testing at phone speed, on top of #82 to #96) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** medium (biggest part of the first-visit freeze when entering a building) · **Found by:** speed round 4 (play testing at phone speed, on top of #82 to #96) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested on top of rounds 1-3 (headless Edge, phone emulation 412x915, CPU 4x slower). First visit of each room, time of the first picture: record store 232 -> 55 ms, studio 105 -> 26 ms, Producer Hangout 128 -> 5 ms; new shader programs on first visits: 8-9 per room size -> 1 (the floor or the ceiling panels, fixed by #100). Shader programs kept in memory: 47 -> 22. In the 4-cycle play test the two 240-280 ms building-entry freezes (shader waits of 140-170 ms) are gone. Screenshots of all 10 room types (first and second visit, 4 camera directions, day and night) look the same as before (only the minimap dots and a name tag of a walking person differ). Not tested on a real phone; the graphics chip now does the same per-pixel light work in rooms as it already does in the street. Combined check: #82 to #100 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors; all 10 room types (first and second visit, 4 directions, day and night) and 4 street spots look the same.
 
 **Problem (simple):** The first time you enter a building, the game froze for about a quarter of a second on a slow phone. The graphics chip has to prepare ("compile") a small drawing program for each kind of surface, and it keys these programs on how many lights are on screen. The street always has 17 lights, but a record store has 13, a studio 4 and most rooms 3, so every room size needed its own new set of 8-9 programs. The record store, the studio and the hangout each paid this the first time.
@@ -3802,7 +3805,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #98: Leaving a room: free only what belongs to the room, without checking the whole city
-**Status:** 🟡 Open · **Severity:** low-medium (about 20-35 ms less on every building entry on a slow phone) · **Found by:** speed round 4 (play testing at phone speed, on top of #82 to #96) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** #92
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** low-medium (about 20-35 ms less on every building entry on a slow phone) · **Found by:** speed round 4 (play testing at phone speed, on top of #82 to #96) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** #92
 **Tested:** Tested: before each of 14 room entries in a row (all room types, apartment twice, clothing store with an outfit change inside, apartment with studio gear placed), the new rule and the old full-city check chose exactly the same shapes and pictures to free (0 differences). Building entry on a 4x slower CPU: record store 87 -> 55 ms, storage 52 -> 9 ms, clothing 48 -> 17 ms, studio 48 -> 30 ms. No errors. Not tested on a real phone. Combined check: #82 to #100 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors; all 10 room types (first and second visit, 4 directions, day and night) and 4 street spots look the same.
 
 **Problem (simple):** When you enter a building, the game first cleans up the previous room's 3D shapes and pictures. To be sure it never removes something the street still uses, it walked through all ~10,000 objects of the city every time. On a slow phone that walk alone took 20-35 ms of every building entry.
@@ -3823,7 +3826,7 @@ Replace it with:
 ---
 
 ### #99: City: the hidden originals left over from #81 are also switched off
-**Status:** 🟡 Open · **Severity:** low-medium (about 2.4 ms less work per frame in busy places on a slow phone) · **Found by:** speed round 4 (play testing at phone speed, on top of #82 to #96) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (changes #81 fsMergeStaticCity, which is in 71858f0)
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** low-medium (about 2.4 ms less work per frame in busy places on a slow phone) · **Found by:** speed round 4 (play testing at phone speed, on top of #82 to #96) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** none (changes #81 fsMergeStaticCity, which is in 71858f0)
 **Tested:** Tested: same draw calls, same picture (street screenshots by day and night identical except minimap dots and moving people). Measured in one page by switching it on and off at the busy market spot (4x slower CPU, 3 rounds each): work per frame 29.1 -> 26.7 ms on average (p95 35.7 -> 33.4 ms). 4,545 hidden parts are skipped. No errors. Not tested on a real phone. Combined check: #82 to #100 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors; all 10 room types (first and second visit, 4 directions, day and night) and 4 street spots look the same.
 
 **Problem (simple):** #81 glued the city's still parts together into big shapes and hid the 4,545 original small parts on a 'layer the camera ignores'. They are never drawn, but three.js still walked past every one of them each frame when it prepares the picture, which costs about 2-2.5 ms per frame on a slow phone.
@@ -3855,7 +3858,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #100: Prepare the last two room shaders in a quiet moment after start-up
-**Status:** 🟡 Open · **Severity:** low (removes the last shader wait from the first building visit) · **Found by:** speed round 4 (play testing at phone speed, on top of #82 to #96) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** #97, #91
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** low (removes the last shader wait from the first building visit) · **Found by:** speed round 4 (play testing at phone speed, on top of #82 to #96) · **Based on:** `integration/combined-game` @ `71858f0` · **Needs:** #97, #91
 **Tested:** Tested together with #97: right after start-up the two programs are ready (18 -> 20 programs after start, and 0 new programs on the first visit of any room; before: 1). First visit of the record store, time of the first picture 49 -> 14 ms (4x slower CPU). The warm-up itself caused no hitch in a trace of the first 25 s (no shader wait on the main thread). Floor and ceiling panels look the same in the room screenshots. Not tested on a real phone. Combined check: #82 to #100 applied together on one copy of `71858f0`: every find text appears exactly once (also when applied in order), syntax check passes, startup test passes, no errors; all 10 room types (first and second visit, 4 directions, day and night) and 4 street spots look the same.
 
 **Problem (simple):** After #97 the rooms reuse the street's drawing programs except two: the painted room floor and the glowing ceiling light panels. The first room you enter still had to wait for these two (in the test 25-135 ms, depending on the moment).
@@ -4027,7 +4030,7 @@ Apply all 6 parts together (they belong together).
 ---
 
 ### #105: On a computer you cannot get off your skateboard or BMX
-**Status:** 🟡 Open · **Severity:** High · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`958f9c7`) · **Severity:** High · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested in headless Edge (desktop 1280x720, CDP key presses). BEFORE (newest 71858f0): mounted the Street Deck from the inventory, pressed E on an empty street: still riding, MENU and INVENTORY buttons stay hidden; the only exits are entering a building or UNSTUCK. AFTER (fix on the newest file and on the speed-fix file): E gets you off (activeParkRide null, both buttons back), the mount message shows 'E / ACTION = get off', E next to Milo still opens his talk menu, and on a phone (844x390 touch) the ACTION button still gets you off. No console errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Once you ride your skateboard or BMX on a computer, there is no button or key to get off. The MENU and INVENTORY buttons are hidden while riding, E does nothing, and the inventory only says "CURRENTLY MOUNTED". The only ways off are walking into a building or using UNSTUCK (which teleports you to the start). On phones the ACTION button already gets you off.
@@ -4059,7 +4062,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #106: Police walk straight through buildings and can arrest you while you are inside a shop
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested with headless Edge on 71858f0 and on 71858f0 + speed fixes #82-#100, game logic stepped with update(0.05). BEFORE: officer started at (-12,30), player entered Producer Hangout -> busted after 8.1 s while inside (inRoom stayed true, $45 taken); officer chasing from (7,34) to a player at (7,10) spent 67 frames inside the walls of Vinyl & Tapes; dialog "Officer Officer West". AFTER: not busted inside (15 s); 0 frames inside Vinyl & Tapes (it stays behind the building, as a patrol would); open-street bust still happens after 1.4 s (same as before). Same results with the speed fixes. All 7 fixes applied together: every find occurs exactly once in index.html (71858f0) and in the copy with speed fixes #82 to #100, node --check passes, our startup test startup test passes with no errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** After you spray an illegal wall (for example the Backstreet wall), the police chase you. While chasing, officers walk straight through buildings and walls. Worse: if you run into a building to hide, the officer keeps walking in the city to the spot that matches your position inside the room, and after a few seconds you get "BUSTED" while you are standing inside the shop (you lose $45 and are moved to the doorway of the room). The busted message also says "Officer Officer West".
@@ -4100,7 +4103,7 @@ Apply all 3 parts together (they belong together).
 ---
 
 ### #107: Street collectibles you picked up just before closing the game never come back
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Headless Edge, real reload. BEFORE: picked pickup 0, saved, reloaded: saved state [false,...] and after 33 s it was still gone (no timer). AFTER: after reload it is hidden, after 33 s it is back (respawned at a new spot, 8/8 visible). Same on the speed-fix copy (before: still gone, after: back). All 7 fixes applied together: every find occurs exactly once in index.html (71858f0) and in the copy with speed fixes #82 to #100, node --check passes, our startup test startup test passes with no errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** When you pick up a street collectible, it comes back somewhere else after 18 to 30 seconds. But the game saves right away that it is gone. If you close or reload the game before it came back, it is gone for good: after loading, it never respawns. Every time this happens, the street has one collectible less (out of 8), until there are none left.
@@ -4121,7 +4124,7 @@ if(Array.isArray(p.pickups))pickups.forEach((x,i)=>{if(typeof p.pickups[i]==='bo
 ---
 
 ### #108: The player arrow on the mini map and the world map points the wrong way
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Headless Edge: drew both maps with the player facing +z, -z, +x, -x and diagonal, and read the rotation the arrow was drawn with (cross-checked once with pixel colours). BEFORE: mini map wrong for +z, -z and the diagonal; world map wrong for +x, -x and the diagonal. AFTER: all 5 directions correct on both maps. Same on the speed-fix copy. All 7 fixes applied together: every find occurs exactly once in index.html (71858f0) and in the copy with speed fixes #82 to #100, node --check passes, our startup test startup test passes with no errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** On the small map (top right), the white arrow is mirrored: when you walk "down" the map (south), it points up, and when you walk up it points down. On the big WORLD MAP it is mirrored the other way: walking right shows an arrow pointing left. So the maps show you facing the wrong direction, which makes it hard to find your way.
@@ -4153,7 +4156,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #109: An invisible mission spot next to B-Bop swallows the E / ACTION button
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Headless Edge: B-Bop placed at (-37.5,21), player at (-38.6,19.8) (the hidden 4th ring is at -39,19). BEFORE: E opened nothing (no panel). AFTER: E opens "B-Bop · Beatbox Mentor · BEATBOX CHALLENGE". Ring 1 (EXPLORE & COLLECT) still opens before and after. Same on the speed-fix copy. All 7 fixes applied together: every find occurs exactly once in index.html (71858f0) and in the copy with speed fixes #82 to #100, node --check passes, our startup test startup test passes with no errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The 4th mission ring (BEATBOX CYPHER) is hidden and does nothing, but the game still counts its spot (at B-Bop's home, west of the Producer Hangout) as something you can interact with. Standing near it shows "TAP ACTION · INTERACT" with nothing there, and pressing E does nothing at all. Because it is exactly where B-Bop (the beatbox NPC) stands, you often cannot talk to B-Bop: the invisible spot "wins" and E does nothing.
@@ -4185,7 +4188,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #110: Street camera goes inside buildings: the screen turns black
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Headless Edge, rendered frames saved as PNG. BEFORE: camera ended at (5,-19.5) inside Corner Records -> black screen with only the shop door; same inside Garage Studio and The Listening Lounge. AFTER: camera stops 2.8-3.2 m behind the player, outside the buildings, the player is visible (screenshot checked); open street unchanged (8.1 m). Same on the speed-fix copy. Not tested on a real phone; the camera is closer and looks down more steeply in these spots (by design of the fix). All 7 fixes applied together: every find occurs exactly once in index.html (71858f0) and in the copy with speed fixes #82 to #100, node --check passes, our startup test startup test passes with no errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** When you stand near a building and turn the camera so the building is behind you (for example right after leaving a shop, turning around to look at the street), the camera ends up inside the building. You then see a black screen with only the inside of a door, and your character is hidden. This happens along almost every street, because the camera is always 8 metres behind you.
@@ -4206,7 +4209,7 @@ if(!inRoom){/* keep the street camera out of buildings: stop the camera just bef
 ---
 
 ### #111: Free XP: buy an item, sell it back, buy it again: 'FIRST-TIME PURCHASE' XP every time
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested in headless Edge with the real shop functions/buttons. Before: 5 buy+sell loops gave 60 XP for 30 coins (earlier run with button clicks: +12 XP on each loop). After: 12 XP only for the first buy, 30 coins spent. Same on the speed-fix file. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Shops give 'FIRST-TIME PURCHASE · +XP' only when you don't own the item. But if you sell it back you don't own it anymore, so buying it again pays the XP again. Example: Golden Era Mixtape costs 24 and sells for 18: every loop gives 12 XP for only 6 coins (5 loops: 60 XP for 30 coins). This also works with Mara's supplies, gear and Bassline Bunker packs, so ranks (and rank-locked missions) can be bought cheaply.
@@ -4227,7 +4230,7 @@ function purchaseReward(name,price,alreadyOwned=false){if(alreadyOwned)return 0;
 ---
 
 ### #112: Mystery Crate (50 coins) gives nothing, and you can only buy one
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested in headless Edge by clicking the BUY button twice. Before: inventory gets 'Mystery Crate' (no use, sell value 0); a second purchase is refused as already owned (fresh check showed the inert item stays after reload). After: two purchases gave e.g. Lost Soul 45 Vinyl and Neon Nights Mixtape with the right toast, items kept after reload. Same on the speed-fix file. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Kicks and D-Low sell a 'Mystery Crate · a surprise collectible' for 50 coins. Buying it only puts an item called 'Mystery Crate' in your bag: it can't be opened, used or sold. After that the trader says 'ALREADY OWNED' and you can never buy another.
@@ -4268,7 +4271,7 @@ Apply all 3 parts together (they belong together).
 ---
 
 ### #113: Drum Hero: mashing all pads passes every mission (wrong-pad hits are ignored in the final grade)
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Browser test on "Kick It" (dh_1_2) with the 3D drawing switched off in the test so the timers are exact. Before: hammering all 5 pads every 25 ms gave live accuracy "0% D" but the end result "Grade S · 100% accuracy" and paid +77 XP +15 coins. After: the same mashing ends with "Grade D · 0% accuracy", no reward. Normal play (each note hit on time) still passes after the fix: "Grade S · 100% accuracy", +77 XP +15 coins. All 14 find texts of this file occur exactly once in 71858f0 (perf3/game/index.html) and exactly once in the speed-fix file (perf6/game/the copy with speed fixes #82 to #100); all 7 fixes applied together to copies of both files: node --check passes on the inline JS, and our startup test (desktop + sideways phone start-up) shows no errors on both copies. Tests ran in headless Edge with a test-only hook (window.__fsdbg) to read game state; not tested by ear and not on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** During a Drum Hero song the screen shows your live accuracy, and every press on a pad with no note counts against you (the live accuracy can drop to 0% and grade D). But the final result ignores those wrong presses completely. So a player can just hammer all the pads (Q W E R T...) as fast as possible: the live display says 0% D, but at the end the game says for example "Grade B · 85% accuracy" and pays the mission XP and coins, and unlocks the next mission. Tested: mashing on "Kick It" gave the PASS, +77 XP and +15 coins.
@@ -4289,7 +4292,7 @@ const accuracy=Math.max(0,Math.round((s.perfect+s.great+s.good-s.extraMiss)/s.to
 ---
 
 ### #114: Drum Hero Mission 3 lessons: XP and coins can be earned again and again
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Browser test with a script that plays mission 3 perfectly (hits at the audio-clock target times). Before: pass lesson 1, EXIT TO DRUM HERO, start again: +25 XP +8 coins three times in a row. After: first pass pays +25/+8, the next two passes pay nothing; lesson 2 still pays +35 XP +11 coins the first time; careerCounts.rhythm_hero_paid_phases = [0,1] is in the player save in localStorage. All 14 find texts of this file occur exactly once in 71858f0 (perf3/game/index.html) and exactly once in the speed-fix file (perf6/game/the copy with speed fixes #82 to #100); all 7 fixes applied together to copies of both files: node --check passes on the inline JS, and our startup test (desktop + sideways phone start-up) shows no errors on both copies. Tests ran in headless Edge with a test-only hook (window.__fsdbg) to read game state; not tested by ear and not on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Career mission 3 (Drum Hero · Master the Timing) has 4 lessons. Each lesson you pass pays XP and coins once (+25 XP +8 coins for lesson 1, up to +55 XP +17 coins for lesson 4). But "once" is only remembered until you leave: press EXIT TO DRUM HERO and start the mission again from the Missions tab, and lesson 1 pays again. Repeat for endless XP and coins (tested 3 times in a row: +25 XP +8 coins each time, about 10 seconds per round).
@@ -4310,7 +4313,7 @@ const fsPaidDhLessons=Array.isArray(careerCounts.rhythm_hero_paid_phases)?career
 ---
 
 ### #115: Jam Section: STOP BEAT does not stop the Collected Sample Deck, and START BEAT then plays a second beat on top
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Browser test (Soul Sample Pack added to the inventory, Jam Section opened in Bedroom Studio, buttons clicked with the mouse, sounds counted by wrapping the audio nodes). Before: while the pack played the button said "▶ START BEAT"; pressing it added a second beat; pressing STOP BEAT left the pack playing (8 sounds in the next 2 s). After: the button shows "⏹ STOP BEAT", one press gives 0 sounds in the next 2 s, the button returns to "▶ START BEAT" and START BEAT starts the beat again. Same result on the speed-fix file. All 14 find texts of this file occur exactly once in 71858f0 (perf3/game/index.html) and exactly once in the speed-fix file (perf6/game/the copy with speed fixes #82 to #100); all 7 fixes applied together to copies of both files: node --check passes on the inline JS, and our startup test (desktop + sideways phone start-up) shows no errors on both copies. Tests ran in headless Edge with a test-only hook (window.__fsdbg) to read game state; not tested by ear and not on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Below the piano in the Jam Section there is the COLLECTED SAMPLE DECK (buttons like "▶ Soul Sample Pack" once you own a sample pack). When one of these plays, the beat button still says "▶ START BEAT". Pressing it starts a second drum loop on top of the sample loop (two beats at different tempos at the same time). Pressing "⏹ STOP BEAT" then only stops the second loop: the sample pack loop keeps playing, also after closing the Jam Section, until you find the ■ STOP MUSIC button.
@@ -4351,7 +4354,7 @@ Apply all 3 parts together (they belong together).
 ---
 
 ### #116: Getting off during a boardslide leaves the character twisted
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested in headless Edge by running the game's own update() frame by frame: rode onto the skate-park rail holding D (BOARDSLIDE), got off on the rail, then 100 frames on foot plus 3 s of normal play and 1.5 s of walking. BEFORE: hip turn stays 1.14 rad (about 65 degrees) for good. AFTER (newest and speed-fix file): 0. No console errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** If you get off the skateboard (phone ACTION button) while you are doing a boardslide on a rail, the character's body stays turned sideways (about 65 degrees) for good. He keeps walking with his hips twisted until you ride again.
@@ -4372,7 +4375,7 @@ if(activeParkRide!==st.ride){st.combo=[];clearTricks();resetPose();
 ---
 
 ### #117: Spray walls: endless free XP and coins
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested in headless Edge (E at the crate, spray via window.paintGraffiti). BEFORE: 3 rounds at the Legal Practice Wall = +55 XP +12 coins each time (also 4 rounds = +220 XP +48 coins in an earlier run). AFTER (newest and speed-fix file): first spray +55/+12, 2nd and 3rd spray on the same wall +0 (the art is still painted, the can is still used), first spray on the court wall pays again; careerCounts.graffitiPaidWalls ['practice','court_wall'] is in the saved player data. A full page reload was not tested (the load code restores careerCounts as a whole). Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Every spray wall has a crate that gives a free Spray Can Set whenever you have none. Spraying a wall uses the can and pays 55 XP + 12 coins (legal wall) or 85 XP (illegal wall), every time. So you can stand at one wall and repeat crate > spray > crate > spray for endless XP and money (tested: 4 rounds at the practice wall = +220 XP and +48 coins in about a minute).
@@ -4393,7 +4396,7 @@ const usedCan=inventory.indexOf('Spray Can Set');if(usedCan>=0)inventory.splice(
 ---
 
 ### #118: Phones: after visiting a building with the basketball you can never shoot again
-**Status:** 🟡 Open · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Medium · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested in headless Edge with phone emulation (844x390, touch events). BEFORE: picked up the ball, entered Corner Records, left: the aim pad stays hidden (display none), touching its place does nothing, ball stays in the hands. AFTER (newest and speed-fix file): pad hidden inside, shown again after leaving; touch = aim, tap = throw (ball leaves the hands). No console errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** On a phone, if you pick up the basketball and then go into any building, the round aim pad disappears inside (correct), but it never comes back after you leave. You keep holding the ball and there is no way to shoot or drop it until you reload the page. On a computer the F key still works.
@@ -4414,7 +4417,7 @@ function runBallAim(){if(!basketballHeld||inRoom){resetBallAim();ballPath.visibl
 ---
 
 ### #119: A street collectible can respawn inside the Needle Drop Records building
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Static check + walk in headless Edge: [0,-78] lies inside Needle Drop Records (x -2.5..10.5, z -82..-70); [-7,-78] is outside all buildings and wall boxes, and the player walked from (-7,-62) to (-7,-77.3) without being blocked. Grid reachability check over the whole map: every other spawn point, door, bench and mission ring is reachable. All 7 fixes applied together: every find occurs exactly once in index.html (71858f0) and in the copy with speed fixes #82 to #100, node --check passes, our startup test startup test passes with no errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** One of the 14 places where street collectibles reappear (x 0, z -78 in Vinyl Heights) is inside the walls of Needle Drop Records. A collectible that respawns there is invisible: the mini map shows it, but in the street you cannot see it, and you can only grab it by guessing from the alley next to the building.
@@ -4435,7 +4438,7 @@ Replace it with:
 ---
 
 ### #120: Some city residents start inside buildings and walk out through the walls
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Headless Edge, several page loads. BEFORE: 3 to 8 residents per load had their home inside a building (e.g. Koda in Greenhouse Audio, Jett in The Listening Lounge, Nia in Basement Studio) and walked out through the walls after 3-10 s. AFTER: 0 residents with a home inside a building in each load, still 42 residents in total. Same on the speed-fix copy. All 7 fixes applied together: every find occurs exactly once in index.html (71858f0) and in the copy with speed fixes #82 to #100, node --check passes, our startup test startup test passes with no errors. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** When the game starts, several "Local" residents (for example Koda in Greenhouse Audio, Jett in The Listening Lounge, Nia in Basement Studio) are placed inside a building. For the first 3 to 10 seconds they stand inside the walls and then walk out through them. Their home spot stays inside the building, so they keep walking back to its wall.
@@ -4457,7 +4460,7 @@ function fsCountryNpcSpotBlocked(x,z){
 ---
 
 ### #121: Phone held upright: the stats box covers the mini map title and the STOP MUSIC button; XP bar sticks off-screen
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested in headless Edge at 412x915 (phone emulation). Before: stats box overlaps the mini map (40 px) and STOP MUSIC, XP bar ends at x=435 on a 412-wide screen. After: no overlaps, XP bar inside the screen (screenshot checked, also with an active mission). Desktop and 844x390 unchanged. Not tested on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** #61 fixed the stats box (XP, cash) for PC and sideways phones, but on an upright phone it still sits over the top of the CITY RADAR mini map and over the right edge of STOP MUSIC, and the XP bar pokes out past the right edge of the screen.
@@ -4478,7 +4481,7 @@ Replace it with:
 ---
 
 ### #122: Rank shown in the stats box doesn't match the MISSIONS tab (e.g. 'Newcomer' vs 'DJ Legend', level 11 vs LEVEL 4)
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested in headless Edge at 1555 XP. Before: stats box 'Lv.11 · Newcomer', level screen 'LEVEL 11 / 100 · Newcomer', missions tab 'DJ Legend · LEVEL 4'. After: all show DJ Legend and level 11, also after reload. Same on the speed-fix file. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The game has two rank lists with the same names. With 1555 XP the stats box and the Level screen say 'Lv.11 · Newcomer', but the MISSIONS tab says 'DJ Legend · LEVEL 4', and the rank-locked missions use the MISSIONS-tab rank. Players see a different rank and level in each place.
@@ -4510,7 +4513,7 @@ Apply all 2 parts together (they belong together).
 ---
 
 ### #123: Drum Hero Mission 3 with a MIDI drum kit: snare and hi-hat pads hit the wrong drum
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Browser test with a simulated MIDI keyboard (fake Web MIDI input), mission 3 lesson 1 played on time with GM notes 36 (kick) and 38 (snare). Before: every snare note gave "MISS · WRONG DRUM", lesson failed with 25-33%. After: all notes PERFECT/GREAT, "LESSON COMPLETE", 100%. Hi-hat (42) follows the same map but lesson 1 has no hi-hat notes, so it was checked by code only. Not tested with a real MIDI drum kit. The normal 8-lane Drum Hero mapping is unchanged (same code path when mission 3 is not running). All 14 find texts of this file occur exactly once in 71858f0 (perf3/game/index.html) and exactly once in the speed-fix file (perf6/game/the copy with speed fixes #82 to #100); all 7 fixes applied together to copies of both files: node --check passes on the inline JS, and our startup test (desktop + sideways phone start-up) shows no errors on both copies. Tests ran in headless Edge with a test-only hook (window.__fsdbg) to read game state; not tested by ear and not on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** Mission 3 (Drum Hero · Master the Timing) says on screen "MIDI notes 36=Kick · 38=Snare · 42=Hi-Hat" (the normal General MIDI drum notes). But the MIDI code sends note 38 to the third lane (hi-hat) and note 42 to lane 7, which does not exist in this 3-lane lesson. So with a MIDI drum kit or pad, every snare hit counts as "MISS · WRONG DRUM" and every hi-hat hit too: the lessons cannot be passed with MIDI (tested with a simulated MIDI keyboard: kick PERFECT, all snares WRONG DRUM, 33% accuracy).
@@ -4531,7 +4534,7 @@ const lane=dhCareer2State?({35:0,36:0,38:1,40:1,42:2,44:2,46:2}[n]):n>=36&&n<=43
 ---
 
 ### #124: Jam Section: the name you type for your jam is ignored (it is saved as "Jam Session 1")
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Browser test (mouse clicks + typed text): START RECORDING, count-in, 4 piano keys, STOP RECORDING, type "My Cool Melody", SAVE JAM. Before: saved as "Jam Session 1". After: saved and listed as "My Cool Melody". Same result on the speed-fix file. All 14 find texts of this file occur exactly once in 71858f0 (perf3/game/index.html) and exactly once in the speed-fix file (perf6/game/the copy with speed fixes #82 to #100); all 7 fixes applied together to copies of both files: node --check passes on the inline JS, and our startup test (desktop + sideways phone start-up) shows no errors on both copies. Tests ran in headless Edge with a test-only hook (window.__fsdbg) to read game state; not tested by ear and not on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The Jam Section says "Start recording, stop it, then save your jam" and has a name box. The game reads the name only at the moment you press START RECORDING. If you type a name after recording (the natural moment, just before SAVE JAM), it is ignored: the jam is saved as "Jam Session 1", "Jam Session 2", ... Tested: recorded 4 notes, stopped, typed "My Cool Melody", pressed SAVE JAM → saved as "Jam Session 1".
@@ -4552,7 +4555,7 @@ id:Date.now(),name:(document.querySelector('#jamName')?.value||'').trim()||jamRe
 ---
 
 ### #125: Grinding a rail: the rider sinks through the rail and pops back up
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested in headless Edge (update() frame by frame, skateboard at full speed along the rail at z = skateZ-5 from the east end). BEFORE: rider height during the 47 grind frames goes between 0.00 and 0.56 (sinks to the ground and pops up). AFTER (newest and speed-fix file): 0.58 in every grind frame, lands 7 frames after the rail ends, the 50-50 is still banked (+170) and the park score is the same (391). Not checked by eye on a real phone. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** While you grind one of the skate-park rails, the board keeps sinking from the top of the rail down to the ground (through the rail) and then jumps back up, about every second. It looks broken. The reason: gravity keeps building up during the grind because nothing resets the fall speed.
@@ -4573,7 +4576,7 @@ avatar.position.z+=(railZ-avatar.position.z)*Math.min(1,dt*18);avatar.position.y
 ---
 
 ### #126: Flip Collection mission: BMX tricks count as skateboard flips, and phones cannot do the 360 shove-it
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
+**Status:** 🟢 Done (`0c322e4`) · **Severity:** Low · **Found by:** bug hunt 2 (4 helpers played the whole game: world, menus, music, rides) · **Based on:** `integration/combined-game` @ `71858f0`
 **Tested:** Tested in headless Edge. BEFORE: 3 BMX tricks (tailwhip, barspin, tabletop) + kickflip + heelflip completed 'Flip Collection' (SIDE MISSION COMPLETE, +120 XP); the phone pad has only FLIP/GRAB/GRIND/MANUAL, so no 360 shove-it on phones. AFTER (newest and speed-fix file): BMX tricks add nothing (count 0), 2 skate flips = 2/5, all 5 skate flips (incl. 360 shove-it) complete the mission; on a phone (844x390 touch) the pad shows SHOVE, tapping it while rolling does '360 SHOVE-IT'; on the BMX only TRICK and WHEELIE show. Checked the button layout in landscape and portrait (412x915): no new overlaps (the existing ACTION/camera-pad overlap is unchanged). The load-time sync line was only checked with node --check and a normal start, not with an old save that holds BMX names. Combined check: all of #101 to #126 applied together on one copy of `71858f0`, and also on top of speed fixes #82 to #100: every find text appears exactly once in both, syntax check passes, startup test passes (desktop + phone), no errors.
 
 **Problem (simple):** The side mission "Flip Collection" says: land 5 different skateboard flips (kickflip, heelflip, pop shove-it, 360 flip, 360 shove-it). But BMX tricks (tailwhip, barspin, tabletop) also count, so 2 skateboard flips + 3 BMX tricks finish it. Fixing only that would make the mission impossible on phones, because the 360 shove-it only exists on the keyboard (key 3); the phone trick pad has no way to do it. So this fix does both: only skateboard flips count, and the phone trick pad gets a 5th button SHOVE (360 shove-it, skateboard only).
@@ -4647,6 +4650,68 @@ Apply all 6 parts together (they belong together).
 **Problem (simple):** the game shared its functions with drumkits.js from a place where they don't exist, so drumkits.js stopped. It also kept an old copy of the inventory after loading a save.
 
 **What it does:** window.FS_GAME_API is now set at the end of startGame(), and drumkits.js is loaded after that. My Sound Packs reads the inventory fresh each time. **Please keep it this way:** don't add a normal script tag for drumkits.js again.
+
+---
+
+### #133: 🚨 SAVE BUG, please do this first: loading a save stops halfway and changing clothes crashes (`devilHead is not defined`)
+**Status:** 🟡 Open · **Severity:** Critical · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `cf9fc1b`
+**Tested:** With this fix (together with our other drafts) the game starts without errors in a test browser. Each "find this code" text occurs exactly once and `node --check` passes. **Not tested yet:** loading an old save and changing clothes with this fix. That test is still running, so please do the check below before playing with a real save.
+
+**Problem (simple):** Since the DY Devil Suit was added, the game gives an error every time clothes are put on, also while your save is loading. The loading then stops halfway: you go back to the start point and your DJ name can disappear, and the autosave then writes that over your save.
+
+**What it does (use this if the code below no longer matches):** `applyWardrobe` uses `devilHead` and `humanFaceParts`, but those only exist inside `fsWardrobeFit`. The fix moves those two lines into `fsWardrobeFit` and gives it a third value, `isDevil`. It also hides the normal hair lock and nose while the devil suit is on.
+
+**Part A.** Find this code (it appears exactly once):
+```
+hairLock.visible=!isPenguin&&s.hair==='classic';
+```
+Replace it with:
+```
+hairLock.visible=!isPenguin&&!isDevil&&s.hair==='classic';
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+devilHead.visible=isDevil;humanFaceParts.forEach(p=>{p.visible=!isPenguin&&!isDevil});fsWardrobeFit(s,isPenguin)}
+```
+Replace it with:
+```
+fsWardrobeFit(s,isPenguin,isDevil)}
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+return (s,isPenguin)=>{
+```
+Replace it with:
+```
+return (s,isPenguin,isDevil)=>{
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+penguinHead.visible=isPenguin;humanFaceParts.forEach(p=>p.visible=!isPenguin);
+```
+Replace it with:
+```
+penguinHead.visible=isPenguin;devilHead.visible=!!isDevil;humanFaceParts.forEach(p=>p.visible=!isPenguin&&!isDevil);
+```
+
+**Part E.** Find this code (it appears exactly once):
+```
+if(g)g.visible=!isPenguin});nose.visible=!isPenguin;
+```
+Replace it with:
+```
+if(g)g.visible=!isPenguin});nose.visible=!isPenguin&&!isDevil;
+```
+
+Apply all 5 parts together (they belong together).
+
+**How to test:** Use a private window, so your real save is not touched.
+1. Start a new game, choose a DJ name, walk away from the start point, change your clothes and wait 20 seconds.
+2. Reload in the same private window: your name, clothes and place are still there, and the browser console shows no `devilHead` error.
+3. Put on another outfit and change back: it works.
 
 ---
 
