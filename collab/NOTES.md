@@ -184,7 +184,7 @@
 | 140 | Studio Hub: the session countdown stands still at 04:00 | 🟡 Open |
 | 141 | Gear rename: the same fusion adds a duplicate recipe card after every reload | 🟡 Open |
 | 142 | Jam Section: a jam recorded over a sample pack also saves a beat that was not playing (side effect of our own #115) | 🟡 Open |
-| 143 | Mixer sliders do nothing for drum-kit sounds; sounds with the same name share one slider | 🟡 Open |
+| 143 | Mixer: two sounds with the same name share one set of sliders | 🟡 Open (smaller now) |
 | 144 | Kairo: START THE CLUB PERFORMANCE does nothing when you have no saved beat (any more) | 🟡 Open |
 | 145 | Mixer: volume sliders are called "undefined", and every track volume is there twice | 🟡 Open |
 | 146 | World map: the unlocked mission 5 is missing, and missions without a ring are still shown | 🟡 Open |
@@ -194,8 +194,10 @@
 | 150 | A Mystery Crate bought before #112 can never be opened or sold | 🟡 Open |
 | 151 | Renamed sound packs: the new "Dusty Drum Loops Pack" can't be played or sold, and old saves keep the old names | 🟡 Open |
 | 152 | Phone speed: draw each driving car as a few pieces instead of 71 | 🟡 Open |
+| 153 | Phone speed: draw people who are far away in 3 pieces instead of about 20 | 🟡 Open |
+| 154 | Safety net: if a save cannot be loaded, the autosave must not overwrite it | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `6c898a8` (2026-12-23): the save bug (#133) is fixed, thanks! The new music styles work. **Open now: #128 to #132 and #134 to #152 (24 suggestions).** New since last time: #151 (renamed sound packs can't be played or sold) and #152 (phone speed: cars). All of them match this version exactly once, in any order. Only #132 needs #128 first, and #143 needs #134 to be useful. With all 24 applied together the game starts without errors on a normal and a phone-size screen, and an old save loads completely.
+**Last checked:** `integration/combined-game` @ `0aa81e9` (2026-12-23): the 3D engine in your own files, the better protected backup and the drum-kit sounds through the mixer all look good, thanks! **Open now: #128 to #132 and #134 to #154 (26 suggestions).** New since last time: #153 (phones: simpler people far away) and #154 (a save that can't be loaded is never overwritten). #143 is much smaller now, because you did most of it yourself.
 - **Do these first:** #134 (studio beats make no sound), #135 (sell the same beat forever), #136 (Devil Suit head), #151 (renamed sound packs), then #128 together with #139 (cars drive through buildings; people see the cars).
 - **Your choice, they change how the game feels:** #129 (fewer hidden finds), #130 (random collectable places), #131 (collectables come back slower), #132 (cars that really park).
 
@@ -5437,15 +5439,15 @@ const beatSnapshot=npcJamState||seqTimer?
 
 ---
 
-### #143: Mixer sliders do nothing for drum-kit sounds; sounds with the same name share one slider
-**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `f941511`
-**Tested:** Browser test. BEFORE: seen in the code only (drumkits.js sends kit sounds straight to the master). AFTER: a drum-kit sound gets its own mixer channel and plays without errors. Not tested: two imported samples with the same name, and MIDI pads. AFTER is also checked together with all our other open fixes on f941511 (computer and phone-size screen, no errors). Not tested on a real phone.
+### #143: Mixer: two sounds with the same name share one set of sliders
+**Status:** 🟡 Open (smaller now) · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `0aa81e9`
+**Tested:** Browser test (PC) with all our open suggestions applied: a drum-kit sound in a beat plays without errors and gets its own mixer channel. That two sounds share sliders was seen in the code, not tested by ear. Needs #134: without it, sounds that go through the mixer give an error and stay silent, and now the drum-kit sounds do too.
 
-**Problem (simple):** The per-sound EQ, REVERB and DELAY sliders do nothing for sounds from the drum kits, because those skip the new mixer. Also, two sounds with the same name share one set of sliders. Needs #134 first.
+**Problem (simple):** The mixer remembers EQ, REVERB and DELAY by the name of the sound. Two different samples or drum-kit sounds with the same name share one set of sliders: change one and the other changes too. (You already sent the drum-kit sounds through the mixer yourself, thanks! That part of this suggestion is gone.)
 
-**What it does (use this if the code below no longer matches):** Sends drum-kit sounds through the per-sound mixer too and gives each sample or kit sound its own settings. Also changes 2 lines in drumkits.js.
+**What it does (use this if the code below no longer matches):** fsTrackMixKey also uses the sample or drum-kit sound id, so each sample or kit sound gets its own settings. The built-in sounds (KICK, SNARE...) keep their saved settings; settings already made for samples and kit sounds start at 0 again.
 
-**Part A.** Find this code (it appears exactly once):
+Find this code (it appears exactly once):
 ```
 return String(track?.mixKey||track?.name||'TRACK').slice(0,80)
 ```
@@ -5454,63 +5456,7 @@ Replace it with:
 return String(track?.mixKey||(track?.name||'TRACK')+(track?.sampleId?' #'+track.sampleId+':'+(track.sampleStart||0):track?.kitSoundId?' #'+track.kitSoundId:'')).slice(0,80)
 ```
 
-**Part B.** Find this code (it appears exactly once):
-```
-t.steps.includes(seqStep)){if(t.kitSoundId)window.playDrumKitSound(t.kitSoundId,t.vol);
-```
-Replace it with:
-```
-t.steps.includes(seqStep)){if(t.kitSoundId)window.playDrumKitSound(t.kitSoundId,t.vol,t);
-```
-
-**Part C.** Find this code (it appears exactly once):
-```
-const t=seqTracks[track];if(t.kitSoundId)window.playDrumKitSound(t.kitSoundId,t.vol);else if(t.sampleId)window.playBeatSample(t.sampleId,false,t.sampleStart||0,t.sampleEnd||null,t.vol);
-```
-Replace it with:
-```
-const t=seqTracks[track];if(t.kitSoundId)window.playDrumKitSound(t.kitSoundId,t.vol,t);else if(t.sampleId)window.playBeatSample(t.sampleId,false,t.sampleStart||0,t.sampleEnd||null,t.vol,track);
-```
-
-**Part D.** Find this code (it appears exactly once):
-```
-if(t.kitSoundId)window.playDrumKitSound(t.kitSoundId,t.vol??1);else if(t.sampleId)window.playBeatSample(t.sampleId,false,t.sampleStart||0,t.sampleEnd||null,t.vol??1);
-```
-Replace it with:
-```
-if(t.kitSoundId)window.playDrumKitSound(t.kitSoundId,t.vol??1,t);else if(t.sampleId)window.playBeatSample(t.sampleId,false,t.sampleStart||0,t.sampleEnd||null,t.vol??1,row);
-```
-
-**Part E.** Find this code (it appears exactly once):
-```
-safeMusicText,say,ensureMasterAudio,ensureBeatMixer};
-```
-Replace it with:
-```
-safeMusicText,say,ensureMasterAudio,ensureBeatMixer,fsTrackAudioOutput};
-```
-
-**Part F.** Find this code in `drumkits.js` (it appears exactly once):
-```
-window.playDrumKitSound=(soundId,level=1)=>{
-```
-Replace it with:
-```
-window.playDrumKitSound=(soundId,level=1,track=null)=>{
-```
-
-**Part G.** Find this code in `drumkits.js` (it appears exactly once):
-```
-1.5,trackLevel)):1,t);out.connect(ensureBeatMixer().input);
-```
-Replace it with:
-```
-1.5,trackLevel)):1,t);out.connect(track&&fsGame.fsTrackAudioOutput?fsGame.fsTrackAudioOutput(track):ensureBeatMixer().input);
-```
-
-Apply all 7 parts together (they belong together).
-
-**How to test:** Add a drum-kit sound to a beat, press PLAY, open the MIXER and set its DELAY to 100%: that sound echoes.
+**How to test:** Add a drum-kit sound to a beat, open the MIXER and change its DELAY: only that sound changes.
 
 ---
 
@@ -5848,6 +5794,147 @@ for(const list of [npcs,trafficCars])for(const n of list){if(!n.visible||!n.pare
 Apply all 2 parts together (they belong together).
 
 **How to test:** Watch cars drive past, by day and by night: they look the same as before, also when you turn around quickly.
+
+---
+
+### #153: Phone speed: draw people who are far away in 3 pieces instead of about 20
+**Status:** 🟡 Open · **Severity:** Medium (speed) · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `0aa81e9`
+**Tested:** Browser test (headless Edge on a PC, phone-size screens 412x915 and 844x390) on `f941511` with all our open suggestions and #152 applied, simple people off and on, from 8 street views each. Upright: 13 to 171 fewer draws per view (for example 563 to 404, 717 to 546). Sideways: 197 to 717 fewer (for example 923 to 726, 2300 to 1583). In the street pictures at most 13 dots changed; in many views the far people were hidden behind buildings. Close-up pictures at 35, 45 and 60 m, day and night, standing and walking: nearly the same, with small differences in single dots. Also fine: 20 times back and forth over the 40-45 m line, changed clothes, a person added later, talking, a police arrest, and 3 minutes of game time per screen size without errors. Everybody was put back correctly after every checked draw. On `6c898a8` with all open suggestions: also 10 times in and out of 5 kinds of buildings, plus 30 seconds of game time, without errors. On `0aa81e9` we only checked that the game starts and that an old save loads. **Not tested:** a real phone, how many milliseconds this saves, and how it looks in motion to a human eye.
+
+**Problem (simple):** On a phone, a person far down the street is only a few dots high, but the game still draws them in about 10 to 20 separate pieces, like someone right in front of you. This also happens when they are hidden behind a building. Every piece costs time.
+
+**What it does (use this if the code below no longer matches):** Phones only. People more than 45 m from the camera are drawn as 3 simple shapes: the body (with head, arms, clothes and boombox) and two legs that still swing. When they come closer than 40 m, they are drawn in full detail again. Nobody disappears, and talking, police, missions and saves are not changed. If something goes wrong in this code, it switches itself off and everybody is drawn in full again. Please apply all 5 parts together. Works with or without #152 (the cars).
+
+**Part A.** Find this code (it appears exactly once):
+```
+{n.visible=false;fsCullList.push(n)}}}catch(e){for(const n of fsCullList)n.visible=true;fsCullList.length=0}return fsCullList}
+```
+Replace it with:
+```
+{n.visible=false;fsCullList.push(n)}else if(!n.userData.traffic)fsFarPerson(n)}}catch(e){for(const n of fsCullList)n.visible=true;fsCullList.length=0}return fsCullList}
+/* phones: people further than 45 m from the camera are drawn as 3 simple shapes (body and two swinging legs, with the same colours and clothes) instead of about 20 parts; closer than 40 m always in full detail. Only the drawing changes, for this one frame: the setter "visible" below puts everything back through the same list as the people outside the view. */
+const fsFar={ready:false,off:false,frame:-1,left:0,mat:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8})},fsFarOf=new Map();
+function fsFarShape(g){const p=g.parameters,small=p&&p.radius<.06;if(g.type==='SphereGeometry')return new THREE.SphereGeometry(p.radius,Math.min(p.widthSegments,small?6:12),Math.min(p.heightSegments,small?4:8),p.phiStart,p.phiLength,p.thetaStart,p.thetaLength);if(g.type==='CapsuleGeometry')return new THREE.CapsuleGeometry(p.radius,p.length,2,8);if(g.type==='TorusGeometry')return new THREE.TorusGeometry(p.radius,p.tube,4,12,p.arc);return g}
+/* what a part looks like now, as text; null = has something that can not be simplified (text, light, glow, see-through) and stays drawn as it is */
+function fsFarLook(c,leg){const r=x=>Math.round(x*40);let s=leg?'':[c.position.x,c.position.y,c.position.z,c.rotation.x,c.rotation.y,c.rotation.z,c.scale.x,c.scale.y,c.scale.z].map(r).join(),ok=true;c.traverse(o=>{if(o.userData.fsGlue)return;const m=o.material;s+='|'+o.id+o.visible;if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&m.isMeshStandardMaterial&&!m.transparent&&!m.map&&!(m.emissive.getHex()&&m.emissiveIntensity)&&!o.renderOrder)s+=m.color.getHex();else if(o.type!=='Group')ok=false});return ok?s:null}
+function fsFarBuild(n,f){const lists=[[],[],[]],walk=(o,M,l)=>{if(!o.visible||o.userData.fsGlue)return;if(o.isMesh)l.push([fsFarShape(o.geometry),M,o.material.color.clone().multiplyScalar(1-o.material.metalness)/* shiny metal looks darker */]);for(const k of o.children){k.updateMatrix();walk(k,M.clone().multiply(k.matrix),l)}};
+ f.hide=[];f.looks=[];f.count=n.children.length;
+ n.children.forEach((c,i)=>{if(c===f.group)return;if(c.userData.fsGlue){f.hide.push(c);return}const leg=i===3||i===4?i-2:0,look=f.own.has(c)?null:fsFarLook(c,leg);if(look===null)return;f.looks.push([c,leg,look]);f.hide.push(c);c.updateMatrix();walk(c,leg?new THREE.Matrix4():c.matrix.clone(),lists[leg])});
+ lists.forEach((l,i)=>{const pos=[],nor=[],col=[],idx=[],v=new THREE.Vector3(),N=new THREE.Matrix3();for(const [g,M,c] of l){const P=g.attributes.position,Q=g.attributes.normal,at=pos.length/3;N.getNormalMatrix(M);for(let k=0;k<P.count;k++){v.fromBufferAttribute(P,k).applyMatrix4(M);pos.push(v.x,v.y,v.z);v.fromBufferAttribute(Q,k).applyMatrix3(N).normalize();nor.push(v.x,v.y,v.z);col.push(c.r,c.g,c.b)}for(let k=0,e=g.index?g.index.count:P.count;k<e;k++)idx.push(at+(g.index?g.index.getX(k):k))}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);const m=f.group.children[i];m.geometry.dispose();m.geometry=g;m.visible=idx.length>0});f.built=true}
+function fsFarPerson(n){if(fsFar.off||!fsFar.ready)return;let f=fsFarOf.get(n);try{
+ const d=fsCullSphere.center.distanceTo(camera.position),u=n.userData;
+ if(d<(f&&f.far?40:45)||u.police&&performance.now()<policeAttentionUntil){if(f)f.far=false;return}
+ if(fsFar.frame!==renderer.info.render.frame){fsFar.frame=renderer.info.render.frame;fsFar.left=1}
+ if(!f){f={far:false,built:false,wait:0,own:new Set(),times:new Map(),hidden:[],group:new THREE.Group(),set visible(on){for(const o of this.hidden)o.visible=true;this.hidden.length=0;this.group.visible=false;n.userData.fsFarNow=false}};f.group.visible=false;f.group.userData.noWorldCollision=true;for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.BufferGeometry(),fsFar.mat);m.userData.noOutline=m.userData.noWorldCollision=true;f.group.add(m)}n.add(f.group);fsFarOf.set(n,f)}
+ if(f.built&&--f.wait<0){f.wait=20;/* clothes or props changed: build again; a part that keeps moving (basketball) is drawn on its own from then on */
+  if(f.count!==n.children.length)f.built=false;for(const [c,leg,look] of f.looks)if(fsFarLook(c,leg)!==look){f.built=false;const t=(f.times.get(c)||0)+1;f.times.set(c,t);if(t>3)f.own.add(c)}}
+ if(!f.built){if(!fsFar.left)return;fsFar.left--;fsFarBuild(n,f)}
+ f.far=true;fsCullList.push(f);u.fsFarNow=true;for(const o of f.hide)if(o.visible){o.visible=false;f.hidden.push(o)}
+ for(const i of [1,2]){const leg=n.children[i+2],m=f.group.children[i];m.position.copy(leg.position);m.quaternion.copy(leg.quaternion);m.scale.copy(leg.scale)}f.group.visible=true;
+ }catch(e){fsFar.off=true;if(f)f.visible=true;console.warn('FlippingSoundz: simple far people switched off',e)}}
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+mesh.userData.noWorldCollision=true;P.add(mesh);batches.push(
+```
+Replace it with:
+```
+mesh.userData.noWorldCollision=true;mesh.userData.fsGlue=true;P.add(mesh);batches.push(
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+if(p.parent||p!==scene||!b.P.visible)continue;
+```
+Replace it with:
+```
+if(p.parent||p!==scene||!b.P.visible||b.P.userData.fsFarNow)continue;
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+for(const m of [floor,panel]){const o=new THREE.Mesh(geo,m)
+```
+Replace it with:
+```
+for(const m of [floor,panel,fsFar.mat]){const o=new THREE.Mesh(geo,m)
+```
+
+**Part E.** Find this code (it appears exactly once):
+```
+.finally(()=>{geo.dispose();tex.dispose()})
+```
+Replace it with:
+```
+.finally(()=>{fsFar.ready=true;geo.dispose();tex.dispose()})
+```
+
+Apply all 5 parts together (they belong together).
+
+**How to test:** On a phone, look down a long street by day and by night. People far away should look the same and their legs should move. Walk towards them: you should not see a change. Then talk to someone, and let the police chase you.
+
+---
+
+### #154: Safety net: if a save cannot be loaded, the autosave must not overwrite it
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `0aa81e9`
+**Tested:** Browser test (PC): we made the loading crash on purpose. BEFORE: the DJ name and place were gone from the save AND the backup right after starting, without any message. AFTER: save and backup were unchanged, also after 35 seconds of playing, the message was shown, and once the crash was removed everything loaded and saving worked again. A damaged main save still loads from the backup. An old save loads completely (with all open suggestions applied). Not tested: a real phone.
+
+**Problem (simple):** If a save can't be loaded completely (for example because of a new bug, like the Devil Suit one), the game says nothing and just goes on. The autosave then writes the half-loaded game over the good save after about 15 seconds, and later over the backup too. That is how a DJ name could be lost.
+
+**What it does (use this if the code below no longer matches):** While a save is being loaded, saving is off. If loading works, saving goes on again as normal. If loading fails, saving stays off, a small message tells the player that the save is kept safe, and the error is written to the browser console. As soon as a save loads without errors (after the bug is fixed, or with RESTORE BACKUP), saving works again. New players without a save notice nothing.
+
+**Part A.** Find this code (it appears exactly once):
+```
+playerSaveAvailable=false,preserveBackupOnNextSave=false;
+```
+Replace it with:
+```
+playerSaveAvailable=false,preserveBackupOnNextSave=false,fsSaveLocked=false;
+/* the save could not be loaded completely: don't save over it, and tell the player */
+function fsLockSave(on){fsSaveLocked=on;let n=document.querySelector('#fsSaveLockNotice');if(!on){n?.remove();return}if(n)return;n=document.createElement('div');n.id='fsSaveLockNotice';n.textContent='YOUR SAVE COULD NOT BE LOADED · It is kept safe. Saving is off until it works again. Please tell the maker of the game.';n.style.cssText='position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:30;max-width:92vw;padding:8px 12px;border:1px solid #ff8d6b;border-radius:8px;background:#2a1210;color:#ffd9c9;font:700 12px system-ui;text-align:center;pointer-events:none';document.body.appendChild(n)}
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+window.savePlayer=()=>{try{const next=JSON.stringify(playerSaveSnapshot());
+```
+Replace it with:
+```
+window.savePlayer=()=>{if(fsSaveLocked)return false;try{const next=JSON.stringify(playerSaveSnapshot());
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+const restoredFromBackup=saveKey===PLAYER_SAVE_BACKUP_KEY;
+```
+Replace it with:
+```
+const restoredFromBackup=saveKey===PLAYER_SAVE_BACKUP_KEY;fsSaveLocked=true;/* no saving while the save is only half loaded */
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+playerSaveLastAt=Date.now();if(restoredFromBackup)preserveBackupOnNextSave=true;
+```
+Replace it with:
+```
+playerSaveLastAt=Date.now();fsLockSave(false);if(restoredFromBackup)preserveBackupOnNextSave=true;
+```
+
+**Part E.** Find this code (it appears exactly once):
+```
+return true}catch(e){if(!quiet)say('Could not load player save
+```
+Replace it with:
+```
+return true}catch(e){console.error('FlippingSoundz: save could not be loaded:',e);fsLockSave(true);if(!quiet)say('Could not load player save
+```
+
+Apply all 5 parts together (they belong together).
+
+**How to test:** Play, save and reload: everything is still there and there is no message. Start as a new player: saving works as normal. (The failing case is hard to make by hand; we tested it by making the loading crash on purpose.)
 
 ---
 
