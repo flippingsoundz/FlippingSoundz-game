@@ -196,8 +196,11 @@
 | 152 | Phone speed: draw each driving car as a few pieces instead of 71 | 🟡 Open |
 | 153 | Phone speed: draw people who are far away in 3 pieces instead of about 20 | 🟡 Open |
 | 154 | Safety net: if a save cannot be loaded, the autosave must not overwrite it | 🟡 Open |
+| 155 | Saved and featured beats play without sound if you do not own the right studio gear | 🟡 Open |
+| 156 | Studio locks: samplers have no kick or snare, and some drum machines unlock nothing | 🟡 Open |
+| 157 | Your choice: public studios have their own drum machine, so new players can make their first beat | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `0aa81e9` (2026-12-23): the 3D engine in your own files, the better protected backup and the drum-kit sounds through the mixer all look good, thanks! **Open now: #128 to #132 and #134 to #154 (26 suggestions).** New since last time: #153 (phones: simpler people far away) and #154 (a save that can't be loaded is never overwritten). #143 is much smaller now, because you did most of it yourself.
+**Last checked:** `integration/combined-game` @ `4f23b12` (2026-12-23): your new studio gear locks work, but they also have side effects, see #155 to #157. **Open now: #128 to #132 and #134 to #157 (29 suggestions).** New since last time: #155 (saved and featured beats are silent without gear), #156 (samplers and some drum machines don't unlock the right drums) and #157 (your choice: public studios have their own drum machine). All 29 fit this version, in any order. With all 29 applied together the game starts without errors and an old save loads completely.
 - **Do these first:** #134 (studio beats make no sound), #135 (sell the same beat forever), #136 (Devil Suit head), #151 (renamed sound packs), then #128 together with #139 (cars drive through buildings; people see the cars).
 - **Your choice, they change how the game feels:** #129 (fewer hidden finds), #130 (random collectable places), #131 (collectables come back slower), #132 (cars that really park).
 
@@ -5935,6 +5938,82 @@ return true}catch(e){console.error('FlippingSoundz: save could not be loaded:',e
 Apply all 5 parts together (they belong together).
 
 **How to test:** Play, save and reload: everything is still there and there is no message. Start as a new player: saving works as normal. (The failing case is hard to make by hand; we tested it by making the loading crash on purpose.)
+
+---
+
+### #155: Saved and featured beats play without sound if you do not own the right studio gear
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `4f23b12`
+**Tested:** Browser test (PC). BEFORE: in the street without studio gear, a saved beat with 22 drum hits per loop played 0 of them, and a featured beat 0 too, while the message said it was playing. AFTER: all 22 hits, and the featured beat plays. In the beat maker at home without gear everything stays silent and locked, and with only a Starter Drum Machine exactly the 4 basic drums play. Tested together with all our open suggestions (you also need #134 to hear the drums). Not tested on a real phone.
+
+**Problem (simple):** Since the new studio locks, every drum that is locked in the beat maker is also silent when a finished beat is played. So if you have no drum machine placed in your home studio, PLAY on a saved beat or a featured beat plays (almost) nothing, although the game says you can play it anywhere in the city.
+
+**What it does (use this if the code below no longer matches):** The locks only count while the beat maker is open on the screen. Everywhere else a beat plays all its drums. Making beats is locked exactly as before.
+
+Find this code (it appears exactly once):
+```
+seqTracks.forEach(t=>{if(sequencerTrackUnlocked(t)&&t.steps.includes(seqStep)){
+```
+Replace it with:
+```
+const inMaker=panel&&!!document.querySelector('#content #beatMakerMode');/* the locks are for making beats; a finished beat always plays completely */
+ seqTracks.forEach(t=>{if((!inMaker||sequencerTrackUnlocked(t))&&t.steps.includes(seqStep)){
+```
+
+**How to test:** With no gear in your home studio, open your beat library or the featured beats in the street and press PLAY: you hear the whole beat. In the beat maker, locked drums stay locked and silent.
+
+---
+
+### #156: Studio locks: samplers have no kick or snare, and some drum machines unlock nothing
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `4f23b12`
+**Tested:** Browser test (PC) with 20 gear names. BEFORE: samplers and pad controllers gave no basic drums, and a Foundry Vintage Drum Machine placed in the home studio opened 0 of 128 buttons. AFTER: that one opens all 128, samplers and pad controllers open all drums, the Starter Drum Machine still opens only the 4 basic ones, and the knob, case and mixtape open nothing. Not tested on a real phone.
+
+**Problem (simple):** A Compact Sampler, a BPC Pad Controller and the other pad controllers unlock the 808, BASS, PERC and OPEN HAT, but not KICK, SNARE, CLOSED HAT and CLAP. The hidden Foundry Vintage Drum Machine and the DIY Drum Pad Kit can unlock nothing at all, and the Vintage Underground Sampler does not open any drums.
+
+**What it does (use this if the code below no longer matches):** Every drum machine, sampler and pad controller unlocks the 4 basic drums. All of them except the Starter Drum Machine and the DIY Drum Pad Kit also unlock the other drums. Things that only have a similar name (a knob, a case, a mixtape) unlock nothing. Your locks stay.
+
+**Part A.** Find this code (it appears exactly once):
+```
+function hasStarterDrumMachine(){return installedGear(/starter drum machine|portable drum machine|analog drum machine|rare drum machine/i)}
+```
+Replace it with:
+```
+/* every playable drum machine, sampler or pad controller has the 4 basic drums; knobs, cases and records are not machines */
+function hasStarterDrumMachine(){return installedGear(/^(?!.*(\bknob\b|\bcase\b|human drum machine)).*(drum machine|drum computer|drum pad kit|sampler|bpc|pad controller)/i)}
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+function hasAdvancedDrumMachine(){return installedGear(/analog drum machine|portable drum machine|rare drum machine|compact sampler|vintage sampler|bpc pad controller|pad controller/i)}
+```
+Replace it with:
+```
+function hasAdvancedDrumMachine(){return installedGear(/^(?!.*(\bknob\b|\bcase\b|human drum machine|starter drum machine)).*(drum machine|drum computer|sampler|bpc|pad controller)/i)}
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Place only a Compact Sampler in your home studio and open the beat maker: all drums work. With only a Starter Drum Machine: the 4 basic drums work and the rest stays locked, as before.
+
+---
+
+### #157: Your choice: public studios have their own drum machine, so new players can make their first beat
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `4f23b12`
+**Tested:** Browser test (PC) as a new player in a public studio. BEFORE: 0 of 128 drum buttons worked, and SAVE BEAT still finished the first mission. AFTER: all 128 work, and at home without gear still 0. Not tested on a real phone.
+
+**Problem (simple):** In a public studio every drum is locked too, until you own an apartment and have a drum machine placed there. A new player who goes to a studio for the first mission (make your first beat) can't press any drum button. They can still press SAVE BEAT, which finishes the mission with a beat they didn't make. Your mixer lock already works only at home. If you want it locked on purpose, skip this one.
+
+**What it does (use this if the code below no longer matches):** In every building except your own apartment, all drums in the beat maker work, as if the studio has its own drum machine. At home you still need your own gear, so buying gear stays useful.
+
+Find this code (it appears exactly once):
+```
+function sequencerTrackUnlocked(track){if(!track)return false;
+```
+Replace it with:
+```
+function sequencerTrackUnlocked(track){if(!track)return false;if(inRoom&&activeBuilding&&activeBuilding.type!=='apartment')return true;/* studios in the city have their own drum machines; at home you need your own */
+```
+
+**How to test:** Start as a new player, enter a studio and open FLIP THE KIT: all drum buttons work. In your own apartment without gear they are locked.
 
 ---
 
