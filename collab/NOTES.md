@@ -241,8 +241,10 @@
 | 197 | Your choice: Endless XP with crew art, saved artwork and the chop lesson | 🟡 Open |
 | 198 | Your choice: Jam Section: the 3-octave piano is gone, only 8 keys are left | 🟡 Open |
 | 199 | Your choice: New game: a street post stands exactly in front of the player | 🟡 Open |
+| 200 | Players who already sold beats start at 0 studio prestige | 🟡 Open |
+| 201 | Kairo: double quotation marks in the new studio lines | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `30f9326` (2026-12-24): we did a full check of the whole game (missions, money, saves, music, city, phone screens). **Open now: #158 to #199 (42 suggestions).** The first 9 (#158 to #166) are the most important: lost beats or progress, endless rewards, a mission that gets stuck, the microphone staying on, and scrolling on phones. The last 3 (#197, #198, #199) are your choice. All of them fit this version, in any order. With all of them applied together the game starts without errors, an old save loads completely, and about 16 game minutes of play (normal and phone-size screen) gave no errors. #176 needs #158, and #198 looks best with #180.
+**Last checked:** `integration/combined-game` @ `cadab1c` (2026-12-24, the version with Studio Prestige): it starts without errors, an old save loads completely, and the prestige levels and exclusive artists work. We found 2 small things in it: #200 and #201. **Open now: #158 to #201 (44 suggestions).** #158 to #199 come from a full check of the whole game on `30f9326` (missions, money, saves, music, city, phone screens), and all of them still fit `cadab1c`. The first 9 (#158 to #166) are the most important: lost beats or progress, endless rewards, a mission that gets stuck, the microphone staying on, and scrolling on phones. #197, #198 and #199 are your choice. All of them fit this version, in any order. With all of them applied together the game starts without errors, an old save loads completely, and about 16 game minutes of play on `30f9326` (normal and phone-size screen) gave no errors. #176 needs #158, and #198 looks best with #180.
 - **Do these first:** #134 (studio beats make no sound), #135 (sell the same beat forever), #136 (Devil Suit head), #151 (renamed sound packs), then #128 together with #139 (cars drive through buildings; people see the cars).
 - **Your choice, they change how the game feels:** #129 (fewer hidden finds), #130 (random collectable places), #131 (collectables come back slower), #132 (cars that really park).
 
@@ -7335,6 +7337,48 @@ avatar.position.set(1.8,0,10);/* a bit to the side: a street post stood exactly 
 ```
 
 **How to test:** Start without a save: the player is fully visible.
+
+---
+
+### #200: Players who already sold beats start at 0 studio prestige
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `cadab1c`
+**Tested:** **Tested in headless Edge (PC and phone size), with all other open suggestions applied too.** Not tried on a real phone. A player with 12 old sales: BEFORE 0 REP, AFTER 204 REP (City Recognised). Reloading does not add points again.
+
+**Problem (simple):** The new Studio Prestige only counts beats sold after the update. Someone who already sold many beats still sees "Bedroom Studio · 0 STUDIO REP · JUST GETTING STARTED", while those sales are in their sales history.
+
+**What it does (use this if the code below no longer matches):** When the business data is loaded, the studio reputation is at least what the sales in the history are worth, with the same points as a new sale (12 + 1 for every 8 sound quality above 48). A higher saved value stays.
+
+Find this code (it appears exactly once):
+```
+reputation:Math.max(0,Number(saved.reputation)||0)}}catch(e){}
+```
+Replace it with:
+```
+reputation:Math.max(0,Number(saved.reputation)||0,(Array.isArray(saved.sales)?saved.sales:[]).reduce((n,x)=>n+12+Math.floor(Math.max(0,(Number(x?.quality)||48)-48)/8),0))}}catch(e){}
+```
+
+**How to test:** Open a save from before this update with sold beats, then open the Producer Business Desk: the prestige matches the sales history. Reload: the number stays the same.
+
+---
+
+### #201: Kairo: double quotation marks in the new studio lines
+**Status:** 🟡 Open · **Severity:** Small · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `cadab1c`
+**Tested:** **Tested in headless Edge (PC and phone size), with all other open suggestions applied too.** Not tried on a real phone. BEFORE two opening and two closing marks, AFTER one of each.
+
+**Problem (simple):** When your studio has prestige, Kairo's text shows quotation marks inside quotation marks: “...for me? “Your studio is getting a serious name. (...)””.
+
+**What it does (use this if the code below no longer matches):** The extra studio line no longer has its own quotation marks, because it is already inside Kairo's quote.
+
+Find this code (it appears exactly once):
+```
+studioTalk=studioLevel>=4?' “Your studio is elite now. I came here because the best artists are talking about it.”':studioLevel>=2?' “Your studio is getting a serious name. I would rather record here than across town.”':studioLevel>=1?' “I heard you have been putting real work into your studio. People are starting to notice.”':'';
+```
+Replace it with:
+```
+studioTalk=studioLevel>=4?' Your studio is elite now. I came here because the best artists are talking about it.':studioLevel>=2?' Your studio is getting a serious name. I would rather record here than across town.':studioLevel>=1?' I heard you have been putting real work into your studio. People are starting to notice.':'';
+```
+
+**How to test:** Sell 4 beats at the Producer Business Desk, then talk to Kairo: his text starts with one “ and ends with one ”.
 
 ---
 
