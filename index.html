@@ -3791,25 +3791,41 @@ function fsStudioHubSeed(){
  if(!fsStudioHubRecovered){fsStudioHubRecovered=true;for(const a of fsStudioHubState.appointments){if(a&&['arriving','visiting','in-session'].includes(a.status)){a.status='upcoming';delete a.sessionStartedAt;delete a.sessionType;delete a.selectedBeat;delete a.beatPlayed;delete a.feedback;delete a.rewarded;delete a.vocalTakeName;}}}
  if(!fsStudioHubState.seeded){
   fsStudioHubState.seeded=true;
+  // Start with one visitor request instead of filling the inbox on the first visit.
   fsStudioHubState.messages=[
-   {id:'rae-studio-visit',from:'Rae · Sound Engineer',subject:'Studio visit request',body:'I would love to hear your latest beat. Can I stop by your home studio when you are ready?',kind:'visit',status:'unread'},
-   {id:'producer-session-invite',from:'Studio Producer',subject:'Recording session invitation',body:'I have a recording project coming up. Interested in working together at your studio?',kind:'session',status:'unread'},
-   {id:'sol-collectible-lead',from:'Sol · Garden Producer',subject:'Rare collectible lead',body:'I have a lead on another rare music collectible. Check your outstanding collector requests.',kind:'delivery',status:'unread'}
+   {id:'rae-studio-visit',from:'Rae · Sound Engineer',subject:'Studio visit request',body:'I would love to hear your latest beat. Can I stop by your home studio when you are ready?',kind:'visit',status:'unread'}
   ];
+  fsStudioHubState.lastVisitorRequestAt=Date.now();
  }
- if(!fsStudioHubState.messages.some(m=>m.id==='artist-studio-visit')){
-  fsStudioHubState.messages.push({id:'artist-studio-visit',from:'Nova · Recording Artist',subject:'Beatmaking collaboration invite',body:'I have an idea for a beat. Want to build it together in your studio?',kind:'session',status:'unread'});
+ // Older versions seeded several requests together. Keep the oldest unread visitor request
+ // and mark the extra inbox copies as read; nothing is deleted from the player's history.
+ let keptPending=false;
+ for(const msg of fsStudioHubState.messages){
+  if(!msg||!['visit','session'].includes(msg.kind)||msg.status!=='unread')continue;
+  if(!keptPending)keptPending=true;else msg.status='read';
  }
- const novaInvite=fsStudioHubState.messages.find(m=>m.id==='artist-studio-visit');
- if(novaInvite){if(novaInvite.subject==='Vocal recording visit'&&novaInvite.status==='declined')novaInvite.status='unread';novaInvite.kind='session';novaInvite.subject='Beatmaking collaboration invite';novaInvite.body='I have an idea for a beat. Want to build it together in your studio?';const novaAppointment=fsStudioHubState.appointments.find(a=>a.id==='artist-studio-visit');if(novaAppointment){novaAppointment.title=novaInvite.subject;novaAppointment.details=novaInvite.body;}}
- const producerInvite=fsStudioHubState.messages.find(m=>m.id==='producer-session-invite');
- if(producerInvite){producerInvite.kind='session';producerInvite.requestType='beat-listen';producerInvite.subject='Beat listening request';producerInvite.body='I would love to hear one of your saved beats. Can I visit your studio and listen?';}
- else fsStudioHubState.messages.push({id:'producer-session-invite',from:'Studio Producer',subject:'Beat listening request',body:'I would love to hear one of your saved beats. Can I visit your studio and listen?',kind:'session',requestType:'beat-listen',status:'unread'});
- const raeListen=fsStudioHubState.messages.find(m=>m.id==='rae-studio-visit');
- if(raeListen){raeListen.kind='session';raeListen.requestType='beat-listen';raeListen.subject='Rae wants to hear your latest beat';raeListen.body='I have been hearing good things about your beats. Can I visit your studio and listen to one?';}
- else fsStudioHubState.messages.push({id:'rae-studio-visit',from:'Rae · Sound Engineer',subject:'Rae wants to hear your latest beat',body:'I have been hearing good things about your beats. Can I visit your studio and listen to one?',kind:'session',requestType:'beat-listen',status:'unread'});
  fsStudioHubState.relationships=fsStudioHubState.relationships||{};
+ if(!Number.isFinite(Number(fsStudioHubState.lastVisitorRequestAt)))fsStudioHubState.lastVisitorRequestAt=Date.now();
  fsStudioHubSave();
+}
+function fsStudioHubHasPendingVisitorRequest(){
+ const pending=fsStudioHubState.messages.some(m=>m&&['visit','session','collection'].includes(m.kind)&&['unread','accepted'].includes(m.status));
+ const scheduled=fsStudioHubState.appointments.some(a=>a&&['upcoming','arriving','visiting','in-session'].includes(a.status));
+ return pending||scheduled||!!fsStudioHubVisitor;
+}
+function fsStudioHubMaybeOfferVisitorRequest(){
+ const now=Date.now(),cooldown=20*60*1000;
+ if(fsStudioHubHasPendingVisitorRequest()||now-(Number(fsStudioHubState.lastVisitorRequestAt)||0)<cooldown)return false;
+ const offers=[
+  {from:'Nova · Recording Artist',subject:'Beatmaking collaboration invite',body:'I have a fresh drum idea. Want to build a beat together in your studio?',kind:'session',requestType:'beatmaker'},
+  {from:'Studio Producer',subject:'Beat listening request',body:'I have been working on a new project and would love to hear one of your saved beats.',kind:'session',requestType:'beat-listen'},
+  {from:'Rae · Sound Engineer',subject:'Studio feedback visit',body:'I have a few mix ideas to share. Can I stop by your studio and listen to what you are working on?',kind:'visit',requestType:'studio-feedback'}
+ ];
+ const index=Math.max(0,Number(fsStudioHubState.visitorOfferIndex)||0)%offers.length,offer=offers[index];
+ const id='visitor-followup-'+(Number(fsStudioHubState.visitorOfferIndex)||0)+'-'+now.toString(36);
+ fsStudioHubState.messages.push({id,...offer,status:'unread',offeredAt:now});
+ fsStudioHubState.visitorOfferIndex=(Number(fsStudioHubState.visitorOfferIndex)||0)+1;
+ fsStudioHubState.lastVisitorRequestAt=now;fsStudioHubSave();return true;
 }
 function fsStudioHubEnsureCollectionRequests(){
  const clothing=/\b(clothing|apparel|wardrobe|outfit|shirt|t-?shirt|hoodie|sweatshirt|jacket|coat|trousers|pants|jeans|shorts|shoes|sneakers|boots|dress|skirt|cap|beanie|accessor(y|ies))\b/i;
@@ -3820,7 +3836,9 @@ function fsStudioHubEnsureCollectionRequests(){
  {type:'collectible',test:n=>!clothing.test(n)&&!/(sample|break|loop|chop|drum.?pack|drum.?kit|deep kicks|underground snares|crisp snares|hi.?hats|claps|percussion|experimental|fx pack|cinematic|sci.?fi|street action)/i.test(n),from:'Rae · Sound Collector',subject:'Specific collectible request',make:n=>'Do you have '+n+' in your collection? I would love to see it when I visit your studio.'},
  {type:'sample-pack',test:n=>!clothing.test(n)&&/(sample|break|soul|loop|chop)/i.test(n)&&!/(fx pack|cinematic|sci.?fi|street action)/i.test(n),from:'Miko Vale · Sample Collector',subject:'Sample pack request',make:n=>'Have you picked up '+n+'? I would love to hear a few sounds from that pack.'},
  {type:'drum-pack',test:n=>!clothing.test(n)&&/(drum.?pack|drum.?kit|808|deep kicks|underground snares|crisp snares|hi.?hats|claps|percussion|experimental)/i.test(n),from:'Jett Mercer · Drum Collector',subject:'Drum pack request',make:n=>'Do you own '+n+'? I would love to hear the drums from that pack.'}
- ];let changed=false;for(const rule of rules){const item=owned.find(rule.test);if(!item)continue;const id='collection-'+rule.type+'-'+item.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48);if(fsStudioHubState.collectionAsked.includes(id))continue;fsStudioHubState.collectionAsked.push(id);fsStudioHubState.messages.push({id,from:rule.from,subject:rule.subject+' · '+item,body:rule.make(item),kind:'collection',requestType:'collection',collectionType:rule.type,requestedItem:item,status:'unread'});changed=true;}if(changed)fsStudioHubSave();
+ ];let changed=false;
+ if(fsStudioHubHasPendingVisitorRequest()||Date.now()-(Number(fsStudioHubState.lastVisitorRequestAt)||0)<20*60*1000)return;
+ for(const rule of rules){const item=owned.find(rule.test);if(!item)continue;const id='collection-'+rule.type+'-'+item.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48);if(fsStudioHubState.collectionAsked.includes(id))continue;fsStudioHubState.collectionAsked.push(id);fsStudioHubState.messages.push({id,from:rule.from,subject:rule.subject+' · '+item,body:rule.make(item),kind:'collection',requestType:'collection',collectionType:rule.type,requestedItem:item,status:'unread'});fsStudioHubState.lastVisitorRequestAt=Date.now();changed=true;break;}if(changed)fsStudioHubSave();
 }
 
 let fsStudioHubVisitor=null,fsStudioHubActiveVisitorId=null,fsStudioHubBeatBackup=null;
@@ -4094,6 +4112,7 @@ window.openStudioHub=(tab)=>{
  if(['profile','inbox','calendar','beats','producers'].includes(tab))fsStudioHubTab=tab;
  fsStudioHubSeed();
  fsStudioHubEnsureCollectionRequests();
+ fsStudioHubMaybeOfferVisitorRequest();
  // Keep accepted visitor and collection requests synced to the calendar.
  for(const msg of fsStudioHubState.messages){if(msg&&['visit','session','collection'].includes(msg.kind)&&msg.status==='accepted'&&!fsStudioHubState.appointments.some(a=>a.id===msg.id))fsStudioHubState.appointments.push({id:msg.id,from:msg.from,title:msg.subject,details:msg.body,requestType:msg.requestType||'',collectionType:msg.collectionType||'',requestedItem:msg.requestedItem||'',status:'upcoming',when:'When you are home and ready'});}
  const esc=v=>safeMusicText(String(v??''));
