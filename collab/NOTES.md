@@ -199,8 +199,50 @@
 | 155 | Saved and featured beats play without sound if you do not own the right studio gear | 🟢 Done (`f1ab220`) |
 | 156 | Studio locks: samplers have no kick or snare, and some drum machines unlock nothing | 🟢 Done (`f1ab220`) |
 | 157 | Your choice: public studios have their own drum machine, so new players can make their first beat | 🟢 Done (`f1ab220`) |
+| 158 | Playing a beat from the library erases the beat you are working on | 🟡 Open |
+| 159 | The BACK button shows an old page, so SELL and DELETE hit the wrong thing | 🟡 Open |
+| 160 | Hidden district finds come back after every reload | 🟡 Open |
+| 161 | An old tab can overwrite newer progress | 🟡 Open |
+| 162 | Mission 2 is undone after a reload if you did it before mission 1 | 🟡 Open |
+| 163 | The piano mission can get stuck forever | 🟡 Open |
+| 164 | Long samples pile up on top of each other and keep playing after STOP | 🟡 Open |
+| 165 | The microphone stays on after you leave the Vocal Booth or a beatbox challenge | 🟡 Open |
+| 166 | Phone: swiping over a button does not scroll the menu | 🟡 Open |
+| 167 | Mission 2 gives no reward if another mission is being tracked | 🟡 Open |
+| 168 | Meet the OG cannot be finished | 🟡 Open |
+| 169 | The Missing Record cannot be finished | 🟡 Open |
+| 170 | One fusion can eat four items | 🟡 Open |
+| 171 | The search in the equipment store never shows results | 🟡 Open |
+| 172 | The beat plays slower than the BPM you set (worst on slow phones) | 🟡 Open |
+| 173 | Phone upright: the action text is hidden behind the buttons | 🟡 Open |
+| 174 | Phone held upright: Drum Hero missions with many drums do not fit on the screen | 🟡 Open |
+| 175 | Phone held sideways: Drum Hero and the piano games start with the pads off the screen | 🟡 Open |
+| 176 | The jukebox plays your beats with the wrong sounds, and on top of other beats | 🟡 Open |
+| 177 | MIDI pads play and write into locked drums, and keep changing your beat after you close the Beatmaker | 🟡 Open |
+| 178 | Pad arrangements keep recording after STOP, and the timing goes wrong | 🟡 Open |
+| 179 | A jam with a city producer is saved with the wrong beat | 🟡 Open |
+| 180 | Piano: black and white keys look the same | 🟡 Open |
+| 181 | Record shops: 6 of the 9 search crates cannot be reached | 🟡 Open |
+| 182 | Record shop: E near the front throws you out instead of searching or talking | 🟡 Open |
+| 183 | Police cannot catch you at the illegal spray walls | 🟡 Open |
+| 184 | Trying on clothes many times can turn the whole game picture off | 🟡 Open |
+| 185 | Changing the graphics quality breaks the shadows | 🟡 Open |
+| 186 | Spray walls: no text on screen, and E opens the wall instead of talking or picking up | 🟡 Open |
+| 187 | Studio Hopper counts the same studio five times | 🟡 Open |
+| 188 | Sold gear stays in your home studio until you reload | 🟡 Open |
+| 189 | LOAD SAVE inside a building puts you at the wall of that room | 🟡 Open |
+| 190 | LOAD DRUM HERO PATTERN does nothing you can see at home | 🟡 Open |
+| 191 | An empty beat can be saved: +35 rep and it counts as the beat for Kairo | 🟡 Open |
+| 192 | Drum Hero: all pads are dead after closing Mission 3 halfway | 🟡 Open |
+| 193 | Your imported music is much too quiet at a lower game volume | 🟡 Open |
+| 194 | Phone: a message can block the HQ / MENU button | 🟡 Open |
+| 195 | The C key does not crouch | 🟡 Open |
+| 196 | Player keeps walking after you switch to another window | 🟡 Open |
+| 197 | Your choice: Endless XP with crew art, saved artwork and the chop lesson | 🟡 Open |
+| 198 | Your choice: Jam Section: the 3-octave piano is gone, only 8 keys are left | 🟡 Open |
+| 199 | Your choice: New game: a street post stands exactly in front of the player | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `30f9326` (2026-12-24): #128 to #157 are all in the game now, thanks! `index.html` is exactly the same as the version we tested with everything applied, and all files are there. Tested again on this version: it starts without errors, an old save loads completely, saved and featured beats play, and a phone-size test in and out of buildings gives no errors. **There are no open suggestions right now** (only #15 is on hold).
+**Last checked:** `integration/combined-game` @ `30f9326` (2026-12-24): we did a full check of the whole game (missions, money, saves, music, city, phone screens). **Open now: #158 to #199 (42 suggestions).** The first 9 (#158 to #166) are the most important: lost beats or progress, endless rewards, a mission that gets stuck, the microphone staying on, and scrolling on phones. The last 3 (#197, #198, #199) are your choice. All of them fit this version, in any order. With all of them applied together the game starts without errors, an old save loads completely, and about 16 game minutes of play (normal and phone-size screen) gave no errors. #176 needs #158, and #198 looks best with #180.
 - **Do these first:** #134 (studio beats make no sound), #135 (sell the same beat forever), #136 (Devil Suit head), #151 (renamed sound packs), then #128 together with #139 (cars drive through buildings; people see the cars).
 - **Your choice, they change how the game feels:** #129 (fewer hidden finds), #130 (random collectable places), #131 (collectables come back slower), #132 (cars that really park).
 
@@ -6017,11 +6059,1292 @@ function sequencerTrackUnlocked(track){if(!track)return false;if(inRoom&&activeB
 
 ---
 
+### #158: Playing a beat from the library erases the beat you are working on
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: own beat KICK 1,2,3,4,6 at 77 BPM; after PLAY on a featured beat the Beatmaker and the save snapshot held the featured beat at 94 BPM. AFTER: own beat and 77 BPM back, also in the save snapshot, after two beats in a row, after a saved jam, after a Studio Hub restore and with a kit sound added in between. LOAD IN BEATMAKER and LOAD BEAT from a USB stick still replace the beat. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** You are making a beat and have not saved it yet. You open MY BEATS and press PLAY on another beat. That beat silently replaces yours in the Beatmaker, and the autosave keeps it that way. Your unsaved beat is gone.
+
+**What it does (use this if the code below no longer matches):** The game remembers the beat you were working on while a library beat or a saved jam plays, and puts it back when you open the Beatmaker again. LOAD IN BEATMAKER still replaces it, as the button says.
+
+**Part A.** Find this code (it appears exactly once):
+```
+let seqBpm=90,seqTimer=null,seqStep=0,beatSaved=false;
+```
+Replace it with:
+```
+let seqBpm=90,seqTimer=null,seqStep=0,beatSaved=false;
+/* the beat you are working on is kept while a beat from the library or a saved jam plays */
+let fsBeatDraft=null;function fsKeepBeatDraft(){if(!fsBeatDraft)fsBeatDraft={bpm:seqBpm,tracks:[...seqTracks]};fsBeatDraft.marked=false}function fsRestoreBeatDraft(){if(!fsBeatDraft)return;const added=fsBeatDraft.marked?seqTracks.filter(t=>!t.fsLibraryBeat):[];seqTracks.splice(0,seqTracks.length,...fsBeatDraft.tracks,...added);seqBpm=fsBeatDraft.bpm;fsBeatDraft=null}
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+say('That saved beat could not be found.');return false}window.stopPattern();
+```
+Replace it with:
+```
+say('That saved beat could not be found.');return false}window.stopPattern();if(playOnly)fsKeepBeatDraft();else fsBeatDraft=null;
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+const b=featuredBeatPresets[i];if(!b)return false;window.stopPattern();
+```
+Replace it with:
+```
+const b=featuredBeatPresets[i];if(!b)return false;window.stopPattern();if(playOnly)fsKeepBeatDraft();else fsBeatDraft=null;
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+seqBpm=THREE.MathUtils.clamp(Number(session.beat.bpm)||90,65,150);
+```
+Replace it with:
+```
+fsKeepBeatDraft();seqBpm=THREE.MathUtils.clamp(Number(session.beat.bpm)||90,65,150);
+```
+
+**Part E.** Find this code (it appears exactly once):
+```
+window.playPattern=()=>{window.stopPattern();
+```
+Replace it with:
+```
+window.playPattern=()=>{window.stopPattern();if(fsBeatDraft&&!fsBeatDraft.marked){for(const t of seqTracks)t.fsLibraryBeat=1;fsBeatDraft.marked=true}
+```
+
+**Part F.** Find this code (it appears exactly once):
+```
+say('Enter a room before opening the Beatmaker.');return} window.stopPattern();
+```
+Replace it with:
+```
+say('Enter a room before opening the Beatmaker.');return} window.stopPattern();fsRestoreBeatDraft();
+```
+
+**Part G.** Find this code (it appears exactly once):
+```
+say('USB BEAT HAS NO PLAYABLE TRACKS.');return}
+```
+Replace it with:
+```
+say('USB BEAT HAS NO PLAYABLE TRACKS.');return}fsBeatDraft=null;
+```
+
+**Part H.** Find this code (it appears exactly once):
+```
+say('Complete Mission 2 first to save its drum pattern.');return}
+```
+Replace it with:
+```
+say('Complete Mission 2 first to save its drum pattern.');return}fsRestoreBeatDraft();
+```
+
+**Part I.** Find this code (it appears exactly once):
+```
+if(!a.collabIdeaAdded){
+  const ideas=[
+```
+Replace it with:
+```
+if(!a.collabIdeaAdded){
+  fsRestoreBeatDraft();const ideas=[
+```
+
+**Part J.** Find this code (it appears exactly once):
+```
+bpm:seqBpm,tracks:seqTracks.map(t=>({...t,steps:[...t.steps]}))}}}
+```
+Replace it with:
+```
+bpm:fsBeatDraft?fsBeatDraft.bpm:seqBpm,tracks:(fsBeatDraft?fsBeatDraft.tracks:seqTracks).map(t=>({...t,steps:[...t.steps]}))}}}
+```
+
+**Part K.** Find this code (it appears exactly once):
+```
+if(restoredTracks.length)seqTracks.splice(0,seqTracks.length,...restoredTracks)}
+```
+Replace it with:
+```
+fsBeatDraft=null;if(restoredTracks.length)seqTracks.splice(0,seqTracks.length,...restoredTracks)}
+```
+
+Apply all 11 parts together (they belong together).
+
+**How to test:** In a studio make a small beat and do not save it. MY LIBRARY → OPEN / PLAY MY BEATS → PLAY on a featured beat. Then press CREATE A BEAT: your own beat and BPM are back.
+
+---
+
+### #159: The BACK button shows an old page, so SELL and DELETE hit the wrong thing
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Browser test (PC) with the real buttons. BEFORE: DELETE on BEAT B removed BEAT C; SELL on Chrome DJ Pin sold Dusty Crate Sticker. AFTER: BEAT B removed, Chrome DJ Pin sold, and the sold beat is no longer listed. Loop Exchange, Bunker and the gear stores use the same fix but BACK was not tested there one by one. BACK to the Beatmaker and mixer: BEFORE the screen did not match the beat, AFTER it does. Not tested: a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** If you sell a beat and press BACK, the beat library is an old copy. DELETE on BEAT B then deletes BEAT C for good. In Mara's shop, after a fusion and BACK, SELL sells a different item than the one on the card. BACK to the Beatmaker or the mixer also shows an old copy: wrong steps lit, a BPM slider that does nothing, old mixer sliders.
+
+**What it does (use this if the code below no longer matches):** BACK builds pages with BUY, SELL or DELETE buttons again, so each button belongs to the right item. Other pages work as before. The Beatmaker and the mixer are opened fresh too.
+
+Find this code (it appears exactly once):
+```
+const previous=fsNavHistory.pop();fsNavRestoring=true;show(previous);fsNavRestoring=false
+```
+Replace it with:
+```
+const previous=fsNavHistory.pop(),key=fsNavPageKey(previous);/* pages with BUY, SELL or DELETE buttons are built again, so every button still belongs to the right item */const live=[[/^mara.s studio supply/,'openRecordStore'],[/loop exchange/,'openLoopExchange'],[/^studio equipment store/,'openGearStore'],[/instrument store$/,'openInstrumentStore'],[/^bassline bunker/,'openBunkerSampleShop'],[/fusion lab$/,'openRecordEnhancer'],[/^producer business desk/,'openProducerBusinessDesk'],[/^my beats library/,'openBeatLibrary']].find(x=>x[0].test(key));fsNavRestoring=true;try{if(live&&window[live[1]])window[live[1]]();else if(inRoom&&previous.includes('id="beatMakerMode"'))window.kit();else if(inRoom&&previous.includes('beatMixer"'))window.openVolumeMixer();else show(previous)}finally{fsNavRestoring=false}
+```
+
+**How to test:** Save 4 beats, open MY BEATS LIBRARY, go to the business desk, sell the first beat, press BACK and delete the second one. The right beat must be gone. Also: open the Beatmaker, open the mixer, press BACK: the steps and the BPM slider work.
+
+---
+
+### #160: Hidden district finds come back after every reload
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Browser test (PC), all 9 finds collected, then two reloads. BEFORE: 9 finds, +495 XP, +270 coins and 9 items again after each reload. AFTER: nothing to collect after either reload. Not tested: a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** The 9 hidden finds (Rare Session Guitar, record crates and so on) can be collected again each time the page is opened. That gives endless items, XP and coins, and the game forgets which ones you really found.
+
+**What it does (use this if the code below no longer matches):** After loading a save, the game reads again which finds and rumours you already have and hides those finds.
+
+Find this code (it appears exactly once):
+```
+careerCounts=p.careerCounts&&typeof p.careerCounts==='object'?p.careerCounts:{};
+```
+Replace it with:
+```
+careerCounts=p.careerCounts&&typeof p.careerCounts==='object'?p.careerCounts:{};/* hidden district finds stay found after loading */fsDistrictCacheFound.clear();(Array.isArray(careerCounts.fsDistrictCacheFound)?careerCounts.fsDistrictCacheFound:[]).forEach(x=>fsDistrictCacheFound.add(x));fsDistrictRumoursHeard.clear();(Array.isArray(careerCounts.fsDistrictRumoursHeard)?careerCounts.fsDistrictRumoursHeard:[]).forEach(x=>fsDistrictRumoursHeard.add(x));fsDistrictCacheMeshes.forEach(g=>{g.visible=!fsDistrictCacheFound.has(g.userData.id)});
+```
+
+**How to test:** Collect a hidden find (for example the crate at the Boulevard), reload the page and go back. It must be gone.
+
+---
+
+### #161: An old tab can overwrite newer progress
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Browser test (PC), the second tab was simulated (a second page of the same address wrote the newer save). BEFORE: the old tab wrote 100 coins over the newer 9000. AFTER: the old tab did not save, showed the message, and 9000 stayed; LOAD SAVE in the old tab loaded the 9000 and saving worked again. Not tested: two real tabs with the full game, and a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** If the game is open in two tabs, the old tab keeps saving its old progress every 15 seconds. It can overwrite everything you did in the newer tab.
+
+**What it does (use this if the code below no longer matches):** The newest tab saves. An older tab stops saving and shows a message. Reload the old tab or press LOAD SAVE there to go on in it.
+
+Find this code (it appears exactly once):
+```
+function fsLockSave(on){fsSaveLocked=on;let n=document.querySelector('#fsSaveLockNotice');if(!on){n?.remove();return}if(n)return;
+```
+Replace it with:
+```
+const fsTabId=Date.now()+'-'+Math.random();function fsClaimTab(){try{localStorage.setItem('FS_ACTIVE_TAB',fsTabId)}catch(e){}}fsClaimTab();/* the newest tab saves; an older tab stops, so it can't write old progress over new progress */window.addEventListener('storage',e=>{if(e.key==='FS_ACTIVE_TAB'&&e.newValue&&e.newValue!==fsTabId){fsLockSave(true);const n=document.querySelector('#fsSaveLockNotice');if(n)n.textContent='THE GAME IS OPEN IN ANOTHER TAB · Saving is off here. Play in the other tab, or reload this page to go on here.'}});
+function fsLockSave(on){fsSaveLocked=on;let n=document.querySelector('#fsSaveLockNotice');if(!on){fsClaimTab();n?.remove();return}if(n)return;
+```
+
+**How to test:** Open the game in two tabs. The first tab must show a message. Play in the second, close it, reload the first: the newer progress must be there.
+
+---
+
+### #162: Mission 2 is undone after a reload if you did it before mission 1
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Browser test (PC). BEFORE: mission gone after reload, one groove paid +500 XP and +195 coins again. AFTER: mission stays done after two reloads, replay pays 0. Not tested: a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** You can finish all 5 grooves through the Neon Exchange venue before mission 1 is done. After a reload the mission is open again, and playing one groove pays the full reward again, after each reload.
+
+**What it does (use this if the code below no longer matches):** If all 5 grooves are cleared, the finished mission stays finished after loading.
+
+Find this code (it appears exactly once):
+```
+if(!careerDone.has('city_explorer'))for(const id of ['sound_recreation','rhythm_hero']){
+```
+Replace it with:
+```
+if(!careerDone.has('city_explorer')&&!(Array.isArray(p.recreateStages)&&p.recreateStages.length>=5)/* mission 2 was really finished first: keep it */)for(const id of ['sound_recreation','rhythm_hero']){
+```
+
+**How to test:** New game: do the 5 grooves in The Neon Exchange, reload. Mission 2 must still be complete.
+
+---
+
+### #163: The piano mission can get stuck forever
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Browser test (PC), notes hit automatically. BEFORE: 8 of 8 hits, mission still 0/1. AFTER: mission complete, +115 XP and +40 coins. Not tested: a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** If you pass piano level 1 before you start the mission Piano Falling Notes (for example during Keyboard Melody Tour), the mission never counts. You can play it again and again and it stays at 0/1.
+
+**What it does (use this if the code below no longer matches):** Passing level 1 while the mission is active now always finishes the mission.
+
+Find this code (it appears exactly once):
+```
+}else if(!old.cleared){
+    if(pianoRecreation&&level===1&&activeCareerMission==='piano_recreation')careerProgress('piano_recreation_clear');
+    else award(
+```
+Replace it with:
+```
+}else if(pianoRecreation&&level===1&&activeCareerMission==='piano_recreation')careerProgress('piano_recreation_clear');
+   else if(!old.cleared){
+    award(
+```
+
+**How to test:** Pass piano level 1 in Keyboard Melody Tour first. Then start the piano mission and pass level 1 again. The mission must be complete.
+
+---
+
+### #164: Long samples pile up on top of each other and keep playing after STOP
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: 12-second sample, 120 BPM: 1, 2, 3, 4 copies playing at once after four bars; after STOP 4 copies still audible (level 0.08), also after leaving the building. AFTER: always 1 copy, after STOP 0 copies and silence (0.000). Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** If you add your own longer sound (a loop, a vocal, a melody) to a beat, a new copy starts every bar while the old copies are still playing. The sound turns into a mess. STOP only stops the steps: the samples keep playing until the file is finished, even after you close the menu and leave the building.
+
+**What it does (use this if the code below no longer matches):** Each sample track plays one copy at a time (a new hit cuts off the old one, like a real sampler) and STOP also stops the samples of the beat.
+
+**Part A.** Find this code (it appears exactly once):
+```
+beatSampleBuffers.set(id,b)}const src=audio.createBufferSource();src.buffer=b;const trackGain=audio.createGain();
+```
+Replace it with:
+```
+beatSampleBuffers.set(id,b)}/* a sample track of the beat plays one copy at a time and stops with the beat */const beatTrack=trackIndex!=null?seqTracks[trackIndex]:null;if(quiet&&trackIndex!=null&&!seqTimer)return;const src=audio.createBufferSource();src.buffer=b;if(beatTrack){try{fsBeatVoices.get(beatTrack)?.stop()}catch(e){}fsBeatVoices.set(beatTrack,src)}const trackGain=audio.createGain();
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+const samplerPlaybackSources=new Set(),collectiblePreviewSources=new Set();
+```
+Replace it with:
+```
+const samplerPlaybackSources=new Set(),collectiblePreviewSources=new Set(),fsBeatVoices=new Map();
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+window.stopPattern=()=>{if(seqTimer)clearTimeout(seqTimer);seqTimer=null;
+```
+Replace it with:
+```
+window.stopPattern=()=>{if(seqTimer)clearTimeout(seqTimer);seqTimer=null;for(const voice of fsBeatVoices.values()){try{voice.stop()}catch(e){}}fsBeatVoices.clear();
+```
+
+Apply all 3 parts together (they belong together).
+
+**How to test:** Beatmaker: import a WAV or MP3 of 10 seconds or longer, press PLAY LOOP and let it run for 4 bars: you hear one clean copy. Press STOP: it is silent right away.
+
+---
+
+### #165: The microphone stays on after you leave the Vocal Booth or a beatbox challenge
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE (fake microphone): still live after CLOSE and after leaving the building, STOP greyed out when coming back; HEAR MY VOICE stayed on after CLOSE and STOP MUSIC. AFTER: microphone ended within 1 second in both cases. Not tested with a real microphone, and not during a running beatbox challenge. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** Start a vocal recording at home and close the menu without STOP: the microphone stays on, even after you leave the building, and there is no way to stop it except reloading the game (STOP is greyed out when you come back). With HEAR MY VOICE at a beatboxer you keep hearing yourself after closing; even STOP MUSIC does not help.
+
+**What it does (use this if the code below no longer matches):** The microphone switches off by itself when you leave the Vocal Booth or the beatbox page. An unfinished recording is dropped with a message.
+
+**Part A.** Find this code (it appears exactly once):
+```
+fsVocalRecorder.start();document.querySelector('#vocalRecordBtn').disabled=true;
+```
+Replace it with:
+```
+fsVocalRecorder.start();const boothMic=fsVocalStream,boothWatch=setInterval(()=>{/* leaving the booth switches the microphone off */if(!boothMic.active){clearInterval(boothWatch);return}if(panel&&document.querySelector('#vocalStopBtn'))return;clearInterval(boothWatch);boothMic.getTracks().forEach(t=>t.stop());say('RECORDING STOPPED · Press STOP & SAVE TAKE before you leave the booth.')},300);document.querySelector('#vocalRecordBtn').disabled=true;
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+beatboxStream=await beatboxPermissionPromise}return beatboxStream}
+```
+Replace it with:
+```
+beatboxStream=await beatboxPermissionPromise}const mic=beatboxStream,micWatch=setInterval(()=>{/* leaving the beatbox page switches the microphone off */if(beatboxStream!==mic||!mic.active){clearInterval(micWatch);return}if(beatboxRunning||(panel&&document.querySelector('#beatboxMonitorButton')))return;clearInterval(micWatch);mic.getTracks().forEach(t=>t.stop());beatboxStream=null;if(beatboxMonitorOn){beatboxMonitorSource?.disconnect();beatboxMonitorGain?.disconnect();beatboxMonitorOn=false}},300);return beatboxStream}
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** At home open the Vocal Booth, press START RECORDING, then CLOSE. The microphone sign in the browser tab goes away within a second. Same with HEAR MY VOICE at B-Bop.
+
+---
+
+### #166: Phone: swiping over a button does not scroll the menu
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE (412x915, real touch events): swipe over text scrolls 135 px, over a button 0 px, mixer tabs 0, piano 0. AFTER: 135, 135, 135 and 105 px; a tap on a button still works. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** On a phone, a swipe that starts on a button does nothing: the page stays where it is. Many music screens (MY BEATS, the sampler, the jukebox, kits) are full of big buttons, so scrolling keeps getting stuck. The mixer tabs DELAY and COMPRESSOR and the lower and higher piano keys can only be reached by swiping exactly between the buttons.
+
+**What it does (use this if the code below no longer matches):** Swiping over buttons in menus scrolls normally. The walking and camera buttons stay as they are.
+
+Find this code (it appears exactly once):
+```
+#content button{min-height:40px;
+```
+Replace it with:
+```
+#content button{touch-action:manipulation;min-height:40px;
+```
+
+**How to test:** On the phone open MY BEATS, put your finger on a PLAY button and swipe up: the page scrolls. A normal tap still works.
+
+---
+
+### #167: Mission 2 gives no reward if another mission is being tracked
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Browser test (PC). BEFORE: last groove +340 XP, +91 coins, no badge. AFTER: +740 XP, +251 coins, badge received, the other mission still tracked. Not tested: a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** If you finish the last groove while another mission is tracked, Create the Sound is marked as done, but you never get its 400 XP, 160 coins and badge.
+
+**What it does (use this if the code below no longer matches):** The mission reward is always paid. The other mission stays tracked.
+
+Find this code (it appears exactly once):
+```
+careerProgress('drum_recreated');careerDone.add('sound_recreation');
+```
+Replace it with:
+```
+const otherMission=activeCareerMission;activeCareerMission='sound_recreation';/* pay the mission reward, also when another mission is tracked */careerProgress('drum_recreated');if(otherMission&&otherMission!=='sound_recreation'&&!careerDone.has(otherMission))activeCareerMission=otherMission;careerDone.add('sound_recreation');
+```
+
+**How to test:** Start Keyboard Melody Tour, go BACK TO RECREATION MISSIONS and clear all 5 grooves. You must get the big reward and the Sound Recreation Badge.
+
+---
+
+### #168: Meet the OG cannot be finished
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Browser test (PC), notes hit automatically. BEFORE: Sol only offers a jam session and the boombox, no way to finish. AFTER: button is there, 11 of 12 hits, mission complete and OG Gold Chain received. Also passed in a phone-size window (412x915). Not tested: a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** The mission says to do Sol's rhythm challenge, but Sol has no button for it.
+
+**What it does (use this if the code below no longer matches):** While the mission is tracked, Sol has a button TAKE THE OG RHYTHM CHALLENGE. It opens the falling notes game that already belongs to this mission.
+
+**Part A.** Find this code (it appears exactly once):
+```
+START A JAM SESSION</button>':'';
+```
+Replace it with:
+```
+START A JAM SESSION</button>':'',ogButton=u.isOG&&activeCareerMission==='meet_og'?'<button onclick="window.openFallingChallenge(&quot;drum&quot;)">TAKE THE OG RHYTHM CHALLENGE</button>':'';
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+'</b></p>'+jamButton+boomboxButton+
+```
+Replace it with:
+```
+'</b></p>'+ogButton+jamButton+boomboxButton+
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Track Meet the OG, talk to DJ Grandmaster Sol, take the challenge and pass it.
+
+---
+
+### #169: The Missing Record cannot be finished
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Browser test (PC), all three record crates collected. BEFORE: mission stayed at 0. AFTER: mission complete. Not tested: a crate found before the mission was available, and a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** The mission asks you to find a hidden record, but no record in the city counts for it.
+
+**What it does (use this if the code below no longer matches):** Finding one of the three hidden record crates now counts. A crate you found earlier counts too, when you open the missions page.
+
+**Part A.** Find this code (it appears exactly once):
+```
+careerProgress(isRecord?'hidden_record_crate':'hidden_music_gear',1,u.id);
+```
+Replace it with:
+```
+careerProgress(isRecord?'hidden_record_crate':'hidden_music_gear',1,u.id);if(isRecord)careerProgress('missing_record',1,u.id);
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+crafted_item:craftedItemUnlocks.size
+```
+Replace it with:
+```
+crafted_item:craftedItemUnlocks.size,
+  missing_record:fsDistrictCacheDefs.filter(d=>d.kind==='record'&&fsDistrictCacheFound.has(d.id)).length
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Track The Missing Record and open a hidden record crate, for example the one in Southside. The mission must be complete.
+
+---
+
+### #170: One fusion can eat four items
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Browser test (PC) with the real buttons. BEFORE: 4 items used, among them a Gold Chain Item and Custom Patch that were not chosen. AFTER: only the 2 chosen items used. Not tested: a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** Press CONFIRM FUSION, then quickly BACK and CONFIRM FUSION again. The fusion runs twice and the second time it takes two other items from your inventory.
+
+**What it does (use this if the code below no longer matches):** A fusion can only be confirmed once. Just before the items are used, the game checks that they are still the right ones.
+
+**Part A.** Find this code (it appears exactly once):
+```
+const indexes=[...p.indexes],names=[...p.names],result=p.result;
+```
+Replace it with:
+```
+const indexes=[...p.indexes],names=[...p.names],result=p.result;pendingFusion=null;
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+indexes.sort((a,b)=>b-a).forEach(i=>inventory.splice(i,1));inventory.push(result.name);
+```
+Replace it with:
+```
+if(indexes.some((i,n)=>inventory[i]!==names[n])){say('Fusion cancelled · your inventory changed. Nothing was used.');return}
+  indexes.sort((a,b)=>b-a).forEach(i=>inventory.splice(i,1));inventory.push(result.name);
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Do a fusion and press BACK while it is running. Only the two chosen items may be gone.
+
+---
+
+### #171: The search in the equipment store never shows results
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Browser test (PC). BEFORE: violin and microphone both showed the same 14 instruments. AFTER: 1 result for violin, 10 for microphone; CLEAR and the FURNITURE tab work. Not tested: a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** You type for example violin and press SEARCH, but the store always shows the normal instruments page.
+
+**What it does (use this if the code below no longer matches):** The search results are no longer overwritten by the normal page.
+
+Find this code (it appears exactly once):
+```
+if(tab==='instruments'){
+```
+Replace it with:
+```
+if(catalogQuery){/* keep the search results */}else if(tab==='instruments'){
+```
+
+**How to test:** Open the equipment store, search for microphone. You must see SEARCH RESULTS. CLEAR and the tabs must still work.
+
+---
+
+### #172: The beat plays slower than the BPM you set (worst on slow phones)
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: 120 BPM for 16 seconds: 111 steps, 2.1 s too late (the test browser is slow, so on a fast PC the difference is smaller). AFTER: 127 steps, 0.007 s late. Not measured on a phone. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** Every step of the beat starts a little late and the delays add up, so the beat is slower than the BPM on screen. The recording metronome does keep time, so beat and metronome drift apart while you record a jam.
+
+**What it does (use this if the code below no longer matches):** The beat keeps its own clock: a late step no longer pushes all later steps back.
+
+Find this code (it appears exactly once):
+```
+const tick=()=>{seqTimer=setTimeout(()=>{playSequenceStep();tick()},60000/seqBpm/4)};tick();syncNpcBeat()};
+```
+Replace it with:
+```
+let due=performance.now();const tick=()=>{const gap=60000/seqBpm/4;due=Math.max(due+gap,performance.now()-gap);/* fixed clock, so late steps do not add up */seqTimer=setTimeout(()=>{playSequenceStep();tick()},Math.max(0,due-performance.now()))};tick();syncNpcBeat()};
+```
+
+**How to test:** On the phone, play a beat at 120 BPM and count 8 bars with a stopwatch: that should take 16 seconds.
+
+---
+
+### #173: Phone upright: the action text is hidden behind the buttons
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Checked with screenshots and an overlap check at 412x915 and 360x640. BEFORE: covered by CROUCH, JUMP and ACTION. AFTER: no overlap. Sideways phone and tablet were already fine. Also tested together with all other open suggestions.
+
+**Problem (simple):** On an upright phone the text such as PRESS E · SIT ON THE BENCH sits behind the CROUCH and ACTION buttons, so you can only read the middle of it.
+
+**What it does (use this if the code below no longer matches):** Moves the text up, just above the buttons.
+
+Find this code (it appears exactly once):
+```
+#prompt{bottom:145px;font-size:10px
+```
+Replace it with:
+```
+#prompt{bottom:212px;font-size:10px
+```
+
+**How to test:** Hold the phone upright and walk to a bench: the whole text can be read.
+
+---
+
+### #174: Phone held upright: Drum Hero missions with many drums do not fit on the screen
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE (412x915): 5 of 8 pads and 6 of 8 lanes visible at most. AFTER: 8 and 8 (screenshot checked). 9 of the 25 campaign missions use 8 lanes. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** In Drum Hero missions with 6 to 8 drums, only 5 lanes and 5 pads fit on an upright phone. Notes also fall in the lanes you cannot see, and those pads are off the screen, so you miss them.
+
+**What it does (use this if the code below no longer matches):** On narrow screens all lanes and pads share the width, so all 8 are visible.
+
+Find this code (it appears exactly once):
+```
+@media(max-width:520px){.dh-lane{flex-basis:58px}
+```
+Replace it with:
+```
+@media(max-width:520px){.dh-stage{gap:3px;padding:5px}.dh-lane{flex:1 1 0;min-width:0}.dh-lane strong{white-space:normal;font-size:7px;letter-spacing:0;height:26px}.dh-padrow{gap:3px}#content .dh-padrow button{flex:1 1 0;min-width:0;min-height:62px;padding:4px 0;font-size:8px;letter-spacing:0;overflow:hidden}
+```
+
+**How to test:** On the upright phone play the mode DRUM FILL CHALLENGE: you see 8 lanes and 8 pads.
+
+---
+
+### #175: Phone held sideways: Drum Hero and the piano games start with the pads off the screen
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE (844x390): hit line at 477 to 519 px and pads at 522 to 730 px on a screen of 390 px. AFTER: hit line and pads fully visible (pads end at 314 to 328 px) in Drum Hero, Mission 3 and Piano Recreation. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** On a sideways phone the game starts right away, but the hit line and the pads are below the screen. You must scroll down first, and by then you have already missed notes. In Mission 3 the falling notes and the pads do not even fit on the screen together.
+
+**What it does (use this if the code below no longer matches):** On low screens the page jumps to the lanes when a round starts, so the lanes and pads are visible together. The Mission 3 explanation box between them is hidden there.
+
+**Part A.** Find this code (it appears exactly once):
+```
+function dhPlaySound(lane,vol=.62){
+```
+Replace it with:
+```
+/* low screens (sideways phone): show the lanes and pads right away */
+function fsShowStage(id){if(innerHeight<=560)requestAnimationFrame(()=>document.querySelector(id)?.scrollIntoView({block:'start'}))}
+function dhPlaySound(lane,vol=.62){
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+<button onclick="window.openDrumHero()">EXIT DRUM HERO</button>');
+```
+Replace it with:
+```
+<button onclick="window.openDrumHero()">EXIT DRUM HERO</button>');fsShowStage('#dhStage');
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+document.querySelector('#fallStatus').textContent='Notes incoming · get ready!';
+```
+Replace it with:
+```
+document.querySelector('#fallStatus').textContent='Notes incoming · get ready!';fsShowStage('#careerRhythm');
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+.dh-padrow button:active{
+```
+Replace it with:
+```
+@media(max-height:560px){.dh-mission-brief{display:none}}
+.dh-padrow button:active{
+```
+
+Apply all 4 parts together (they belong together).
+
+**How to test:** Hold the phone sideways and start a Drum Hero mission: you see the lanes, the hit line and the pads without scrolling.
+
+---
+
+### #176: The jukebox plays your beats with the wrong sounds, and on top of other beats
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: a beat with a kit sound and a sample: 0 kit sounds, 0 samples, 4 replacement beeps; library beat and jukebox beat ran at the same time in both orders. AFTER: kit and sample sounds are played, 0 beeps, only one beat runs; STOP JUKEBOX stops it and leaves a library beat alone. Tested together with #158. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** Beats made with drum kits or your own samples sound wrong on the jukebox: every kit sound and sample is replaced by the same short beep. And if a beat is already playing, the jukebox beat starts on top of it, so you hear two beats at once.
+
+**What it does (use this if the code below no longer matches):** The jukebox uses the same player as the rest of the game: right sounds, right volumes, one beat at a time. Needs #158 (otherwise the jukebox beat replaces the beat you are working on).
+
+**Part A.** Find this code (it appears exactly once):
+```
+window.stopApartmentJukebox=()=>{if(apartmentJukeboxTimer)clearTimeout(apartmentJukeboxTimer);
+```
+Replace it with:
+```
+window.stopApartmentJukebox=()=>{if(apartmentJukeboxName)window.stopPattern();if(apartmentJukeboxTimer)clearTimeout(apartmentJukeboxTimer);
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+if(importedTrack&&!importedTrack.paused)importedTrack.pause();apartmentJukeboxName=beat.name;let step=0;const tracks=Object.fromEntries(beat.tracks.map(t=>[t.name,t.steps]));say('JUKEBOX · '+beat.name);const tick=()=>{if(apartmentJukeboxName!==beat.name)return;for(const [instrument,steps] of Object.entries(tracks))if(steps.includes(step))drum(instrument,.58);step=(step+1)%16;apartmentJukeboxTimer=setTimeout(tick,60000/beat.bpm/4)};tick()};
+```
+Replace it with:
+```
+if(importedTrack&&!importedTrack.paused)importedTrack.pause();/* same player as the Beatmaker: right sounds and one beat at a time */if(!window.loadSavedBeat(i,true))return;window.playPattern();apartmentJukeboxName=beat.name;say('JUKEBOX · '+beat.name)};
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+window.stopNpcStreetMusic?.();document.querySelectorAll('.seqStep.playing')
+```
+Replace it with:
+```
+apartmentJukeboxName='';window.stopNpcStreetMusic?.();document.querySelectorAll('.seqStep.playing')
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+say('Choose kicks, snares or hi-hats.');return}if(apartmentJukeboxTimer)
+```
+Replace it with:
+```
+say('Choose kicks, snares or hi-hats.');return}if(apartmentJukeboxName)window.stopPattern();if(apartmentJukeboxTimer)
+```
+
+**Part E.** Find this code (it appears exactly once):
+```
+window.playJukeboxTrack=id=>{window.stopCollectedSample?.();
+```
+Replace it with:
+```
+window.playJukeboxTrack=id=>{window.stopCollectedSample?.();if(apartmentJukeboxName)window.stopPattern();
+```
+
+**Part F.** Find this code (it appears exactly once):
+```
+say('Import a track from Street Performance first.');return}
+```
+Replace it with:
+```
+say('Import a track from Street Performance first.');return}if(apartmentJukeboxName)window.stopPattern();
+```
+
+Apply all 6 parts together (they belong together).
+
+**How to test:** Save a beat with a sound from DEEP KICKS. Play it on the home jukebox: it sounds the same as in the Beatmaker. Press PLAY on a beat in MY BEATS, then play one on the jukebox: only one beat plays.
+
+---
+
+### #177: MIDI pads play and write into locked drums, and keep changing your beat after you close the Beatmaker
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE (fake MIDI pad, home, 0 drums unlocked): 3 hits gave 3 sounds, 3 steps and 3 lit squares; with the menu closed 2 hits still changed the beat. AFTER: 0 sounds, 0 steps, 0 changes. Not tested with a real MIDI device. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** At home without a drum machine the drums are locked for the mouse, but a MIDI pad still plays them, lights them up and writes them into the pattern. And after closing the Beatmaker every MIDI hit still secretly adds steps to your beat while you walk through the city.
+
+**What it does (use this if the code below no longer matches):** MIDI follows the same locks as the mouse and only works while a menu is open.
+
+**Part A.** Find this code (it appears exactly once):
+```
+if(kind===0x90&&v>0){
+   const beatMode=
+```
+Replace it with:
+```
+if(kind===0x90&&v>0){
+   if(!panel)return;
+   const beatMode=
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+const row=beatDrumRow;if(row!==undefined){
+```
+Replace it with:
+```
+const row=beatDrumRow;if(row!==undefined&&seqTracks[row]&&!sequencerTrackUnlocked(seqTracks[row])){say('LOCKED TRACK · Install the required drum machine in your home studio.');return}if(row!==undefined){
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** With a MIDI pad: at home without a drum machine, hit the kick pad: you see LOCKED TRACK and no square lights up. Close the menu, hit some pads, open the Beatmaker again: nothing was added.
+
+---
+
+### #178: Pad arrangements keep recording after STOP, and the timing goes wrong
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: 2 hits, STOP at 1.9 s, one more hit after STOP: saved 3 hits and 6.0 s, hits landed on steps 2, 4 and 12. AFTER: 2 hits, 2.5 s, steps 4 and 12. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** In the 16-pad sampler, hits after STOP RECORDING are still added to the arrangement. The waiting time until you press SAVE is counted too, so SEND TO DRUM SEQUENCER squeezes your performance into the first few steps.
+
+**What it does (use this if the code below no longer matches):** STOP really stops the recording and the length is measured at STOP.
+
+**Part A.** Find this code (it appears exactly once):
+```
+if(padArrangementRecording)padArrangementRecording.events.push(
+```
+Replace it with:
+```
+if(padArrangementRecording&&padArrangementRecording.duration==null)padArrangementRecording.events.push(
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+duration:Math.max(500,performance.now()-padArrangementRecording.startedAt),events:
+```
+Replace it with:
+```
+duration:padArrangementRecording.duration??Math.max(500,performance.now()-padArrangementRecording.startedAt),events:
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Record 2 pad hits, press STOP RECORDING, wait 5 seconds, tap a pad, press SAVE ARRANGEMENT: it says 2 hits and the length is right.
+
+---
+
+### #179: A jam with a city producer is saved with the wrong beat
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: jam over the BOOM BAP drums (kick 1, 8, 11), own Beatmaker had kick 16: the jam was saved with kick 16. AFTER: saved with kick 1, 8, 11. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** When you record a melody over the drums of a producer in the city, the saved jam does not contain those drums. It saves the pattern from your own Beatmaker, which was not playing at all. PLAY SESSION then sounds completely different.
+
+**What it does (use this if the code below no longer matches):** The drums of the producer are saved with the jam.
+
+Find this code (it appears exactly once):
+```
+{bpm,tracks:seqTracks.map(t=>({...t,steps:[...(t.steps||[])]}))}:null;const rec=
+```
+Replace it with:
+```
+{bpm,tracks:npcJamState?/* the drums of the producer you jam with */baseSeqTrackDefaults.map(t=>({...t,steps:[...((npcJamPatterns.find(p=>p.bpm===npcJamState.bpm)||npcJamPatterns[0]).tracks[t.name]||[])]})):seqTracks.map(t=>({...t,steps:[...(t.steps||[])]}))}:null;const rec=
+```
+
+**How to test:** Start a jam with a producer in the street, record a few notes, save, press PLAY SESSION: you hear the same drums as during the jam.
+
+---
+
+### #180: Piano: black and white keys look the same
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: white key, black key and pressed key had the same green background. AFTER: white, black and gold; screenshots of the Beatmaker and Piano Recreation checked. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** All piano keys are the same dark green, also in Piano Recreation, because the general button style is stronger than the piano style. You cannot see which keys are black or white, and a key does not light up when you play it.
+
+**What it does (use this if the code below no longer matches):** White keys are white, black keys are black, and a key you play lights up again.
+
+**Part A.** Find this code (it appears exactly once):
+```
+.pianoKey.white.down,.pianoKey.black.down{background:#e8b66e}
+```
+Replace it with:
+```
+#content .pianoKey{margin:0;padding:0;min-height:0;box-shadow:none;border-radius:0 0 6px 6px}#content .pianoKey:hover{transform:none}#content .pianoKey.white{background:#f2f0ea;color:#555;border:1px solid #8a8a8a;padding-bottom:6px}#content .pianoKey.black{background:#17191b;border:1px solid #000}#content .pianoKey.white.down,#content .pianoKey.black.down{background:#e8b66e}
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+.fallControls.pianoFallControls button{flex:1;min-width:0;min-height:88px;margin:0;border-radius:0 0 7px 7px;border:1px solid #9aa5a3;background:
+```
+Replace it with:
+```
+.fallControls.pianoFallControls button,#content .fallControls.pianoFallControls button{flex:1;min-width:0;min-height:88px;margin:0;border-radius:0 0 7px 7px;border:1px solid #9aa5a3;background:
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Open the Beatmaker: the piano has white and black keys, and a key turns gold when you press it.
+
+---
+
+### #181: Record shops: 6 of the 9 search crates cannot be reached
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Tested in headless Edge (desktop) by mapping every spot you can walk to from the entrance. BEFORE: 6 of 9 crates out of reach (nearest spot 2.94 to 7.65 away, 2.65 needed) in all 6 record shops. AFTER: 9 of 9 reachable, checked in Corner Studio Supplies only (all six shops use the same room). Not tested on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** In every record shop the back part is closed off. The aisles are a little too narrow for the player, so you see HUNT GEAR / HUNT SAMPLES signs you can never walk to. Only 3 of the 9 crates can be searched.
+
+**What it does (use this if the code below no longer matches):** In record shops only, the player may walk closer to furniture (0.45 instead of 0.68). All aisles open up.
+
+Find this code (it appears exactly once):
+```
+function interiorBlocked(x,z){const r=.68;
+```
+Replace it with:
+```
+function interiorBlocked(x,z){const r=activeBuilding?.type==='record'?.45:.68;/* record shops: the aisles are narrow, so walk closer to the furniture */
+```
+
+**How to test:** Go into Corner Studio Supplies and walk to the crates at the back and sides. You can reach and search all 9.
+
+---
+
+### #182: Record shop: E near the front throws you out instead of searching or talking
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: at (2.3, 4.4) with the text TALK TO MARA (another run: SEARCH HUNT GEAR), E left the shop. AFTER: E opens Mara's shop, and E at the doorway still leaves. The search distance change itself (2.65 to 2.85) was not tested on its own. Also tested together with all other open suggestions.
+
+**Problem (simple):** Near the front of a record shop the screen says TALK TO MARA or SEARCH, but pressing E (phone: ACTION) puts you out on the street. This is also so on the spot where you come in.
+
+**What it does (use this if the code below no longer matches):** Removes the extra exit rule. The normal exit at the doorway (where it says EXIT) still works. Searching a crate now works from the same distance as the text shows it.
+
+**Part A.** Find this code (it appears exactly once):
+```
+if(avatar.position.z>3.9){window.exitBuilding();return;}const counterZone=
+```
+Replace it with:
+```
+const counterZone=
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+const dig=storeDigSpots.filter(x=>!x.used&&avatar.position.distanceTo(x.position)<2.65)
+```
+Replace it with:
+```
+const dig=storeDigSpots.filter(x=>!x.used&&avatar.position.distanceTo(x.position)<2.85)
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Go into a record shop and press E right away: Mara's shop opens. Walk to the doorway until it says EXIT and press E: you leave.
+
+---
+
+### #183: Police cannot catch you at the illegal spray walls
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Officer simulated for up to 22 game seconds, player standing still, 28 runs per wall. BEFORE: caught 6 of 28 (Backstreet) and 8 of 28 (Cipher Yard). AFTER: 28 of 28 at both, average 5.5 s and 6.4 s, never inside a wall. Some of the 28 spots repeat. The chase was started by the test, not by really spraying; a running player was not tested. Also tested together with all other open suggestions.
+
+**Problem (simple):** After you spray the Backstreet wall or the Cipher Yard wall, the officer runs to the back of the wall and gets stuck there. If you just stay standing on the spraying side, you are almost never caught. This is a side effect of the earlier fix that stopped officers walking through walls.
+
+**What it does (use this if the code below no longer matches):** The officer picks one way round the wall and keeps going that way. If that does not work, they try the other way.
+
+Find this code (it appears exactly once):
+```
+for(const a of [.7,-.7,1.4,-1.4]){const c=Math.cos(a),s=Math.sin(a),sx=mx*c-mz*s,sz=mx*s+mz*c;if(!npcSpotBlocked(n.position.x+sx,n.position.z+sz,n)){mx=sx;mz=sz;ok=true;break}}if(!ok){mx=0;mz=0}}
+```
+Replace it with:
+```
+/* walk along the wall and keep going the same way round until the end of it, so officers do not get stuck in front of a wall */const go=side=>{for(const a of [.4,.8,1.2,1.6,2,2.5,3]){const c=Math.cos(a*side),s=Math.sin(a*side),sx=mx*c-mz*s,sz=mx*s+mz*c;if(!npcSpotBlocked(n.position.x+sx,n.position.z+sz,n))return{a,sx,sz}}return null};if(!(u.chaseTurn>performance.now())){const l=go(1),r=go(-1);u.chaseSide=!r||(l&&l.a<=r.a)?1:-1}u.chaseTurn=performance.now()+1500;u.chaseTime=(u.chaseTime||0)+dt;if(u.chaseTime>1.2){/* no progress: try the other way round */if(Math.hypot(n.position.x-(u.chaseX??999),n.position.z-(u.chaseZ??999))<1)u.chaseSide*=-1;u.chaseTime=0;u.chaseX=n.position.x;u.chaseZ=n.position.z}const way=go(u.chaseSide)||go(-u.chaseSide);if(way){mx=way.sx;mz=way.sz;ok=true}if(!ok){mx=0;mz=0}}
+```
+
+**How to test:** Spray the Backstreet wall and stay there: the officer walks around the wall and catches you after about 5 seconds. Running away still works.
+
+---
+
+### #184: Trying on clothes many times can turn the whole game picture off
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** 24 clicks. BEFORE: game picture lost once on desktop and once on phone size, 16 3D views still alive (in one desktop run it was not lost, it depends on browser clean-up); the preview still drew 43 frames in 0.8 s after closing. AFTER: never lost, 1 view alive, 0 frames after closing. The picture came back by itself in the test; a real phone may behave worse, not tested. Also tested together with all other open suggestions.
+
+**Problem (simple):** Each PREVIEW ITEM click in Fresh Fits makes a new 3D view and does not give the old one back. Browsers only allow a few. After about 13 to 18 clicks on the phone test, the browser switched off the picture of the game itself for a moment. Also, the preview keeps drawing after you close the shop, which costs speed.
+
+**What it does (use this if the code below no longer matches):** Gives the old 3D view back at once, and stops drawing the preview when the shop is closed.
+
+**Part A.** Find this code (it appears exactly once):
+```
+wardrobePreview3DState.renderer?.dispose();wardrobePreview3DState=null;}
+```
+Replace it with:
+```
+wardrobePreview3DState.renderer?.dispose();wardrobePreview3DState.renderer?.forceContextLoss();/* give the graphics memory back at once: browsers allow only a few 3D views */wardrobePreview3DState=null;}
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+const animate=now=>{if(!host.isConnected){renderer.dispose();return;}state.raf=requestAnimationFrame(animate);
+```
+Replace it with:
+```
+const animate=now=>{if(!host.isConnected){renderer.dispose();renderer.forceContextLoss();if(wardrobePreview3DState===state){state.observer?.disconnect();wardrobePreview3DState=null}return;}state.raf=requestAnimationFrame(animate);if(!host.getClientRects().length)return;/* shop closed: do not keep drawing */
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Open Fresh Fits and tap PREVIEW ITEM on 25 items. The preview keeps working and the city is still there when you close the shop.
+
+---
+
+### #185: Changing the graphics quality breaks the shadows
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Counted pixels of the player's own shadow. BEFORE: HIGH 812, MEDIUM 0. AFTER: HIGH 829, MEDIUM 797, LOW 0, HIGH again 790, MEDIUM after LOW 801. Start on LOW, then HIGH: BEFORE 2 pixels, AFTER 846. Phones have no shadows, so nothing changes there. Also tested together with all other open suggestions.
+
+**Problem (simple):** On a computer: HIGH to MEDIUM makes shadows disappear. LOW leaves an old shadow on the ground. If the game starts on LOW and you choose HIGH, there are no shadows until you reload. Section 4 of NOTES.md mentions this only as "sharpness does not change", but it is worse than that.
+
+**What it does (use this if the code below no longer matches):** Removes the old shadow picture when the size changes, and really switches shadows off on LOW and on again on MEDIUM / HIGH.
+
+Find this code (it appears exactly once):
+```
+sun.shadow.mapSize.set(shadowSize,shadowSize);sun.shadow.camera.updateProjectionMatrix();
+```
+Replace it with:
+```
+sun.castShadow=renderer.shadowMap.enabled;/* shadows off = no old shadow stays behind; shadows on = they come back at once */if(sun.shadow.map&&sun.shadow.map.width!==shadowSize){sun.shadow.map.dispose();sun.shadow.map=null}sun.shadow.mapSize.set(shadowSize,shadowSize);sun.shadow.camera.updateProjectionMatrix();
+```
+
+**How to test:** On a computer in daylight, switch HIGH, MEDIUM, LOW, HIGH. Your shadow is there on HIGH and MEDIUM, gone on LOW, and comes back.
+
+---
+
+### #186: Spray walls: no text on screen, and E opens the wall instead of talking or picking up
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: no text at all 7 walls; person and pickup beside the Practice Wall: text said TALK / INTERACT, E opened the wall. AFTER: text at 6 walls (at the 7th a person stood closer and E talked to them, as intended), person and pickup work. Tested on desktop; the phone button label was not checked separately. When somebody stands right at the wall, step a bit to the side to spray. Also tested together with all other open suggestions.
+
+**Problem (simple):** At a spray wall nothing tells you that E does something. And when a person or a find is near the wall, the screen says TALK TO ... or INTERACT, but E opens the spray wall, so you cannot talk or pick up there.
+
+**What it does (use this if the code below no longer matches):** Shows PRESS E · SPRAY THIS WALL (phone button: SPRAY) and SPRAY CAN CRATE. A person or find right next to you goes first.
+
+**Part A.** Find this code (it appears exactly once):
+```
+function interact(){if(panel)return;
+```
+Replace it with:
+```
+function fsSprayWallNear(){/* the spray wall or can crate that E uses here; a person or item right next to you goes first */if(inRoom)return null;const p=avatar.position,flat=o=>Math.hypot(p.x-o.x,p.z-o.z);for(const z of graffitiZones){const wall=flat(z);if(flat({x:z.supplyX??z.x+4.25,z:z.z+.15})<2.5)return{zone:z,crate:true};if(wall<6){const close=o=>{const d=flat(o.position);return d<2.2&&d<wall};if(npcs.some(close)||pickups.some(o=>o.visible&&close(o)))return null;return{zone:z,crate:false}}}return null}
+function interact(){if(panel)return;
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+if(avatar.position.distanceTo(new THREE.Vector3(z.x,0,z.z))<6){graffitiBoard(z);return;}
+```
+Replace it with:
+```
+if(avatar.position.distanceTo(new THREE.Vector3(z.x,0,z.z))<6){if(!fsSprayWallNear())break;graffitiBoard(z);return;}
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+if(actionBtn){actionBtn.textContent=sitting?'STAND UP':'SIT';actionBtn.style.opacity='1'}}}
+```
+Replace it with:
+```
+if(actionBtn){actionBtn.textContent=sitting?'STAND UP':'SIT';actionBtn.style.opacity='1'}}else if(!ballNear&&!(near?.userData?.door&&dist<4.5)){/* spray walls and can crates: show what E does here */const w=fsSprayWallNear();if(w){prompt.style.display='block';prompt.textContent=w.crate?'PRESS E · SPRAY CAN CRATE':'PRESS E · SPRAY THIS WALL';if(actionBtn){actionBtn.textContent=w.crate?'CANS':'SPRAY';actionBtn.style.opacity='1'}}}}
+```
+
+Apply all 3 parts together (they belong together).
+
+**How to test:** Stand at the Legal Practice Wall: the text appears and E opens the wall. If somebody stands next to you there, E talks to them.
+
+---
+
+### #187: Studio Hopper counts the same studio five times
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Browser test (PC). BEFORE: 5 visits to Bedroom Studio finished the mission. AFTER: it counts 1; visiting all studios finishes it. Not tested: a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** The mission says visit 5 different studios, but going in and out of one studio 5 times is enough when the mission is not tracked.
+
+**What it does (use this if the code below no longer matches):** Each studio counts once.
+
+Find this code (it appears exactly once):
+```
+}else value=Math.min(target,(careerCounts[sm.id]||0)+amount);
+```
+Replace it with:
+```
+}else if(event==='studio_visit'){if(!detail||studioVisits.has(detail))return;studioVisits.add(detail);value=Math.min(target,studioVisits.size);/* five different studios */
+  }else value=Math.min(target,(careerCounts[sm.id]||0)+amount);
+```
+
+**How to test:** Without tracking the mission, enter Bedroom Studio 5 times. It must count as 1.
+
+---
+
+### #188: Sold gear stays in your home studio until you reload
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Browser test (PC) with the real buttons. BEFORE: after selling the microphone to Mara and a mixer at the Loop Exchange, both were still in the home studio list and the game said there is a microphone. AFTER: both gone at once. Not tested: gear used up in a fusion or given to a producer (same check), and a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** If you sell a microphone that stands in your home studio, the game still thinks it is there (also for beat contracts). After a reload it is suddenly gone.
+
+**What it does (use this if the code below no longer matches):** When the game saves, gear you no longer own is taken out of the home studio list.
+
+Find this code (it appears exactly once):
+```
+window.savePlayer=()=>{if(fsSaveLocked)return false;try{
+```
+Replace it with:
+```
+window.savePlayer=()=>{if(fsSaveLocked)return false;/* gear that was sold or fused is not in the home studio any more */for(let i=studioEquipment.length-1;i>=0;i--)if(!inventory.includes(studioEquipment[i]))studioEquipment.splice(i,1);try{
+```
+
+**How to test:** Place the Studio Microphone at home, sell it to Mara. The vocal booth and the contracts must no longer count it.
+
+---
+
+### #189: LOAD SAVE inside a building puts you at the wall of that room
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Browser test (PC). BEFORE: still in the room, at its left wall. AFTER: outside at the saved spot and able to walk. Not tested: a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** If you press LOAD SAVE while you are inside a building, you stay in the room and are pushed against the wall. You are not where you saved.
+
+**What it does (use this if the code below no longer matches):** The game leaves the building first and then puts you at the saved place.
+
+Find this code (it appears exactly once):
+```
+avatar.position.set(THREE.MathUtils.clamp(Number(d.player.x)||0,-108,108)
+```
+Replace it with:
+```
+if(inRoom)window.exitBuilding();avatar.position.set(THREE.MathUtils.clamp(Number(d.player.x)||0,-108,108)
+```
+
+**How to test:** Save outside, enter a store, press LOAD SAVE. You must be outside at the saved place.
+
+---
+
+### #190: LOAD DRUM HERO PATTERN does nothing you can see at home
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: at home a message to visit a studio, 0 squares lit and 90 BPM on screen while the game already used the new pattern at 92. AFTER: 4 squares lit, 92 BPM. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** In the Beatmaker at home the button says: visit a city studio. But it did change your beat; the squares and the BPM on screen just stay the old ones.
+
+**What it does (use this if the code below no longer matches):** The button also works at home and shows the loaded pattern.
+
+Find this code (it appears exactly once):
+```
+if(inRoom&&activeBuilding?.type==='studio'){window.openKit();say('DRUM HERO PATTERN
+```
+Replace it with:
+```
+if(inRoom&&['studio','apartment'].includes(activeBuilding?.type)){window.openKit();say('DRUM HERO PATTERN
+```
+
+**How to test:** Finish Drum Hero mission 3, open the Beatmaker at home and press LOAD DRUM HERO PATTERN: the squares change right away.
+
+---
+
+### #191: An empty beat can be saved: +35 rep and it counts as the beat for Kairo
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: beat with 0 hits saved, +35 rep, Kairo went to the next step. AFTER: not saved, +0, Kairo unchanged. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** Press CLEAR and then SAVE BEAT: a beat with 0 hits is saved. You get +35 producer rep, mission progress, and Kairo loves it. Changing the BPM makes it a new beat again.
+
+**What it does (use this if the code below no longer matches):** An empty beat cannot be saved.
+
+Find this code (it appears exactly once):
+```
+if(fsBusinessSoldBefore(snapshot)){
+```
+Replace it with:
+```
+if(!snapshot.tracks.some(t=>t.steps.length)){say('This beat is still empty · switch on some steps first.');return}if(fsBusinessSoldBefore(snapshot)){
+```
+
+**How to test:** Press CLEAR, then SAVE BEAT: you get a message and nothing is saved.
+
+---
+
+### #192: Drum Hero: all pads are dead after closing Mission 3 halfway
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: from the campaign to Mission 3, 3 times BACK and START MISSION: hits still went to the old lesson (MISS WRONG DRUM). AFTER: hits reach the new mission. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** Close a Mission 3 lesson halfway, or walk back out of it with ← BACK, and start a normal Drum Hero mission from the campaign page: every hit is sent to the old lesson. The pads do nothing and you score 0%.
+
+**What it does (use this if the code below no longer matches):** Starting a normal Drum Hero mission ends the old lesson first.
+
+Find this code (it appears exactly once):
+```
+const pattern=dhPattern(m,mode),bpm=
+```
+Replace it with:
+```
+dhCareer2StopLoop();dhCareer2State=null;const pattern=dhPattern(m,mode),bpm=
+```
+
+**How to test:** Open the campaign, go to the missions, start Mission 3, press ← BACK until you see the campaign again and start a mission: the pads react.
+
+---
+
+### #193: Your imported music is much too quiet at a lower game volume
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: song level 0.186 at 80% and 0.046 at 40% (4 times quieter). AFTER: 0.232 and 0.116 (2 times quieter, as expected). Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** For imported songs the game volume is applied twice. At 40% volume a song plays at only 16%, while beats play at 40%.
+
+**What it does (use this if the code below no longer matches):** The game volume is applied once, like for all other sounds.
+
+**Part A.** Find this code (it appears exactly once):
+```
+importedTrackGain=audio.createGain();importedTrackGain.gain.value=(gameSettings.volume||80)/100;
+```
+Replace it with:
+```
+importedTrackGain=audio.createGain();importedTrackGain.gain.value=1;/* the master volume already does the rest */
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+if(importedTrackGain&&audio)importedTrackGain.gain.setTargetAtTime((gameSettings.volume||80)/100,
+```
+Replace it with:
+```
+if(importedTrackGain&&audio)importedTrackGain.gain.setTargetAtTime(1,
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+importedTrack.currentTime=0;if(importedTrackGain)importedTrackGain.gain.setTargetAtTime((gameSettings.volume||80)/100,
+```
+Replace it with:
+```
+importedTrack.currentTime=0;if(importedTrackGain)importedTrackGain.gain.setTargetAtTime(1,
+```
+
+Apply all 3 parts together (they belong together).
+
+**How to test:** Play an imported song on the jukebox and set the volume to 40%: the song is about half as loud as at 80%, not almost silent.
+
+---
+
+### #194: Phone: a message can block the HQ / MENU button
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** 412x915, tap point where message and button overlap. BEFORE: the message gets the tap. AFTER: the menu button gets it. Also tested together with all other open suggestions.
+
+**Problem (simple):** On an upright phone, messages such as "Entered ..." lie over the HQ / MENU button for 3 seconds. A tap there does nothing.
+
+**What it does (use this if the code below no longer matches):** Taps go through the message to the button under it.
+
+Find this code (it appears exactly once):
+```
+#toast{min-width:min(340px
+```
+Replace it with:
+```
+#toast{pointer-events:none;min-width:min(340px
+```
+
+**How to test:** On an upright phone walk into a shop and tap HQ / MENU at once, also where the message covers it.
+
+---
+
+### #195: The C key does not crouch
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: C = WALK, CTRL = CROUCH. AFTER: C = CROUCH, CTRL = CROUCH, let go = WALK. Also tested together with all other open suggestions.
+
+**Problem (simple):** The help text says CTRL / C is crouch, but C does nothing. CTRL + W also closes the browser tab, so C is the safe key.
+
+**What it does (use this if the code below no longer matches):** C now crouches, like CTRL.
+
+**Part A.** Find this code (it appears exactly once):
+```
+{const crouch=!!(keys.control||keys.ctrl||keys.crouch),run=!!(keys.shift||keys.run);setMoveMode(
+```
+Replace it with:
+```
+{const crouch=!!(keys.control||keys.ctrl||keys.crouch||keys.c),run=!!(keys.shift||keys.run);setMoveMode(
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+const crouch=!!(keys.control||keys.ctrl||keys.crouch),running=!crouch&&
+```
+Replace it with:
+```
+const crouch=!!(keys.control||keys.ctrl||keys.crouch||keys.c),running=!crouch&&
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** On a computer hold C and walk: the player crouches and moves slowly.
+
+---
+
+### #196: Player keeps walking after you switch to another window
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: after the window lost focus W stayed pressed and the player kept moving. AFTER: W is released, the player stops (moved 0.01 in the next second, 1.21 before the fix), and pressing W again walks again. The focus loss was simulated. Also tested together with all other open suggestions.
+
+**Problem (simple):** If you hold W and switch to another window (alt-tab), the game never hears that you let go. The player keeps walking by themselves.
+
+**What it does (use this if the code below no longer matches):** Lets go of all keys when the game window loses focus.
+
+Find this code (it appears exactly once):
+```
+let drag=false,last=0;renderer.domElement.addEventListener('pointerdown'
+```
+Replace it with:
+```
+addEventListener('blur',()=>{/* window lost the focus: the key-up never arrives, so let go of all keys */for(const k in keys)keys[k]=false;refreshMoveMode()});let drag=false,last=0;renderer.domElement.addEventListener('pointerdown'
+```
+
+**How to test:** On a computer hold W, press alt-tab, let go of W, look at the game: the player has stopped.
+
+---
+
+### #197: Your choice: Endless XP with crew art, saved artwork and the chop lesson
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** Browser test (PC). BEFORE: 10 crew clicks = 350 XP, 10 times saving the same artwork = 400 XP. AFTER: 35 XP and 40 XP. Chop lesson, 5 times: 375 XP before, 275 XP after (that includes the rewards for missions it completes). Not tested: a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** You can press ADD MY CREW ART or SAVE ARTWORK again and again without doing anything new, and repeat the 3-click chop lesson. Each time you get XP and coins.
+
+**What it does (use this if the code below no longer matches):** Crew art pays once per wall. Artwork that is already saved, without changes, can't be saved again. The chop lesson pays once. Everything can still be used as often as you want.
+
+**Part A.** Find this code (it appears exactly once):
+```
+graffitiCrewCount++;const e=graffitiCanvases[id]
+```
+Replace it with:
+```
+graffitiCrewCount++;const crewPaid=Array.isArray(careerCounts.crewMuralWalls)?careerCounts.crewMuralWalls:[],firstCrew=!crewPaid.includes(id);if(firstCrew){crewPaid.push(id);careerCounts.crewMuralWalls=crewPaid}const e=graffitiCanvases[id]
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+e.tex.needsUpdate=true;award(35,5);
+```
+Replace it with:
+```
+e.tex.needsUpdate=true;if(firstCrew)award(35,5);/* one reward per wall */
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+data:muralCanvas.toDataURL('image/png')};
+```
+Replace it with:
+```
+data:muralCanvas.toDataURL('image/png')};if(muralSaved.some(x=>x.data===art.data)){say('This artwork is already saved · change it first.');return}
+```
+
+**Part D.** Find this code (it appears exactly once):
+```
+careerProgress('chop_complete');award(25,5);
+```
+Replace it with:
+```
+careerProgress('chop_complete');if(!careerCounts.chopLessonPaid){careerCounts.chopLessonPaid=true;award(25,5)}
+```
+
+Apply all 4 parts together (they belong together).
+
+**How to test:** Press ADD MY CREW ART 10 times on one wall. Only the first one may give XP.
+
+---
+
+### #198: Your choice: Jam Section: the 3-octave piano is gone, only 8 keys are left
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: 8 plain keys, no black keys. AFTER: 22 white and 15 black keys; a black key is recorded (1 note). The computer keys A, S, D and F still play a note each. Colours need #180. Tested in headless Edge on Windows with the hooked build; not heard by a person and not tried on a real phone. Also tested together with all other open suggestions.
+
+**Problem (simple):** The Jam Section used to have the big piano with black keys (#18). Since the piano was moved to the Beatmaker, the Jam Section only shows 8 plain buttons, without black keys and without other octaves.
+
+**What it does (use this if the code below no longer matches):** The big piano shows up in the Jam Section again. The computer keys A to K keep playing notes there.
+
+**Part A.** Find this code (it appears exactly once):
+```
+const section=document.querySelector('#content .fsPianoSection');if(!section)return;
+```
+Replace it with:
+```
+const section=document.querySelector('#content .fsPianoSection')||document.querySelector('#content .jamSessionPanel');if(!section)return;
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+document.querySelector('#content .key'))window.note(n)
+```
+Replace it with:
+```
+document.querySelector('#content .key,#content .jamSessionPanel'))window.note(n)
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Open the Jam Section: you see 3 octaves with black keys. Record a melody with black keys and play it back.
+
+---
+
+### #199: Your choice: New game: a street post stands exactly in front of the player
+**Status:** 🟡 Open · **Severity:** Low · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
+**Tested:** BEFORE: post covers the player on phone and tablet pictures. AFTER: phone picture is clear, and the start spot is free to walk. Also tested together with all other open suggestions.
+
+**Problem (simple):** The very first picture of the game shows a dark post right through the middle of the player.
+
+**What it does (use this if the code below no longer matches):** Starts a new player 1.8 to the side, so you see them completely. Saved players keep their own place.
+
+Find this code (it appears exactly once):
+```
+avatar.position.set(0,0,10);let activeParkRide=null,
+```
+Replace it with:
+```
+avatar.position.set(1.8,0,10);/* a bit to the side: a street post stood exactly between the camera and the player */let activeParkRide=null,
+```
+
+**How to test:** Start without a save: the player is fully visible.
+
+---
+
 ## 4. Notes for the owner (no fix yet)
 - **Never copy the whole index.html from another branch:** `e35ab4a` replaced the game with the older version from `main`, and `b0180c6` restored it. `main` still has 51 changes that this version doesn't have (for example save export/import, Jax's street shop and store search). If you want some of them, bring them over one at a time.
 - **Busy market area: the last bit of lag (your choice):** after #82 to #100, the only place still over our smoothness target on a slow phone is the busy area around the start point, where about 300 to 440 things are drawn per frame (city pieces, about 8 people far away, the player). Getting it lower needs a small visible change, for example drawing people who are far away in a simpler way, or a bigger code change. Tell us if you want that, and how much of a change you're OK with. A few one-time hitches are also left (the first time a music beat starts, about 0.2 s on a slow phone).
 - **Dark world and black NPCs on the phone (solved by #77):** before #77 the game had 46 point lights. Phone graphics chips have a small budget for light data per shader, and with 46 lights the shader for the city and the NPCs went over it, so they came out dark or black. The player uses a different (cartoon) shader, so it still looked normal. #77 brought it down to 17 lights, which is well within the budget. We simulated a phone limit: the old version breaks and the new version draws normally. **Tip for the future:** keep the number of point lights that are on at the same time below about 40 (lights inside buildings and on collectibles count too). If you add many new lights, ask us and we'll add a safety cap for phones.
-- **Graphics quality setting doesn't change the shadow sharpness:** when you change the graphics quality, the game sets a new shadow map size, but the old shadow map is never freed, so the new size never takes effect. Small, not a speed problem. Ask if you want a fix.
+- **Graphics quality and shadows:** it was worse than we wrote here before (shadows disappear on MEDIUM). There is a fix now: #185.
+- **Crates in Corner Records refill on every visit:** each visit gives about 1,400 to 1,900 XP and 105 to 200 coins again. If you don't want that, ask for a fix.
+- **Drum kits:** adding a sound from a second drum kit to a beat removes the sounds of the first kit without a message. Ask if you want that to work differently.
 - **Flip the Kit PLAY also starts the street boomboxes (since `7a0145d`):** pressing ▶ PLAY LOOP also starts the drum loops of up to 3 nearby boombox NPCs, each in its own style and tempo, and STOP stops them. The code comment says this is on purpose. We could only check it with a muted test browser, so we haven't heard it. If it sounds messy on top of your own beat, ask and we can write a fix.
 - **Benches and trash cans in front of doors:** after #7, some street furniture stands right in front of doors (for example Bedroom Studio and Producer Hangout). You may want to move it a bit to the side.
 - **Lampposts can block the camera outside:** when the camera is right behind a lamppost, it covers the middle of the screen (seen in a test screenshot). It could get the same see-through treatment as the walls in #12. No fix written yet. Ask if you want one.
