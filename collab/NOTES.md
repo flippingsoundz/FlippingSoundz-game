@@ -243,8 +243,12 @@
 | 199 | Your choice: New game: a street post stands exactly in front of the player | 🟡 Open |
 | 200 | Players who already sold beats start at 0 studio prestige | 🟡 Open |
 | 201 | Kairo: double quotation marks in the new studio lines | 🟡 Open |
+| 202 | Artist Beat Briefs: the same beat (or an empty one) pays again and again | 🟡 Open |
+| 203 | Artist Beat Briefs: most drum kit sounds do not count as drums | 🟡 Open |
+| 204 | Artist Beat Briefs: you do not see that a new request came in | 🟡 Open |
+| 205 | Studio visitors: after the first finished visit, no new request ever comes | 🟡 Open |
 
-**Last checked:** `integration/combined-game` @ `cadab1c` (2026-12-24, the version with Studio Prestige): it starts without errors, an old save loads completely, and the prestige levels and exclusive artists work. We found 2 small things in it: #200 and #201. **Open now: #158 to #201 (44 suggestions).** #158 to #199 come from a full check of the whole game on `30f9326` (missions, money, saves, music, city, phone screens), and all of them still fit `cadab1c`. The first 9 (#158 to #166) are the most important: lost beats or progress, endless rewards, a mission that gets stuck, the microphone staying on, and scrolling on phones. #197, #198 and #199 are your choice. All of them fit this version, in any order. With all of them applied together the game starts without errors, an old save loads completely, and about 16 game minutes of play on `30f9326` (normal and phone-size screen) gave no errors. #176 needs #158, and #198 looks best with #180.
+**Last checked:** `integration/combined-game` @ `d7f0795` (2026-12-24, with Studio Prestige, Artist Beat Briefs and fewer visitor requests): it starts without errors, an old save loads completely, and the new systems work, except for the problems below. New in this check: #200 and #201 (prestige), #202, #203 and #204 (beat briefs), #205 (studio visitors never come back, important), and #159 now also covers the beat briefs page. **Open now: #158 to #205 (48 suggestions).** #158 to #199 come from a full check of the whole game on `30f9326` (missions, money, saves, music, city, phone screens), and all of them still fit `d7f0795`. The first 9 (#158 to #166) are the most important: lost beats or progress, endless rewards, a mission that gets stuck, the microphone staying on, and scrolling on phones. #197, #198 and #199 are your choice. All of them fit this version, in any order. With all of them applied together the game starts without errors, an old save loads completely, and about 16 game minutes of play on `30f9326` (normal and phone-size screen) gave no errors. #176 needs #158, and #198 looks best with #180.
 - **Do these first:** #134 (studio beats make no sound), #135 (sell the same beat forever), #136 (Devil Suit head), #151 (renamed sound packs), then #128 together with #139 (cars drive through buildings; people see the cars).
 - **Your choice, they change how the game feels:** #129 (fewer hidden finds), #130 (random collectable places), #131 (collectables come back slower), #132 (cars that really park).
 
@@ -6182,9 +6186,9 @@ Apply all 11 parts together (they belong together).
 **Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `30f9326`
 **Tested:** Browser test (PC) with the real buttons. BEFORE: DELETE on BEAT B removed BEAT C; SELL on Chrome DJ Pin sold Dusty Crate Sticker. AFTER: BEAT B removed, Chrome DJ Pin sold, and the sold beat is no longer listed. Loop Exchange, Bunker and the gear stores use the same fix but BACK was not tested there one by one. BACK to the Beatmaker and mixer: BEFORE the screen did not match the beat, AFTER it does. Not tested: a real phone. Also tested together with all other open suggestions.
 
-**Problem (simple):** If you sell a beat and press BACK, the beat library is an old copy. DELETE on BEAT B then deletes BEAT C for good. In Mara's shop, after a fusion and BACK, SELL sells a different item than the one on the card. BACK to the Beatmaker or the mixer also shows an old copy: wrong steps lit, a BPM slider that does nothing, old mixer sliders.
+**Problem (simple):** If you sell a beat and press BACK, the beat library is an old copy. DELETE on BEAT B then deletes BEAT C for good. In Mara's shop, after a fusion and BACK, SELL sells a different item than the one on the card. The new Artist Beat Briefs page has it too: DELIVER on BEAT A delivers BEAT B. BACK to the Beatmaker or the mixer also shows an old copy: wrong steps lit, a BPM slider that does nothing, old mixer sliders.
 
-**What it does (use this if the code below no longer matches):** BACK builds pages with BUY, SELL or DELETE buttons again, so each button belongs to the right item. Other pages work as before. The Beatmaker and the mixer are opened fresh too.
+**What it does (use this if the code below no longer matches):** BACK builds pages with BUY, SELL or DELETE buttons again, so each button belongs to the right item (updated on `d7f0795`: also the Artist Beat Briefs page). Other pages work as before. The Beatmaker and the mixer are opened fresh too.
 
 Find this code (it appears exactly once):
 ```
@@ -6192,7 +6196,7 @@ const previous=fsNavHistory.pop();fsNavRestoring=true;show(previous);fsNavRestor
 ```
 Replace it with:
 ```
-const previous=fsNavHistory.pop(),key=fsNavPageKey(previous);/* pages with BUY, SELL or DELETE buttons are built again, so every button still belongs to the right item */const live=[[/^mara.s studio supply/,'openRecordStore'],[/loop exchange/,'openLoopExchange'],[/^studio equipment store/,'openGearStore'],[/instrument store$/,'openInstrumentStore'],[/^bassline bunker/,'openBunkerSampleShop'],[/fusion lab$/,'openRecordEnhancer'],[/^producer business desk/,'openProducerBusinessDesk'],[/^my beats library/,'openBeatLibrary']].find(x=>x[0].test(key));fsNavRestoring=true;try{if(live&&window[live[1]])window[live[1]]();else if(inRoom&&previous.includes('id="beatMakerMode"'))window.kit();else if(inRoom&&previous.includes('beatMixer"'))window.openVolumeMixer();else show(previous)}finally{fsNavRestoring=false}
+const previous=fsNavHistory.pop(),key=fsNavPageKey(previous);/* pages with BUY, SELL or DELETE buttons are built again, so every button still belongs to the right item */const live=[[/^mara.s studio supply/,'openRecordStore'],[/loop exchange/,'openLoopExchange'],[/^studio equipment store/,'openGearStore'],[/instrument store$/,'openInstrumentStore'],[/^bassline bunker/,'openBunkerSampleShop'],[/fusion lab$/,'openRecordEnhancer'],[/^producer business desk/,'openProducerBusinessDesk'],[/^my beats library/,'openBeatLibrary'],[/artist (request|beat briefs)/,'openArtistBeatBriefs']].find(x=>x[0].test(key));fsNavRestoring=true;try{if(live&&window[live[1]])window[live[1]]();else if(inRoom&&previous.includes('id="beatMakerMode"'))window.kit();else if(inRoom&&previous.includes('beatMixer"'))window.openVolumeMixer();else show(previous)}finally{fsNavRestoring=false}
 ```
 
 **How to test:** Save 4 beats, open MY BEATS LIBRARY, go to the business desk, sell the first beat, press BACK and delete the second one. The right beat must be gone. Also: open the Beatmaker, open the mixer, press BACK: the steps and the BPM slider work.
@@ -7379,6 +7383,137 @@ studioTalk=studioLevel>=4?' Your studio is elite now. I came here because the be
 ```
 
 **How to test:** Sell 4 beats at the Producer Business Desk, then talk to Kairo: his text starts with one “ and ends with one ”.
+
+---
+
+### #202: Artist Beat Briefs: the same beat (or an empty one) pays again and again
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `d7f0795`
+**Tested:** **Tested in headless Edge (PC and phone size), together with all other open suggestions.** Not tried on a real phone. BEFORE: the same beat paid 210 coins four times in a row, and an empty beat paid 65 coins. AFTER: only the first delivery pays, and a changed beat pays again.
+
+**Problem (simple):** You can deliver the same saved beat for every new request, and get the full reward each time: 210 coins, 180 XP and reputation. An empty beat works too: deliver it twice and you get 65 coins and 60 XP.
+
+**What it does (use this if the code below no longer matches):** Before a delivery, the game checks the beat the same way as when you sell one: not empty, not the featured beat of the game, and not a beat you already delivered for an earlier request. The delivered pattern is stored with the finished request.
+
+**Part A.** Find this code (it appears exactly once):
+```
+if(!b||!beat){say('That request or saved beat is no longer available.');window.openArtistBeatBriefs();return;}
+```
+Replace it with:
+```
+if(!b||!beat){say('That request or saved beat is no longer available.');window.openArtistBeatBriefs();return;}
+ const sig=fsBusinessBeatSig(beat);
+ if(sig==='[]'){say('This beat is empty. Add some hits first.');return;}
+ if(featuredBeatPresets.some(f=>fsBusinessBeatSig(f)===sig)){say('This is the featured beat of the game. Make your own version first.');return;}
+ if(fsArtistBriefState.completed.some(x=>x&&x.sig===sig)){say('You already delivered this beat for an earlier request. Change some steps to make a new one.');return;}
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+grade:finalGrade,feedback,completedAt:
+```
+Replace it with:
+```
+grade:finalGrade,feedback,sig,completedAt:
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Deliver a beat. Wait for the next request and deliver the same beat: you get a message and no reward. Change some steps, save it and deliver again: that works. An empty beat is refused.
+
+---
+
+### #203: Artist Beat Briefs: most drum kit sounds do not count as drums
+**Status:** 🟡 Open · **Severity:** Medium · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `d7f0795`
+**Tested:** **Tested in headless Edge (PC and phone size), together with all other open suggestions.** Not tried on a real phone. A beat with 8 kit drum hits: BEFORE 0 drum hits and 3/4, AFTER 8 drum hits and 4/4.
+
+**Problem (simple):** A beat made with drum kit sounds like Subquake or Basement Crack shows "0 drum hits". The game only looks for words like kick or snare in the name. So a beat with a real kit misses the drum requirement, also when the artist asks for a kit sound.
+
+**What it does (use this if the code below no longer matches):** Every sound from a drum kit counts as drums, except the 808 bass kit. Normal tracks work as before.
+
+Find this code (it appears exactly once):
+```
+const drumHits=active.filter(t=>drumNames.test(String(t.name||'')))
+```
+Replace it with:
+```
+const drumHits=active.filter(t=>t.kitSoundId?t.kitPackId!=='808-bass':drumNames.test(String(t.name||'')))
+```
+
+**How to test:** Make a beat with sounds from Deep Kicks, save it and open an artist request: the card shows the right number of drum hits.
+
+---
+
+### #204: Artist Beat Briefs: you do not see that a new request came in
+**Status:** 🟡 Open · **Severity:** Small · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `d7f0795`
+**Tested:** **Tested in headless Edge (PC and phone size), together with all other open suggestions.** Not tried on a real phone. BEFORE: the same button with and without a request. AFTER: the button shows the name of the artist.
+
+**Problem (simple):** A new request arrives when you open the Producer Business Desk, but nothing on that page tells you. The button looks the same with or without a request. The empty inbox only says "check back later", not where.
+
+**What it does (use this if the code below no longer matches):** The button in the Producer Business Desk and in MY BEATS shows "NEW REQUEST FROM ..." while a request is waiting. The empty inbox says that requests arrive at the Producer Business Desk.
+
+**Part A.** Find this code (it appears exactly once):
+```
++'<button onclick="window.openArtistBeatBriefs()">📨 ARTIST BEAT BRIEFS</button><button onclick="window.openBeatLibrary()">BACK TO MY BEATS</button>'+
+```
+Replace it with:
+```
++'<button onclick="window.openArtistBeatBriefs()">📨 '+(fsArtistBriefState.active?'NEW REQUEST FROM '+fsBriefSafe(fsArtistBriefState.active.artistName).toUpperCase():'ARTIST BEAT BRIEFS')+'</button><button onclick="window.openBeatLibrary()">BACK TO MY BEATS</button>'+
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+<button onclick="window.openArtistBeatBriefs()">📨 ARTIST BEAT BRIEFS</button><button onclick="window.openProducerBusinessDesk()">
+```
+Replace it with:
+```
+<button onclick="window.openArtistBeatBriefs()">📨 '+(fsArtistBriefState.active?'NEW REQUEST FROM '+fsBriefSafe(fsArtistBriefState.active.artistName).toUpperCase():'ARTIST BEAT BRIEFS')+'</button><button onclick="window.openProducerBusinessDesk()">
+```
+
+**Part C.** Find this code (it appears exactly once):
+```
+check back later — artists will get in touch when they need a sound.
+```
+Replace it with:
+```
+visit the Producer Business Desk now and then — that is where artists get in touch when they need a sound.
+```
+
+Apply all 3 parts together (they belong together).
+
+**How to test:** Open the Producer Business Desk a few times until a request comes in: the button changes to NEW REQUEST FROM and the name of the artist. After you deliver a beat it is ARTIST BEAT BRIEFS again.
+
+---
+
+### #205: Studio visitors: after the first finished visit, no new request ever comes
+**Status:** 🟡 Open · **Severity:** High · **Found by:** gitDlaZy + Claude · **Based on:** `integration/combined-game` @ `d7f0795`
+**Tested:** **Tested in headless Edge (PC), together with all other open suggestions.** We played a full visit and moved the clock 20 minutes forward. BEFORE: no new request, and a deleted visit came back. AFTER: a new request each time, and the deleted visit stays away. Not tried on a real phone.
+
+**Problem (simple):** A finished visit stays "accepted" in the inbox. The new check for repeated requests sees that as a visitor who is still coming, so it never sends a new request. This also stops the requests about your sample packs, drum packs and collectibles. And if you delete a finished visit, the same visitor is back in your calendar.
+
+**What it does (use this if the code below no longer matches):** An accepted message only counts as busy while its visit is not finished yet. When you delete a finished visit, its message is marked as completed, so the visit does not come back. The 20-minute pause between requests stays.
+
+**Part A.** Find this code (it appears exactly once):
+```
+m&&['visit','session','collection'].includes(m.kind)&&['unread','accepted'].includes(m.status))
+```
+Replace it with:
+```
+m&&['visit','session','collection'].includes(m.kind)&&(m.status==='unread'||(m.status==='accepted'&&!fsStudioHubState.appointments.some(a=>a&&a.id===m.id&&a.status==='completed'))))
+```
+
+**Part B.** Find this code (it appears exactly once):
+```
+fsStudioHubState.appointments=fsStudioHubState.appointments.filter(a=>a.id!==id);
+```
+Replace it with:
+```
+fsStudioHubState.appointments=fsStudioHubState.appointments.filter(a=>a.id!==id);
+ const doneMsg=fsStudioHubState.messages.find(m=>m&&m.id===id);if(doneMsg&&doneMsg.status==='accepted')doneMsg.status='completed';
+```
+
+Apply all 2 parts together (they belong together).
+
+**How to test:** Accept a request, welcome the visitor and end the visit. Wait 20 minutes and open the Studio Hub: a new request is in the inbox. Delete a finished visit: it stays away.
 
 ---
 
