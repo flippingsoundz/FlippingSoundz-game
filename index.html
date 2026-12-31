@@ -5018,9 +5018,11 @@ function fsMaybeOfferArtistBrief(){
  fsArtistBriefState.lastOfferAt=Date.now();fsPersistArtistBriefs();
 }
 function fsBriefBeatStats(b){
- const tracks=Array.isArray(b?.tracks)?b.tracks:[],active=tracks.filter(t=>Array.isArray(t.steps)&&t.steps.length);
+ const tracks=Array.isArray(b?.tracks)?b.tracks:[];
+ // Count tracks and drum hits that actually contain enabled steps, not just allocated step slots.
+ const active=tracks.filter(t=>Array.isArray(t?.steps)&&t.steps.some(Boolean));
  const drumNames=/kick|snare|hat|clap|rim|perc|tom|drum/i;
- const drumHits=active.filter(t=>drumNames.test(String(t.name||''))).reduce((n,t)=>n+t.steps.length,0);
+ const drumHits=active.filter(t=>drumNames.test(String(t.name||''))).reduce((n,t)=>n+t.steps.filter(Boolean).length,0);
  const hasSample=active.some(t=>!!(t.sampleId||t.kitSoundId||t.chopId));
  const bpm=Number(b?.bpm)||0;
  return {bpm,activeTracks:active.length,drumHits,hasSample};
@@ -5051,7 +5053,7 @@ window.submitArtistBeatBrief=(i)=>{
  const grade=score===4?'PERFECT MATCH':score===3?'GOOD FIT':score===2?'NEEDS WORK':'NOT A FIT';
  const feedback=result.checks.map(c=>(c.ok?'✓ ':'✕ ')+c.name+': '+c.detail).join(' · ');
  b.attempts=(b.attempts||0)+1;b.lastGrade=grade;b.lastFeedback=feedback;
- if(score>=3||b.revisionUsed){
+ if(score>=3){
   const finalGrade=score>=3?grade:'REVISION COMPLETE';
   const payout=score===4?210:score===3?145:65,xp=score===4?180:score===3?125:60;
   fsArtistBriefState.completed.push({id:b.id,artistId:b.artistId,artistName:b.artistName,beatName:String(beat.name||'Untitled Beat'),grade:finalGrade,feedback,completedAt:new Date().toISOString()});
@@ -5062,9 +5064,12 @@ window.submitArtistBeatBrief=(i)=>{
   if(typeof fsAwardStudioReputation==='function')fsAwardStudioReputation(score===4?88:score===3?72:54);
   award(xp,payout);window.savePlayer?.();
   say(b.artistName+' accepted your production · '+finalGrade+' · +'+payout+' COINS · +'+xp+' XP');
- }else{
+ }else if(!b.revisionUsed){
   b.revisionUsed=true;fsPersistArtistBriefs();
   say(b.artistName+' wants a revision · check the feedback and improve your beat.');
+ }else{
+  fsPersistArtistBriefs();
+  say(b.artistName+' still needs more work · this beat has not been accepted or rewarded. Edit it and submit again when it meets at least 3 requirements.');
  }
  window.openArtistBeatBriefs();
 };
