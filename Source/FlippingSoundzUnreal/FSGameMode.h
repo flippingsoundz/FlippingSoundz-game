@@ -11,4 +11,5 @@ class FLIPPINGSOUNDZUNREAL_API AFSGameMode : public AGameModeBase
 
 public:
     AFSGameMode();
+    virtual void BeginPlay() override;
 };
