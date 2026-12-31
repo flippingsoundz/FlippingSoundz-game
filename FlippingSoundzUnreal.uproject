@@ -1,0 +1,9 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.6",
+  "Category": "Games",
+  "Description": "Separate Unreal Engine edition of FlippingSoundz.",
+  "Modules": [
+    { "Name": "FlippingSoundzUnreal", "Type": "Runtime", "LoadingPhase": "Default" }
+  ]
+}
