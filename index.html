@@ -1032,7 +1032,7 @@ function fsUpdateNpcNightlife(n,dt){
  const venues=[{x:91,z:-62},{x:-91,z:-62},{x:-78,z:55},{x:17,z:64}];
  if(!u.nightlifeActive){u.nightlifeActive=true;u.nightlifeVenueIndex=(npcs.indexOf(n)+Math.floor(Math.random()*venues.length))%venues.length;u.nightlifeDwell=0;}
  const venue=venues[u.nightlifeVenueIndex%venues.length],dx=venue.x-n.position.x,dz=venue.z-n.position.z,dist=Math.hypot(dx,dz);
- if(u.nightlifeDwell>0){u.nightlifeDwell=Math.max(0,u.nightlifeDwell-dt);u.nightlifeDancing=true;u.walking=false;n.rotation.y+=Math.sin(performance.now()*.0015+(npcs.indexOf(n)||0))*.002;return true;}
+ if(u.nightlifeDwell>0){u.nightlifeDwell=Math.max(0,u.nightlifeDwell-dt);if(u.nightlifeDwell>0){u.nightlifeDancing=true;u.walking=false;n.rotation.y+=Math.sin(performance.now()*.0015+(npcs.indexOf(n)||0))*.002;return true;}u.nightlifeVenueIndex=(u.nightlifeVenueIndex+1)%venues.length;}
  if(dist<2.1){u.nightlifeDwell=12+Math.random()*22;u.nightlifeDancing=true;u.walking=false;return true;}
  u.nightlifeDancing=false;u.walking=dist>.35;
  if(u.walking){
