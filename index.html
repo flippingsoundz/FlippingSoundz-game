@@ -1156,6 +1156,34 @@ function studioCollectibleSlot(name){let h=0;for(const ch of String(name||''))h=
   const displayBeak=add(penguinDisplay,new THREE.ConeGeometry(.075,.16,5),penguinOrange,0,1.82,.31);displayBeak.rotation.x=Math.PI/2;
   const displayLabel=new THREE.Mesh(new THREE.PlaneGeometry(1.55,.34),sign('NEW · PENGUIN SUIT'));displayLabel.position.set(0,2.45,.02);penguinDisplay.add(displayLabel);
   penguinDisplay.traverse(o=>{o.userData.noInteriorCollision=true});
+  // New Celestial Collection: dedicated white-and-gold angel mannequin on an illuminated plinth.
+  const angelCollectionDisplay=new THREE.Group();angelCollectionDisplay.position.set(0,0,-.65);interiorRoom.add(angelCollectionDisplay);
+  const angelDisplayWhite=mat(0xf7f4e9,.42,.04),angelDisplayGold=mat(0xd5a43d,.28,.72);
+  add(angelCollectionDisplay,new THREE.CylinderGeometry(.7,.76,.18,40),M.dark,0,.09,0);
+  add(angelCollectionDisplay,new THREE.TorusGeometry(.61,.028,10,40),angelDisplayGold,0,.19,0);
+  add(angelCollectionDisplay,new THREE.CylinderGeometry(.42,.48,.12,32),angelDisplayGold,0,.24,0);
+  add(angelCollectionDisplay,new THREE.CapsuleGeometry(.34,.58,8,16),angelDisplayWhite,0,1.42,0);
+  for(const side of [-1,1]){
+   const arm=add(angelCollectionDisplay,new THREE.CapsuleGeometry(.105,.4,8,12),angelDisplayWhite,side*.4,1.4,.015);arm.rotation.z=side*-.13;
+   const cuff=add(angelCollectionDisplay,new THREE.CylinderGeometry(.12,.14,.2,20),angelDisplayGold,side*.4,1.05,.02);cuff.rotation.z=side*.13;
+   const leg=add(angelCollectionDisplay,new THREE.CapsuleGeometry(.145,.42,8,14),angelDisplayWhite,side*.17,.65,.015);
+   add(angelCollectionDisplay,new THREE.BoxGeometry(.29,.14,.42),angelDisplayWhite,side*.17,.34,.09);
+   const bootTrim=add(angelCollectionDisplay,new THREE.TorusGeometry(.145,.022,8,20),angelDisplayGold,side*.17,.48,.06);bootTrim.rotation.x=Math.PI/2;
+   // Feather layers on each wing, edged in gold.
+   const wing= new THREE.Group();wing.position.set(side*.28,1.52,-.16);angelCollectionDisplay.add(wing);
+   for(let row=0;row<3;row++)for(let j=0;j<5;j++){
+    const t=j/4,x=side*(.14+row*.12+t*.42),y=.32-t*.66+row*.12;
+    const edge=add(wing,new THREE.SphereGeometry(1,14,10),angelDisplayGold,x,y,-.015);edge.scale.set(.13,.31,.07);edge.rotation.z=side*(-.45+t*.6);
+    const feather=add(wing,new THREE.SphereGeometry(1,14,10),angelDisplayWhite,x,y,.018);feather.scale.set(.105,.28,.075);feather.rotation.z=side*(-.45+t*.6);
+   }
+   const shoulder=add(angelCollectionDisplay,new THREE.SphereGeometry(1,16,12),angelDisplayGold,side*.34,1.72,-.03);shoulder.scale.set(.23,.13,.12);
+  }
+  const angelDisplayStarShape=new THREE.Shape();for(let k=0;k<16;k++){const a=k*Math.PI/8-Math.PI/2,rad=k%2===0?.13:.042,x=Math.cos(a)*rad,y=Math.sin(a)*rad;if(k===0)angelDisplayStarShape.moveTo(x,y);else angelDisplayStarShape.lineTo(x,y)}angelDisplayStarShape.closePath();
+  const angelDisplayStar=new THREE.Mesh(new THREE.ShapeGeometry(angelDisplayStarShape),angelDisplayGold);angelDisplayStar.position.set(0,1.42,.315);angelCollectionDisplay.add(angelDisplayStar);
+  const angelDisplayHalo=add(angelCollectionDisplay,new THREE.TorusGeometry(.31,.035,10,48),new THREE.MeshBasicMaterial({color:0xffd66b}),0,2.24,-.12);angelDisplayHalo.rotation.x=Math.PI/2;
+  const angelDisplayGlow=new THREE.PointLight(0xffd477,.65,3,2);angelDisplayGlow.position.set(0,2.2,-.12);angelCollectionDisplay.add(angelDisplayGlow);
+  const angelDisplayLabel=new THREE.Mesh(new THREE.PlaneGeometry(2.15,.38),sign('NEW COLLECTION · CELESTIAL ANGEL'));angelDisplayLabel.position.set(0,2.62,.02);angelCollectionDisplay.add(angelDisplayLabel);
+  angelCollectionDisplay.traverse(o=>{o.userData.noInteriorCollision=true});
   // Dedicated Devil Suit mannequin and illuminated display stand on the opposite side of Fresh Fits.
   const devilDisplay=new THREE.Group();devilDisplay.position.set(6.65,0,-.65);interiorRoom.add(devilDisplay);
   const devilStandMat=mat(0x17191f,.32,.5),devilRed=mat(0x9d2638,.32,.2),devilGold=mat(0xf49a28,.3,.25);
