@@ -1157,7 +1157,7 @@ function studioCollectibleSlot(name){let h=0;for(const ch of String(name||''))h=
   const displayLabel=new THREE.Mesh(new THREE.PlaneGeometry(1.55,.34),sign('NEW · PENGUIN SUIT'));displayLabel.position.set(0,2.45,.02);penguinDisplay.add(displayLabel);
   penguinDisplay.traverse(o=>{o.userData.noInteriorCollision=true});
   // New Celestial Collection: dedicated white-and-gold angel mannequin on an illuminated plinth.
-  const angelCollectionDisplay=new THREE.Group();angelCollectionDisplay.position.set(0,0,-4.65);interiorRoom.add(angelCollectionDisplay);
+  const angelCollectionDisplay=new THREE.Group();angelCollectionDisplay.position.set(3.0,0,-.65);interiorRoom.add(angelCollectionDisplay);
   const angelDisplayWhite=mat(0xf7f4e9,.42,.04),angelDisplayGold=mat(0xd5a43d,.28,.72);
   add(angelCollectionDisplay,new THREE.CylinderGeometry(.7,.76,.18,40),M.dark,0,.09,0);
   add(angelCollectionDisplay,new THREE.TorusGeometry(.61,.028,10,40),angelDisplayGold,0,.19,0);
